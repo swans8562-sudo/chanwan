@@ -9,7 +9,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.media.MediaRecorder;
+import android.speech.tts.TextToSpeech;
+import java.util.Locale;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -53,7 +56,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 80;
+    private static final int APK_BUILD_VER = 95;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -84,6 +87,8 @@ public class MainActivity extends Activity {
 
     private MediaRecorder nativeRecorder = null;
     private File nativeRecFile = null;
+    private TextToSpeech nativeTts = null;
+    private volatile boolean nativeTtsReady = false;
     private long nativeDialogStartMs = 0L;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private Runnable dialogTimerRunnable = null;
@@ -105,7 +110,7 @@ public class MainActivity extends Activity {
         webView.setHorizontalScrollBarEnabled(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
         }
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -573,6 +578,7 @@ public class MainActivity extends Activity {
             uiHandler.postDelayed(() -> applyImmersiveSystemUi(true), 200);
         }
 
+        initNativeTtsEngine();
         requestRuntimePermissions();
         startPushService();
 
@@ -806,10 +812,26 @@ public class MainActivity extends Activity {
         super.onStop();
     }
 
+    private synchronized void initNativeTtsEngine() {
+        try {
+            if (nativeTts != null) return;
+            nativeTts = new TextToSpeech(getApplicationContext(), status -> {
+                nativeTtsReady = (status == TextToSpeech.SUCCESS);
+            });
+        } catch (Throwable ignored) {
+            nativeTtsReady = false;
+        }
+    }
+
     @Override
     protected void onDestroy() {
         stopDialogTimer();
         stopAndReleaseRecorder();
+        if (nativeTts != null) {
+            try { nativeTts.stop(); nativeTts.shutdown(); } catch (Throwable ignored) {}
+            nativeTts = null;
+            nativeTtsReady = false;
+        }
         if (activeInstance == this) activeInstance = null;
         updateForegroundState(false);
         super.onDestroy();
@@ -843,15 +865,19 @@ public class MainActivity extends Activity {
         if (intent == null || !intent.getBooleanExtra("from_notif", false)) return;
         String nTitle = intent.getStringExtra("notif_title");
         String nBody = intent.getStringExtra("notif_body");
+        String nTab = intent.getStringExtra("notif_tab");
+        String nSub = intent.getStringExtra("notif_sub");
         long nWhen = intent.getLongExtra("notif_when", System.currentTimeMillis());
         intent.removeExtra("from_notif");
         ChanwanPushService.cancelAllMessageNotifs(this);
 
         final String safeTitle = JSONObject.quote(nTitle != null ? nTitle : "");
         final String safeBody = JSONObject.quote(nBody != null ? nBody : "");
+        final String safeTab = JSONObject.quote(nTab != null ? nTab : "");
+        final String safeSub = JSONObject.quote(nSub != null ? nSub : "");
         final String js = "(function(){try{"
-                + "window.__pendingNotifOpen={title:" + safeTitle + ",body:" + safeBody + ",when:" + nWhen + "};"
-                + "if(typeof window.__openChatFromNotification==='function')window.__openChatFromNotification(" + safeTitle + "," + safeBody + "," + nWhen + ");"
+                + "window.__pendingNotifOpen={title:" + safeTitle + ",body:" + safeBody + ",when:" + nWhen + ",tab:" + safeTab + ",sub:" + safeSub + "};"
+                + "if(typeof window.__openChatFromNotification==='function')window.__openChatFromNotification(" + safeTitle + "," + safeBody + "," + nWhen + "," + safeTab + "," + safeSub + ");"
                 + "else if(typeof window.switchTab==='function')window.switchTab('translator');"
                 + "}catch(e){}})();";
 
@@ -862,7 +888,7 @@ public class MainActivity extends Activity {
             webView.postDelayed(() -> {
                 try {
                     ChanwanPushService.cancelAllMessageNotifs(MainActivity.this);
-                    webView.evaluateJavascript("if(typeof window.__openChatFromNotification==='function'&&window.__pendingNotifOpen){var p=window.__pendingNotifOpen;window.__pendingNotifOpen=null;window.__openChatFromNotification(p.title,p.body,p.when);}", null);
+                    webView.evaluateJavascript("if(typeof window.__openChatFromNotification==='function'&&window.__pendingNotifOpen){var p=window.__pendingNotifOpen;window.__pendingNotifOpen=null;window.__openChatFromNotification(p.title,p.body,p.when,p.tab||'',p.sub||'');}", null);
                 } catch (Exception ignored) {}
             }, 350);
         }
@@ -1208,6 +1234,17 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean scheduleTestNotification(final String title, final String body, final int delayMs) {
+            try {
+                startPushService();
+                ChanwanPushService.scheduleDelayedDirectNotif(getApplicationContext(), title, body, Math.max(500, delayMs));
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
         public boolean isForeground() {
             return isAppInForeground;
         }
@@ -1319,7 +1356,7 @@ public class MainActivity extends Activity {
                         webView.clearHistory();
                         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+                            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
                         }
                     }
                 } catch (Throwable ignored) {}
@@ -1328,6 +1365,66 @@ public class MainActivity extends Activity {
                 try { System.gc(); } catch (Throwable ignored) {}
             }, "ChanwanTurboGc").start();
             return true;
+        }
+
+        @JavascriptInterface
+        public boolean speakTts(String text, String lang, boolean slow) {
+            if (text == null || text.trim().isEmpty()) return false;
+            try {
+                if (nativeTts == null || !nativeTtsReady) {
+                    initNativeTtsEngine();
+                    return false;
+                }
+                String l = (lang != null) ? lang.trim().toLowerCase() : "ko-kr";
+                Locale targetLocale = Locale.KOREAN;
+                if (l.startsWith("zh")) targetLocale = Locale.SIMPLIFIED_CHINESE;
+                else if (l.startsWith("en")) targetLocale = Locale.US;
+                int avail = nativeTts.isLanguageAvailable(targetLocale);
+                if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    if (l.startsWith("zh")) {
+                        avail = nativeTts.isLanguageAvailable(Locale.CHINESE);
+                        if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            return false;
+                        }
+                        targetLocale = Locale.CHINESE;
+                    } else {
+                        return false;
+                    }
+                }
+                nativeTts.setLanguage(targetLocale);
+                nativeTts.setSpeechRate(slow ? 0.72f : 0.96f);
+                nativeTts.setPitch(1.03f);
+                Bundle params = new Bundle();
+                params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+                params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+                int res = nativeTts.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, params, "cw_tts_" + System.currentTimeMillis());
+                return res == TextToSpeech.SUCCESS;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void stopTts() {
+            try {
+                if (nativeTts != null) nativeTts.stop();
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public boolean repairAudioEngine() {
+            try {
+                if (nativeTts == null || !nativeTtsReady) {
+                    if (nativeTts != null) {
+                        try { nativeTts.shutdown(); } catch (Throwable ignored) {}
+                        nativeTts = null;
+                    }
+                    initNativeTtsEngine();
+                }
+                return nativeTtsReady;
+            } catch (Throwable t) {
+                return false;
+            }
         }
 
         @JavascriptInterface

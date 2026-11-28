@@ -156,6 +156,21 @@ public class ChanwanPushService extends Service {
         }
     }
 
+    public static void scheduleDelayedDirectNotif(final Context ctx, final String title, final String body, final int delayMs) {
+        if (ctx == null) return;
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                ChanwanPushService inst = activeServiceInstance;
+                String safeT = (title != null && !title.isEmpty()) ? title : "💜 징찬 · 알림 테스트";
+                String safeB = (body != null && !body.isEmpty()) ? body : "상단 OS 푸시 알림이 정상 연결되었어요 💜";
+                int nid = (int) ((System.currentTimeMillis() & 0x3fffffffL) + 2000L);
+                if (inst != null) {
+                    inst.showMessageNotif(safeT, safeB, System.currentTimeMillis(), nid, false, "", "");
+                }
+            } catch (Throwable ignored) {}
+        }, Math.max(500L, (long) delayMs));
+    }
+
     public static void cancelAllMessageNotifs(Context ctx) {
         if (ctx == null) return;
         try {
@@ -269,6 +284,10 @@ public class ChanwanPushService extends Service {
     }
 
     private void dispatchIncomingPush(SharedPreferences prefs, String role, String title, String body, long whenMs, String rawPro2Json) {
+        dispatchIncomingPush(prefs, role, title, body, whenMs, rawPro2Json, "", "");
+    }
+
+    private void dispatchIncomingPush(SharedPreferences prefs, String role, String title, String body, long whenMs, String rawPro2Json, String targetTab, String targetSub) {
         if (body == null || body.isEmpty()) return;
         if (body.startsWith("⏳ 번역 중") || body.startsWith("⏳ 正在翻译")) return;
 
@@ -308,7 +327,7 @@ public class ChanwanPushService extends Service {
             lastNotifId = notifId;
         }
 
-        showMessageNotif(title, body, whenMs, notifId, silentInPlaceUpdate);
+        showMessageNotif(title, body, whenMs, notifId, silentInPlaceUpdate, targetTab, targetSub);
     }
 
     private void handlePro2SyncStreamPayload(SharedPreferences prefs, String role, String rawMsg, long fallbackWhenMs, LinkedHashSet<String> seenPro2Ids) {
@@ -329,6 +348,39 @@ public class ChanwanPushService extends Service {
             if ("pro2_signal".equals(ver)) {
                 if (MainActivity.isActivelyVisibleOnScreen()) {
                     MainActivity.deliverIncomingFromService("", "", rawMsg);
+                    return;
+                }
+                String kind = pObj.optString("kind", "");
+                if ("chat_msg_fast".equals(kind)) {
+                    JSONObject m = pObj.optJSONObject("msg");
+                    if (m != null) {
+                        String mid = m.optString("id", "");
+                        String sender = m.optString("sender", "");
+                        String normS = (sender.equals("jingchan") || sender.contains("靖灿")) ? "jingchan" : "suwan";
+                        if (!mid.isEmpty() && !normS.equals(role) && !seenPro2Ids.contains(mid)) {
+                            seenPro2Ids.add(mid);
+                            saveSeenIds(prefs, "seen_pro2_msg_ids", seenPro2Ids, null, 0L);
+                            String orig = m.optString("original", "").trim();
+                            String tr = m.optString("translated", "").trim();
+                            String dispBody = (!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig;
+                            if (!dispBody.isEmpty()) {
+                                String dispTitle = "suwan".equals(role) ? "💜 징찬" : "💜 秀完";
+                                dispatchIncomingPush(prefs, role, dispTitle, dispBody, m.optLong("ts", fallbackWhenMs), rawMsg);
+                            }
+                        }
+                    }
+                } else if ("partner_event_push".equals(kind)) {
+                    String evId = pObj.optString("evId", "");
+                    if (!evId.isEmpty() && !seenPro2Ids.contains(evId)) {
+                        seenPro2Ids.add(evId);
+                        saveSeenIds(prefs, "seen_pro2_msg_ids", seenPro2Ids, null, 0L);
+                        String ico = pObj.optString("icon", "💜");
+                        String tStr = "suwan".equals(role) ? pObj.optString("titleKo", "새 소식") : pObj.optString("titleZh", "新动态");
+                        String bStr = "suwan".equals(role) ? pObj.optString("bodyKo", "") : pObj.optString("bodyZh", "");
+                        if (!bStr.isEmpty()) {
+                            dispatchIncomingPush(prefs, role, ico + " " + tStr, bStr, pObj.optLong("ts", fallbackWhenMs), rawMsg, pObj.optString("tab", ""), pObj.optString("sub", ""));
+                        }
+                    }
                 }
                 return;
             }
@@ -514,7 +566,7 @@ public class ChanwanPushService extends Service {
             HttpURLConnection conn = null;
             try {
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(MainActivity.isActivelyVisibleOnScreen() ? 25000L : 3200L);
+                    sbSleepLock.wait(MainActivity.isActivelyVisibleOnScreen() ? 25000L : 2400L);
                 }
                 if (!running || MainActivity.isActivelyVisibleOnScreen()) continue;
 
@@ -538,6 +590,88 @@ public class ChanwanPushService extends Service {
                         worker = new Thread(this::streamLoop, "ChanwanNtfyStream");
                         worker.start();
                     }
+                }
+
+                // Fast Path A: Check lightweight `couple_sync_events` (catches chat_msg_fast, ai_trans & deltas in ~2s with 0 ntfy dependency!)
+                HttpURLConnection evConn = null;
+                try {
+                    long lastEvId = prefs.getLong("sb_bg_last_ev_id", 0L);
+                    String evUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
+                            + URLEncoder.encode(room, "UTF-8")
+                            + (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=20") : "&order=id.desc&limit=5")
+                            + "&select=id,payload";
+                    evConn = (HttpURLConnection) new URL(evUrl).openConnection();
+                    evConn.setConnectTimeout(6000);
+                    evConn.setReadTimeout(7000);
+                    evConn.setRequestProperty("apikey", SUPABASE_KEY);
+                    evConn.setRequestProperty("Accept", "application/json");
+                    if (evConn.getResponseCode() == 200) {
+                        BufferedReader ebr = new BufferedReader(new InputStreamReader(evConn.getInputStream(), "UTF-8"));
+                        StringBuilder esb = new StringBuilder();
+                        String eln;
+                        while ((eln = ebr.readLine()) != null) esb.append(eln);
+                        JSONArray earr = new JSONArray(esb.toString());
+                        long maxEvId = lastEvId;
+                        for (int ei = 0; ei < earr.length(); ei++) {
+                            JSONObject erow = earr.optJSONObject(ei);
+                            if (erow == null) continue;
+                            long eid = erow.optLong("id", 0L);
+                            if (eid > maxEvId) maxEvId = eid;
+                            if (lastEvId <= 0L) continue;
+                            JSONObject ep = erow.optJSONObject("payload");
+                            if (ep == null || ep.optInt("__e2ee", 0) == 1) continue;
+                            String eRole = ep.optString("myRole", "");
+                            if (!eRole.isEmpty() && eRole.equals(role)) continue;
+                            String evVer = ep.optString("v", "");
+                            if ("pro2_signal".equals(evVer)) {
+                                String ek = ep.optString("kind", "");
+                                if ("chat_msg_fast".equals(ek)) {
+                                    JSONObject em = ep.optJSONObject("msg");
+                                    if (em != null) {
+                                        String emid = em.optString("id", "");
+                                        if (!emid.isEmpty() && !seenMsgIds.contains(emid)) {
+                                            String otr = em.optString("translated", "").trim();
+                                            String oorig = em.optString("original", "").trim();
+                                            boolean readyTr = !otr.isEmpty() && !otr.startsWith("⏳");
+                                            if (readyTr) {
+                                                seenMsgIds.add(emid);
+                                                saveSeenIds(prefs, "seen_sb_msg_ids", seenMsgIds, null, 0L);
+                                                dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", otr, em.optLong("ts", System.currentTimeMillis()));
+                                            } else if (!oorig.isEmpty()) {
+                                                dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", oorig, em.optLong("ts", System.currentTimeMillis()));
+                                            }
+                                        }
+                                    }
+                                } else if ("ai_trans".equals(ek)) {
+                                    String tmid = ep.optString("msgId", "");
+                                    String ttr = ep.optString("translated", "").trim();
+                                    if (!tmid.isEmpty() && !ttr.isEmpty() && !ttr.startsWith("⏳") && !seenMsgIds.contains(tmid)) {
+                                        seenMsgIds.add(tmid);
+                                        saveSeenIds(prefs, "seen_sb_msg_ids", seenMsgIds, null, 0L);
+                                        dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, ep.optLong("ts", System.currentTimeMillis()));
+                                    }
+                                } else if ("partner_event_push".equals(ek)) {
+                                    String pevId = ep.optString("evId", "ev_" + eid);
+                                    if (!seenMsgIds.contains(pevId)) {
+                                        seenMsgIds.add(pevId);
+                                        saveSeenIds(prefs, "seen_sb_msg_ids", seenMsgIds, null, 0L);
+                                        String ico = ep.optString("icon", "💜");
+                                        String tStr = "suwan".equals(role) ? ep.optString("titleKo", "새 소식") : ep.optString("titleZh", "新动态");
+                                        String bStr = "suwan".equals(role) ? ep.optString("bodyKo", "") : ep.optString("bodyZh", "");
+                                        if (!bStr.isEmpty()) {
+                                            dispatchIncomingPush(prefs, role, ico + " " + tStr, bStr, ep.optLong("ts", System.currentTimeMillis()), null, ep.optString("tab", ""), ep.optString("sub", ""));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (maxEvId > lastEvId) {
+                            prefs.edit().putLong("sb_bg_last_ev_id", maxEvId).apply();
+                        }
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (evConn != null) { try { evConn.disconnect(); } catch (Exception ignored) {} }
                 }
 
                 String qUrl = SUPABASE_URL + "/rest/v1/couple_sync_state?room_id=eq."
@@ -644,12 +778,14 @@ public class ChanwanPushService extends Service {
         }
     }
 
-    private void showMessageNotif(String title, String body, long whenMs, int notifId, boolean onlyAlertOnce) {
+    private void showMessageNotif(String title, String body, long whenMs, int notifId, boolean onlyAlertOnce, String targetTab, String targetSub) {
         Intent open = new Intent(this, MainActivity.class);
         open.putExtra("from_notif", true);
         open.putExtra("notif_title", title);
         open.putExtra("notif_body", body);
         open.putExtra("notif_when", whenMs);
+        if (targetTab != null && !targetTab.isEmpty()) open.putExtra("notif_tab", targetTab);
+        if (targetSub != null && !targetSub.isEmpty()) open.putExtra("notif_sub", targetSub);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent pi = PendingIntent.getActivity(this, notifId, open, flags);
