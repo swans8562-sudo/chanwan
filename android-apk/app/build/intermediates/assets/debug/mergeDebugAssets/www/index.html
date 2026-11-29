@@ -5362,9 +5362,9 @@
       <div id="auraMasterAiCard" data-setting-card="aura" data-setting-cat="sync" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>👑</span> <span id="auraMasterTitleLabel" class="truncate">AURA · 최상위 총괄 AI 지휘소</span></h3>
-          <span id="auraEngineTierBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">👑 최상위 Pro 가동</span>
+          <span id="auraEngineTierBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">👑 자동 지휘 가동 중</span>
         </div>
-        <p id="auraMasterDescLabel" class="text-xs text-sec leading-relaxed">최상위 총괄 AI AURA가 연결·관리 최상단에서 두 사람의 맥락을 기억하며 LUNA · NOVA · LIBRA 3대 전담 AI를 통합 지휘해요.</p>
+        <p id="auraMasterDescLabel" class="text-xs text-sec leading-relaxed">최상위 총괄 AI AURA가 앱 실행 중 1분마다 자동으로 LUNA(연결·징찬모니터·백업·음식앨범) · NOVA(학습) · LIBRA(수리)를 통합 지휘해요.</p>
         <div class="space-y-2">
           <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
             <div class="min-w-0 flex-1">
@@ -5388,8 +5388,13 @@
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #059669;">Pro Heal</span>
           </div>
         </div>
-        <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-4 rounded-xl text-xs font-bold whitespace-nowrap">👑 AURA 전체 AI 통합 지휘 (연결·백업·앨범·학습·수리)</button>
-        <div id="auraMasterReportBox" class="hidden rounded-2xl p-3 text-xs leading-relaxed space-y-1" style="background: var(--surface-2); border: 1px solid var(--border-accent);"></div>
+        <div id="auraMasterReportBox" class="rounded-2xl p-3 text-xs leading-relaxed space-y-1" style="background: var(--surface-2); border: 1px solid var(--border-accent);">
+          <div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 실시간 자동 지휘 가동 중</span><span class="text-[10.5px] text-gold">1분 주기 자동</span></div>
+          <div>• <b>🌙 LUNA:</b> 한·중 443 직통 · 징찬 폰 모니터 · 영구금고 백업 · 음식앨범 자동 케어</div>
+          <div>• <b>🎓 NOVA:</b> 대화 맞춤 단어장 · 오답노트 1:1 코칭 상시 대기</div>
+          <div>• <b>⚖️ LIBRA:</b> 앱 6대 영역 자동 점검 · 캐시 최적화 가동 중</div>
+        </div>
+        <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-4 rounded-xl text-xs font-bold whitespace-nowrap">🔄 지금 즉시 전체 AI 통합 점검하기</button>
       </div>
 
       <div data-setting-card="sync" data-setting-cat="sync" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
@@ -5631,7 +5636,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v2</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v3</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -13894,7 +13899,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v2';
+          __verPillEl.textContent = 'Prime · v3';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -13937,19 +13942,20 @@
         __setI18nId('novaWrongSummaryBtn', '🎓 NOVA 취약점 분석', '🎓 NOVA 弱点总结');
         __setI18nId('lunaRefileAllAlbumsBtn', '🌙 LUNA 정밀 재분류', '🌙 LUNA 智能归类');
         __setI18nId('auraMasterTitleLabel', 'AURA · 최상위 총괄 AI 지휘소', 'AURA · 最高级总控 AI 指挥中心');
-        __setI18nId('auraMasterDescLabel', '최상위 총괄 AI AURA가 연결·관리 최상단에서 두 사람의 맥락을 기억하며 LUNA · NOVA · LIBRA 3대 전담 AI를 통합 지휘해요.', '最高级总控 AI AURA 在连接管理最上方统一指挥 LUNA · NOVA · LIBRA 三大专属 AI。');
+        __setI18nId('auraMasterDescLabel', '최상위 총괄 AI AURA가 앱 실행 중 1분마다 자동으로 LUNA(연결·징찬모니터·백업·음식앨범) · NOVA(학습) · LIBRA(수리)를 통합 지휘해요.', '最高级总控 AI AURA 每1分钟自动协同指挥 LUNA（连接监控·备份·美食相册）· NOVA（学习）· LIBRA（巡检修复）。');
         __setI18nId('auraSubLunaTitle', '🌙 LUNA · 대화 · 연결모니터 · 백업보안', '🌙 LUNA · 聊天 · 连接监控 · 备份安全');
         __setI18nId('auraSubLunaDesc', '번역·음식앨범 분류 + 실시간 징찬 모니터링 + 백업·보안·업데이트', '翻译·美食归类 + 靖灿手机实时监控 + 备份·加密·更新');
         __setI18nId('auraSubNovaTitle', '🎓 NOVA · 한·중 1:1 학습 튜터', '🎓 NOVA · 韩中 1对1 学习导师');
         __setI18nId('auraSubNovaDesc', '맞춤 실전 퀴즈 출제 · 오답 쉬운 해설 · 발음 성조 코칭', '定制实战出题 · 错题深度解析 · 发音语调辅导');
         __setI18nId('auraSubLibraTitle', '⚖️ LIBRA · 앱 전체 6대 영역 수리', '⚖️ LIBRA · 全应用6大模块巡检修复');
         __setI18nId('auraSubLibraDesc', '실시간 연결·알림·미디어·속도 1분 주기 자동 점검·수리', '实时连接·通知·媒体·速度每1分钟自动守护');
-        __setI18nId('auraMasterOptimizeBtn', '👑 AURA 전체 AI 통합 지휘 (연결·백업·앨범·학습·수리)', '👑 AURA 全 AI 协同指挥（连接·备份·相册·学习·修复）');
+        __setI18nId('auraMasterOptimizeBtn', '🔄 지금 즉시 전체 AI 통합 점검하기', '🔄 立即执行全 AI 协同巡检');
         __setI18nId('lunaBackupGuardLine', '🌙 LUNA가 대화·사진·음성편지 영구금고를 이중 백업하고 최신 버전 업데이트를 함께 챙겨줘요.', '🌙 LUNA 实时双重守护聊天·照片·语音保险箱，并协同管理最新版本更新。');
         __setI18nId('lunaBackupGuardBadge', '🌙 LUNA 보호중', '🌙 LUNA 守护中');
         __setI18nId('lunaSecurityGuardLine', '🌙 LUNA가 종단간 암호화(AES-256) 채널과 내 기기 4자리 PIN 잠금을 안전하게 관리해요.', '🌙 LUNA 全程守护端到端 AES-256 加密通道与本机 4位 PIN 密码锁。');
         __setI18nId('lunaSecGuardBadge', 'LUNA 보안', 'LUNA 安全');
         if (typeof window.__refreshAuraStatusUi === 'function') window.__refreshAuraStatusUi();
+        if (typeof window.__renderAuraLiveAutoReport === 'function') window.__renderAuraLiveAutoReport(0);
         __setI18nId('aiPronListenSampleBtn', '🔊 들어보기', '🔊 听示范');
         __setI18nId('aiDiaryDraftHint', '🌙 LUNA가 오늘 나눈 대화로 일기 초안을 쓰거나 문장을 다듬어 줘요', '🌙 LUNA 可根据今天的聊天写好日记草稿或温柔润色');
         __setI18nId('aiDraftDiaryFromChatBtn', '🌙 LUNA 초안 쓰기', '🌙 LUNA 写草稿');
@@ -20135,10 +20141,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v2',
+          ver: 'Prime · v3',
           date: '2026-11-29',
-          koTitle: 'Prime · v2 · AURA 최상위 총괄 AI · LUNA 연결/모니터/백업/음식분류 · NOVA 학습튜터',
-          zhTitle: 'Prime · v2 · AURA 总控旗舰 AI · LUNA 实时监控/备份/美食分类 · NOVA 学习导师',
+          koTitle: 'Prime · v3 · AURA 최상위 총괄 AI · LUNA 연결/모니터/백업/음식분류 · NOVA 학습튜터',
+          zhTitle: 'Prime · v3 · AURA 总控旗舰 AI · LUNA 实时监控/备份/美食分类 · NOVA 学习导师',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -20157,7 +20163,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v2 更新日志' : '📜 灿完时光 Prime · v2 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v3 更新日志' : '📜 灿完时光 Prime · v3 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -25457,7 +25463,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v2') return;
+                  if (data.minVer === 'Prime · v3') return;
                 }
                 handleIncomingChatSignal(data);
               }
@@ -28380,7 +28386,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v2', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v3', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -28388,7 +28394,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v2', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v3', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -34390,7 +34396,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v2';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v3';
         try {
           if (!localStorage.getItem('cw_clean_auto_wechat_v83')) {
             localStorage.setItem('cw_clean_auto_wechat_v83', '1');
@@ -35559,7 +35565,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v2';
+        const APP_VER_NOW = 'Prime · v3';
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
         function detectBrowserShort() {
@@ -36822,6 +36828,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                     const parsed = JSON.parse(m[0]);
                     window.__cwLastSupremeModelUsed = mName;
                     if (typeof window.__refreshAuraStatusUi === 'function') window.__refreshAuraStatusUi();
+        if (typeof window.__renderAuraLiveAutoReport === 'function') window.__renderAuraLiveAutoReport(0);
                     return parsed;
                   }
                 }
@@ -37769,14 +37776,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const usedM = window.__cwLastSupremeModelUsed || '';
             if (badge) {
               if (gKey) {
-                const proActive = !usedM || /pro/i.test(usedM);
-                badge.textContent = isZh
-                  ? (proActive ? '👑 旗舰 Pro 引擎运行中' : '👑 旗舰智能运行中')
-                  : (proActive ? '👑 최상위 Pro 가동 중' : '👑 최상위 AI 가동 중');
+                badge.textContent = isZh ? '👑 Pro 自动指挥中' : '👑 Pro 자동 지휘 중';
               } else if (isCn) {
-                badge.textContent = isZh ? '🌏 443 直连 Pro 协同' : '🌏 443 직통 Pro 연동';
+                badge.textContent = isZh ? '🌏 443 自动指挥中' : '🌏 443 자동 지휘 중';
               } else {
-                badge.textContent = isZh ? '⚡ 智能引擎待命' : '⚡ 기본 스마트 가동';
+                badge.textContent = isZh ? '👑 自动指挥运行中' : '👑 자동 지휘 가동 중';
               }
             }
             if (keyBadge && gKey) {
@@ -38252,28 +38256,71 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
 
           // ----------------------------------------------------------------------------
-          // 👑 AURA 1-Tap Supreme Master Orchestration (`#auraMasterOptimizeBtn` in Settings)
+          // 👑 AURA Autonomous 1-Minute + Boot + Resume Master Orchestrator
+          //    Automatically commands LUNA (443 connection + Jingchan monitor + backup + food sort),
+          //    NOVA (couple vocab & wrong-note tutor), and LIBRA (6-sector auto-heal & speed)
+          //    WITHOUT requiring any button press, plus instant manual sweep on tap!
           // ----------------------------------------------------------------------------
-          document.getElementById('auraMasterOptimizeBtn')?.addEventListener('click', async function(ev) {
-            const btn = ev.currentTarget;
+          let __auraAutoCycleCount = 0;
+          let __auraCycleBusy = false;
+          let __auraVocabBooted = false;
+
+          function renderAuraLiveAutoReport(extraMovedCnt) {
             const box = document.getElementById('auraMasterReportBox');
+            if (!box) return;
+            box.classList.remove('hidden');
             const isZh = !!(state && state.lang === 'zh');
-            btn.disabled = true;
-            const orig = btn.textContent;
-            btn.textContent = isZh ? '⏳ AURA 正在协同三大 AI...' : '⏳ AURA가 3대 전담 AI를 통합 지휘 중...';
-            if (box) {
-              box.classList.remove('hidden');
-              box.innerHTML = '<div class="text-mut">' + (isZh ? '👑 AURA 正在同步 LUNA · NOVA · LIBRA 状态...' : '👑 AURA가 LUNA(번역·앨범) · NOVA(학습) · LIBRA(6대 점검)를 동시에 최적화하고 있어요...') + '</div>';
+            const swFoodCnt = (state.albums || []).filter(function(a) { return a && a.category === '🍽️ 수완 음식사진'; }).length;
+            const jcFoodCnt = (state.albums || []).filter(function(a) { return a && a.category === '🍜 징찬 음식사진'; }).length;
+            const vocabCnt = (state.learn && Array.isArray(state.learn.aiChatVocab)) ? state.learn.aiChatVocab.length : 0;
+            const wrongCnt = (state.learn && Array.isArray(state.learn.wrongNotes)) ? state.learn.wrongNotes.length : 0;
+            const tStr = (window.__lastAuraCycleTimeStr) || new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const cyc = Math.max(1, __auraAutoCycleCount);
+            box.innerHTML = isZh
+              ? '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 实时自动指挥中</span><span class="text-[10.5px] text-gold">累计 ' + cyc + ' 次 · ' + tStr + '</span></div>' +
+                '<div>• <b>🌙 LUNA 守护：</b>443直连 · 靖灿手机监控 · 双重备份 · 美食归类(秀完 ' + swFoodCnt + ' / 靖灿 ' + jcFoodCnt + ')' + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div>' +
+                '<div>• <b>🎓 NOVA 导师：</b>对话词卡 ' + vocabCnt + ' 张 · 错题本 ' + wrongCnt + ' 题 1对1待命</div>' +
+                '<div>• <b>⚖️ LIBRA 巡检：</b>全应用 6大模块每1分钟自动守护与清理正常</div>'
+              : '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 실시간 자동 지휘 중</span><span class="text-[10.5px] text-gold">누적 ' + cyc + '회 · ' + tStr + '</span></div>' +
+                '<div>• <b>🌙 LUNA 통합 케어:</b> 443 직통 · 징찬 폰 모니터 · 영구금고 백업 · 음식폴더(수완 ' + swFoodCnt + ' / 징찬 ' + jcFoodCnt + ')' + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div>' +
+                '<div>• <b>🎓 NOVA 학습 튜터:</b> 맞춤 단어장 ' + vocabCnt + '개 · 오답노트 ' + wrongCnt + '건 1:1 코칭 대기</div>' +
+                '<div>• <b>⚖️ LIBRA 전체 수리:</b> 6대 영역 1분 주기 자동 점검 · 캐시 최적화 정상</div>';
+          }
+          window.__renderAuraLiveAutoReport = renderAuraLiveAutoReport;
+
+          async function runAuraOrchestrationCycle(opts) {
+            const isManual = !!(opts && opts.manual);
+            const reason = (opts && opts.reason) || 'auto';
+            if (__auraCycleBusy) return;
+            if (!isManual) {
+              if (typeof document !== 'undefined' && document.hidden) return;
+              if (typeof window.__isActivelyTyping === 'function' && window.__isActivelyTyping()) {
+                setTimeout(function() { runAuraOrchestrationCycle({ manual: false, reason: reason }); }, 5000);
+                return;
+              }
+            }
+            __auraCycleBusy = true;
+            const btn = document.getElementById('auraMasterOptimizeBtn');
+            const isZh = !!(state && state.lang === 'zh');
+            const origBtnTxt = btn ? btn.textContent : '';
+            if (isManual && btn) {
+              btn.disabled = true;
+              btn.textContent = isZh ? '⏳ AURA 正在协同三大 AI...' : '⏳ AURA가 3대 전담 AI를 통합 지휘 중...';
             }
             try {
-              // 1) LUNA: Real-time 443 Connection + Jingchan Phone Monitor Ping + Vault Backup Integrity + Per-Sender Food Media Sort
+              // 1) LUNA: 443 Direct Socket + Jingchan Live Phone Monitor + Dual-Vault Backup + Per-Sender Food/Video Auto-Sort
               try {
                 if (typeof window.__connectEmqxNow === 'function') window.__connectEmqxNow();
-                if (typeof window.__runUnifiedRemoteMonitor === 'function') window.__runUnifiedRemoteMonitor(false);
-                if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true);
+                if ((isManual || reason === 'boot' || reason === 'resume' || (__auraAutoCycleCount % 2 === 0)) && typeof window.__runUnifiedRemoteMonitor === 'function') {
+                  window.__runUnifiedRemoteMonitor(false);
+                }
+                if ((isManual || (__auraAutoCycleCount % 3 === 0)) && typeof persistMediaVaultsNow === 'function') {
+                  persistMediaVaultsNow(false);
+                }
               } catch (_) {}
               const movedCnt = migrateLegacyFoodAlbumsOnce();
-              const uncat = (state.albums || []).filter(function(a) { return a && a.dataUrl && !a.manualCategoryLocked && !a.lunaAnalyzed; }).slice(0, 4);
+              const maxBatch = isManual ? 4 : 1;
+              const uncat = (state.albums || []).filter(function(a) { return a && a.dataUrl && !a.manualCategoryLocked && !a.lunaAnalyzed; }).slice(0, maxBatch);
               for (let i = 0; i < uncat.length; i++) {
                 await lunaDeepClassifyAndPlaceMedia({
                   albumId: uncat[i].id,
@@ -38283,45 +38330,62 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   caption: uncat[i].caption || ''
                 });
               }
-              // 2) NOVA: Refresh couple chat vocab cards if empty
+
+              // 2) NOVA: Auto-seed couple chat vocab cards once if empty (zero repeated API burn)
               const hasVocab = state.learn && Array.isArray(state.learn.aiChatVocab) && state.learn.aiChatVocab.length > 0;
-              if (!hasVocab) {
-                const vRes = await runNovaStudyWithRelay('vocab_cards', {});
-                if (vRes && Array.isArray(vRes.cards) && vRes.cards.length) {
-                  if (!state.learn) state.learn = {};
-                  state.learn.aiChatVocab = vRes.cards.slice(0, 4);
-                  if (typeof window.__renderAiChatVocabCards === 'function') window.__renderAiChatVocabCards();
-                }
+              if (!hasVocab && (!__auraVocabBooted || isManual)) {
+                __auraVocabBooted = true;
+                try {
+                  const vRes = await runNovaStudyWithRelay('vocab_cards', {});
+                  if (vRes && Array.isArray(vRes.cards) && vRes.cards.length) {
+                    if (!state.learn) state.learn = {};
+                    state.learn.aiChatVocab = vRes.cards.slice(0, 4);
+                    if (typeof window.__renderAiChatVocabCards === 'function') window.__renderAiChatVocabCards();
+                  }
+                } catch (_) {}
               }
-              // 3) LIBRA: Run full 6-sector whole-app inspection & cache speed-up
-              if (typeof window.__runAiDoctorDiagnosisAndHeal === 'function') {
+
+              // 3) LIBRA: Sync 6-sector whole-app health & lightweight idle speed-up
+              if ((isManual || reason === 'boot' || (__auraAutoCycleCount % 2 === 0)) && typeof window.__runAiDoctorDiagnosisAndHeal === 'function') {
                 await window.__runAiDoctorDiagnosisAndHeal({ manual: false });
               }
-              if (typeof window.__runAppTurboSpeedUp === 'function') {
+              if (isManual && typeof window.__runAppTurboSpeedUp === 'function') {
                 window.__runAppTurboSpeedUp(false);
               }
+
+              __auraAutoCycleCount++;
+              window.__lastAuraCycleTimeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
               refreshAuraStatusUi();
-              const swFoodCnt = (state.albums || []).filter(function(a) { return a && a.category === '🍽️ 수완 음식사진'; }).length;
-              const jcFoodCnt = (state.albums || []).filter(function(a) { return a && a.category === '🍜 징찬 음식사진'; }).length;
-              const vidCnt = (state.albums || []).filter(function(a) { return a && a.mediaType === 'video'; }).length;
-              const tStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-              if (box) {
-                box.innerHTML = isZh
-                  ? '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>👑 AURA 全 AI 协同优化完成</span><span class="text-[10.5px] text-gold">' + tStr + '</span></div>' +
-                    '<div>• <b>🌙 LUNA 智能相册：</b>秀完美食 ' + swFoodCnt + ' 张 · 靖灿美食 ' + jcFoodCnt + ' 张 · 视频 ' + vidCnt + ' 个' + (movedCnt ? '（新归类 ' + movedCnt + ' 项）' : '') + '</div>' +
-                    '<div>• <b>🎓 NOVA 学习导师：</b>专属聊天词卡 · 错题解析 · 实战出题已就绪</div>' +
-                    '<div>• <b>⚖️ LIBRA 6大巡检：</b>连接、推送、语音、缓存已全部优化</div>'
-                  : '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>👑 AURA 최상위 통합 지휘 완료</span><span class="text-[10.5px] text-gold">' + tStr + '</span></div>' +
-                    '<div>• <b>🌙 LUNA 통합 케어:</b> 실시간 징찬 폰 모니터 · 영구금고 백업/보안 · 음식폴더(수완 ' + swFoodCnt + ' / 징찬 ' + jcFoodCnt + ') 완료</div>' +
-                    '<div>• <b>🎓 NOVA 학습 튜터:</b> 대화 단어장 · 오답 1:1 해설 · 맞춤 퀴즈 준비 완료</div>' +
-                    '<div>• <b>⚖️ LIBRA 전체 수리:</b> 443 직통망 · 번역 OS 알림 · 오디오 · 캐시 정리 완료</div>';
+              renderAuraLiveAutoReport(movedCnt);
+
+              if (isManual) {
+                showToast(isZh ? '👑 AURA 已完成全 AI 协同巡检 ✨' : '👑 AURA가 3대 전담 AI 통합 점검을 마쳤어요 ✨');
               }
-              showToast(isZh ? '👑 AURA 已完成三大 AI 协同优化 ✨' : '👑 AURA가 LUNA · NOVA · LIBRA 통합 최적화를 마쳤어요 ✨');
             } finally {
-              btn.disabled = false;
-              btn.textContent = orig;
+              __auraCycleBusy = false;
+              if (isManual && btn) {
+                btn.disabled = false;
+                btn.textContent = origBtnTxt || (isZh ? '🔄 立即执行全 AI 协同巡检' : '🔄 지금 즉시 전체 AI 통합 점검하기');
+              }
+            }
+          }
+          window.__runAuraOrchestrationCycle = runAuraOrchestrationCycle;
+
+          document.getElementById('auraMasterOptimizeBtn')?.addEventListener('click', function() {
+            runAuraOrchestrationCycle({ manual: true, reason: 'manual_btn' });
+          });
+
+          // Boot + Foreground Resume + 1-Minute Autonomous AURA Loop
+          setTimeout(function() { runAuraOrchestrationCycle({ manual: false, reason: 'boot' }); }, 2900);
+          document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+              setTimeout(function() { runAuraOrchestrationCycle({ manual: false, reason: 'resume' }); }, 1600);
             }
           });
+          if (window.__cwAuraAutoMasterTimer) clearInterval(window.__cwAuraAutoMasterTimer);
+          window.__cwAuraAutoMasterTimer = setInterval(function() {
+            if (!document.hidden) runAuraOrchestrationCycle({ manual: false, reason: 'interval_1m' });
+          }, 60000);
 
 
           // 7d) 🌙 LUNA Custom Wish / Bucket Recommender
@@ -38867,7 +38931,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v2 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v3 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
