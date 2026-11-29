@@ -461,8 +461,8 @@ public class ChanwanPushService extends Service {
                 return;
             }
             if ("suwan".equals(role) && lastNotifId > FG_NOTIF_ID && (nowMs - lastFpMs) < 15000L) {
-                // Coalesce back-to-back raw+translated signals for the same message within 1.8s
-                if ((nowMs - lastFpMs) < 1800L && hasCjkNoHangul(lastBody) && hasHangul(finalBody)) {
+                // Coalesce back-to-back raw+translated signals for the same message within 8s
+                if ((nowMs - lastFpMs) < 8000L && hasCjkNoHangul(lastBody) && hasHangul(finalBody)) {
                     notifId = lastNotifId;
                     silentInPlaceUpdate = true;
                 } else {
@@ -697,6 +697,23 @@ public class ChanwanPushService extends Service {
                     }
                     if ("jingchan".equals(role) && (title.contains("징찬") || title.contains("靖灿")) && !title.contains("수완") && !title.contains("秀完")) {
                         continue;
+                    }
+                    String pushMid = "";
+                    org.json.JSONArray tagsArr = obj.optJSONArray("tags");
+                    if (tagsArr != null) {
+                        for (int ti = 0; ti < tagsArr.length(); ti++) {
+                            String tg = tagsArr.optString(ti, "");
+                            if (tg.startsWith("mid_") && tg.length() > 4) {
+                                pushMid = tg.substring(4);
+                                break;
+                            }
+                        }
+                    }
+                    if (!pushMid.isEmpty()) {
+                        if (isStaleOrAlreadyRead(prefs, pushMid, whenMs)) {
+                            continue;
+                        }
+                        markSeenAcrossAllPipes(prefs, pushMid, seenPro2Ids, null);
                     }
                     String body = rawMessage.isEmpty() ? "새 메시지가 도착했어요" : rawMessage;
                     dispatchIncomingPush(prefs, role, title, body, whenMs, null);
