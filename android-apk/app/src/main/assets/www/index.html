@@ -5475,22 +5475,22 @@
         </div>
         <p class="text-xs text-sec leading-relaxed" data-i18n="selfHealDesc">연결·소리·화면 간격을 알아서 돌보고, 앱이 무거워지지 않게 1분마다 가볍게 정리해 줘요.</p>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="rounded-2xl p-3 space-y-1.5" style="background: var(--surface-2); border: 1px solid var(--border-accent);">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold flex items-center gap-1"><span>🧬</span><span id="aiDoctorTitleLabel">AI 자동 수리</span></span>
-              <span id="aiDoctorOnLabel" class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #059669;">켜짐</span>
+        <div class="space-y-2.5">
+          <div class="rounded-2xl p-3.5 space-y-1.5" style="background: var(--surface-2); border: 1px solid var(--border-accent);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[13px] font-extrabold flex items-center gap-1.5 min-w-0"><span>🧬</span><span id="aiDoctorTitleLabel" class="truncate">AI 자동 수리</span></span>
+              <span id="aiDoctorOnLabel" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">켜짐</span>
             </div>
-            <div id="aiDoctorLastRunText" class="text-[11px] text-sec leading-snug">문제가 생기면 AI가 바로 찾아서 고쳐줘요</div>
+            <div id="aiDoctorLastRunText" class="text-xs text-sec leading-relaxed">문제가 생기면 AI가 바로 찾아서 고쳐줘요</div>
             <div id="autoHealLastRunText" class="hidden text-[10px] text-mut"></div>
           </div>
 
-          <div class="rounded-2xl p-3 space-y-1.5" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold flex items-center gap-1"><span>⚡</span><span id="autoTurboTitleLabel">자동 속도 정리</span></span>
-              <span id="autoTurboOnLabel" class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: var(--accent-royal-soft); color: var(--accent-royal);">켜짐</span>
+          <div class="rounded-2xl p-3.5 space-y-1.5" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[13px] font-extrabold flex items-center gap-1.5 min-w-0"><span>⚡</span><span id="autoTurboTitleLabel" class="truncate">자동 속도 정리</span></span>
+              <span id="autoTurboOnLabel" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">켜짐</span>
             </div>
-            <div id="autoTurboLastRunText" class="text-[11px] text-sec leading-snug">1분마다 안 쓰는 캐시를 비워 빠릿하게 유지해요</div>
+            <div id="autoTurboLastRunText" class="text-xs text-sec leading-relaxed">1분마다 안 쓰는 캐시를 비워 빠릿하게 유지해요</div>
           </div>
         </div>
 
@@ -28451,7 +28451,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             // 4) Reconnect EMQX China Direct if dropped
             if (!emqxConnected && typeof connectEmqxChinaDirect === 'function') {
               connectEmqxChinaDirect();
-              fixed.push(isZh ? 'EMQX重连' : 'EMQX 재연결');
+              fixed.push(isZh ? '大陆直连已重连' : '중국 직통 다시 연결');
             }
 
             // 5) Anomaly-only cloud media auto-recovery (max once per 15 min)
@@ -28459,15 +28459,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const hasMissingChatMedia = (state.chat?.messages || []).slice(-30).some(x => x && !x.photoUrl && !x.videoUrl && !x.audioUrl && /사진을 보냈어요|동영상을 보냈어요|음성 메시지|分享了一张照片|分享了一段视频/.test(String(x.original || '')));
             if ((now - __cwLastAutoMediaRecoverTs) > 15 * 60 * 1000 && ((msgCount >= 3 && (state.albums || []).length === 0) || hasMissingChatMedia)) {
               __cwLastAutoMediaRecoverTs = now;
-              fixed.push(isZh ? '缺失媒体自动拉取' : '누락 사진·영상 자동 복구');
+              fixed.push(isZh ? '漏收照片·视频已恢复' : '빠진 사진·영상 자동 복구');
               pullCloudSync(false);
             }
 
             // 6) Every-1-Minute Presence + Notification Channel + Read Receipt Auto-Repair!
             if (typeof window.__repairPresenceNotifAndReadState === 'function') {
               const repAuto = await window.__repairPresenceNotifAndReadState({ autoMode: true, forceNetReset: false });
-              if (repAuto && repAuto.sseReconnected) fixed.push(isZh ? '通知通道重连' : '알림채널 재연결');
-              if (repAuto && repAuto.readOutgoingFixed > 0) fixed.push(isZh ? `已读补标 ${repAuto.readOutgoingFixed} 条` : `읽음 ${repAuto.readOutgoingFixed}건 복구`);
+              if (repAuto && repAuto.sseReconnected) fixed.push(isZh ? '实时通知已重连' : '실시간 알림 다시 연결');
+              if (repAuto && repAuto.readOutgoingFixed > 0) fixed.push(isZh ? `已读同步 ${repAuto.readOutgoingFixed} 条` : `읽음 표시 ${repAuto.readOutgoingFixed}건 맞춤`);
             }
 
             // 6.5) Every-1-Minute Full Audio, Icons, Layout Spacing & Stuck-Control Auto-Heal!
@@ -28497,25 +28497,29 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             // 7) Automatic Every-1-Minute App Turbo Speed-Up (RAM/Blob/Cache/Native Boost)!
             const turboRes = runAppTurboSpeedUp({ manual: false });
             if ((turboRes.blobsFreed + turboRes.domTrimmed + turboRes.cacheTrimmed) > 0) {
-              fixed.push(isZh ? '内存提速' : '메모리 속도업');
+              fixed.push(isZh ? '缓存清理' : '캐시 정리');
             }
 
             if (stuckCnt > 0 || ghostCnt > 0) saveState(false);
 
             window.__cwAutoHealRunCount = (window.__cwAutoHealRunCount || 0) + 1;
             const tStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const koItems = fixed.length ? fixed.join(' · ') : '접속(서울443·EMQX·ntfy) · 알림 · 읽음 · 한중번역 · 모든 음성듣기 엔진 정상';
-            const zhItems = fixed.length ? fixed.join(' · ') : '直连通道(首尔443·EMQX·ntfy) · 通知 · 已读 · 翻译 · 全部语音朗读引擎正常';
+            const koItems = fixed.length ? fixed.join(' · ') : '실시간 연결 · 알림 · 읽음 · 번역 · 소리 모두 정상';
+            const zhItems = fixed.length ? fixed.join(' · ') : '实时连接 · 通知 · 已读 · 翻译 · 语音全部正常';
             const koTxt = fixed.length
-              ? `🟢 ${tStr} 1분 자동수리 완료 (누적 ${window.__cwAutoHealRunCount}회): ${koItems}`
-              : `🟢 ${tStr} 1분 자동수리 정상 작동 중 (누적 ${window.__cwAutoHealRunCount}회 · ${koItems})`;
+              ? `🟢 ${tStr} 자동 수리 완료 · ${koItems}`
+              : `🟢 ${tStr} 자동 점검 완료 · ${koItems}`;
             const zhTxt = fixed.length
-              ? `🟢 ${tStr} 每1分钟自动修复完成（累计 ${window.__cwAutoHealRunCount} 次）：${zhItems}`
-              : `🟢 ${tStr} 每1分钟自动修复正常（累计 ${window.__cwAutoHealRunCount} 次 · ${zhItems}）`;
+              ? `🟢 ${tStr} 自动修复完成 · ${zhItems}`
+              : `🟢 ${tStr} 自动检查正常 · ${zhItems}`;
             window.__lastAutoHealStatusObj = { ko: koTxt, zh: zhTxt, timeStr: tStr, count: window.__cwAutoHealRunCount, detailKo: koItems, detailZh: zhItems, ts: now };
             const lineEl = document.getElementById('autoHealLastRunText');
             if (lineEl) {
               lineEl.textContent = isZh ? zhTxt : koTxt;
+            }
+            const aiDocEl = document.getElementById('aiDoctorLastRunText');
+            if (aiDocEl && !window.__cwManualAiDiagPinned) {
+              aiDocEl.textContent = isZh ? zhTxt : koTxt;
             }
             if (typeof window.__renderAutoCycleLiveReport === 'function') window.__renderAutoCycleLiveReport();
           } catch (_) {}
@@ -28553,27 +28557,27 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const ah = window.__lastAutoHealStatusObj;
           const at = window.__lastAutoTurboStatusObj;
           const relayCnt = Number(window.__cwAiRelayCount || 0);
-          const chStatusKo = `${emqxConnected ? 'EMQX 직통 ON' : 'EMQX 대기'} · 443 다중채널 활성${relayCnt > 0 ? ` · AI 100% 자동보정 ${relayCnt}건` : ''}`;
-          const chStatusZh = `${emqxConnected ? 'EMQX 直连已通' : 'EMQX 待机'} · 443 多通道在线${relayCnt > 0 ? ` · AI 100% 自动精校 ${relayCnt}条` : ''}`;
+          const chStatusKo = `${emqxConnected ? '중국 직통 · 실시간 동기화 원활' : '백업 서버로 안정 연결 중'}${relayCnt > 0 ? ` · AI 자연 번역 ${relayCnt}건 다듬음` : ''}`;
+          const chStatusZh = `${emqxConnected ? '大陆直连 · 实时同步顺畅' : '备用通道稳定连接中'}${relayCnt > 0 ? ` · AI 自然润色 ${relayCnt} 条` : ''}`;
           if (isZh) {
             box.innerHTML = `
               <div class="font-bold flex items-center justify-between gap-2" style="color: var(--accent-royal);">
-                <span>📊 AI 智能修复 & 1分钟涡轮实时详情</span>
+                <span>📋 最近自动管理摘要</span>
                 <span class="text-[10px] text-gold font-extrabold">${ah ? ah.timeStr : (at ? at.timeStr : '运行中')}</span>
               </div>
-              <div>• <b>自动自愈修复</b>：${ah ? `第 <b>${ah.count || 1}</b> 次 (${ah.timeStr}) — ${escapeHtml(ah.detailZh || '')}` : '每1分钟自动巡检在线·通知·已读·翻译同步'}</div>
-              <div>• <b>1分钟自动涡轮</b>：${at ? `第 <b>${at.count || 1}</b> 次 (${at.timeStr}) — 释放闲置缓存/节点 <b>${at.cleaned || 0} 项</b> · 键盘 <b>0ms 即时弹出</b> · <b>${escapeHtml(at.gpuZh || 'GPU 高帧率加速')}</b>` : '每1分钟自动释放闲置内存并保持 0ms 键盘加速'}</div>
-              <div>• <b>中韩同步与精译</b>：${escapeHtml(chStatusZh)}</div>
+              <div>• <b>AI 自动修复</b>：${ah ? `累计 <b>${ah.count || 1}</b> 次 (${ah.timeStr}) — ${escapeHtml(ah.detailZh || '')}` : '每1分钟自动检查连接·通知·已读·翻译状态'}</div>
+              <div>• <b>自动速度清理</b>：${at ? `累计 <b>${at.count || 1}</b> 次 (${at.timeStr}) — ${at.cleaned > 0 ? `已清理闲置缓存 <b>${at.cleaned} 项</b>` : '无多余缓存 · 画面与键盘响应轻快'}` : '每1分钟自动清理闲置缓存，保持流畅'}</div>
+              <div>• <b>中韩实时连接</b>：${escapeHtml(chStatusZh)}</div>
             `;
           } else {
             box.innerHTML = `
               <div class="font-bold flex items-center justify-between gap-2" style="color: var(--accent-royal);">
-                <span>📊 AI 통합 수리 & 1분 터보 실시간 상세 내역</span>
+                <span>📋 최근 자동 관리 요약</span>
                 <span class="text-[10px] text-gold font-extrabold">${ah ? ah.timeStr : (at ? at.timeStr : '작동 중')}</span>
               </div>
-              <div>• <b>1분 자동수리 이후 내역</b>: ${ah ? `누적 <b>${ah.count || 1}회</b> (${ah.timeStr}) — ${escapeHtml(ah.detailKo || '')}` : '접속·알림·읽음·번역 동기화 1분 주기 점검 중'}</div>
-              <div>• <b>1분 자동터보 이후 내역</b>: ${at ? `누적 <b>${at.count || 1}회</b> (${at.timeStr}) — 비활성 캐시·노드 <b>${at.cleaned || 0}건 정리</b> · 키보드 <b>0ms 즉시 팝업</b> · <b>${escapeHtml(at.gpuKo || 'GPU 고프레임 가속 유지')}</b>` : '비활성 메모리 정리 및 0ms 키보드 가속 유지 중'}</div>
-              <div>• <b>한·중 무중단 번역·동기화</b>: ${escapeHtml(chStatusKo)}</div>
+              <div>• <b>AI 자동 수리</b>: ${ah ? `누적 <b>${ah.count || 1}회</b> (${ah.timeStr}) — ${escapeHtml(ah.detailKo || '')}` : '1분마다 연결·알림·읽음·번역 상태를 자동으로 살펴봐요'}</div>
+              <div>• <b>자동 속도 정리</b>: ${at ? `누적 <b>${at.count || 1}회</b> (${at.timeStr}) — ${at.cleaned > 0 ? `안 쓰는 캐시 <b>${at.cleaned}건 정리 완료</b>` : '쌓인 캐시 없음 · 화면·키보드 반응 쾌적'}` : '1분마다 안 쓰는 메모리를 비워 가볍게 유지해요'}</div>
+              <div>• <b>한·중 실시간 연결</b>: ${escapeHtml(chStatusKo)}</div>
             `;
           }
         }
@@ -28585,9 +28589,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         const syncAutoTurboLabel = () => {
           const isZh = state && state.lang === 'zh';
           const lbl = document.getElementById('autoTurboOnLabel');
-          if (lbl) lbl.textContent = isZh ? '⚡ 常驻提速' : '⚡ 상시 가동';
+          if (lbl) lbl.textContent = isZh ? '开启' : '켜짐';
           const ttl = document.getElementById('autoTurboTitleLabel');
-          if (ttl) ttl.textContent = isZh ? '每1分钟自动涡轮模式（内存·键盘提速）' : '1분 자동 터보 (메모리·키보드 가속)';
+          if (ttl) ttl.textContent = isZh ? '自动速度清理' : '자동 속도 정리';
         };
         function runOneMinuteAutoTurbo(reason) {
           try {
@@ -28600,14 +28604,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             __cwAutoTurboRunCount++;
             const tStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const cleanedCnt = (res.blobsFreed || 0) + (res.domTrimmed || 0) + (res.cacheTrimmed || 0);
-            const gpuKo = res.nativeBoosted ? '안드로이드 네이티브 웹뷰 캐시 정리 + GPU 최우선 가속 완료' : 'GPU 고프레임 터보 가속 완료';
-            const gpuZh = res.nativeBoosted ? 'Android 原生 WebView 缓存清理 + GPU 最高优先加速完成' : 'GPU 高帧率涡轮加速完成';
+            const gpuKo = res.nativeBoosted ? '앱 캐시·화면 가볍게 유지 중' : '화면 반응 빠릿하게 유지 중';
+            const gpuZh = res.nativeBoosted ? '应用缓存与画面保持轻快' : '画面响应保持流畅';
             const koLine = cleanedCnt > 0
-              ? `⚡ ${tStr} 1분 자동 터보 완료 (누적 ${__cwAutoTurboRunCount}회 · 비활성 캐시 ${cleanedCnt}건 정리 · 키보드 0ms 가속 · ${gpuKo})`
-              : `⚡ ${tStr} 1분 자동 터보 작동 중 (누적 ${__cwAutoTurboRunCount}회 · 캐시 쾌적 · 키보드 0ms 즉시팝업 · ${gpuKo})`;
+              ? `⚡ ${tStr} 안 쓰는 캐시 ${cleanedCnt}건 정리 완료 · 지금 아주 가볍고 쾌적해요`
+              : `⚡ ${tStr} 자동 정리 완료 · 쌓인 캐시 없이 빠릿하게 유지 중이에요`;
             const zhLine = cleanedCnt > 0
-              ? `⚡ ${tStr} 每1分钟自动涡轮完成（累计 ${__cwAutoTurboRunCount} 次 · 清理 ${cleanedCnt} 项 · 键盘 0ms · ${gpuZh}）`
-              : `⚡ ${tStr} 每1分钟自动涡轮运行中（累计 ${__cwAutoTurboRunCount} 次 · 内存清爽 · 键盘 0ms · ${gpuZh}）`;
+              ? `⚡ ${tStr} 已清理闲置缓存 ${cleanedCnt} 项 · 当前运行十分轻快`
+              : `⚡ ${tStr} 自动清理完成 · 无多余缓存，运行轻快流畅`;
             window.__lastAutoTurboStatusObj = { ko: koLine, zh: zhLine, timeStr: tStr, count: __cwAutoTurboRunCount, cleaned: cleanedCnt, gpuKo, gpuZh, ts: Date.now() };
             const tEl = document.getElementById('autoTurboLastRunText');
             if (tEl) tEl.textContent = (state && state.lang === 'zh') ? zhLine : koLine;
@@ -33038,7 +33042,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       async function init() {
 
         // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v1)
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v1b7';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v1b8';
         try {
           if (!localStorage.getItem('cw_clean_auto_wechat_v83')) {
             localStorage.setItem('cw_clean_auto_wechat_v83', '1');
@@ -35086,20 +35090,20 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           repair_state: async () => {
             const c = typeof repairStateIntegrity === 'function' ? repairStateIntegrity() : 0;
             try { saveState(false); } catch (_) {}
-            return `데이터 무결성 정리(${c}건)`;
+            return c > 0 ? `기록 정리(${c}건)` : '기록 상태 정상';
           },
           repair_net: async () => {
             if (typeof window.__repairPresenceNotifAndReadState === 'function') {
               await window.__repairPresenceNotifAndReadState({ autoMode: true, forceNetReset: true });
             }
             if (typeof window.__flushSyncOutbox === 'function') window.__flushSyncOutbox();
-            return '443 직통망·알림·읽음 재연결';
+            return '실시간 연결 · 알림 · 읽음 점검';
           },
           repair_audio: async () => {
             if (typeof window.__repairAllAudioAndVoiceSystems === 'function') {
               await window.__repairAllAudioAndVoiceSystems({ autoMode: false });
             }
-            return '한·중 TTS 발음·웹오디오·녹음엔진 복구';
+            return '발음 듣기 · 음성 재생 점검';
           },
           repair_media: async () => {
             if (window.__cwSkippedVaultKeys && window.__cwSkippedVaultKeys.clear) window.__cwSkippedVaultKeys.clear();
@@ -35112,7 +35116,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 await window.__recoverMissingVideoNow(m.id, true).catch(() => {});
               }
             }
-            return '누락 음성·동영상·사진 금고 재동기화';
+            return '음성 · 사진 · 동영상 보관함 점검';
           },
           repair_trans: async () => {
             if (typeof window.__resetTransKeyCacheAndCooldowns === 'function') window.__resetTransKeyCacheAndCooldowns();
@@ -35126,7 +35130,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           repair_icons_ui: async () => {
             if (typeof window.__syncEntireAppIconsNow === 'function') window.__syncEntireAppIconsNow();
             autoFixLayoutSpacing();
-            return '전체 아이콘 모드·화면 레이아웃 재정렬';
+            return '아이콘 · 화면 간격 정렬';
           }
         };
 
@@ -35183,7 +35187,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const origBtnTxt = diagBtn ? diagBtn.textContent : '';
           if (isManual && diagBtn) {
             diagBtn.disabled = true;
-            diagBtn.textContent = isZh ? '🧬 AI 正在深度分析代码与运行状态...' : '🧬 내장 AI가 오류코드·원격상태를 정밀 분석 중...';
+            diagBtn.textContent = isZh ? '🧬 正在全面检查...' : '🧬 전체 점검 중...';
           }
 
           try {
@@ -35228,8 +35232,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               } catch (_) {}
             };
 
-            let finalCauseKo = '모든 핵심 시스템(443 한·중 직통망, 한·중 번역, 발음·녹음 오디오, 영구 미디어 금고)에 코드 오류가 없어요!';
-            let finalCauseZh = '全部核心系统（443跨国直连、韩中翻译、语音朗读、永久媒体金库）零报错，运行健康！';
+            let finalCauseKo = '실시간 연결 · 번역 · 소리 · 사진 보관함까지 모두 이상 없어요!';
+            let finalCauseZh = '实时连接、翻译、语音与照片保管箱全部运行正常！';
             let finalPatchHint = '';
             let usedGeminiAi = false;
 
@@ -35303,36 +35307,37 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
 
             const tNow = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const engineTag = usedGeminiAi ? 'Gemini AI' : (isZh ? '内置专家AI' : '내장 전문가 AI');
+            const engineTag = usedGeminiAi ? 'Gemini AI' : (isZh ? 'AI 自动管理' : 'AI 자동 관리');
+            if (isManual) window.__cwManualAiDiagPinned = true;
             if (statusLine) {
               statusLine.textContent = isZh
-                ? `🧬 ${tNow} [${engineTag}] ${finalCauseZh}${executedLabels.length ? ' · 已执行: ' + executedLabels.join(', ') : ''}`
-                : `🧬 ${tNow} [${engineTag}] ${finalCauseKo}${executedLabels.length ? ' · 자동조치: ' + executedLabels.join(', ') : ''}`;
+                ? `🧬 ${tNow} ${finalCauseZh}`
+                : `🧬 ${tNow} ${finalCauseKo}`;
             }
             if (isManual && reportEl) {
               reportEl.classList.remove('hidden');
               reportEl.innerHTML = isZh
-                ? `<div class="font-bold mb-1" style="color: var(--accent-royal);">🧬 内置 AI 诊断与自动修复报告 (${tNow} · ${engineTag})</div>
-                   <div>• <b>诊断结果：</b>${escapeHtml(finalCauseZh)}</div>
-                   <div>• <b>自动执行：</b>${escapeHtml(executedLabels.join(' · ') || '全项健康校验通过')}</div>
-                   ${partnerLastErr ? `<div class="mt-1">• <b>对方手机远程异常：</b>${escapeHtml(partnerLastErr)}</div>` : ''}`
-                : `<div class="font-bold mb-1" style="color: var(--accent-royal);">🧬 내장 AI 오류코드 분석 & 자동수리 리포트 (${tNow} · ${engineTag})</div>
-                   <div>• <b>AI 원인·상태 진단:</b> ${escapeHtml(finalCauseKo)}</div>
-                   <div>• <b>자동 실행된 수리:</b> ${escapeHtml(executedLabels.join(' · ') || '전 항목 정상 확인 완료')}</div>
-                   ${partnerLastErr ? `<div class="mt-1">• <b>징찬 폰 원격 오류 감지:</b> ${escapeHtml(partnerLastErr)}</div>` : ''}
-                   ${finalPatchHint ? `<div class="text-[10px] text-mut mt-1">• <b>코드 패치 메모(복사 시 자동포함):</b> ${escapeHtml(finalPatchHint)}</div>` : ''}`;
+                ? `<div class="font-bold mb-1" style="color: var(--accent-royal);">🧬 全面检查完成 (${tNow})</div>
+                   <div>• <b>当前状态：</b>${escapeHtml(finalCauseZh)}</div>
+                   <div>• <b>检查项目：</b>${escapeHtml(executedLabels.join(' · ') || '连接·翻译·语音·画面全部正常')}</div>
+                   ${partnerLastErr ? `<div class="mt-1">• <b>对方手机异常提醒：</b>${escapeHtml(partnerLastErr)}</div>` : ''}`
+                : `<div class="font-bold mb-1" style="color: var(--accent-royal);">🧬 전체 점검 완료 (${tNow})</div>
+                   <div>• <b>점검 결과:</b> ${escapeHtml(finalCauseKo)}</div>
+                   <div>• <b>확인한 항목:</b> ${escapeHtml(executedLabels.join(' · ') || '연결 · 번역 · 소리 · 화면 간격 모두 정상')}</div>
+                   ${partnerLastErr ? `<div class="mt-1">• <b>징찬 휴대폰 알림:</b> ${escapeHtml(partnerLastErr)}</div>` : ''}
+                   ${finalPatchHint ? `<div class="text-[10px] text-mut mt-1">• <b>상세 메모(복사 시 포함):</b> ${escapeHtml(finalPatchHint)}</div>` : ''}`;
               if (typeof window.__syncEntireAppIconsNow === 'function') window.__syncEntireAppIconsNow();
             }
             renderErrorMemoUi();
             if (isManual) {
-              showToast(isZh ? `🧬 ${engineTag} 诊断与自动修复已完成 ✨` : `🧬 ${engineTag} 정밀 진단 및 자동 수리가 완료됐어요 ✨`);
+              showToast(isZh ? '🧬 全面检查与自动整理已完成 ✨' : '🧬 전체 점검과 자동 정리가 깔끔하게 끝났어요 ✨');
             }
             return { healthy: !targetLog, causeKo: finalCauseKo, actionsRun: executedLabels, usedGeminiAi };
           } finally {
             __aiDoctorBusy = false;
             if (isManual && diagBtn) {
               diagBtn.disabled = false;
-              diagBtn.textContent = origBtnTxt || (isZh ? '🧬 AI 综合诊断·修复' : '🧬 AI 통합 진단 · 수리');
+              diagBtn.textContent = origBtnTxt || (isZh ? '🧬 立即全面检查' : '🧬 지금 전체 점검');
               if (typeof window.__syncEntireAppIconsNow === 'function') window.__syncEntireAppIconsNow();
             }
           }
@@ -36456,31 +36461,29 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               ? window.__runAppTurboSpeedUp({ manual: true })
               : { blobsFreed: 0, domTrimmed: 0, cacheTrimmed: 0, nativeBoosted: false };
             const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const totalCleaned = res.blobsFreed + res.domTrimmed + res.cacheTrimmed;
             if (reportEl) {
               reportEl.classList.remove('hidden');
               reportEl.innerHTML = isZh
-                ? `<div class="font-bold mb-1" style="color:#059669;">⚡ 极速清理与硬件加速已完成 (${nowStr})</div>
-                   <div>• 释放闲置媒体缓存与多余节点：<b>${res.blobsFreed + res.domTrimmed + res.cacheTrimmed} 项</b></div>
-                   <div>• 聊天输入框键盘弹出：<b>0ms 零重排即时响应已激活</b></div>
-                   <div>• 渲染引擎加速：<b>${res.nativeBoosted ? 'Android 原生 WebView 缓存清理 + GPU 硬件高优先级已激活' : 'GPU 零模糊高帧率模式已激活'}</b></div>`
-                : `<div class="font-bold mb-1" style="color:#059669;">⚡ 앱 전체 속도업 & 메모리 가속 완료 (${nowStr})</div>
-                   <div>• 비활성 미디어·캐시·무거운 화면 정리: <b>${res.blobsFreed + res.domTrimmed + res.cacheTrimmed}건 경량화</b></div>
-                   <div>• 메신저 타이핑 키보드 반응: <b>0ms 무리플로우 즉시 팝업 가속 적용</b></div>
-                   <div>• 엔진 가속 상태: <b>${res.nativeBoosted ? '안드로이드 네이티브 웹뷰 캐시 정리 + GPU 최우선 가속 완료' : 'GPU 고프레임 터보 가속 완료'}</b></div>`;
+                ? `<div class="font-bold mb-1" style="color:#059669;">⚡ 速度清理已完成 (${nowStr})</div>
+                   <div>• 清理闲置缓存：<b>${totalCleaned > 0 ? `${totalCleaned} 项已释放` : '当前已是最轻快状态'}</b></div>
+                   <div>• 画面与打字响应：<b>保持轻快流畅</b></div>`
+                : `<div class="font-bold mb-1" style="color:#059669;">⚡ 속도 정리 완료 (${nowStr})</div>
+                   <div>• 안 쓰는 캐시 정리: <b>${totalCleaned > 0 ? `${totalCleaned}건 비움 완료` : '이미 가장 가벼운 상태예요'}</b></div>
+                   <div>• 화면 전환 · 키보드 반응: <b>빠릿하게 유지 중</b></div>`;
             }
-            window.__lastAutoHealStatusObj = {
-              ko: `🟢 ${nowStr} 속도업 가속 완료 · 1분마다 자동 유지 중`,
-              zh: `🟢 ${nowStr} 极速清理已完成 · 每1分钟自动维护中`,
-              ts: Date.now()
-            };
             window.__lastAutoTurboStatusObj = {
-              ko: `⚡ ${nowStr} 수동 터보 속도업 완료 (비활성 캐시 ${res.blobsFreed + res.domTrimmed + res.cacheTrimmed}건 정리 · 키보드 0ms 즉시팝업 · ${res.nativeBoosted ? '안드로이드 네이티브 웹뷰 GPU 최우선 가속' : 'GPU 고프레임 가속'})`,
-              zh: `⚡ ${nowStr} 手动极速涡轮完成（清理 ${res.blobsFreed + res.domTrimmed + res.cacheTrimmed} 项 · 键盘 0ms · ${res.nativeBoosted ? 'Android 原生 GPU 加速' : 'GPU 高帧率加速'}）`,
+              ko: totalCleaned > 0
+                ? `⚡ ${nowStr} 안 쓰는 캐시 ${totalCleaned}건 정리 완료 · 훨씬 가벼워졌어요`
+                : `⚡ ${nowStr} 속도 정리 완료 · 지금 가장 가볍고 쾌적한 상태예요`,
+              zh: totalCleaned > 0
+                ? `⚡ ${nowStr} 已清理闲置缓存 ${totalCleaned} 项 · 运行更加轻快`
+                : `⚡ ${nowStr} 速度清理完成 · 当前已是最轻快流畅状态`,
               timeStr: nowStr,
               count: (window.__lastAutoTurboStatusObj && window.__lastAutoTurboStatusObj.count) || 1,
-              cleaned: res.blobsFreed + res.domTrimmed + res.cacheTrimmed,
-              gpuKo: res.nativeBoosted ? '안드로이드 네이티브 웹뷰 캐시 정리 + GPU 최우선 가속 완료' : 'GPU 고프레임 터보 가속 완료',
-              gpuZh: res.nativeBoosted ? 'Android 原生 WebView 缓存清理 + GPU 最高优先加速完成' : 'GPU 高帧率涡轮加速完成',
+              cleaned: totalCleaned,
+              gpuKo: '앱 캐시·화면 가볍게 유지 중',
+              gpuZh: '应用缓存与画面保持轻快',
               ts: Date.now()
             };
             const atLineM = document.getElementById('autoTurboLastRunText');
@@ -36488,9 +36491,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (typeof window.__renderAutoCycleLiveReport === 'function') window.__renderAutoCycleLiveReport();
             setTimeout(() => {
               turboNowBtn.dataset.busy = '0';
-              turboNowBtn.textContent = isZh ? '⚡ 立即提速' : '⚡ 지금 속도업';
+              turboNowBtn.textContent = isZh ? '⚡ 立即加速' : '⚡ 지금 가속하기';
             }, 250);
-            showToast(isZh ? '⚡ 应用内存清理与键盘零延迟提速已完成 ✨' : '⚡ 메모리·캐시 정리 & 메신저 키보드 즉시반응 속도업 완료 ✨');
+            showToast(isZh ? '⚡ 已清理多余缓存，应用更轻快啦 ✨' : '⚡ 안 쓰는 캐시를 비워서 한결 가벼워졌어요 ✨');
           });
         }
 
