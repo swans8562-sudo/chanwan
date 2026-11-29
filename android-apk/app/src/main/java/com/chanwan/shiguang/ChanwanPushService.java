@@ -690,6 +690,12 @@ public class ChanwanPushService extends Service {
                     }
 
                     String title = obj.optString("title", "💜 灿完时光").trim();
+                    if ("suwan".equals(role) && (title.contains("수완") || title.contains("秀完")) && !title.contains("징찬") && !title.contains("靖灿")) {
+                        continue;
+                    }
+                    if ("jingchan".equals(role) && (title.contains("징찬") || title.contains("靖灿")) && !title.contains("수완") && !title.contains("秀完")) {
+                        continue;
+                    }
                     String body = rawMessage.isEmpty() ? "새 메시지가 도착했어요" : rawMessage;
                     dispatchIncomingPush(prefs, role, title, body, whenMs, null);
                 }
@@ -778,6 +784,9 @@ public class ChanwanPushService extends Service {
                                 if ("chat_msg_fast".equals(ek)) {
                                     JSONObject em = ep.optJSONObject("msg");
                                     if (em != null) {
+                                        String emSender = em.optString("sender", "");
+                                        String normEmS = (emSender.equals("jingchan") || emSender.contains("靖灿")) ? "jingchan" : "suwan";
+                                        if (normEmS.equals(role)) continue;
                                         String emid = em.optString("id", "");
                                         long emTs = em.optLong("ts", System.currentTimeMillis());
                                         if (!emid.isEmpty() && !isStaleOrAlreadyRead(prefs, emid, emTs)) {
@@ -787,19 +796,21 @@ public class ChanwanPushService extends Service {
                                             markSeenAcrossAllPipes(prefs, emid, null, seenMsgIds);
                                             String chosenBody = readyTr ? otr : oorig;
                                             if (!chosenBody.isEmpty()) {
-                                                dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", chosenBody, emTs);
+                                                dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", chosenBody, emTs, ep.toString());
                                             }
                                         }
                                     }
                                 } else if ("ai_trans".equals(ek)) {
+                                    String msgSender = ep.optString("msgSender", "");
+                                    if (!msgSender.isEmpty() && msgSender.equals(role)) continue;
                                     String tmid = ep.optString("msgId", "");
                                     String ttr = ep.optString("translated", "").trim();
                                     String tgtL = ep.optString("tgtLang", "");
                                     long origMsgTs = ep.optLong("msgTs", ep.optLong("ts", 0L));
-                                    boolean rightDir = tgtL.isEmpty() || ("suwan".equals(role) ? "ko".equals(tgtL) : "zh".equals(tgtL));
+                                    boolean rightDir = !tgtL.isEmpty() && ("suwan".equals(role) ? "ko".equals(tgtL) : "zh".equals(tgtL));
                                     if (rightDir && !tmid.isEmpty() && !ttr.isEmpty() && !ttr.startsWith("⏳") && !isStaleOrAlreadyRead(prefs, tmid, origMsgTs)) {
                                         markSeenAcrossAllPipes(prefs, tmid, null, seenMsgIds);
-                                        dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, origMsgTs > 0L ? origMsgTs : System.currentTimeMillis());
+                                        dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, origMsgTs > 0L ? origMsgTs : System.currentTimeMillis(), ep.toString());
                                     }
                                 } else if ("partner_event_push".equals(ek)) {
                                     String pevId = ep.optString("evId", "ev_" + eid);
@@ -810,7 +821,7 @@ public class ChanwanPushService extends Service {
                                         String tStr = "suwan".equals(role) ? ep.optString("titleKo", "새 소식") : ep.optString("titleZh", "新动态");
                                         String bStr = "suwan".equals(role) ? ep.optString("bodyKo", "") : ep.optString("bodyZh", "");
                                         if (!bStr.isEmpty()) {
-                                            dispatchIncomingPush(prefs, role, ico + " " + tStr, bStr, pevTs > 0L ? pevTs : System.currentTimeMillis(), null, ep.optString("tab", ""), ep.optString("sub", ""));
+                                            dispatchIncomingPush(prefs, role, ico + " " + tStr, bStr, pevTs > 0L ? pevTs : System.currentTimeMillis(), ep.toString(), ep.optString("tab", ""), ep.optString("sub", ""));
                                         }
                                     }
                                 }

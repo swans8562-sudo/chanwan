@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v3';
+const SW_VER = 'chanwan-sw-prime-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
