@@ -8,7 +8,13 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.media.MediaScannerConnection;
+import android.os.Environment;
 import android.media.AudioManager;
 import android.media.MediaRecorder;
 import android.speech.tts.TextToSpeech;
@@ -41,6 +47,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -49,6 +56,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
@@ -56,7 +64,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 108;
+    private static final int APK_BUILD_VER = 115;
     private static final String APK_VER_NAME = "APK v1";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -75,6 +83,7 @@ public class MainActivity extends Activity {
     private View customVideoFsView = null;
     private WebChromeClient.CustomViewCallback customVideoFsCallback = null;
     private volatile boolean nativeFullscreenEnabled = false;
+    private volatile String pendingSharedPayloadJson = null;
     private ValueCallback<Uri[]> filePathCallback;
     private Uri pendingCapturePhotoUri = null;
     private Uri pendingCaptureVideoUri = null;
@@ -463,6 +472,12 @@ public class MainActivity extends Activity {
                 String inject = "(function(){try{var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
+                handleIncomingShareIntent(getIntent());
+                if (pendingSharedPayloadJson != null) {
+                    view.postDelayed(() -> {
+                        try { view.evaluateJavascript("if(typeof window.__consumeNativeShareIfAny==='function')window.__consumeNativeShareIfAny();", null); } catch (Exception ignored) {}
+                    }, 280);
+                }
             }
         });
 
@@ -812,6 +827,7 @@ public class MainActivity extends Activity {
         }
         updateForegroundState(true);
         handleNotificationOpenIntent(intent);
+        handleIncomingShareIntent(intent);
     }
 
     @Override
@@ -862,17 +878,151 @@ public class MainActivity extends Activity {
     private void updateForegroundState(boolean inFg) {
         isAppInForeground = inFg;
         try {
-            getSharedPreferences("cw_prefs", MODE_PRIVATE)
+            long nowMs = System.currentTimeMillis();
+            SharedPreferences.Editor ed = getSharedPreferences("cw_prefs", MODE_PRIVATE)
                     .edit()
                     .putBoolean("fg_active", inFg)
-                    .putLong("fg_ts", System.currentTimeMillis())
-                    .apply();
+                    .putLong("fg_ts", nowMs);
+            if (!inFg) {
+                ed.putLong("fg_exit_ts", nowMs);
+            }
+            ed.apply();
         } catch (Exception ignored) {}
         if (inFg) {
             ChanwanPushService.cancelAllMessageNotifs(this);
         } else {
             ChanwanPushService.wakeBackgroundPollNow();
         }
+    }
+
+    private String readSharedImageAsDataUrl(Uri uri) {
+        if (uri == null) return "";
+        InputStream boundsIn = null;
+        InputStream decodeIn = null;
+        try {
+            ContentResolver cr = getContentResolver();
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            boundsIn = cr.openInputStream(uri);
+            if (boundsIn == null) return "";
+            BitmapFactory.decodeStream(boundsIn, null, bounds);
+            boundsIn.close();
+            boundsIn = null;
+
+            int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+            int sample = 1;
+            while (maxDim / sample > 1280) {
+                sample *= 2;
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = Math.max(1, sample);
+            decodeIn = cr.openInputStream(uri);
+            if (decodeIn == null) return "";
+            Bitmap bmp = BitmapFactory.decodeStream(decodeIn, null, opts);
+            decodeIn.close();
+            decodeIn = null;
+            if (bmp == null) return "";
+
+            int w = bmp.getWidth();
+            int h = bmp.getHeight();
+            int targetMax = 840;
+            if (Math.max(w, h) > targetMax) {
+                float ratio = (float) targetMax / (float) Math.max(w, h);
+                int nw = Math.max(1, Math.round(w * ratio));
+                int nh = Math.max(1, Math.round(h * ratio));
+                Bitmap scaled = Bitmap.createScaledBitmap(bmp, nw, nh, true);
+                if (scaled != bmp) bmp.recycle();
+                bmp = scaled;
+            }
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.JPEG, 82, bos);
+            bmp.recycle();
+            return "data:image/jpeg;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            if (boundsIn != null) { try { boundsIn.close(); } catch (Exception ignored) {} }
+            if (decodeIn != null) { try { decodeIn.close(); } catch (Exception ignored) {} }
+        }
+    }
+
+    private String readSharedVideoAsDataUrl(Uri uri) {
+        if (uri == null) return "";
+        InputStream in = null;
+        try {
+            in = getContentResolver().openInputStream(uri);
+            if (in == null) return "";
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int total = 0;
+            int maxBytes = 22 * 1024 * 1024;
+            int r;
+            while ((r = in.read(buf)) != -1) {
+                total += r;
+                if (total > maxBytes) return "";
+                bos.write(buf, 0, r);
+            }
+            String mime = getContentResolver().getType(uri);
+            if (mime == null || !mime.startsWith("video/")) mime = "video/mp4";
+            return "data:" + mime + ";base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            if (in != null) { try { in.close(); } catch (Exception ignored) {} }
+        }
+    }
+
+    private void handleIncomingShareIntent(final Intent intent) {
+        if (intent == null) return;
+        final String action = intent.getAction();
+        if (!Intent.ACTION_SEND.equals(action) && !Intent.ACTION_SEND_MULTIPLE.equals(action)) return;
+        if (intent.getBooleanExtra("cw_share_handled", false)) return;
+        intent.putExtra("cw_share_handled", true);
+
+        final String type = intent.getType() != null ? intent.getType().toLowerCase() : "";
+        final String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+        final List<Uri> uris = new ArrayList<>();
+        if (Intent.ACTION_SEND.equals(action)) {
+            Uri single = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (single != null) uris.add(single);
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            ArrayList<Uri> multi = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (multi != null) {
+                for (int i = 0; i < Math.min(6, multi.size()); i++) {
+                    if (multi.get(i) != null) uris.add(multi.get(i));
+                }
+            }
+        }
+        if ((sharedText == null || sharedText.trim().isEmpty()) && uris.isEmpty()) return;
+
+        new Thread(() -> {
+            try {
+                JSONObject payload = new JSONObject();
+                payload.put("text", sharedText != null ? sharedText.trim() : "");
+                JSONArray photos = new JSONArray();
+                String videoDataUrl = "";
+                for (Uri u : uris) {
+                    String uMime = getContentResolver().getType(u);
+                    String effMime = (uMime != null ? uMime.toLowerCase() : type);
+                    if (effMime.startsWith("video/")) {
+                        if (videoDataUrl.isEmpty()) videoDataUrl = readSharedVideoAsDataUrl(u);
+                    } else {
+                        String imgUrl = readSharedImageAsDataUrl(u);
+                        if (imgUrl != null && !imgUrl.isEmpty()) photos.put(imgUrl);
+                    }
+                }
+                payload.put("photos", photos);
+                payload.put("video", videoDataUrl);
+                pendingSharedPayloadJson = payload.toString();
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        try {
+                            webView.evaluateJavascript("if(typeof window.__consumeNativeShareIfAny==='function')window.__consumeNativeShareIfAny();", null);
+                        } catch (Exception ignored) {}
+                    }
+                });
+            } catch (Throwable ignored) {}
+        }, "ChanwanShareIngest").start();
     }
 
     private void handleNotificationOpenIntent(Intent intent) {
@@ -938,6 +1088,23 @@ public class MainActivity extends Activity {
 
     public static void nudgeForegroundWebViewSync() {
         deliverIncomingFromService("", "", "");
+    }
+
+    public static boolean dispatchBackgroundDirectReplyToWebView(final String replyText) {
+        final MainActivity act = activeInstance;
+        if (act == null || act.webView == null || replyText == null || replyText.trim().isEmpty()) {
+            return false;
+        }
+        final String safeTxt = JSONObject.quote(replyText.trim());
+        act.runOnUiThread(() -> {
+            try {
+                act.webView.evaluateJavascript(
+                        "(function(){try{if(typeof window.__sendSilentBackgroundReply==='function'){window.__sendSilentBackgroundReply(" + safeTxt + ");}}catch(e){}})();",
+                        null
+                );
+            } catch (Exception ignored) {}
+        });
+        return true;
     }
 
     private void requestRuntimePermissions() {
@@ -1243,6 +1410,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void syncReadStateToNative(long readUpToTs, String recentMsgIdsCsv) {
+            try {
+                ChanwanPushService.recordWebViewReadWatermark(MainActivity.this, readUpToTs, recentMsgIdsCsv);
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
         public void showOsNotification(String title, String body) {
             ChanwanPushService.postDirectFromWebView(MainActivity.this, title, body);
         }
@@ -1462,6 +1636,81 @@ public class MainActivity extends Activity {
                 downloadAndInstallApkInApp(url);
             } else {
                 openUrlExternally(url);
+            }
+        }
+
+        @JavascriptInterface
+        public String consumePendingNativeRepliesJson() {
+            SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+            String cur = prefs.getString("pending_native_replies_json", "");
+            if (cur != null && !cur.isEmpty() && !"[]".equals(cur)) {
+                prefs.edit().remove("pending_native_replies_json").apply();
+                return cur;
+            }
+            return "";
+        }
+
+        @JavascriptInterface
+        public String consumePendingSharedJson() {
+            String cur = pendingSharedPayloadJson;
+            pendingSharedPayloadJson = null;
+            return cur != null ? cur : "";
+        }
+
+        @JavascriptInterface
+        public boolean saveDataUrlToDownloads(String dataUrl, String fileName) {
+            if (dataUrl == null || !dataUrl.startsWith("data:")) return false;
+            try {
+                int commaIdx = dataUrl.indexOf(',');
+                if (commaIdx <= 5) return false;
+                String meta = dataUrl.substring(5, commaIdx);
+                String b64 = dataUrl.substring(commaIdx + 1);
+                String mime = meta.split(";")[0].trim();
+                if (mime.isEmpty()) mime = "application/octet-stream";
+                byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                if (bytes == null || bytes.length == 0) return false;
+
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                        ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : ("chanwan_" + System.currentTimeMillis());
+
+                boolean savedOk = false;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ChanwanShiguang");
+                    Uri outUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (outUri != null) {
+                        OutputStream os = getContentResolver().openOutputStream(outUri);
+                        if (os != null) {
+                            os.write(bytes);
+                            os.flush();
+                            os.close();
+                            savedOk = true;
+                        }
+                    }
+                }
+                if (!savedOk) {
+                    File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (!dlDir.exists()) dlDir.mkdirs();
+                    File outFile = new File(dlDir, safeName);
+                    FileOutputStream fos = new FileOutputStream(outFile);
+                    fos.write(bytes);
+                    fos.flush();
+                    fos.close();
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{outFile.getAbsolutePath()}, new String[]{mime}, null);
+                    savedOk = true;
+                }
+                final String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
+                runOnUiThread(() -> Toast.makeText(
+                        MainActivity.this,
+                        "jingchan".equals(role) ? "💾 已保存到手机「下载」文件夹 ✨" : "💾 휴대폰 다운로드 폴더에 저장했어요 ✨",
+                        Toast.LENGTH_SHORT
+                ).show());
+                return savedOk;
+            } catch (Throwable t) {
+                return false;
             }
         }
 

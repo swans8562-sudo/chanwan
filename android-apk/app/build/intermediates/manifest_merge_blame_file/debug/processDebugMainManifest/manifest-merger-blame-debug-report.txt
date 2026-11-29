@@ -1,7 +1,7 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.chanwan.shiguang"
-4    android:versionCode="108"
+4    android:versionCode="115"
 5    android:versionName="Prime · v1 (APK v1)" >
 6
 7    <uses-sdk
@@ -46,7 +46,7 @@
 22-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:15:22-80
 23
 24    <application
-24-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:17:5-60:19
+24-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:17:5-80:19
 25        android:allowBackup="true"
 25-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:18:9-35
 26        android:debuggable="true"
@@ -64,7 +64,7 @@
 33        android:usesCleartextTraffic="false" >
 33-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:24:9-45
 34        <activity
-34-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:26:9-37:20
+34-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:26:9-57:20
 35            android:name="com.chanwan.shiguang.MainActivity"
 35-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:27:13-41
 36            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
@@ -87,48 +87,104 @@
 44-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:35:17-77
 44-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:35:27-74
 45            </intent-filter>
-46        </activity>
-47
-48        <service
-48-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:9-43:63
-49            android:name="com.chanwan.shiguang.ChanwanPushService"
-49-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:13-47
-50            android:enabled="true"
-50-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:41:13-35
-51            android:exported="false"
-51-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:42:13-37
-52            android:foregroundServiceType="remoteMessaging" />
-52-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:43:13-60
-53
-54        <provider
-54-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:45:9-49:50
-55            android:name="com.chanwan.shiguang.ApkFileProvider"
-55-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:46:13-44
-56            android:authorities="com.chanwan.shiguang.apkprovider"
-56-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:47:13-67
-57            android:exported="false"
-57-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:48:13-37
-58            android:grantUriPermissions="true" />
-58-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:49:13-47
-59
-60        <receiver
-60-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:51:9-59:20
-61            android:name="com.chanwan.shiguang.BootReceiver"
-61-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:52:13-41
-62            android:enabled="true"
-62-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:53:13-35
-63            android:exported="true" >
-63-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:54:13-36
-64            <intent-filter>
-64-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:55:13-58:29
-65                <action android:name="android.intent.action.BOOT_COMPLETED" />
-65-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:56:17-79
-65-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:56:25-76
-66                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-66-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:57:17-84
-66-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:57:25-81
-67            </intent-filter>
-68        </receiver>
-69    </application>
-70
-71</manifest>
+46            <intent-filter>
+46-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:37:13-41:29
+47                <action android:name="android.intent.action.SEND" />
+47-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:38:17-69
+47-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:38:25-66
+48
+49                <category android:name="android.intent.category.DEFAULT" />
+49-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:17-76
+49-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:27-73
+50
+51                <data android:mimeType="text/plain" />
+51-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:17-55
+51-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:23-52
+52            </intent-filter>
+53            <intent-filter>
+53-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:42:13-46:29
+54                <action android:name="android.intent.action.SEND" />
+54-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:38:17-69
+54-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:38:25-66
+55
+56                <category android:name="android.intent.category.DEFAULT" />
+56-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:17-76
+56-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:27-73
+57
+58                <data android:mimeType="image/*" />
+58-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:17-55
+58-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:23-52
+59            </intent-filter>
+60            <intent-filter>
+60-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:47:13-51:29
+61                <action android:name="android.intent.action.SEND_MULTIPLE" />
+61-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:48:17-78
+61-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:48:25-75
+62
+63                <category android:name="android.intent.category.DEFAULT" />
+63-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:17-76
+63-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:27-73
+64
+65                <data android:mimeType="image/*" />
+65-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:17-55
+65-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:23-52
+66            </intent-filter>
+67            <intent-filter>
+67-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:52:13-56:29
+68                <action android:name="android.intent.action.SEND" />
+68-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:38:17-69
+68-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:38:25-66
+69
+70                <category android:name="android.intent.category.DEFAULT" />
+70-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:17-76
+70-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:39:27-73
+71
+72                <data android:mimeType="video/*" />
+72-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:17-55
+72-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:40:23-52
+73            </intent-filter>
+74        </activity>
+75
+76        <service
+76-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:59:9-63:63
+77            android:name="com.chanwan.shiguang.ChanwanPushService"
+77-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:60:13-47
+78            android:enabled="true"
+78-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:61:13-35
+79            android:exported="false"
+79-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:62:13-37
+80            android:foregroundServiceType="remoteMessaging" />
+80-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:63:13-60
+81
+82        <provider
+82-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:65:9-69:50
+83            android:name="com.chanwan.shiguang.ApkFileProvider"
+83-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:66:13-44
+84            android:authorities="com.chanwan.shiguang.apkprovider"
+84-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:67:13-67
+85            android:exported="false"
+85-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:68:13-37
+86            android:grantUriPermissions="true" />
+86-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:69:13-47
+87
+88        <receiver
+88-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:71:9-79:20
+89            android:name="com.chanwan.shiguang.BootReceiver"
+89-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:72:13-41
+90            android:enabled="true"
+90-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:73:13-35
+91            android:exported="true" >
+91-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:74:13-36
+92            <intent-filter>
+92-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:75:13-78:29
+93                <action android:name="android.intent.action.BOOT_COMPLETED" />
+93-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:76:17-79
+93-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:76:25-76
+94                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+94-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:77:17-84
+94-->/home/runner/work/chanwan/chanwan/android-apk/app/src/main/AndroidManifest.xml:77:25-81
+95            </intent-filter>
+96        </receiver>
+97    </application>
+98
+99</manifest>
