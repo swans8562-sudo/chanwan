@@ -3476,11 +3476,7 @@
           <h3 class="text-sm sm:text-base font-bold leading-snug" data-i18n="homeTransTitle">🌙 LUNA 한·중 번역기</h3>
           <span id="engineBadgeHome" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">🌙 LUNA · 실시간</span>
         </div>
-        <div class="flex items-center gap-1.5" id="lunaHomeToneBar">
-          <button type="button" class="luna-home-tone-btn btn-royal px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap" data-ltone="lover" id="lunaHomeToneLover">💜 다정 연인</button>
-          <button type="button" class="luna-home-tone-btn btn-ghost px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap" data-ltone="cute" id="lunaHomeToneCute">🥰 달달 애교</button>
-          <button type="button" class="luna-home-tone-btn btn-ghost px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap" data-ltone="casual" id="lunaHomeToneCasual">💬 편한 일상</button>
-        </div>
+        <div class="hidden" id="lunaHomeToneBar" aria-hidden="true" style="display: none !important;"></div>
         <div class="flex items-center gap-2">
           <input id="homeTransInput" type="text" data-i18n-placeholder="phHomeTrans" class="royal-input flex-1 min-w-0 w-full rounded-2xl px-3.5 py-2.5 text-sm" placeholder="LUNA에게 번역할 한국어·중국어 문장 입력..." />
           <button id="homeMicBtn" type="button" class="btn-ghost w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" title="음성으로 바로 번역하기" aria-label="음성 입력"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="mic"></span></button>
@@ -3639,26 +3635,7 @@
         <button id="homePhraseNextBtn" type="button"><span id="homePhraseNextLbl"></span></button>
       </div>
 
-      <!-- Standalone Home Memory Time Machine Card -->
-      <div id="homeTimeMachineCard" data-home-card="time-machine" class="royal-card rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 font-bold text-xs sm:text-sm">
-            <span>🕰️</span>
-            <span id="homeTmTitle">추억 타임머신</span>
-          </div>
-          <span id="homeTmDateBadge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--accent-royal-soft); color: var(--accent-royal);">랜덤 추억</span>
-        </div>
-        <div id="homeTmBody" class="royal-subcard rounded-2xl p-3 space-y-2">
-          <div id="homeTmPhotoWrap" class="hidden rounded-xl overflow-hidden max-h-44">
-            <img id="homeTmPhotoImg" src="" alt="memory" class="w-full h-40 object-cover cursor-pointer" />
-          </div>
-          <div id="homeTmMainText" class="text-xs sm:text-sm font-semibold leading-snug break-words">버튼을 눌러 두 사람의 소중한 추억을 꺼내 보세요 ✨</div>
-          <div id="homeTmSubText" class="text-[11px] text-sec leading-snug break-words"></div>
-        </div>
-        <div class="flex justify-end">
-          <button id="homeTmDrawBtn" type="button" class="btn-royal px-3.5 py-1.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1">✨ <span id="homeTmDrawLbl">추억 꺼내기</span></button>
-        </div>
-      </div>
+      <!-- Home Memory Time Machine removed per user request (clean streamlined Home) -->
 
       <!-- Standalone Weekly Bilingual Couple Report Card -->
       <div id="homeWeeklyReportCard" data-home-card="weekly" class="royal-card rounded-3xl p-4 space-y-2.5">
@@ -4157,7 +4134,7 @@
             <span id="engineBadgeStudio" class="text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">🌙 LUNA · 실시간</span>
           </div>
 
-          <!-- Tone Style Selector -->
+          <!-- Tone Style Selector (Studio) -->
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] text-mut mr-1">번역 말투:</span>
             <button type="button" class="tone-mode-btn btn-gold px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap" data-tone="lover" data-i18n="toneLover">💜 다정·달달</button>
@@ -5381,9 +5358,43 @@
       </div>
 
       <!-- Clean Card 1: Live Connection & Partner Phone Status -->
+      <!-- #1 Top of 연결·관리 (sync): Supreme Master Orchestrator AI Card: 👑 AURA -->
+      <div id="auraMasterAiCard" data-setting-card="aura" data-setting-cat="sync" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>👑</span> <span id="auraMasterTitleLabel" class="truncate">AURA · 최상위 총괄 AI 지휘소</span></h3>
+          <span id="auraEngineTierBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">👑 최상위 Pro 가동</span>
+        </div>
+        <p id="auraMasterDescLabel" class="text-xs text-sec leading-relaxed">최상위 총괄 AI AURA가 연결·관리 최상단에서 두 사람의 맥락을 기억하며 LUNA · NOVA · LIBRA 3대 전담 AI를 통합 지휘해요.</p>
+        <div class="space-y-2">
+          <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
+            <div class="min-w-0 flex-1">
+              <div id="auraSubLunaTitle" class="text-xs font-extrabold">🌙 LUNA · 대화 · 연결모니터 · 백업보안</div>
+              <div id="auraSubLunaDesc" class="text-[11px] text-sec leading-snug mt-0.5">번역·음식앨범 분류 + 실시간 징찬 모니터링 + 백업·보안·업데이트</div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(139,92,246,0.14); color: var(--accent-royal);">Pro Core</span>
+          </div>
+          <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
+            <div class="min-w-0 flex-1">
+              <div id="auraSubNovaTitle" class="text-xs font-extrabold">🎓 NOVA · 한·중 1:1 학습 튜터</div>
+              <div id="auraSubNovaDesc" class="text-[11px] text-sec leading-snug mt-0.5">맞춤 실전 퀴즈 출제 · 오답 쉬운 해설 · 발음 성조 코칭</div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(245,158,11,0.16); color: #d97706;">Pro Tutor</span>
+          </div>
+          <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
+            <div class="min-w-0 flex-1">
+              <div id="auraSubLibraTitle" class="text-xs font-extrabold">⚖️ LIBRA · 앱 전체 6대 영역 수리</div>
+              <div id="auraSubLibraDesc" class="text-[11px] text-sec leading-snug mt-0.5">실시간 연결·알림·미디어·속도 1분 주기 자동 점검·수리</div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #059669;">Pro Heal</span>
+          </div>
+        </div>
+        <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-4 rounded-xl text-xs font-bold whitespace-nowrap">👑 AURA 전체 AI 통합 지휘 (연결·백업·앨범·학습·수리)</button>
+        <div id="auraMasterReportBox" class="hidden rounded-2xl p-3 text-xs leading-relaxed space-y-1" style="background: var(--surface-2); border: 1px solid var(--border-accent);"></div>
+      </div>
+
       <div data-setting-card="sync" data-setting-cat="sync" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>📡</span> <span id="syncHubCardTitle" class="truncate">실시간 연결 & 상대방 상태</span></h3>
+          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🌙</span> <span id="syncHubCardTitle" class="truncate">LUNA 실시간 연결 &amp; 징찬 모니터</span></h3>
           <span id="cloudSyncBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 연결 확인 중</span>
         </div>
 
@@ -5391,7 +5402,7 @@
           <span id="chinaModeTitleLabel"></span><span id="chinaModeDescLabel"></span><span id="chinaModeStateLabel"></span>
         </div>
 
-        <div id="cloudSyncStatusText" class="text-xs text-sec leading-snug">서로 쓴 글과 메신저가 실시간으로 연결되고 있어요.</div>
+        <div id="cloudSyncStatusText" class="text-xs text-sec leading-snug">🌙 LUNA가 한·중 443 직통망과 징찬 휴대폰 연결 상태를 실시간으로 지켜보고 있어요.</div>
 
         <div id="dualServerStatusRow" class="grid grid-cols-3 gap-2">
           <div class="rounded-2xl px-2.5 py-2 flex items-center justify-between gap-1 text-[11px]" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
@@ -5410,7 +5421,7 @@
 
         <div id="partnerDeviceHealthCard" class="royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
           <div class="flex items-center justify-between gap-2">
-            <span id="partnerHealthTitle" class="text-xs font-extrabold" style="color: var(--text-primary);">📱 징찬(灿) 휴대폰 상태</span>
+            <span id="partnerHealthTitle" class="text-xs font-extrabold" style="color: var(--text-primary);">🌙 LUNA · 징찬(灿) 휴대폰 실시간 모니터</span>
             <span id="partnerHealthBadge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 확인 중</span>
           </div>
           <div id="partnerHealthSummaryBox" class="rounded-xl px-3 py-2.5 text-[11.5px] leading-relaxed space-y-1" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">
@@ -5427,7 +5438,7 @@
             </div>
           </details>
 
-          <button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">🔄 연결 상태 다시 확인</button>
+          <button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">🌙 LUNA 연결 · 징찬 상태 점검</button>
           <button id="testChinaEnvSimBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
         </div>
       </div>
@@ -5435,9 +5446,10 @@
       <!-- Dedicated Card: Privacy & Security (AES-256 E2EE + 4-Digit PIN Lock) -->
       <div data-setting-card="security" data-setting-cat="security" class="royal-card rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🔐</span> <span id="secHubCardTitle" class="truncate">사생활 보호 & 기기 잠금</span></h3>
-          <span class="cw-set-cat-tag">보안·잠금</span>
+          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🌙</span> <span id="secHubCardTitle" class="truncate">LUNA 대화 보안 &amp; 앱 잠금</span></h3>
+          <span id="lunaSecGuardBadge" class="cw-set-cat-tag">LUNA 보안</span>
         </div>
+        <p id="lunaSecurityGuardLine" class="text-xs text-sec leading-relaxed">🌙 LUNA가 종단간 암호화(AES-256) 채널과 내 기기 4자리 PIN 잠금을 안전하게 관리해요.</p>
 
         <!-- AES-256-GCM End-to-End Encryption (E2EE) & Private Channel Isolation -->
         <div class="royal-subcard rounded-2xl p-3.5 space-y-2.5 border" style="border-color: var(--border-accent);">
@@ -5476,44 +5488,12 @@
 
       </div>
 
-      <!-- Supreme Master Orchestrator AI Card: 👑 AURA (Commands LUNA · NOVA · LIBRA on Top-Tier Pro Engine) -->
-      <div id="auraMasterAiCard" data-setting-card="aura" data-setting-cat="ai" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>👑</span> <span id="auraMasterTitleLabel" class="truncate">AURA · 최상위 총괄 AI 지휘소</span></h3>
-          <span id="auraEngineTierBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">👑 최상위 Pro 가동</span>
-        </div>
-        <p id="auraMasterDescLabel" class="text-xs text-sec leading-relaxed">최상위 총괄 AI AURA가 두 사람의 대화 맥락과 취향을 통합 기억하며 산하 3대 전담 AI를 최상위 Pro 지능으로 지휘해요.</p>
-        <div class="space-y-2">
-          <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
-            <div class="min-w-0">
-              <div id="auraSubLunaTitle" class="text-xs font-extrabold truncate">🌙 LUNA · 메신저 · 번역 · 스마트 앨범</div>
-              <div id="auraSubLunaDesc" class="text-[11px] text-sec truncate">대화 맥락 번역 및 수완·징찬 음식사진·영상 자동 분류</div>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(139,92,246,0.14); color: var(--accent-royal);">Pro Vision</span>
-          </div>
-          <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
-            <div class="min-w-0">
-              <div id="auraSubNovaTitle" class="text-xs font-extrabold truncate">🎓 NOVA · 한·중 1:1 학습 튜터</div>
-              <div id="auraSubNovaDesc" class="text-[11px] text-sec truncate">맞춤 실전 퀴즈 출제 · 오답 쉬운 해설 · 발음 성조 코칭</div>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(245,158,11,0.16); color: #d97706;">Pro Tutor</span>
-          </div>
-          <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
-            <div class="min-w-0">
-              <div id="auraSubLibraTitle" class="text-xs font-extrabold truncate">⚖️ LIBRA · 앱 전체 6대 영역 수리</div>
-              <div id="auraSubLibraDesc" class="text-[11px] text-sec truncate">실시간 연결·알림·미디어·속도 1분 주기 정밀 케어</div>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #059669;">Pro Heal</span>
-          </div>
-        </div>
-        <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-4 rounded-xl text-xs font-bold whitespace-nowrap">👑 AURA 전체 AI 통합 최적화 (번역·앨범·학습·점검)</button>
-        <div id="auraMasterReportBox" class="hidden rounded-2xl p-3 text-xs leading-relaxed space-y-1" style="background: var(--surface-2); border: 1px solid var(--border-accent);"></div>
-      </div>
+
 
       <!-- Easy AI Translation & Gemini API Key Settings Card -->
       <div data-setting-card="ai" data-setting-cat="ai" class="royal-card rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🌙</span> <span class="truncate" data-i18n="transSettingsTitle">LUNA · AURA 최상위 AI 키 설정</span></h3>
+          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🌙</span> <span class="truncate" data-i18n="transSettingsTitle">LUNA · AURA AI 키 연결</span></h3>
           <span id="geminiKeyStatusBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">⚡ 무료 3중 번역</span>
         </div>
         <p class="text-[11px] text-sec leading-relaxed" data-i18n="transSettingsDesc">기본 무료 3중 병렬 번역이 자동 작동하며, 무료 Gemini API 키를 넣으면 연인체·줄임말까지 더 자연스럽게 번역돼요.</p>
@@ -5603,7 +5583,11 @@
       </div>
 
       <div data-setting-card="backup" data-setting-cat="security" class="royal-card rounded-3xl p-4 sm:p-5 space-y-3.5">
-        <h3 class="text-base font-bold flex items-center gap-2"><span>🛡️</span> <span data-i18n="backupTitle">우리 기록 안전 보관 & 백업</span></h3>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🌙</span> <span class="truncate" data-i18n="backupTitle">LUNA 안전 백업 &amp; 업데이트</span></h3>
+          <span id="lunaBackupGuardBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">🌙 LUNA 보호중</span>
+        </div>
+        <p id="lunaBackupGuardLine" class="text-xs text-sec leading-relaxed">🌙 LUNA가 대화·사진·음성편지 영구금고를 이중 백업하고 최신 버전 업데이트를 함께 챙겨줘요.</p>
         <div id="vaultSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
         <!-- Cloud Full Data & Media Recovery (Unlimited Paginated Pull for Both Partners) -->
         <div class="royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
@@ -5647,7 +5631,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[10.5px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v1 · APK v1</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v2</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -6380,7 +6364,7 @@
           selfHealRunBtn: '🛠️ 지금 자가 복구', makerModeTitle: '화면 간격 · 배치 직접 조절', makerAutoSyncBadge: '🟢 자동 동기화', makerModeDesc: '카드 여백이나 글자 크기를 내 눈에 편하게 조절하면 상대방 화면에도 같이 맞춰져요.', makerOpenBtn: '🎨 실시간 편집 창 열기', makerCopyBtn: '📋 복사', makerPasteBtn: '📥 붙여넣기', makerResetBtn: '🔄 기본값',
           copyErrMemoBtn: '📋 오류 메모 복사',
           clearErrMemoBtn: '🗑️ 비우기',
-          transSettingsTitle: 'LUNA · AURA 최상위 AI 키 설정',
+          transSettingsTitle: 'LUNA · AURA AI 키 연결',
           transSettingsDesc: '키를 등록하면 AURA 총괄 지휘 아래 LUNA(번역·음식/영상 분류) · NOVA(학습 튜터) · LIBRA(전체 수리)가 모두 최상위 Pro 지능으로 작동해요.',
           geminiKeyStepTitle: '🔑 Gemini AI 번역 키 연결',
           geminiGetKeyLink: '🔗 무료 키 받기',
@@ -6603,7 +6587,7 @@
           autoFixTitle: '🛠️ 자동 점검 & 오류 복구',
           autoFixDesc: '앱 실행 중 오류나 데이터 꼬임을 자동 감지해 즉시 복구합니다.',
           runAutoFixBtn: '✨ 지금 진단·복구',
-          backupTitle: '우리 기록 안전 보관 & 백업',
+          backupTitle: 'LUNA 안전 백업 & 업데이트',
           exportBtn: '📤 기록 백업 저장',
           cloudFullRestoreTitle: '서버 기록 전체 불러오기',
           cloudFullRestoreDesc: '우리가 주고받은 대화·사진·동영상·앨범·음성편지를 기존 기록 그대로 안전하게 다시 불러와요.',
@@ -6731,7 +6715,7 @@
           selfHealRunBtn: '🛠️ 立即一键修复',
           copyErrMemoBtn: '📋 复制错误备忘',
           clearErrMemoBtn: '🗑️ 清空',
-          transSettingsTitle: 'LUNA · AURA 最高级 AI 密钥设置',
+          transSettingsTitle: 'LUNA · AURA AI 密钥连接',
           transSettingsDesc: '绑定密钥后，AURA 总控下的 LUNA（翻译·美食/视频分类）· NOVA（学习导师）· LIBRA（全检修复）均升级为旗舰 Pro 智能。',
           geminiKeyStepTitle: '🔑 绑定 Gemini AI 翻译密钥',
           geminiGetKeyLink: '🔗 免费获取密钥',
@@ -6968,7 +6952,7 @@
           autoFixTitle: '🛠️ 自动体检与故障修复',
           autoFixDesc: '实时监测运行异常与数据损坏，发现问题自动修复并保护记录。',
           runAutoFixBtn: '✨ 立即体检修复',
-          backupTitle: '数据安全保存与备份恢复',
+          backupTitle: 'LUNA 安全备份与版本更新',
           exportBtn: '📤 导出记录备份',
           cloudFullRestoreTitle: '从云端完整导入全部数据',
           cloudFullRestoreDesc: '无损合并恢复秀完与靖灿双方的聊天照片、视频、情侣相册、语音信与文字记录（绝不覆盖本机已有内容）。',
@@ -9286,7 +9270,11 @@
               .replace(/^당신이\s*그리워요\.?$/, '보고 싶어')
               .replace(/^나는\s*네가\s*그리워\.?$/, '보고 싶어');
           }
-          if (toneMode === 'lover' || toneMode === 'cute' || toneMode === 'warm' || toneMode === 'playful') {
+          if (toneMode === 'standard') {
+            s = s
+              .replace(/^나는\s+너를\s+사랑한다\.?$/, '사랑해')
+              .replace(/^나는\s+네가\s+그립다\.?$/, '보고 싶어');
+          } else if (toneMode === 'lover' || toneMode === 'cute' || toneMode === 'warm' || toneMode === 'playful') {
             s = s
               .replace(/^나는\s+너를\s+사랑한다\.?$/, '사랑해')
               .replace(/^나는\s+네가\s+그립다\.?$/, '보고 싶어')
@@ -9305,16 +9293,15 @@
           }
         } else if (tgtLang === 'zh') {
           const origStr = String(origText || '');
-          // Fix literal "我要见你/我想见你" when Korean couple context means "I miss you (보고 싶어)"
           if (/보고\s*싶/.test(origStr) && !/(만나|보러|영화|사진|영상|책|메뉴|공연)/.test(origStr)) {
             s = s
-              .replace(/我要见你/g, '好想你')
-              .replace(/我想见你/g, '好想你')
-              .replace(/想见你/g, '好想你')
-              .replace(/我想见(靖灿|秀完)/g, '好想$1')
-              .replace(/我要见(靖灿|秀完)/g, '好想$1');
+              .replace(/我要见你/g, toneMode === 'standard' ? '我想你' : '好想你')
+              .replace(/我想见你/g, toneMode === 'standard' ? '我想你' : '好想你')
+              .replace(/想见你/g, toneMode === 'standard' ? '我想你' : '好想你')
+              .replace(/我想见(靖灿|秀完)/g, toneMode === 'standard' ? '想念$1' : '好想$1')
+              .replace(/我要见(靖灿|秀完)/g, toneMode === 'standard' ? '想念$1' : '好想$1');
           }
-          if (toneMode === 'lover' || toneMode === 'cute' || toneMode === 'warm' || toneMode === 'playful') {
+          if (toneMode !== 'standard' && (toneMode === 'lover' || toneMode === 'cute' || toneMode === 'warm' || toneMode === 'playful')) {
             s = s
               .replace(/^(靖灿[，,\s]*)?你在(?:做什么|干什么)[？?]*$/, '$1在干嘛呀？')
               .replace(/你在干什么([？?]*)$/g, '在干嘛呀$1')
@@ -9566,10 +9553,22 @@
 
         // 1.5) Fixed Couple Name Glossary (징찬 <-> 靖灿 always locked across entire app!)
         const normalized = text.replace(/[.!?~。！？\s]+$/g, '');
-        if (/^(징찬아|징찬이|징찬이가|징찬)?\s*보고\s*싶어[!.~♥♡💜]*$/.test(normalized) && /징찬/.test(normalized)) {
+        if (toneMode === 'standard') {
+          const stdExactMap = [
+            { rx: /^(?:뭐|머|모)\s*(?:해|해요|하구\s*있어|하고\s*있어)$/, zh: '你在做什么？', py: 'Nǐ zài zuò shénme?', alt: '在干什么？' },
+            { rx: /^(?:징찬아?\s*)?(?:밥|식사)\s*(?:먹었어|먹었니|챙겨\s*먹었어)요?$/, zh: '你吃饭了吗？', py: 'Nǐ chīfàn le ma?', alt: '吃饭了吗？' },
+            { rx: /^(?:오늘도?\s*)?(?:고생했어|수고했어|고생\s*많았어|수고\s*많았어)요?$/, zh: '今天辛苦了', py: 'Jīntiān xīnkǔ le', alt: '辛苦了' }
+          ];
+          for (const sm of stdExactMap) {
+            if (sm.rx.test(origRawText.replace(/[.!?~。！？\s]+$/g, '').trim())) {
+              return { original: origRawText, translated: sm.zh, altTranslated: sm.alt, srcLang: 'ko', tgtLang: 'zh', pronunciation: sm.py, literal: sm.zh, tone: '', nuance: '', alts: [sm.alt], accuracy: 100, engine: 'LUNA 표준 번역' };
+            }
+          }
+        }
+        if (toneMode !== 'standard' && /^(징찬아|징찬이|징찬이가|징찬)?\s*보고\s*싶어[!.~♥♡💜]*$/.test(normalized) && /징찬/.test(normalized)) {
           return { original: origRawText, translated: '好想靖灿呀 💜', srcLang: 'ko', tgtLang: 'zh', pronunciation: 'Hǎo xiǎng Jìngcàn ya', literal: '징찬이가 너무 보고 싶어', tone: '💗 깊은 애정 · 설렘', nuance: '연인에게 그리운 마음을 다정하게 전하는 자연스러운 표현이에요.', alts: ['靖灿，好想你呀', '好想马上见到靖灿'], accuracy: 100, engine: '한중 커플 100% 정밀 사전 💜' };
         }
-        if (/^(수완아|수완이|수완이가|수완)?\s*보고\s*싶어[!.~♥♡💜]*$/.test(normalized) && /수완/.test(normalized)) {
+        if (toneMode !== 'standard' && /^(수완아|수완이|수완이가|수완)?\s*보고\s*싶어[!.~♥♡💜]*$/.test(normalized) && /수완/.test(normalized)) {
           return { original: origRawText, translated: '好想秀完呀 💜', srcLang: 'ko', tgtLang: 'zh', pronunciation: 'Hǎo xiǎng Xiùwán ya', literal: '수완이가 너무 보고 싶어', tone: '💗 깊은 애정 · 설렘', nuance: '연인에게 그리운 마음을 다정하게 전하는 자연스러운 표현이에요.', alts: ['秀完，好想你呀', '好想马上见到秀完'], accuracy: 100, engine: '한중 커플 100% 정밀 사전 💜' };
         }
         const rawNorm = origRawText.replace(/[.!?~。！？\s]+$/g, '').trim();
@@ -9611,7 +9610,7 @@
           { rx: /^(?:굿밤|꿀잠\s*자|코\s*자)$/, zh: '晚安，做个甜甜的好梦 🌙', py: "Wǎn'ān, zuò gè tiántián de hǎomèng", alt: '好好睡一觉呀 🌙', tone: '🌙 달콤한 밤 인사' },
           { rx: /^(?:집\s*도착함|도착함|집\s*와써|집\s*왔옹)$/, zh: '我到家啦！🏠', py: 'Wǒ dào jiā la!', alt: '安全到家咯！', tone: '🏠 도착 알림' }
         ];
-        for (const cc of COLLOQUIAL_COUPLE_EXACT) {
+        if (toneMode !== 'standard') for (const cc of COLLOQUIAL_COUPLE_EXACT) {
           if (cc.rx.test(rawNorm)) {
             const zhWithQ = (/\?{2,}$/.test(origRawText.trim()) && /[？?]$/.test(cc.zh)) ? cc.zh.replace(/[？?]$/, '？？') : cc.zh;
             return {
@@ -9674,7 +9673,7 @@
           { rx: /^(?:到家辽|下班辽|吃完辽)$/, ko: '방금 다 끝났어! (도착/퇴근/식사 완료)', alt: '방금 마쳤어!' },
           { rx: /^(?:好滴|好哒|好鸭|好的捏|妥了|中)[!！~～]*$/, ko: '응 알겠어! 오케이!', alt: '좋아 알겠어!' }
         ];
-        if (srcLang === 'zh') {
+        if (srcLang === 'zh' && toneMode !== 'standard') {
           for (const zc of ZH_COUPLE_EXACT) {
             if (zc.rx.test(rawNorm)) {
               return {
@@ -9873,7 +9872,7 @@
       }
 
       // 0ms Local Phrase Cache + Gemini 2.5 Flash Priority #1 + 0.3s 1st-Arrival Fast Free Race!
-      const __cwTransCacheKey = 'cw_trans_fast_cache_v5';
+      const __cwTransCacheKey = 'cw_trans_std_cache_v6';
       let __cwTransCacheMem = null;
       function __getTransCache() {
         if (__cwTransCacheMem) return __cwTransCacheMem;
@@ -9998,17 +9997,16 @@
             .map(m => String(m.name || '').replace(/^models\//, ''))
             .filter(n => n && /^gemini/i.test(n) && !/tts|image|audio|live|embedding|imagen|veo|aqa|learnlm|vision|robotics|computer-use/i.test(n));
           const scoreModel = (nm) => {
-            if (/^gemini-3.*pro/i.test(nm) && !/exp/i.test(nm)) return 108;
-            if (nm === 'gemini-2.5-pro') return 105;
-            if (/^gemini-3.*flash/i.test(nm) && !/lite/i.test(nm)) return 102;
-            if (nm === 'gemini-2.5-flash') return 100;
-            if (/^gemini-2\.5-pro/i.test(nm)) return 99;
-            if (nm === 'gemini-2.5-flash-lite') return 95;
-            if (/^gemini-3.*flash-lite/i.test(nm)) return 94;
-            if (/^gemini-2\.5-flash/i.test(nm)) return 92;
-            if (/pro/i.test(nm) && !/1\.0/i.test(nm)) return 89;
-            if (/flash/i.test(nm) && !/8b/i.test(nm)) return 85;
-            if (/flash/i.test(nm)) return 80;
+            const isPrev = /preview|exp/i.test(nm);
+            if (nm === 'gemini-2.5-flash') return 110;
+            if (nm === 'gemini-2.5-pro') return 108;
+            if (nm === 'gemini-2.5-flash-lite') return 104;
+            if (/^gemini-2\.5-flash/i.test(nm) && !isPrev) return 102;
+            if (/^gemini-2\.5-pro/i.test(nm) && !isPrev) return 100;
+            if (/^gemini-3.*pro/i.test(nm) && !isPrev) return 98;
+            if (/^gemini-3.*flash/i.test(nm) && !isPrev) return 96;
+            if (/flash/i.test(nm) && !isPrev && !/8b/i.test(nm)) return 90;
+            if (isPrev) return 72;
             return 60;
           };
           names.sort((a, b) => scoreModel(b) - scoreModel(a));
@@ -10062,9 +10060,23 @@
         const isOrigZh = /[一-鿿]/.test(rawText) && !/[가-힣]/.test(rawText);
         const tgtLang = isOrigZh ? 'ko' : 'zh';
         const __auraCtxSnippet = (typeof window.__buildAuraRecentChatContext === 'function') ? window.__buildAuraRecentChatContext(4) : '';
-        const prompt = (isOrigZh
-          ? `한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 중국어 원문을 과장 없이 원문 길이와 뜻에 딱 맞는 가장 자연스러운 한국어 연인 구어체(반말)로 번역하세요. 규칙: 원문에 없는 애칭이나 문장을 억지로 덧붙이지 말 것(예: 早上好->좋은 아침!). 哥/哥哥/欧巴는 무조건 '오빠'로 번역, 是的呢/是呀/对呀/对呢는 딱딱한 '네, 그렇죠' 대신 다정한 맞장구인 '응, 맞아~'/'맞아 ㅎㅎ'로 번역(절대 질문형 아님!), 嗯嗯->응응, 嘿嘿->헤헤, 嘻嘻->히히, 중국 위챗 애교체·병음오타·줄임말('~辽'는 랴오닝성이 아니라 '~了', '~鸭'는 오리가 아니라 '~呀', '~捏'는 주무르다가 아니라 '~呢', 木有->없어, 酱紫->이렇게, 宝子->자기야, 贴贴->딱 붙어있자/안아줘, 干啥呢/干哈呢->뭐 해?, 咋啦->왜 그래?, 老想你了/贼想你->엄청 보고 싶어, 520->사랑해, 2333->ㅋㅋㅋ, 555->ㅠㅠ, xswl->웃겨 죽겠어, yyds->진짜 최고, emo了->센치해졌어/우울해)도 한국 연인이 실제로 쓰는 찰떡같은 반말로 번역하세요. 절대 [捂脸], [破涕为笑], [笑哭], [亲亲], [偷笑], [流泪] 같은 대괄호 위챗 이모티콘 태그나 원문에 없는 웃음/울음 이모티콘을 번역문에 붙이지 말 것! JSON만 반환: {"translated":"가장 자연스러운 번역문","altTranslated":"조금 다른 느낌의 자연스러운 대안 번역 1개","pronunciation":"","toneKo":"짧은 한국어 감정 태그(예: 다정한 챙김)","toneZh":"简短中文语气标签(例: 暖心照顾)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}. 원문: ${rawText}`
-          : `한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 한국어 카톡 애교체·구어체(ㅇ받침, 줄임말, 감탄사 '어머머/어머'는 이모티콘 없이 '哎呀呀/天哪'로만 번역, '아이 이뻐/예뻐'는 절대 孩子로 오역하지 말고 '哎呀真漂亮呀/真好看呀', '오구/오구오구/우쭈쭈 잘했어'는 '哎哟真棒呀/乖乖真厉害', '~하고오께/~올께/~하께/~가께'는 '~하고 올게/할게/갈게(马上回来/我去...就回来)', '뭐하고오께'는 의문문이 아니라 '我去忙点事马上回来呀', 오타 장찬/정찬->징찬, 헤헤/헤헿->嘿嘿, 한국인 실제 카톡 말버릇인 모음늘림 '으아아아/왜애애/보고싶어어어', 자판오타 '~했어여/뭐해여/좋아여', 소리대로 적는 '있자나/그랬자나/할꺼야/거가타/갠차나/귀차나/미아내/기여워/마시써/먹구/해가지구/맛점/맛저/칼퇴/ㄱㅊ/ㄹㅇ/도착함')를 정확히 이해해 실제 중국 연인이 쓰는 자연스러운 구어체로 번역하세요. 규칙: 원문에 없는 말 덧붙이지 말 것, 절대 [捂脸], [破涕为笑], [笑哭], [呲牙], [偷笑], [亲亲], [害羞], [流泪], [委屈], [裂开] 같은 대괄호 위챗 이모티콘 태그나 원문에 없는 얼굴 이모티콘(😂,🤣,😭 등)을 번역문·대안번역문에 자동으로 붙이지 말 것(ㅠㅠ/ㅜㅜ도 이모티콘 없이 글자 呜呜로만 번역할 것), 중국어 번역문에 한글 자모(ㅎㅎ,ㅋㅋ,ㅠㅠ) 남기지 말고 嘿嘿/哈哈/呜呜로 번역할 것. 수완->秀完, 징찬/장찬->靖灿(절대 张灿/俊灿/静蝉 등 오역·중복 금지), 상대방 징찬을 지칭할 때 어색한 '你靖灿/跟你靖灿' 금지('就像靖灿一样'/'跟我们靖灿一样'처럼 자연스럽게 번역), 특히 남자친구 수완이 자기 자신을 3인칭으로 부르는 한국 연인 표현인 '오빠는/오빠가/오빠도/오빠 지금 ~할거야/~먹을거야/~할게/~했어'(물음표 없는 평서문)에서 '오빠'는 1인칭 발신자 본인('我' 또는 다정한 '哥哥我')이므로 절대 '秀完，你要...'나 의문문('...吗')으로 오역하지 말고 반드시 1인칭 평서문(예: '오빠는 피자 먹을거야 ㅎㅎ' -> '哥哥我要吃披萨啦嘿嘿' / 대안: '我要吃披萨啦哈哈')으로 번역할 것! 인사 '안녕'은 嗨/你好呀 사용. JSON만 반환: {"translated":"가장 자연스러운 중국어 번역","altTranslated":"조금 다른 느낌의 중국어 대안 번역 1개","pronunciation":"병음","toneKo":"짧은 한국어 감정 태그(예: 다정한 연인체)","toneZh":"简短中文语气标签(例: 甜蜜恋人语气)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}. 원문: ${rawText}`) + (__auraCtxSnippet ? `\n[직전 대화 맥락 참고(번역은 원문만 할 것)]: ${__auraCtxSnippet}` : '');
+        const isStdOnly = (toneOverride === 'standard');
+        const studioToneGuide = (!isStdOnly && toneOverride && toneOverride !== 'lover')
+          ? ({
+              cute: ' [요청 말투: 달달하고 귀여운 애교 말투로 자연스럽게 번역하고 toneKo/toneZh에도 반영하세요]',
+              playful: ' [요청 말투: 장난스럽고 유쾌한 연인 말투로 번역하고 toneKo/toneZh에도 반영하세요]',
+              warm: ' [요청 말투: 따뜻하게 토닥이고 위로하는 다정한 말투로 번역하고 toneKo/toneZh에도 반영하세요]',
+              casual: ' [요청 말투: 담백하고 편한 일상 반말로 번역하고 toneKo/toneZh에도 반영하세요]',
+              polite: ' [요청 말투: 정중하고 예의 바른 존댓말(경어)로 번역하고 toneKo/toneZh에도 반영하세요]'
+            }[toneOverride] || '')
+          : '';
+        const prompt = isStdOnly
+          ? (isOrigZh
+              ? `중국어 원문을 임의의 애교체·말투 꾸밈·감탄사 덧붙임 없이 원문 뜻 그대로 정확하고 깔끔한 한국어 표준어로 번역하세요. 규칙: 원문에 없는 단어·물결표(~)·웃음(ㅎㅎ)·이모티콘을 절대 덧붙이지 말 것! 고유명사 靖灿->징찬, 秀完->수완, 호칭 哥/哥哥/欧巴->오빠로 번역하며, 위챗 줄임말·오타(~辽=~了, 木有=없다, 干啥呢=무엇을 하고 있어?, 520=사랑해 등)는 원문 의미만 정확히 파악해 깔끔한 표준어로 옮기세요. JSON만 반환: {"translated":"정확하고 깔끔한 한국어 표준어 번역","altTranslated":"자연스러운 표준어 대안 표현 1개","pronunciation":"","toneKo":"","toneZh":"","nuanceKo":"핵심 어휘·문장 의미 1줄 설명","nuanceZh":"核心词汇与句意1句解析"}. 원문: ${rawText}`
+              : `한국어 원문(오타·줄임말 포함)의 정확한 의미를 파악하여, 인위적인 애교 어기조사(呀, 啦, 哟, 哒, 嘛 등)나 원문에 없는 수식어·이모티콘을 덧붙이지 말고 정확하고 깔끔한 현대 표준 중국어(普通话 표준 표현)로만 번역하세요. 예: '뭐해?' -> '你在做什么？'(병음: Nǐ zài zuò shénme?, 대안: '在干什么？'), '밥 먹었어?' -> '你吃饭了吗？', '오늘 고생했어' -> '今天辛苦了', '오빠는 피자 먹을거야' -> '我要吃披萨'(남자친구 수완 본인을 가리키는 1인칭 '오빠는/오빠가'는 '我'로 번역). 고유명사 수완->秀完, 징찬/장찬->靖灿 고정, 한글 자모 남기지 말 것. JSON만 반환: {"translated":"정확하고 깔끔한 표준 중국어 번역","altTranslated":"자연스러운 표준 중국어 대안 표현 1개","pronunciation":"정확한 한어병음","toneKo":"","toneZh":"","nuanceKo":"핵심 중국어 어휘·표현 1줄 해설","nuanceZh":"核心中文表达1句解析"}. 원문: ${rawText}`)
+          : ((isOrigZh
+              ? `한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 중국어 원문을 과장 없이 원문 길이와 뜻에 딱 맞는 가장 자연스러운 한국어 연인 구어체(반말)로 번역하세요.${studioToneGuide} 규칙: 원문에 없는 애칭이나 문장을 억지로 덧붙이지 말 것(예: 早上好->좋은 아침!). 哥/哥哥/欧巴는 무조건 '오빠'로 번역, 是的呢/是呀/对呀/对呢는 딱딱한 '네, 그렇죠' 대신 다정한 맞장구인 '응, 맞아~'/'맞아 ㅎㅎ'로 번역(절대 질문형 아님!), 嗯嗯->응응, 嘿嘿->헤헤, 嘻嘻->히히, 중국 위챗 애교체·병음오타·줄임말('~辽'는 랴오닝성이 아니라 '~了', '~鸭'는 오리가 아니라 '~呀', '~捏'는 주무르다가 아니라 '~呢', 木有->없어, 酱紫->이렇게, 宝子->자기야, 贴贴->딱 붙어있자/안아줘, 干啥呢/干哈呢->뭐 해?, 咋啦->왜 그래?, 老想你了/贼想你->엄청 보고 싶어, 520->사랑해, 2333->ㅋㅋㅋ, 555->ㅠㅠ, xswl->웃겨 죽겠어, yyds->진짜 최고, emo了->센치해졌어/우울해)도 한국 연인이 실제로 쓰는 찰떡같은 반말로 번역하세요. 절대 [捂脸], [破涕为笑], [笑哭], [亲亲], [偷笑], [流泪] 같은 대괄호 위챗 이모티콘 태그나 원문에 없는 웃음/울음 이모티콘을 번역문에 붙이지 말 것! JSON만 반환: {"translated":"가장 자연스러운 번역문","altTranslated":"조금 다른 느낌의 자연스러운 대안 번역 1개","pronunciation":"","toneKo":"짧은 한국어 감정 태그(예: 다정한 챙김)","toneZh":"简短中文语气标签(例: 暖心照顾)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}. 원문: ${rawText}`
+              : `한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 한국어 카톡 애교체·구어체(ㅇ받침, 줄임말, 감탄사 '어머머/어머'는 이모티콘 없이 '哎呀呀/天哪'로만 번역, '아이 이뻐/예뻐'는 절대 孩子로 오역하지 말고 '哎呀真漂亮呀/真好看呀', '오구/오구오구/우쭈쭈 잘했어'는 '哎哟真棒呀/乖乖真厉害', '~하고오께/~올께/~하께/~가께'는 '~하고 올게/할게/갈게(马上回来/我去...就回来)', '뭐하고오께'는 의문문이 아니라 '我去忙点事马上回来呀', 오타 장찬/정찬->징찬, 헤헤/헤헿->嘿嘿, 한국인 실제 카톡 말버릇인 모음늘림 '으아아아/왜애애/보고싶어어어', 자판오타 '~했어여/뭐해여/좋아여', 소리대로 적는 '있자나/그랬자나/할꺼야/거가타/갠차나/귀차나/미아내/기여워/마시써/먹구/해가지구/맛점/맛저/칼퇴/ㄱㅊ/ㄹㅇ/도착함')를 정확히 이해해 실제 중국 연인이 쓰는 자연스러운 구어체로 번역하세요.${studioToneGuide} 규칙: 원문에 없는 말 덧붙이지 말 것, 절대 [捂脸], [破涕为笑], [笑哭], [呲牙], [偷笑], [亲亲], [害羞], [流泪], [委屈], [裂开] 같은 대괄호 위챗 이모티콘 태그나 원문에 없는 얼굴 이모티콘(😂,🤣,😭 등)을 번역문·대안번역문에 자동으로 붙이지 말 것(ㅠㅠ/ㅜㅜ도 이모티콘 없이 글자 呜呜로만 번역할 것), 중국어 번역문에 한글 자모(ㅎㅎ,ㅋㅋ,ㅠㅠ) 남기지 말고 嘿嘿/哈哈/呜呜로 번역할 것. 수완->秀完, 징찬/장찬->靖灿(절대 张灿/俊灿/静蝉 등 오역·중복 금지), 상대방 징찬을 지칭할 때 어색한 '你靖灿/跟你靖灿' 금지('就像靖灿一样'/'跟我们靖灿一样'처럼 자연스럽게 번역), 특히 남자친구 수완이 자기 자신을 3인칭으로 부르는 한국 연인 표현인 '오빠는/오빠가/오빠도/오빠 지금 ~할거야/~먹을거야/~할게/~했어'(물음표 없는 평서문)에서 '오빠'는 1인칭 발신자 본인('我' 또는 다정한 '哥哥我')이므로 절대 '秀完，你要...'나 의문문('...吗')으로 오역하지 말고 반드시 1인칭 평서문(예: '오빠는 피자 먹을거야 ㅎㅎ' -> '哥哥我要吃披萨啦嘿嘿' / 대안: '我要吃披萨啦哈哈')으로 번역할 것! 인사 '안녕'은 嗨/你好呀 사용. JSON만 반환: {"translated":"가장 자연스러운 중국어 번역","altTranslated":"조금 다른 느낌의 중국어 대안 번역 1개","pronunciation":"병음","toneKo":"짧은 한국어 감정 태그(예: 다정한 연인체)","toneZh":"简短中文语气标签(例: 甜蜜恋人语气)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}. 원문: ${rawText}`) + (__auraCtxSnippet ? `\n[직전 대화 맥락 참고(번역은 원문만 할 것)]: ${__auraCtxSnippet}` : ''));
         window.__cwLastGeminiErr = '';
         const tryModelOnce = async (modelName, withZeroThink, timeoutMs) => {
           const ctrl = new AbortController();
@@ -10122,7 +10134,11 @@
         };
         try {
           const verifiedM = (() => {
-            try { return (localStorage.getItem('cw_gemini_verified_ok_v107') || '').trim(); } catch (_) { return ''; }
+            try {
+              const vm = (localStorage.getItem('cw_gemini_verified_ok_v107') || '').trim();
+              if (/preview|exp/i.test(vm)) { localStorage.removeItem('cw_gemini_verified_ok_v107'); return ''; }
+              return vm;
+            } catch (_) { return ''; }
           })();
           const triedSet = new Set();
           const baseChain = [];
@@ -10206,6 +10222,7 @@
         const wcTagRx = /\[(捂脸|旺柴|破涕为笑|笑哭|呲牙|偷笑|亲亲|害羞|愉快|奸笑|机智|吃瓜|让我看看|裂开|委屈|可怜|拥抱|抱抱|色|微笑|调皮|憨笑|坏笑|嘿哈|哇|666|加油|好的|耶|Emm|天啊|打脸|翻白眼|叹气|苦涩|皱眉|汗|发呆|流泪|大哭|发怒|惊讶|困|睡|疑问|嘘|晕|再见|鼓掌|哈欠|玫瑰|爱心|心碎|嘴唇|猪头|强|合十|红包)\]/g;
         const wcTagsFound = fullRaw.match(wcTagRx) || [];
         const cleanRaw = wcTagsFound.length ? fullRaw.replace(wcTagRx, ' ').replace(/\s{2,}/g, ' ').trim() : fullRaw;
+        const srcLang = detectLanguage(cleanRaw || fullRaw);
         if (!cleanRaw) {
           return { original: fullRaw, translated: '', altTranslated: '', pronunciation: '', tone: '😊 이모티콘', toneKo: '😊 이모티콘', toneZh: '😊 表情', nuance: '', nuanceKo: '', nuanceZh: '', accuracy: 100, engine: 'Emoticon' };
         }
@@ -10356,7 +10373,7 @@
           );
           best.altTranslated = distinctAlt ? distinctAlt.translated : '';
           // Replace generic boilerplate with smart, context-aware tone & nuance analysis
-          try {
+          if (toneOverride !== 'standard') try {
             const smart = analyzeSmartCoupleTone(rawText, best.translated);
             if (smart) {
               best.tone = smart.toneKo;
@@ -10580,8 +10597,9 @@
         return translateWithAutoRetry(rawText, toneOverride, '');
       }
 
-      function renderNuanceCardHtml(res) {
+      function renderNuanceCardHtml(res, opts) {
         if (!res) return '';
+        const hideToneUi = !!(opts && opts.hideTone);
         const isZh = state.lang === 'zh';
         const showNuance = state.settings.autoNuance !== false;
         const ttsLang = res.tgtLang === 'zh' ? 'zh-CN' : 'ko-KR';
@@ -10747,7 +10765,7 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-royal-soft); color: var(--accent-royal);">${escapeHtml(engineLabel)}</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: ${(res.accuracy || 92) >= 90 ? 'rgba(16,185,129,0.14)' : ((res.accuracy || 92) >= 82 ? 'rgba(245,158,11,0.16)' : 'rgba(244,63,94,0.16)')}; color: ${(res.accuracy || 92) >= 90 ? '#059669' : ((res.accuracy || 92) >= 82 ? '#d97706' : '#e11d48')};">${accLabel} ${res.accuracy || 92}%${res.autoRetried ? (isZh ? ' · 自动优化' : ' · 자동재번역') : ''}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded-full" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">${escapeHtml(res.tone)}</span>
+                  ${(!hideToneUi && res.tone) ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">${escapeHtml(res.tone)}</span>` : ''}
                   <button type="button" class="nuance-retrans-btn text-[10px] font-semibold px-2 py-0.5 rounded-full btn-ghost" data-orig="${escapeHtml(res.original || '')}" data-engine="${escapeHtml(res.engine || '')}">${isZh ? '🔄 重译' : '🔄 다시 번역'}</button>
                 </div>
                 <div class="mt-1.5 flex items-center gap-2">
@@ -10765,12 +10783,12 @@
                 <button type="button" class="copy-btn btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeTrans}" title="${isZh ? '复制' : '복사'}">${copyIco}</button>
               </div>
             </div>
-            ${showNuance ? `
+            ${(showNuance && (res.nuance || playableAlts.length || (!hideToneUi && res.tone))) ? `
               <div class="nuance-box rounded-xl p-3 text-xs space-y-1.5">
-                <div class="font-semibold text-gold">${nuanceTitle}</div>
-                ${cleanLiteral ? `<div class="text-sec"><b>${coreLabel}</b>${escapeHtml(cleanLiteral)}</div>` : ''}
-                ${res.tone ? `<div class="text-sec"><b>${isZh ? '语气风格：' : '말투: '}</b>${escapeHtml(res.tone)}</div>` : ''}
-                <div class="text-sec leading-relaxed"><b>${isZh ? '语感说明：' : '뉘앙스 풀이: '}</b>${escapeHtml(res.nuance)}</div>
+                <div class="font-semibold text-gold">${hideToneUi ? (isZh ? '💎 词汇与表达解析' : '💎 어휘 · 표현 해설') : nuanceTitle}</div>
+                ${(!hideToneUi && cleanLiteral) ? `<div class="text-sec"><b>${coreLabel}</b>${escapeHtml(cleanLiteral)}</div>` : ''}
+                ${(!hideToneUi && res.tone) ? `<div class="text-sec"><b>${isZh ? '语气风格：' : '말투: '}</b>${escapeHtml(res.tone)}</div>` : ''}
+                ${res.nuance ? `<div class="text-sec leading-relaxed">${hideToneUi ? '' : `<b>${isZh ? '语感说明：' : '뉘앙스 풀이: '}</b>`}${escapeHtml(res.nuance)}</div>` : ''}
                 ${altsHtml}
               </div>
             ` : ''}
@@ -13876,10 +13894,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          const __apkLbl = (typeof window.ChanwanNative !== 'undefined' && typeof window.ChanwanNative.getApkVersionName === 'function')
-            ? window.ChanwanNative.getApkVersionName()
-            : (typeof window.ChanwanNative !== 'undefined' ? 'APK v1' : '');
-          __verPillEl.textContent = __apkLbl ? ('Prime · v1 · ' + __apkLbl) : 'Prime · v1';
+          __verPillEl.textContent = 'Prime · v2';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -13922,14 +13937,18 @@
         __setI18nId('novaWrongSummaryBtn', '🎓 NOVA 취약점 분석', '🎓 NOVA 弱点总结');
         __setI18nId('lunaRefileAllAlbumsBtn', '🌙 LUNA 정밀 재분류', '🌙 LUNA 智能归类');
         __setI18nId('auraMasterTitleLabel', 'AURA · 최상위 총괄 AI 지휘소', 'AURA · 最高级总控 AI 指挥中心');
-        __setI18nId('auraMasterDescLabel', '최상위 총괄 AI AURA가 두 사람의 대화 맥락과 취향을 통합 기억하며 산하 3대 전담 AI를 최상위 Pro 지능으로 지휘해요.', '最高级总控 AI AURA 统一记忆情侣对话脉络与偏好，以旗舰 Pro 智能指挥旗下三大专属 AI。');
-        __setI18nId('auraSubLunaTitle', '🌙 LUNA · 메신저 · 번역 · 스마트 앨범', '🌙 LUNA · 聊天 · 翻译 · 智能相册');
-        __setI18nId('auraSubLunaDesc', '대화 맥락 번역 및 수완·징찬 음식사진·영상 자동 분류', '语境精译及秀完·靖灿各自美食照与视频精细归类');
+        __setI18nId('auraMasterDescLabel', '최상위 총괄 AI AURA가 연결·관리 최상단에서 두 사람의 맥락을 기억하며 LUNA · NOVA · LIBRA 3대 전담 AI를 통합 지휘해요.', '最高级总控 AI AURA 在连接管理最上方统一指挥 LUNA · NOVA · LIBRA 三大专属 AI。');
+        __setI18nId('auraSubLunaTitle', '🌙 LUNA · 대화 · 연결모니터 · 백업보안', '🌙 LUNA · 聊天 · 连接监控 · 备份安全');
+        __setI18nId('auraSubLunaDesc', '번역·음식앨범 분류 + 실시간 징찬 모니터링 + 백업·보안·업데이트', '翻译·美食归类 + 靖灿手机实时监控 + 备份·加密·更新');
         __setI18nId('auraSubNovaTitle', '🎓 NOVA · 한·중 1:1 학습 튜터', '🎓 NOVA · 韩中 1对1 学习导师');
         __setI18nId('auraSubNovaDesc', '맞춤 실전 퀴즈 출제 · 오답 쉬운 해설 · 발음 성조 코칭', '定制实战出题 · 错题深度解析 · 发音语调辅导');
         __setI18nId('auraSubLibraTitle', '⚖️ LIBRA · 앱 전체 6대 영역 수리', '⚖️ LIBRA · 全应用6大模块巡检修复');
-        __setI18nId('auraSubLibraDesc', '실시간 연결·알림·미디어·속도 1분 주기 정밀 케어', '实时连接·通知·媒体·速度每1分钟自动守护');
-        __setI18nId('auraMasterOptimizeBtn', '👑 AURA 전체 AI 통합 최적화 (번역·앨범·학습·점검)', '👑 AURA 全 AI 一键协同优化（翻译·相册·学习·巡检）');
+        __setI18nId('auraSubLibraDesc', '실시간 연결·알림·미디어·속도 1분 주기 자동 점검·수리', '实时连接·通知·媒体·速度每1分钟自动守护');
+        __setI18nId('auraMasterOptimizeBtn', '👑 AURA 전체 AI 통합 지휘 (연결·백업·앨범·학습·수리)', '👑 AURA 全 AI 协同指挥（连接·备份·相册·学习·修复）');
+        __setI18nId('lunaBackupGuardLine', '🌙 LUNA가 대화·사진·음성편지 영구금고를 이중 백업하고 최신 버전 업데이트를 함께 챙겨줘요.', '🌙 LUNA 实时双重守护聊天·照片·语音保险箱，并协同管理最新版本更新。');
+        __setI18nId('lunaBackupGuardBadge', '🌙 LUNA 보호중', '🌙 LUNA 守护中');
+        __setI18nId('lunaSecurityGuardLine', '🌙 LUNA가 종단간 암호화(AES-256) 채널과 내 기기 4자리 PIN 잠금을 안전하게 관리해요.', '🌙 LUNA 全程守护端到端 AES-256 加密通道与本机 4位 PIN 密码锁。');
+        __setI18nId('lunaSecGuardBadge', 'LUNA 보안', 'LUNA 安全');
         if (typeof window.__refreshAuraStatusUi === 'function') window.__refreshAuraStatusUi();
         __setI18nId('aiPronListenSampleBtn', '🔊 들어보기', '🔊 听示范');
         __setI18nId('aiDiaryDraftHint', '🌙 LUNA가 오늘 나눈 대화로 일기 초안을 쓰거나 문장을 다듬어 줘요', '🌙 LUNA 可根据今天的聊天写好日记草稿或温柔润色');
@@ -17254,10 +17273,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (origT && container) {
               nRetransBtn.disabled = true;
               nRetransBtn.textContent = state.lang === 'zh' ? '重译中...' : '재번역 중...';
-              translateWithAutoRetry(origT, activeToneMode || 'lover', prevEng || 'Google').then(newR => {
+              const isHomeContainer = (container.id === 'homeTransResult');
+              translateWithAutoRetry(origT, isHomeContainer ? 'standard' : (activeToneMode || 'lover'), prevEng || 'Google').then(newR => {
                 if (newR) {
-                  container.innerHTML = renderNuanceCardHtml(newR);
-                  if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(localStorage.getItem('chanwan_icon_style_v1') || 'pastel');
+                  if (isHomeContainer && typeof __decorateLunaHomeTransHtml === 'function') {
+                    container.innerHTML = __decorateLunaHomeTransHtml(newR);
+                    if (typeof __bindLunaHomeSendBtn === 'function') __bindLunaHomeSendBtn(container);
+                  } else {
+                    container.innerHTML = renderNuanceCardHtml(newR);
+                  }
+                  if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(localStorage.getItem('chanwan_icon_style_v1') || 'pastel', container);
                 }
               }).catch(() => { nRetransBtn.disabled = false; });
             }
@@ -17643,9 +17668,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         });
 
         // Home LUNA Quick Translator (3-Tone Selection + 1-Tap Send to Messenger!)
-        let __lunaHomeTone = 'lover';
+        let __lunaHomeTone = 'standard';
         function __decorateLunaHomeTransHtml(res) {
-          const baseHtml = renderNuanceCardHtml(res);
+          const baseHtml = renderNuanceCardHtml(res, { hideTone: true });
           const sendTxt = escapeHtml((res && res.original) || '');
           const btnLbl = state.lang === 'zh' ? '💬 填入聊天框发送' : '💬 메신저 입력창으로 보내기';
           return baseHtml + `<div class="pt-1.5 flex justify-end"><button type="button" class="luna-send-to-chat-btn btn-royal px-3 py-1.5 rounded-full text-[11px] font-bold" data-send-txt="${sendTxt}">${btnLbl}</button></div>`;
@@ -17685,7 +17710,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (!input) { showToast(state.lang === 'zh' ? '请输入要翻译的句子' : '번역할 문장을 입력해 주세요.'); return; }
           const out = document.getElementById('homeTransResult');
           out.classList.remove('hidden');
-          out.innerHTML = `<div class="text-xs text-gold py-2">🌙 ${state.lang === 'zh' ? 'LUNA 正在细腻翻译...' : 'LUNA가 말투에 맞춰 자연스럽게 번역 중이에요...'}</div>`;
+          out.innerHTML = `<div class="text-xs text-gold py-2">🌙 ${state.lang === 'zh' ? 'LUNA 正在细腻翻译...' : 'LUNA가 정확한 표준어로 번역 중이에요...'}</div>`;
           const res = await geminiTranslate(input, __lunaHomeTone);
           out.innerHTML = __decorateLunaHomeTransHtml(res);
           __bindLunaHomeSendBtn(out);
@@ -19961,8 +19986,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             cmCleanup();
             if (typeof window.ChanwanNative !== 'undefined' && typeof window.ChanwanNative.startNativeAudioRecord !== 'function') {
               showToast(state.lang === 'zh'
-                ? '📲 当前旧版 App 缺少录音引擎，请安装最新 APK (v49) 后即可一键直录 💜'
-                : '📲 현재 휴대폰에 예전 버전 APK가 깔려 있어요! 최신 APK(v49)를 한 번만 덮어쓰기 설치하면 누르자마자 바로 녹음돼요 💜');
+                ? '📲 当前旧版 App 缺少录音引擎，请安装最新 App 后即可一键直录 💜'
+                : '📲 현재 휴대폰에 예전 버전 APK가 깔려 있어요! 최신 앱을 한 번만 덮어쓰기 설치하면 누르자마자 바로 녹음돼요 💜');
               return;
             }
             const isSamsungWeb = /Samsung|SM-|SAMSUNG/i.test(navigator.userAgent || '');
@@ -20081,7 +20106,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const dsc = document.getElementById('cwInAppUpdDesc');
               const btn = document.getElementById('cwInAppUpdInstallBtn');
               const lat = document.getElementById('cwInAppUpdLaterBtn');
-              if (ttl) ttl.textContent = isZh ? '✨ 发现灿完时光新版 App (v49)' : '✨ 새 버전 앱 업데이트 도착 (v49)';
+              if (ttl) ttl.textContent = isZh ? '✨ 发现灿完时光新版 App' : '✨ 새 버전 앱 업데이트 도착';
               if (dsc) dsc.textContent = isZh
                 ? '聊天、相册与学习记录全部保留！升级后支持应用内原生录音与更稳后台推送 💜'
                 : '대화·사진·학습 기록은 그대로 유지되며, 앱 내 순정 음성 녹음과 백그라운드 알림이 한층 강화되었어요 💜';
@@ -20110,10 +20135,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v1 (APK v1)',
+          ver: 'Prime · v2',
           date: '2026-11-29',
-          koTitle: 'Prime · v1 (APK v1) 통합 AI 비서 · 자동수리 · 한중 카톡/위챗 정밀번역 완성판',
-          zhTitle: 'Prime 4 正式版 · 极速 Gemini 3.5 翻译 · 无限大视频 · 精品奢华界面',
+          koTitle: 'Prime · v2 · AURA 최상위 총괄 AI · LUNA 연결/모니터/백업/음식분류 · NOVA 학습튜터',
+          zhTitle: 'Prime · v2 · AURA 总控旗舰 AI · LUNA 实时监控/备份/美食分类 · NOVA 学习导师',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -20132,7 +20157,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v1 更新日志' : '📜 灿完时光 Prime · v1 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v2 更新日志' : '📜 灿完时光 Prime · v2 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -20931,7 +20956,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             cn: `<svg ${w}><rect x="2.5" y="4.5" width="19" height="15" rx="3.5" fill="${fRed}" stroke="${st}" stroke-width="1.7"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="${st}" font-family="sans-serif">中</text></svg>`,
             kr: `<svg ${w}><rect x="2.5" y="4.5" width="19" height="15" rx="3.5" fill="${fBlue}" stroke="${st}" stroke-width="1.7"/><text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="${st}" font-family="sans-serif">한</text></svg>`,
             plane: `<svg ${w}><path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8l-8 5v2l8-2.5V18l-2.5 1.8V21l4-1 4 1v-1.2L13 18v-5.5L21 15z" fill="${fBlue}" stroke="${st}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
-            food: `<svg ${w}><circle cx="12" cy="13" r="7.5" fill="${fPink}" stroke="${st}" stroke-width="1.8"/><path d="M8.5 13h7M10 9.5v7" stroke="${st}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+            food: `<svg ${w}><path d="M4 12.5h16a8 8 0 0 1-16 0z" fill="${fPink}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20.5h6M9 5.5c0 1.4 1 2 1 3.2M12.5 5c0 1.4 1 2 1 3.5M16 5.5c0 1.4 1 2 1 3.2" stroke="${st}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
             coffee: `<svg ${w}><path d="M5 9h10v6a4.5 4.5 0 0 1-4.5 4.5h-1A4.5 4.5 0 0 1 5 15V9z" fill="${fGold}" stroke="${st}" stroke-width="1.8"/><path d="M15 10.5h2a2 2 0 0 1 0 4h-2M8 5.5c0-1 .8-1.5.8-2.2M11.5 5.5c0-1 .8-1.5.8-2.2" stroke="${st}" stroke-width="1.6" stroke-linecap="round"/></svg>`,
             home: `<svg ${w}><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z" fill="${fLav}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/><rect x="9.5" y="13.5" width="5" height="7" rx="1.2" fill="${fPink}" stroke="${st}" stroke-width="1.4"/></svg>`,
             link: `<svg ${w}><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l2.4-2.4a4.5 4.5 0 0 0-6.4-6.4L11 6.1M14 10.5a4.5 4.5 0 0 0-6.4 0l-2.4 2.4a4.5 4.5 0 1 0 6.4 6.4l1.4-1.4" stroke="${st}" stroke-width="1.9" stroke-linecap="round"/></svg>`,
@@ -20961,6 +20986,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             keyboard: `<svg ${w}><rect x="2.5" y="6" width="19" height="12" rx="2.8" fill="${fLav}" stroke="${st}" stroke-width="1.8"/><path d="M6.5 10h1.5M11.2 10h1.5M16 10h1.5M7.5 14h9" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
             laptop: `<svg ${w}><rect x="4.5" y="5" width="15" height="10.5" rx="2" fill="${fBlue}" stroke="${st}" stroke-width="1.8"/><path d="M2.5 18.5h19" stroke="${st}" stroke-width="2" stroke-linecap="round"/></svg>`,
             video: `<svg ${w}><rect x="2.5" y="6" width="13" height="12" rx="2.6" fill="${fLav}" stroke="${st}" stroke-width="1.8"/><path d="M15.5 10.2l5.2-3a.8.8 0 0 1 1.2.7v8.2a.8.8 0 0 1-1.2.7l-5.2-3z" fill="${fPink}" stroke="${st}" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+            scale: `<svg ${w}><path d="M12 4v16M7 20h10M5 7h14" stroke="${st}" stroke-width="1.9" stroke-linecap="round"/><path d="M5 7l-2.5 5.5a3 3 0 0 0 5 0L5 7zm14 0l-2.5 5.5a3 3 0 0 0 5 0L19 7z" fill="${fLav}" stroke="${st}" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+            grad: `<svg ${w}><polygon points="12,4 22,9 12,14 2,9" fill="${fGold}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11.5v4.5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-4.5M21 9.5v5.5" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
             dotGray: `<svg ${w}><circle cx="12" cy="12" r="7.5" fill="${fLav}" stroke="${st}" stroke-width="1.8"/></svg>`
           };
           return map[kind] || map.sparkle;
@@ -20968,7 +20995,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         const EMOJI_TO_UI_KIND = {
           '📖':'book','📚':'book','📜':'book','📋':'book','🗂️':'book','📘':'book','📗':'book','📓':'book','📑':'book','🧾':'book',
-          '💜':'heartPurple','🟣':'heartPurple','❤️':'heart','❤':'heart','💕':'couple','💓':'heart','💝':'heart','🩷':'heart','💘':'heart','💖':'heart','💗':'heart','💞':'couple','♥':'heart','💑':'couple','💏':'couple','🩵':'heartPurple','🍑':'heart',
+          '💜':'heartPurple','🟣':'heartPurple','❤️':'heart','❤':'heart','💕':'couple','💓':'heart','💝':'heart','🩷':'heart','💘':'heart','💖':'heart','💗':'heart','💞':'couple','♥':'heart','💑':'couple','💏':'couple','👩‍❤️‍👨':'couple','👨‍❤️‍👨':'couple','👩‍❤️‍👩':'couple','👩‍❤️‍💋‍👨':'couple','👨‍❤️‍💋‍👨':'couple','👩‍❤️‍💋‍👩':'couple','🧑‍❤️‍🧑':'couple','🧑‍🤝‍🧑':'couple','👫':'couple','👬':'couple','👭':'couple','🩵':'heartPurple','🍑':'heart',
           '💋':'kiss','😘':'kiss',
           '✨':'sparkle','🔮':'sparkle','🫧':'sparkle','🪄':'sparkle','✦':'sparkle','🎩':'hat','🙇':'hat','🙇‍♂️':'hat','🙇‍♀️':'hat',
           '⭐':'star','🌟':'star','☆':'starOutline','❌':'cross',
@@ -20992,7 +21019,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           '📅':'cal','📆':'cal',
           '🎟️':'gift','🎁':'gift','🎀':'gift','🛍️':'gift',
           '👤':'user','👥':'user','🧸':'user',
-          '😊':'smile','🥰':'smile','☺️':'smile','😄':'smile','😁':'smile','😍':'smile','🤗':'smile','🥳':'smile','😉':'smile','😋':'smile','🙂':'smile','😜':'smile','😛':'smile','😝':'smile','😅':'smile','👨‍👩‍👧':'user','🚇':'pin','🏥':'home','🧴':'sparkle','⚖️':'game','⚖':'game','➕':'sparkle','🌊':'cloud','🌌':'moon','🎰':'game','👕':'gift','💆':'heart','💛':'heart','💫':'sparkle','💾':'folder','🙅':'hand','🥠':'star','🫙':'gift','✊':'hand','✋':'hand','🃏':'game',
+          '😊':'smile','🥰':'smile','☺️':'smile','😄':'smile','😁':'smile','😍':'smile','🤗':'smile','🥳':'smile','😉':'smile','😋':'smile','🙂':'smile','😜':'smile','😛':'smile','😝':'smile','😅':'smile','👨‍👩‍👧':'user','🚇':'pin','🏥':'home','🧴':'sparkle','⚖️':'scale','⚖':'scale','🎓':'grad','➕':'sparkle','🌊':'cloud','🌌':'moon','🎰':'game','👕':'gift','💆':'heart','💛':'heart','💫':'sparkle','💾':'folder','🙅':'hand','🥠':'star','🫙':'gift','✊':'hand','✋':'hand','🃏':'game',
           '🥺':'sad','😭':'sad','😢':'sad','😔':'sad','😞':'sad','😴':'sad','😡':'sad',
           '🙏':'hand','👍':'hand','👏':'hand','🙌':'hand','🤝':'hand','💪':'hand','🫶':'hand','👋':'hand','✌️':'hand',
           '🎨':'palette',
@@ -21051,17 +21078,25 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           '🔊':'🔈','🔔':'🎐','🔒':'🔐','👤':'🧸','🔤':'🖋️','🎨':'🎀','📥':'⬇️','📤':'⬆️','📜':'🧾'
         };
 
-        const UNIVERSAL_EMOJI_RE = /(?:[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF])|(?:(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u231A-\u23FF\u2B50\u2B55\u2934\u2935\u25AA-\u25FE\u2194-\u21AA\u203C\u2049])(?:\uFE0F)?(?:\u200D(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF])(?:\uFE0F)?)*)/g;
+        // Full ZWJ + Fitzpatrick Skin-Tone Modifier (\uD83C[\uDFFB-\uDFFF]) + Variation Selector (\uFE0E/\uFE0F) atomic matcher!
+        // Prevents composite couple emojis like 👩🏻‍❤️‍👨🏻 from ever splitting into 👩 + 🏻 + ❤️ + 👨 + 🏻!
+        const UNIVERSAL_EMOJI_RE = /(?:[\uD83C][\uDDE6-\uDDFF][\uD83C][\uDDE6-\uDDFF])|(?:(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u231A-\u23FF\u2B50\u2B55\u2934\u2935\u25AA-\u25FE\u2194-\u21AA\u203C\u2049])(?:[\uFE0E\uFE0F])?(?:\uD83C[\uDFFB-\uDFFF])?(?:\u200D(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B50])(?:[\uFE0E\uFE0F])?(?:\uD83C[\uDFFB-\uDFFF])?)*)/g;
         const SKIP_EMOJI_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'SVG', 'TITLE', 'NOSCRIPT', 'CODE', 'PRE']);
         let isTransformingEmojiDom = false;
 
         function renderSingleEmojiHtml(rawEmoji, mode) {
           const clean = String(rawEmoji || '');
-          const noVs = clean.replace(/\uFE0F/g, '');
+          const noVs = clean.replace(/[\uFE0E\uFE0F]/g, '');
+          const skinStripped = noVs.replace(/\uD83C[\uDFFB-\uDFFF]/g, '');
+          // Guard against any lone orphan Fitzpatrick skin-tone modifier square
+          if (/^\uD83C[\uDFFB-\uDFFF]$/.test(noVs)) return '';
           if (mode === 'emoji') {
             return REFINED_EMOJI_SWAP[clean] || REFINED_EMOJI_SWAP[noVs] || clean;
           }
-          const kind = EMOJI_TO_UI_KIND[clean] || EMOJI_TO_UI_KIND[noVs];
+          let kind = EMOJI_TO_UI_KIND[clean] || EMOJI_TO_UI_KIND[noVs] || EMOJI_TO_UI_KIND[skinStripped];
+          if (!kind && /\u200D/.test(skinStripped) && /\u2764|\uD83D\uDC95|\uD83D\uDC8B|\uD83E\uDD1D/.test(skinStripped)) {
+            kind = 'couple';
+          }
           if (kind) {
             return buildUiMiniSvg(kind, mode);
           }
@@ -25422,7 +25457,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v1') return;
+                  if (data.minVer === 'Prime · v2') return;
                 }
                 handleIncomingChatSignal(data);
               }
@@ -28345,7 +28380,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v1', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v2', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -28353,7 +28388,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v1', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v2', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -29299,10 +29334,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         // Clean 4-Category Settings Hub Controller (#settingsCategoryBar — `all` removed, zero clipping!)
         const SETTING_CAT_META = {
-          sync:     { ko: '📡 실시간 연결 · AI 자동 관리', zh: '📡 实时连接 · AI 自动维护', ico: '📡', lblKo: '연결·관리', lblZh: '连接·维护' },
+          sync:     { ko: '👑 AURA 총괄 · LUNA 연결 모니터', zh: '👑 AURA 总控 · LUNA 连接监控', ico: '📡', lblKo: '연결·관리', lblZh: '连接·维护' },
           ai:       { ko: '🌐 AI 자연 번역 · 알림 소리', zh: '🌐 AI 自然翻译 · 提醒铃声', ico: '🌐', lblKo: '번역·알림', lblZh: '翻译·提醒' },
           design:   { ko: '🎨 프로필 · 글꼴 · 테마 · 아이콘', zh: '🎨 身份 · 字体 · 主题 · 图标', ico: '🎨', lblKo: '화면·모드', lblZh: '界面·模式' },
-          security: { ko: '🔐 대화 암호화 · 잠금 · 백업', zh: '🔐 隐私加密 · 密码锁 · 备份', ico: '🔐', lblKo: '보안·백업', lblZh: '安全·备份' }
+          security: { ko: '🌙 LUNA 보안 · 잠금 · 백업', zh: '🌙 LUNA 安全 · 密码锁 · 备份', ico: '🔐', lblKo: '보안·백업', lblZh: '安全·备份' }
         };
         function switchSettingsCategory(cat, savePref) {
           const validCat = SETTING_CAT_META[cat] ? cat : 'sync';
@@ -29339,10 +29374,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const hubTitle = document.getElementById('settingsHubTitle');
           if (hubTitle) hubTitle.textContent = isZh ? '设置菜单' : '설정 메뉴';
           const syncTitle = document.getElementById('syncHubCardTitle');
-          if (syncTitle) syncTitle.textContent = isZh ? '实时连接 & 对方手机状态' : '실시간 연결 & 상대방 상태';
+          if (syncTitle) syncTitle.textContent = isZh ? 'LUNA 实时连接 & 靖灿监控' : 'LUNA 실시간 연결 & 징찬 모니터';
           const secTitle = document.getElementById('secHubCardTitle');
-          if (secTitle) secTitle.textContent = isZh ? '对话加密 & 비밀번호 잠금' : '대화 암호화 & 앱 잠금';
-          if (secTitle && isZh) secTitle.textContent = '对话加密 & 密码锁';
+          if (secTitle) secTitle.textContent = isZh ? 'LUNA 聊天加密 & 应用锁' : 'LUNA 대화 보안 & 앱 잠금';
         }
         window.__switchSettingsCategory = switchSettingsCategory;
         document.querySelectorAll('.setting-cat-btn').forEach(btn => {
@@ -34356,7 +34390,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v1b15';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v2';
         try {
           if (!localStorage.getItem('cw_clean_auto_wechat_v83')) {
             localStorage.setItem('cw_clean_auto_wechat_v83', '1');
@@ -35525,7 +35559,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v1';
+        const APP_VER_NOW = 'Prime · v2';
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
         function detectBrowserShort() {
@@ -35617,9 +35651,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const myR = (state && state.myRole) || 'suwan';
           const pR = myR === 'suwan' ? 'jingchan' : 'suwan';
           const pName = pR === 'jingchan' ? (isZh ? '靖灿(灿)' : '징찬(灿)') : (isZh ? '秀完(完)' : '수완(完)');
-          if (title) title.textContent = isZh ? `📱 ${pName} 手机实时状态` : `📱 ${pName} 휴대폰 상태`;
+          if (title) title.textContent = isZh ? `🌙 LUNA · ${pName} 手机实时监控` : `🌙 LUNA · ${pName} 휴대폰 실시간 모니터`;
           const pBtnEl = document.getElementById('pingPartnerHealthBtn');
-          if (pBtnEl && !pBtnEl.disabled) pBtnEl.textContent = isZh ? '🔄 重新确认连接状态' : '🔄 연결 상태 다시 확인';
+          if (pBtnEl && !pBtnEl.disabled) pBtnEl.textContent = isZh ? '🌙 LUNA 检测连接与对方状态' : '🌙 LUNA 연결 · 징찬 상태 점검';
 
           const h = state && state.profile ? state.profile[pR + 'Health'] : null;
           if (!h || !h.ts) {
@@ -35705,7 +35739,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state && state.lang === 'zh';
           if (btn) {
             btn.disabled = false;
-            btn.textContent = isZh ? '🔄 重新检测实时Ping与中国直连网络' : '🔄 실시간 핑 · 중국망 지금 다시 점검';
+            btn.textContent = isZh ? '🌙 LUNA 检测连接与对方状态' : '🌙 LUNA 연결 · 징찬 상태 점검';
           }
           renderPartnerHealthUi();
           if (lastManualPingTriggered) {
@@ -35971,7 +36005,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           lastManualPingTriggered = !!isManual;
           if (isManual && btn) {
             btn.disabled = true;
-            btn.textContent = isZh ? '🔄 正在检测实时Ping与中国网络...' : '🔄 실시간 핑 · 중국망 점검 중...';
+            btn.textContent = isZh ? '🌙 LUNA 正在检测连接与靖灿状态...' : '🌙 LUNA가 연결과 징찬 폰 상태를 점검 중...';
           }
           stampMyHealthQuietly(false);
           renderPartnerHealthUi();
@@ -35984,7 +36018,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           pingWaitTimer = setTimeout(() => {
             if (btn) {
               btn.disabled = false;
-              btn.textContent = isZh ? '🔄 重新检测实时Ping与中国直连网络' : '🔄 실시간 핑 · 중국망 지금 다시 점검';
+              btn.textContent = isZh ? '🌙 LUNA 检测连接与对方状态' : '🌙 LUNA 연결 · 징찬 상태 점검';
             }
             renderPartnerHealthUi();
             if (lastManualPingTriggered) {
@@ -38232,7 +38266,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               box.innerHTML = '<div class="text-mut">' + (isZh ? '👑 AURA 正在同步 LUNA · NOVA · LIBRA 状态...' : '👑 AURA가 LUNA(번역·앨범) · NOVA(학습) · LIBRA(6대 점검)를 동시에 최적화하고 있어요...') + '</div>';
             }
             try {
-              // 1) LUNA: Organize per-sender food & uncategorized media
+              // 1) LUNA: Real-time 443 Connection + Jingchan Phone Monitor Ping + Vault Backup Integrity + Per-Sender Food Media Sort
+              try {
+                if (typeof window.__connectEmqxNow === 'function') window.__connectEmqxNow();
+                if (typeof window.__runUnifiedRemoteMonitor === 'function') window.__runUnifiedRemoteMonitor(false);
+                if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true);
+              } catch (_) {}
               const movedCnt = migrateLegacyFoodAlbumsOnce();
               const uncat = (state.albums || []).filter(function(a) { return a && a.dataUrl && !a.manualCategoryLocked && !a.lunaAnalyzed; }).slice(0, 4);
               for (let i = 0; i < uncat.length; i++) {
@@ -38272,10 +38311,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                     '<div>• <b>🌙 LUNA 智能相册：</b>秀完美食 ' + swFoodCnt + ' 张 · 靖灿美食 ' + jcFoodCnt + ' 张 · 视频 ' + vidCnt + ' 个' + (movedCnt ? '（新归类 ' + movedCnt + ' 项）' : '') + '</div>' +
                     '<div>• <b>🎓 NOVA 学习导师：</b>专属聊天词卡 · 错题解析 · 实战出题已就绪</div>' +
                     '<div>• <b>⚖️ LIBRA 6大巡检：</b>连接、推送、语音、缓存已全部优化</div>'
-                  : '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>👑 AURA 최상위 통합 최적화 완료</span><span class="text-[10.5px] text-gold">' + tStr + '</span></div>' +
-                    '<div>• <b>🌙 LUNA 스마트 앨범:</b> 수완 음식 ' + swFoodCnt + '장 · 징찬 음식 ' + jcFoodCnt + '장 · 영상 ' + vidCnt + '개' + (movedCnt ? ' (자동 재정리 ' + movedCnt + '건)' : '') + '</div>' +
+                  : '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>👑 AURA 최상위 통합 지휘 완료</span><span class="text-[10.5px] text-gold">' + tStr + '</span></div>' +
+                    '<div>• <b>🌙 LUNA 통합 케어:</b> 실시간 징찬 폰 모니터 · 영구금고 백업/보안 · 음식폴더(수완 ' + swFoodCnt + ' / 징찬 ' + jcFoodCnt + ') 완료</div>' +
                     '<div>• <b>🎓 NOVA 학습 튜터:</b> 대화 단어장 · 오답 1:1 해설 · 맞춤 퀴즈 준비 완료</div>' +
-                    '<div>• <b>⚖️ LIBRA 전체 수리:</b> 443 직통망 · OS 알림 · 오디오 · 캐시 정리 완료</div>';
+                    '<div>• <b>⚖️ LIBRA 전체 수리:</b> 443 직통망 · 번역 OS 알림 · 오디오 · 캐시 정리 완료</div>';
               }
               showToast(isZh ? '👑 AURA 已完成三大 AI 协同优化 ✨' : '👑 AURA가 LUNA · NOVA · LIBRA 통합 최적화를 마쳤어요 ✨');
             } finally {
@@ -38828,7 +38867,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v1 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v2 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -39696,7 +39735,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
     const DEFAULT_STUDY = ['today', 'quiz', 'cheat', 'chatbook', 'review', 'games', 'voices'];
     const DEFAULT_SPACE = ['record', 'memory', 'promise', 'play'];
     const DEFAULT_SPACESUBS = ['diary', 'qa', 'balance', 'tmi', 'album', 'voice', 'capsule', 'jar', 'calendar', 'bucket', 'datemap', 'coupon', 'anniv-jump', 'food', 'fortune', 'quiz', 'drawquiz', 'rps', 'truthdare'];
-    const DEFAULT_SETTINGS = ['heal', 'sync', 'ai', 'notif', 'role', 'font', 'theme', 'icon', 'maker', 'security', 'backup'];
+    const DEFAULT_SETTINGS = ['aura', 'sync', 'heal', 'ai', 'notif', 'role', 'font', 'theme', 'icon', 'maker', 'security', 'backup'];
     const DEFAULT_DOCK = ['home', 'learn', 'translator', 'diary', 'settings'];
     const SCOPE_DEFS = {
       home: {
@@ -39759,6 +39798,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       settings: {
         orderKey: 'settingsOrder', hiddenKey: 'hiddenSettings', defaults: DEFAULT_SETTINGS, canHide: true, lockHide: ['maker'],
         labels: {
+          aura: { ko: '👑 AURA 최상위 총괄 AI 지휘소', zh: '👑 AURA 最高级总控 AI' },
           role: { ko: '👤 내 프로필 모드 (수완/징찬)', zh: '👤 身份模式切换' },
           font: { ko: '🔤 글꼴 & 글자 크기', zh: '🔤 字体与字号' },
           theme: { ko: '🎨 디자인 테마 (9종)', zh: '🎨 主题配色 (9种)' },
@@ -39971,9 +40011,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         currentMaker.settingsOrder.forEach((key, idx) => {
           const el = setSec.querySelector(`[data-setting-card="${key}"]`);
           if (!el) return;
-          el.style.order = String(idx + 1);
-          el.style.display = (key !== 'maker' && currentMaker.hiddenSettings.includes(key)) ? 'none' : '';
+          el.style.order = key === 'aura' ? '0' : String(idx + 1);
+          el.style.display = (key !== 'maker' && key !== 'aura' && currentMaker.hiddenSettings.includes(key)) ? 'none' : '';
         });
+        const auraTopEl = document.getElementById('auraMasterAiCard');
+        if (auraTopEl) auraTopEl.style.order = '0';
       }
       const dockGrid = document.querySelector('.dock-grid');
       if (dockGrid) {
@@ -40661,9 +40703,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       const __esc = (s) => (__api().escapeHtml ? __api().escapeHtml(s) : String(s || ''));
       const __mediaUrl = (u, mime) => (__api().mediaUrl ? __api().mediaUrl(u, mime) : u);
 
-      // 2) Home Memory Time Machine Card
+      // 2) Home Memory Time Machine Card (Removed from Home per user request; safe no-op stub)
       let lastTmKey = '';
-      function drawRandomMemory(userClicked) {
+      function drawRandomMemory() { return; }
+      function __unusedDrawRandomMemoryLegacy(userClicked) {
         const state = __st(); if (!state) return;
         const isZh = state.lang === 'zh';
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
