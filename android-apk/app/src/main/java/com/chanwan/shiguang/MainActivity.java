@@ -56,7 +56,8 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 95;
+    private static final int APK_BUILD_VER = 107;
+    private static final String APK_VER_NAME = "APK v1";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -148,6 +149,12 @@ public class MainActivity extends Activity {
         SharedPreferences initPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         if (initPrefs.getInt("last_apk_ver", 0) != APK_BUILD_VER) {
             try { webView.clearCache(true); } catch (Exception ignored) {}
+            try {
+                File oldOta = new File(getFilesDir(), "ota_latest_index.html");
+                if (oldOta.exists()) oldOta.delete();
+                sCachedBestHtmlBytes = null;
+                sCachedBestHtmlVer = 0;
+            } catch (Exception ignored) {}
             initPrefs.edit().putInt("last_apk_ver", APK_BUILD_VER).apply();
         }
 
@@ -286,6 +293,13 @@ public class MainActivity extends Activity {
             private int extractPrimeVer(byte[] bytes) {
                 if (bytes == null || bytes.length == 0) return 0;
                 try {
+                    int newSwBuild = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v1b".getBytes("UTF-8"));
+                    if (newSwBuild > 0) return 10100 + newSwBuild;
+                    int newSwVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v".getBytes("UTF-8"));
+                    if (newSwVer > 0) return 10000 + newSwVer * 100;
+                    byte[] newUtf8Marker = new byte[]{'P','r','i','m','e',' ',(byte)0xC2,(byte)0xB7,' ','v'};
+                    int newHtmlVer = scanAsciiMarkerVer(bytes, newUtf8Marker);
+                    if (newHtmlVer > 0) return 10000 + newHtmlVer * 100;
                     int swVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime4-v".getBytes("UTF-8"));
                     if (swVer > 0) return swVer;
                     byte[] utf8Marker = new byte[]{'P','r','i','m','e',' ','4',' ',(byte)0xC2,(byte)0xB7,' ','v'};
@@ -1430,6 +1444,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int getApkVersion() {
             return APK_BUILD_VER;
+        }
+
+        @JavascriptInterface
+        public String getApkVersionName() {
+            return APK_VER_NAME;
         }
 
         @JavascriptInterface
