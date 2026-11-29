@@ -1,5 +1,6 @@
 package com.chanwan.shiguang;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -17,6 +18,7 @@ import android.net.Network;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.SystemClock;
 import android.service.notification.StatusBarNotification;
 
 import org.json.JSONArray;
@@ -1173,6 +1175,27 @@ public class ChanwanPushService extends Service {
         if (worker != null) worker.interrupt();
         if (sbFallbackWorker != null) sbFallbackWorker.interrupt();
         super.onDestroy();
+    }
+
+    private void scheduleSelfReviveAlarm(long delayMs) {
+        try {
+            Intent restartIntent = new Intent(getApplicationContext(), ChanwanPushService.class);
+            int flags = PendingIntent.FLAG_ONE_SHOT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            PendingIntent pi = PendingIntent.getService(getApplicationContext(), 7701, restartIntent, flags);
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am != null && pi != null) {
+                am.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + Math.max(2500L, delayMs), pi);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        scheduleSelfReviveAlarm(3500L);
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override

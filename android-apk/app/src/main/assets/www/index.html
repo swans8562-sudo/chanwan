@@ -2713,7 +2713,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v1: App-Wide Couture Boutique Elevation
+       Prime · v7: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2957,7 +2957,7 @@
     }
 
     /* ============================================================
-       Prime · v1: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v7: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3100,7 +3100,7 @@
       }
     }
 
-    /* ==================== Prime · v1 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v7 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3234,6 +3234,17 @@
       will-change: transform;
     }
 </style>
+  <style>
+    /* Prime · v7 Full-Audit Utility Completion */
+    .h-\[17px\] { height: 17px; }
+    .min-w-\[17px\] { min-width: 17px; }
+    .min-w-\[130px\] { min-width: 130px; }
+    .max-w-\[76\%\] { max-width: 76%; }
+    .z-\[10060\] { z-index: 10060; }
+    .tracking-\[-0\.01em\] { letter-spacing: -0.01em; }
+    .active\:scale-\[0\.99\]:active { transform: scale(0.99); }
+  </style>
+  <style id="libraDynamicHotfixStyle"></style>
 </head>
 <body style="padding-bottom: 0 !important;">
 
@@ -4052,9 +4063,10 @@
         <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
-              <h3 class="text-base font-bold flex items-center gap-1.5"><span>🎓</span> <span id="aiPronCoachTitle">NOVA 1:1 발음·성조 코치</span></h3>
-              <p class="text-[11px] text-sec mt-0.5" id="aiPronCoachDesc">문장을 소리 내어 읽으면 NOVA가 정확도 점수와 성조·연음 비결을 1:1로 코칭해 줘요 (+10 XP).</p>
+              <h3 class="text-base font-bold flex items-center gap-1.5"><span>🎓</span> <span id="aiPronCoachTitle">NOVA 우리 대화 1:1 성조·발음 코치</span></h3>
+              <p class="text-[11px] text-sec mt-0.5" id="aiPronCoachDesc">실제 우리 채팅 문장을 소리 내어 읽으면 한국어 연음·중국어 4성조(병음)까지 1:1로 짚어 줘요 (+10 XP).</p>
             </div>
+            <button id="novaLoadRealChatChipsBtn" type="button" class="btn-ghost px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 whitespace-nowrap">💬 우리 대화 문장 불러오기</button>
           </div>
           <div class="flex flex-wrap gap-1.5" id="aiPronSampleChips">
             <button type="button" class="ai-pron-chip btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold" data-phrase="오늘도 너무 보고 싶었어">오늘도 너무 보고 싶었어</button>
@@ -4302,22 +4314,24 @@
           <input id="chatVideoCamInput" type="file" accept="video/*" capture="environment" class="hidden" />
           <input id="chatPhotoInput" type="file" accept="image/*,video/*" multiple class="hidden" />
 
+          <div id="cwInputEmoticonPreview" class="hidden rounded-2xl px-3 py-1.5 text-xs leading-snug break-words border flex items-center gap-1.5 flex-wrap" style="background: var(--surface-2); border-color: var(--border-subtle); color: var(--text-primary); max-height: 58px; overflow-y: auto;"></div>
+
           <!-- Clean Classic WeChat-Style Compose Row: [🎙️] [Input + 🎤] [😊] [➕ <-> 전송] -->
-          <div class="cw-input-bar-row">
-            <button id="chatVoiceMsgBtn" type="button" class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" title="음성 메시지 녹음" aria-label="음성 메시지"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="voice"></span></button>
+          <div class="cw-input-bar-row" style="touch-action: manipulation;">
+            <button id="chatVoiceMsgBtn" type="button" class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" style="touch-action: manipulation;" title="음성 메시지 녹음" aria-label="음성 메시지"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="voice"></span></button>
 
             <div class="royal-input flex-1 min-w-0 rounded-2xl px-3 py-1.5 flex items-center gap-1.5" style="min-height: 40px; padding-left: 12px; padding-right: 8px;">
               <textarea id="chatInput" rows="1" data-i18n-placeholder="phChat" class="flex-1 min-w-0 w-full bg-transparent border-0 outline-none text-sm leading-snug resize-none py-0.5 max-h-24 overflow-y-auto" placeholder="" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
-              <button id="chatMicBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 shrink-0 transition" title="음성인식 (말하면 글자로 입력)" aria-label="음성인식"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="mic"></span></button>
+              <button id="chatMicBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center opacity-70 hover:opacity-100 shrink-0 transition" style="touch-action: manipulation;" title="음성인식 (말하면 글자로 입력)" aria-label="음성인식"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="mic"></span></button>
             </div>
 
-            <button id="chatStickerBtn" type="button" class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" title="이모지·스티커" aria-label="이모지"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="smile"></span></button>
-            <button id="chatPlusBtn" type="button" class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" title="카메라·사진앨범 열기" aria-label="더보기"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="plus"></span></button>
-            <button id="chatSendBtn" type="submit" class="hidden btn-royal px-3.5 h-9 rounded-2xl text-xs font-bold shrink-0 whitespace-nowrap" data-i18n="sendBtn">전송</button>
+            <button id="chatStickerBtn" type="button" class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" style="touch-action: manipulation;" title="이모지·스티커" aria-label="이모지"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="smile"></span></button>
+            <button id="chatPlusBtn" type="button" class="btn-ghost w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition" style="touch-action: manipulation;" title="카메라·사진앨범 열기" aria-label="더보기"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="plus"></span></button>
+            <button id="chatSendBtn" type="submit" class="hidden btn-royal px-3.5 h-9 rounded-2xl text-xs font-bold shrink-0 whitespace-nowrap" style="touch-action: manipulation;" data-i18n="sendBtn">전송</button>
           </div>
 
           <!-- Exact WeChat-Style Bottom Emoji Drawer (Icon Tabs + Grab Handle + Recent + 8-Col Borderless Grid + Floating ⌫) -->
-          <div id="chatStickerTray" class="hidden pt-1.5 border-t space-y-1.5" style="border-color: var(--border-subtle);">
+          <div id="chatStickerTray" class="hidden pt-1.5 border-t space-y-1.5" style="border-color: var(--border-subtle); touch-action: manipulation;">
             <div class="flex items-center justify-between gap-2 px-1">
               <div class="flex items-center gap-2">
                 <button type="button" class="sticker-tab-btn w-10 h-8 rounded-xl flex items-center justify-center transition btn-royal" data-st-tab="wechat" title="이모지"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="smile"></span></button>
@@ -5401,7 +5415,11 @@
           <div>• <b>🎓 NOVA:</b> 대화 맞춤 단어장 · 오답노트 1:1 코칭 상시 대기</div>
           <div>• <b>⚖️ LIBRA:</b> 한·중 서버·징찬 모니터 · 6대 수리 · 영구금고 백업·보안 가동</div>
         </div>
-        <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-4 rounded-xl text-xs font-bold whitespace-nowrap">🔄 지금 즉시 전체 AI 통합 점검하기</button>
+        <div id="auraWeeklyBriefBox" class="hidden rounded-2xl p-3 text-xs leading-relaxed space-y-1.5" style="background: var(--surface-1); border: 1px solid var(--border-subtle);"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold whitespace-nowrap">🔄 전체 AI 통합 점검</button>
+          <button id="auraWeeklyBriefBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold whitespace-nowrap">✨ 주간 우리 추억 요약</button>
+        </div>
       </div>
 
       <div data-setting-card="sync" data-setting-cat="sync" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
@@ -5664,7 +5682,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v6</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v7</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -8153,52 +8171,78 @@
         return Math.floor((parseYmd(ymdB).getTime() - parseYmd(ymdA).getTime()) / 86400000);
       }
 
-      function idbPut(key, data) {
-        return new Promise((resolve) => {
+      let __cwSharedIdbConn = null;
+      let __cwSharedIdbOpening = null;
+      function openSharedIdbConnection(forceReopen) {
+        if (forceReopen && __cwSharedIdbConn) {
+          try { __cwSharedIdbConn.close(); } catch (_) {}
+          __cwSharedIdbConn = null;
+        }
+        if (__cwSharedIdbConn) return Promise.resolve(__cwSharedIdbConn);
+        if (__cwSharedIdbOpening && !forceReopen) return __cwSharedIdbOpening;
+        __cwSharedIdbOpening = new Promise((resolve) => {
           try {
-            if (!window.indexedDB) return resolve(false);
+            if (!window.indexedDB) { __cwSharedIdbOpening = null; return resolve(null); }
             const req = indexedDB.open(IDB_NAME, 1);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
             };
             req.onsuccess = (e) => {
-              try {
-                const tx = e.target.result.transaction(IDB_STORE, 'readwrite');
-                tx.objectStore(IDB_STORE).put(data, key);
-                tx.oncomplete = () => resolve(true);
-                tx.onerror = () => resolve(false);
-              } catch (_) { resolve(false); }
+              const db = e.target.result;
+              db.onclose = () => { if (__cwSharedIdbConn === db) __cwSharedIdbConn = null; };
+              db.onversionchange = () => { try { db.close(); } catch (_) {} if (__cwSharedIdbConn === db) __cwSharedIdbConn = null; };
+              __cwSharedIdbConn = db;
+              __cwSharedIdbOpening = null;
+              resolve(db);
             };
-            req.onerror = () => resolve(false);
-          } catch (_) { resolve(false); }
+            req.onerror = () => { __cwSharedIdbOpening = null; resolve(null); };
+            req.onblocked = () => { __cwSharedIdbOpening = null; resolve(null); };
+          } catch (_) {
+            __cwSharedIdbOpening = null;
+            resolve(null);
+          }
         });
+        return __cwSharedIdbOpening;
+      }
+
+      function idbPut(key, data) {
+        const tryPut = (reopen) => new Promise((resolve) => {
+          openSharedIdbConnection(reopen).then((db) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(data, key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (_) {
+              __cwSharedIdbConn = null;
+              resolve(reopen ? false : null);
+            }
+          });
+        });
+        return tryPut(false).then((res) => res === null ? tryPut(true) : res);
       }
 
       function idbGet(key) {
-        return new Promise((resolve) => {
+        const tryGet = (reopen) => new Promise((resolve) => {
           let settled = false;
           const done = (val) => { if (!settled) { settled = true; clearTimeout(guard); resolve(val); } };
-          const guard = setTimeout(() => done(null), 1200);
-          try {
-            if (!window.indexedDB) return done(null);
-            const req = indexedDB.open(IDB_NAME, 1);
-            req.onupgradeneeded = (e) => {
-              const db = e.target.result;
-              if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-            };
-            req.onsuccess = (e) => {
-              try {
-                const tx = e.target.result.transaction(IDB_STORE, 'readonly');
-                const getReq = tx.objectStore(IDB_STORE).get(key);
-                getReq.onsuccess = () => done(getReq.result || null);
-                getReq.onerror = () => done(null);
-              } catch (_) { done(null); }
-            };
-            req.onerror = () => done(null);
-            req.onblocked = () => done(null);
-          } catch (_) { done(null); }
+          const guard = setTimeout(() => done(null), 1400);
+          openSharedIdbConnection(reopen).then((db) => {
+            if (!db) return done(null);
+            try {
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const getReq = tx.objectStore(IDB_STORE).get(key);
+              getReq.onsuccess = () => done(getReq.result || null);
+              getReq.onerror = () => done(null);
+            } catch (_) {
+              __cwSharedIdbConn = null;
+              done(reopen ? null : undefined);
+            }
+          });
         });
+        return tryGet(false).then((res) => res === undefined ? tryGet(true) : res);
       }
 
       /* ============================================================
@@ -8434,12 +8478,13 @@
         }
 
         // Convert raw system media placeholder text into clean human Korean/Chinese notification copy!
-        const sysPhotoRx = /^(?:📷\s*|🖼️\s*)?(?:사진(?:\s*\d+\s*장)?을?\s*(?:보냈어요|보냈습니다|공유했어요|공유했습니다)|(?:分享|发送|发来)了?\s*(?:一张|\d+\s*张)?\s*(?:照片|图片|相片))(?:\s*[📷🖼️🏞️✨])?$/;
-        const sysVideoRx = /^(?:🎬\s*|📹\s*)?(?:(?:동영상|영상)을?\s*(?:보냈어요|보냈습니다|공유했어요|공유했습니다)|(?:分享|发送|发来)了?\s*(?:一段|\d+\s*段|一个)?\s*视频)(?:\s*[🎬📹🎥✨])?$/;
-        if (sysPhotoRx.test(String(bodyKo || '').trim()) || sysPhotoRx.test(String(bodyZh || '').trim())) {
-          bodyKo = '📷 사진을 보냈어요';
-          bodyZh = '📷 发来了一张照片';
-        } else if (sysVideoRx.test(String(bodyKo || '').trim()) || sysVideoRx.test(String(bodyZh || '').trim())) {
+        const _ntfCap = (typeof window.__parseSysMediaCaption === 'function')
+          ? (window.__parseSysMediaCaption(bodyKo) || window.__parseSysMediaCaption(bodyZh))
+          : null;
+        if (_ntfCap && _ntfCap.kind === 'photo') {
+          bodyKo = _ntfCap.count > 1 ? `📷 사진 ${_ntfCap.count}장을 보냈어요` : '📷 사진을 보냈어요';
+          bodyZh = _ntfCap.count > 1 ? `📷 发来了 ${_ntfCap.count} 张照片` : '📷 发来了一张照片';
+        } else if (_ntfCap && _ntfCap.kind === 'video') {
           bodyKo = '🎬 동영상을 보냈어요';
           bodyZh = '🎬 发来了一段视频';
         }
@@ -8607,6 +8652,23 @@
       }
 
       function renderNotifications() {
+        // Sync Home-Screen Installed PWA Icon Red Badge Number
+        try {
+          const chatSet = new Set((state.chat?.messages || []).map(m => String(m?.original || '').trim()).concat((state.chat?.messages || []).map(m => String(m?.translated || '').trim())).filter(Boolean));
+          const beforeNtfLen = state.notifications.length;
+          state.notifications = state.notifications.filter(n => {
+            if (!n) return false;
+            const tk = String(n.titleKo || '');
+            const bk = String(n.bodyKo || '').trim();
+            if (/커플앨범에 사진을 올렸어요|往情侣相册上传了新照片/.test(tk)) {
+              if ((typeof window.__parseSysMediaCaption === 'function' && window.__parseSysMediaCaption(bk)) || chatSet.has(bk)) {
+                return false;
+              }
+            }
+            return true;
+          });
+          if (state.notifications.length !== beforeNtfLen) saveState(false);
+        } catch (_) {}
         // Sync Home-Screen Installed PWA Icon Red Badge Number (Android / iOS 16.4+ / Samsung One UI)
         try {
           const _myR = (state && state.myRole) || 'suwan';
@@ -9300,8 +9362,8 @@
               .replace(/(?:정찬|징천|경찬|청찬|진찬)/g, '징찬')
               .replace(/jing\s*chan/gi, '징찬');
           }
-          if (/^\s*秀完\s*(?:欧巴|哥哥)[\s\uD800-\uDBFF\uDC00-\uDFFF❤️💕💗💜✨~!.,。！？]*$/.test(orig)) {
-            const emTail = (orig.match(/[\uD800-\uDBFF\uDC00-\uDFFF❤️💕💗💜✨~!]+/g) || []).join('');
+          if (/^\s*秀完\s*(?:欧巴|哥哥)(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\u2600-\u27BF\uFE0F✨~!.,。！？])*$/.test(orig)) {
+            const emTail = (orig.match(/(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\uFE0F✨~!])+/g) || []).join('');
             return `수완 오빠${emTail}`;
           }
           if (/秀完|수완|su\s*wan/i.test(orig) || /秀完|수완|su\s*wan/i.test(s)) {
@@ -9773,10 +9835,10 @@
             }
           }
         }
-        if (toneMode !== 'standard' && /^(징찬아|징찬이|징찬이가|징찬)?\s*보고\s*싶어[!.~♥♡💜]*$/.test(normalized) && /징찬/.test(normalized)) {
+        if (toneMode !== 'standard' && /^(징찬아|징찬이|징찬이가|징찬)?\s*보고\s*싶어(?:[!.~♥♡]|💜)*$/.test(normalized) && /징찬/.test(normalized)) {
           return { original: origRawText, translated: '好想靖灿呀 💜', srcLang: 'ko', tgtLang: 'zh', pronunciation: 'Hǎo xiǎng Jìngcàn ya', literal: '징찬이가 너무 보고 싶어', tone: '💗 깊은 애정 · 설렘', nuance: '연인에게 그리운 마음을 다정하게 전하는 자연스러운 표현이에요.', alts: ['靖灿，好想你呀', '好想马上见到靖灿'], accuracy: 100, engine: '한중 커플 100% 정밀 사전 💜' };
         }
-        if (toneMode !== 'standard' && /^(수완아|수완이|수완이가|수완)?\s*보고\s*싶어[!.~♥♡💜]*$/.test(normalized) && /수완/.test(normalized)) {
+        if (toneMode !== 'standard' && /^(수완아|수완이|수완이가|수완)?\s*보고\s*싶어(?:[!.~♥♡]|💜)*$/.test(normalized) && /수완/.test(normalized)) {
           return { original: origRawText, translated: '好想秀完呀 💜', srcLang: 'ko', tgtLang: 'zh', pronunciation: 'Hǎo xiǎng Xiùwán ya', literal: '수완이가 너무 보고 싶어', tone: '💗 깊은 애정 · 설렘', nuance: '연인에게 그리운 마음을 다정하게 전하는 자연스러운 표현이에요.', alts: ['秀完，好想你呀', '好想马上见到秀完'], accuracy: 100, engine: '한중 커플 100% 정밀 사전 💜' };
         }
         const rawNorm = origRawText.replace(/[.!?~。！？\s]+$/g, '').trim();
@@ -9861,8 +9923,8 @@
           { rx: /^(?:洗完澡啦?|刚洗完澡)$/, ko: '방금 다 씻었어!', alt: '샤워하고 나왔어!' },
           { rx: /^(?:吃饱啦?|我吃饱了|吃完饭啦?)$/, ko: '배부르게 잘 먹었어!', alt: '밥 다 먹었어!' },
           { rx: /^(?:好困呀?|困死啦|有点困了|好困辽)$/, ko: '너무 졸려 ㅠㅠ', alt: '눈 감긴다 졸려어' },
-          { rx: /^(?:520|521)[!！~～❤️💕💜]*$/, ko: '사랑해 ❤️', alt: '너무너무 사랑해 💕' },
-          { rx: /^5201314[!！~～❤️💕💜]*$/, ko: '평생 영원히 사랑해 ❤️', alt: '일생 동안 변함없이 사랑해 💕' },
+          { rx: /^(?:520|521)(?:[!！~～\uFE0F♥♡]|❤️|💕|💜)*$/, ko: '사랑해 ❤️', alt: '너무너무 사랑해 💕' },
+          { rx: /^5201314(?:[!！~～\uFE0F♥♡]|❤️|💕|💜)*$/, ko: '평생 영원히 사랑해 ❤️', alt: '일생 동안 변함없이 사랑해 💕' },
           { rx: /^2333+[!！~～]*$/, ko: 'ㅋㅋㅋㅋ 아 웃겨', alt: '푸하하 ㅋㅋㅋ' },
           { rx: /^555+[!！~～]*$/, ko: '흑흑 ㅠㅠㅠ', alt: '잉잉 ㅠㅠ' },
           { rx: /^666+[!！~～]*$/, ko: '대박 진짜 잘한다! 👍', alt: '완전 최고야!' },
@@ -12223,7 +12285,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v6: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v7: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -12298,10 +12360,11 @@
           const curCnt = Array.isArray(m.photoUrls) && m.photoUrls.length ? m.photoUrls.length : (m.photoUrl ? 1 : 0);
           if ((m.hasPhoto || (sysCap && sysCap.kind === 'photo')) && curCnt < Math.max(1, expectedCnt) && albumsArr.length > 0) {
             const epMatch = String(m.id || '').match(/^msg_(\d+)_/);
-            if (epMatch) {
-              const epPrefix = 'alb_' + epMatch[1];
+            const syncAlbPrefix = 'alb_sync_' + String(m.id || '');
+            if (epMatch || m.id) {
+              const epPrefix = epMatch ? ('alb_' + epMatch[1]) : '';
               const matchedAlbs = albumsArr
-                .filter(a => a && a.id && !delAlb.has(a.id) && a.dataUrl && String(a.dataUrl).startsWith('data:image/') && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0))
+                .filter(a => a && a.id && !delAlb.has(a.id) && a.dataUrl && String(a.dataUrl).startsWith('data:image/') && ((epPrefix && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0)) || a.id === syncAlbPrefix || a.id.indexOf(syncAlbPrefix + '_') === 0))
                 .sort((a, b) => {
                   const ia = a.id.indexOf(epPrefix + '_') === 0 ? Number(a.id.slice(epPrefix.length + 1)) || 0 : 0;
                   const ib = b.id.indexOf(epPrefix + '_') === 0 ? Number(b.id.slice(epPrefix.length + 1)) || 0 : 0;
@@ -12928,6 +12991,7 @@
       function flushIdbStateNow(forceImmediate) {
         if (!__cwStateLoaded) return;
         if (!forceImmediate && !document.hidden && window.__isActivelyTyping && window.__isActivelyTyping()) {
+          try { persistMediaVaultsNow(); } catch (_) {}
           if (__cwIdbFlushTimer) clearTimeout(__cwIdbFlushTimer);
           __cwIdbFlushTimer = setTimeout(() => flushIdbStateNow(false), 1200);
           return;
@@ -12943,7 +13007,19 @@
             profile: { ...(state.profile || {}) }
           };
           idbPut('full_state_v6', liteFull);
-          if (__cwPendingCoreObj) { idbPut('core_state_v6', __cwPendingCoreObj); __cwPendingCoreObj = null; }
+          if (__cwPendingCoreObj) {
+            idbPut('core_state_v6', __cwPendingCoreObj);
+            try {
+              const shadowRaw = JSON.stringify(__cwPendingCoreObj);
+              idbPut('shadow_core_state_v7', {
+                v: 7,
+                csum: __cwQuickChecksum32(shadowRaw),
+                ts: Date.now(),
+                core: __cwPendingCoreObj
+              });
+            } catch (_) {}
+            __cwPendingCoreObj = null;
+          }
         } catch (_) {}
       }
       // Request persistent browser storage so mobile OS never auto-evicts IndexedDB photos/voices
@@ -12958,6 +13034,37 @@
       let __cwLastMediaVaultSig = '';
       let __cwLsWriteTimer = null;
       let __cwBroadcastTimer = null;
+      let __cwShadowSlotFlip = false;
+      function __cwQuickChecksum32(str) {
+        let h = 2166136261 >>> 0;
+        const s = String(str || '');
+        const step = s.length > 16384 ? Math.max(1, Math.floor(s.length / 8192)) : 1;
+        for (let i = 0; i < s.length; i += step) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        h ^= s.length;
+        return (h >>> 0).toString(36);
+      }
+      window.__cwQuickChecksum32 = __cwQuickChecksum32;
+      function __unwrapVerifiedShadowCore(env) {
+        try {
+          if (!env) return null;
+          const obj = typeof env === 'string' ? JSON.parse(env) : env;
+          if (!obj || obj.v !== 7) return null;
+          if (typeof obj.raw === 'string' && obj.csum) {
+            if (__cwQuickChecksum32(obj.raw) !== obj.csum) return null;
+            const parsed = JSON.parse(obj.raw);
+            return (parsed && typeof parsed === 'object') ? parsed : null;
+          }
+          if (obj.core && typeof obj.core === 'object' && obj.csum) {
+            const verifyStr = JSON.stringify(obj.core);
+            if (__cwQuickChecksum32(verifyStr) !== obj.csum) return null;
+            return obj.core;
+          }
+        } catch (_) {}
+        return null;
+      }
       function flushLocalCoreNow(forceImmediate) {
         if (__cwLsWriteTimer) { clearTimeout(__cwLsWriteTimer); __cwLsWriteTimer = null; }
         if (!__cwStateLoaded) return;
@@ -12968,7 +13075,31 @@
         try {
           const coreObj = __cwPendingCoreObj || extractLightweightCore(state);
           __cwPendingCoreObj = coreObj;
-          localStorage.setItem(STORAGE_CORE_KEY, JSON.stringify(coreObj));
+          const serializedCore = JSON.stringify(coreObj);
+          const shadowSlotKey = __cwShadowSlotFlip ? 'chanwan_shadow_core_v7_b' : 'chanwan_shadow_core_v7_a';
+          __cwShadowSlotFlip = !__cwShadowSlotFlip;
+          const shadowEnvelope = JSON.stringify({
+            v: 7,
+            csum: __cwQuickChecksum32(serializedCore),
+            ts: Date.now(),
+            raw: serializedCore
+          });
+          try {
+            localStorage.setItem(STORAGE_CORE_KEY, serializedCore);
+            try { localStorage.setItem(shadowSlotKey, shadowEnvelope); } catch (_) {}
+          } catch (_) {
+            // Emergency QuotaExceededError Auto-Evictor: purge expendable translation/TTS caches & retry immediately!
+            try {
+              for (let lk = localStorage.length - 1; lk >= 0; lk--) {
+                const kName = localStorage.key(lk) || '';
+                if (/^(cw_trans_|cw_polish_|cw_tts_|chanwan_shiguang_prev|chanwan_shiguang_v5)/.test(kName)) {
+                  localStorage.removeItem(kName);
+                }
+              }
+              localStorage.setItem(STORAGE_CORE_KEY, serializedCore);
+              try { localStorage.setItem(shadowSlotKey, shadowEnvelope); } catch (___) {}
+            } catch (__) {}
+          }
         } catch (_) {}
       }
       function saveState(broadcast) {
@@ -13196,15 +13327,23 @@
         [STORAGE_CORE_KEY, STORAGE_PREV_CORE, STORAGE_LEGACY_KEY].forEach(k => {
           try { const r = localStorage.getItem(k); if (r) candidates.push(JSON.parse(r)); } catch (_) {}
         });
+        ['chanwan_shadow_core_v7_a', 'chanwan_shadow_core_v7_b'].forEach(sk => {
+          try {
+            const sr = localStorage.getItem(sk);
+            const verified = sr ? __unwrapVerifiedShadowCore(sr) : null;
+            if (verified) candidates.push(verified);
+          } catch (_) {}
+        });
         try { const r = sessionStorage.getItem(STORAGE_CORE_KEY); if (r) candidates.push(JSON.parse(r)); } catch (_) {}
         try {
           if (typeof window.name === 'string' && window.name.startsWith('CHANWAN_V6:')) {
             candidates.push(JSON.parse(window.name.slice('CHANWAN_V6:'.length)));
           }
         } catch (_) {}
-        const [idbV6, idbV6Core, idbV5, idbSuwanVoices, idbJingchanVoices, idbStudyVoiceMeta, idbAlbumsVault, idbVoiceLettersVault, idbDelAlbumsVault, idbDelVoicesVault, idbChatMediaVault, idbLearnVault] = await Promise.all([
+        const [idbV6, idbV6Core, idbShadowV7, idbV5, idbSuwanVoices, idbJingchanVoices, idbStudyVoiceMeta, idbAlbumsVault, idbVoiceLettersVault, idbDelAlbumsVault, idbDelVoicesVault, idbChatMediaVault, idbLearnVault] = await Promise.all([
           idbGet('full_state_v6'),
           idbGet('core_state_v6'),
+          idbGet('shadow_core_state_v7'),
           idbGet('full_state'),
           idbGet('suwan_voices_v1'),
           idbGet('jingchan_voices_v1'),
@@ -13218,6 +13357,8 @@
         ]);
         if (idbV6) candidates.push(idbV6);
         if (idbV6Core) candidates.push(idbV6Core);
+        const verifiedIdbShadow = __unwrapVerifiedShadowCore(idbShadowV7);
+        if (verifiedIdbShadow) candidates.push(verifiedIdbShadow);
         if (idbV5) candidates.push(idbV5);
 
         const valid = candidates.filter(c => c && typeof c === 'object');
@@ -13327,6 +13468,20 @@
           }
         } catch (_) {}
         __cwStateLoaded = true;
+        try {
+          if (window.ChanwanNative && typeof window.ChanwanNative.markJsBootHealthy === 'function') {
+            window.ChanwanNative.markJsBootHealthy();
+          }
+          if (window.ChanwanNative && typeof window.ChanwanNative.consumeNativeCrashLog === 'function') {
+            const bgErr = window.ChanwanNative.consumeNativeCrashLog();
+            if (bgErr && typeof window.__recordAutoErrorMemo === 'function') {
+              setTimeout(() => { try { window.__recordAutoErrorMemo('Native Shield', bgErr, 'MainActivity'); } catch (_) {} }, 1500);
+            }
+          }
+          const savedCssHotfix = localStorage.getItem('cw_libra_css_hotfix_v7');
+          const dynStyleEl = document.getElementById('libraDynamicHotfixStyle');
+          if (savedCssHotfix && dynStyleEl) dynStyleEl.textContent = savedCssHotfix;
+        } catch (_) {}
       }
 
       /* ============================================================
@@ -14257,7 +14412,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v6';
+          __verPillEl.textContent = 'Prime · v7';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -14310,7 +14465,10 @@
         __setI18nId('auraSubNovaDesc', '맞춤 실전 퀴즈 출제 · 오답 쉬운 해설 · 발음 성조 코칭', '定制实战出题 · 错题深度解析 · 发音语调辅导');
         __setI18nId('auraSubLibraTitle', '⚖️ LIBRA · 서버 · 수리 · 백업 · 보안', '⚖️ LIBRA · 服务器 · 修复 · 备份 · 安全');
         __setI18nId('auraSubLibraDesc', '한·중 실시간 서버·징찬 모니터 + 6대 자동 수리 + 영구금고 백업·암호화', '韩中实时服务器·靖灿监控 + 6大模块自动修复 + 双重备份与加密');
-        __setI18nId('auraMasterOptimizeBtn', '🔄 지금 즉시 전체 AI 통합 점검하기', '🔄 立即执行全 AI 协同巡检');
+        __setI18nId('auraMasterOptimizeBtn', '🔄 전체 AI 통합 점검', '🔄 全 AI 协同巡检');
+        __setI18nId('auraWeeklyBriefBtn', '✨ 주간 우리 추억 요약', '✨ 本周回忆简报');
+        __setI18nId('novaLoadRealChatChipsBtn', '💬 우리 대화 문장 불러오기', '💬 提取我们聊天原句');
+        if (typeof window.__renderAuraWeeklyBriefFromCache === 'function') window.__renderAuraWeeklyBriefFromCache();
         __setI18nId('lunaBackupGuardLine', '⚖️ LIBRA가 대화·사진·음성편지 서버 영구금고를 이중 백업하고 최신 업데이트를 관리해요.', '⚖️ LIBRA 实时双重守护聊天·照片·语音保险箱，并管理最新版本更新。');
         __setI18nId('lunaBackupGuardBadge', '⚖️ LIBRA 보호중', '⚖️ LIBRA 守护中');
         __setI18nId('lunaSecurityGuardLine', '⚖️ LIBRA가 종단간 암호화(AES-256) 채널과 내 기기 4자리 PIN 잠금을 안전하게 관리해요.', '⚖️ LIBRA 全程守护端到端 AES-256 加密通道与本机 4位 PIN 密码锁。');
@@ -16770,7 +16928,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             let lpTimer = null, startX = 0, startY = 0;
             const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } bub.classList.remove('cw-pressing'); };
             bub.addEventListener('touchstart', (ev) => {
-              if (ev.target.closest('button:not(.cw-zoom-photo):not(.cw-voice-play-btn), a, input, textarea')) return;
+              if (ev.target.closest('button:not(.cw-zoom-photo):not(.cw-voice-play-btn):not(.cw-missing-voice-btn):not(.cw-voice-rate-btn), a, input, textarea')) return;
               const t0 = ev.touches && ev.touches[0];
               if (!t0) return;
               startX = t0.clientX; startY = t0.clientY;
@@ -16790,7 +16948,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             bub.addEventListener('touchend', clearLp, { passive: true });
             bub.addEventListener('touchcancel', clearLp, { passive: true });
             bub.addEventListener('contextmenu', (ev) => {
-              if (ev.target.closest('button:not(.cw-zoom-photo):not(.cw-voice-play-btn), a, input, textarea')) return;
+              if (ev.target.closest('button:not(.cw-zoom-photo):not(.cw-voice-play-btn):not(.cw-missing-voice-btn):not(.cw-voice-rate-btn), a, input, textarea')) return;
               ev.preventDefault();
               window.__cwSuppressZoomUntil = Date.now() + 650;
               openMsgContextMenu(bub.getAttribute('data-msg-id'), bub);
@@ -16940,7 +17098,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         const s = String(toneStr || '').trim();
         if (!s) return '';
         // Already starts with an emoji / symbol outside ASCII/Hangul/CJK/Latin
-        if (/^(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B50✨💜💗💖💕🥰🌸😄😊🫧☀️🌙🙏🌷💬🎀🎙️🎬📷👑])/.test(s)) {
+        if (/^(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B50✨☀️])/.test(s)) {
           return s;
         }
         if (/깊은\s*애정|설렘|사랑|그리움|애틋|深情|心动|爱意|思念|浪漫/.test(s)) return '💗 ' + s;
@@ -19000,6 +19158,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try { localStorage.removeItem('cw_chat_draft_v1'); } catch (_) {}
           inputEl.value = '';
           if (inputEl.style && inputEl.style.height) inputEl.style.removeProperty('height');
+          if (typeof window.__syncInputEmoticonPreview === 'function') window.__syncInputEmoticonPreview('');
           if (__wasInputFocusedBeforeSend) {
             try { inputEl.focus({ preventScroll: true }); } catch (_) { try { inputEl.focus(); } catch (__) {} }
           }
@@ -19143,6 +19302,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 replyTo: newMsgObj.replyTo || null, reactions: []
               }
             });
+          }
+          if (mediaData || batchPhotos.length > 0) {
+            try { persistMediaVaultsNow(true); } catch (_) {}
           }
           window.__cwForceScrollBottom = true;
           renderChat();
@@ -19662,19 +19824,33 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const sender = state.myRole || state.chat.activeSender || 'suwan';
                 const senderName = sender === 'suwan' ? '수완(完)' : '靖灿(灿)';
                 const isZh = state.lang === 'zh';
+                const __gifNow = Date.now();
+                const __gifId = `msg_gif_${__gifNow}`;
+                const __gifTime = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+                const __gifOrig = isZh ? '🎞️ [动图]' : '🎞️ [움짤]';
+                const __gifTrans = isZh ? '🎞️ [움짤]' : '🎞️ [动图]';
+                const __gifReply = window.__pendingChatReply ? { ...window.__pendingChatReply } : null;
                 ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); } } catch (_) {} })({
-                  id: `msg_gif_${Date.now()}`, ts: Date.now(), sender, deliveryStatus: 'sending',
-                  time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
+                  id: __gifId, ts: __gifNow, sender, deliveryStatus: 'sending',
+                  time: __gifTime,
+                  hasPhoto: true, photoCount: 1,
                   photoUrl: g.dataUrl,
-                  original: isZh ? '🎞️ [动图]' : '🎞️ [움짤]',
-                  translated: isZh ? '🎞️ [움짤]' : '🎞️ [动图]',
+                  original: __gifOrig,
+                  translated: __gifTrans,
                   pronunciation: '', tone: '', nuance: '', engine: '', tgtLang: isZh ? 'ko' : 'zh',
-                  replyTo: window.__pendingChatReply ? { ...window.__pendingChatReply } : null,
+                  replyTo: __gifReply,
                   reactions: []
                 });
                 window.__pendingChatReply = null;
                 document.getElementById('chatReplyBar')?.classList.add('hidden');
                 if (stickerTray) stickerTray.classList.add('hidden');
+                try { persistMediaVaultsNow(true); } catch (_) {}
+                if (typeof window.__sendChatSignal === 'function') {
+                  window.__sendChatSignal('chat_msg_fast', { msg: { id: __gifId, ts: __gifNow, sender, time: __gifTime, original: __gifOrig, translated: __gifTrans, tgtLang: isZh ? 'ko' : 'zh', hasPhoto: true, replyTo: __gifReply, reactions: [] } });
+                }
+                if (typeof window.__pushMediaSyncPacket === 'function') {
+                  window.__pushMediaSyncPacket('chat_photo', { msgId: __gifId, sender, time: __gifTime, original: __gifOrig, translated: __gifTrans, tgtLang: isZh ? 'ko' : 'zh', category: '✨ 일상 순간', date: getKstDateString() }, g.dataUrl, 'gif.gif');
+                }
                 saveState(true); renderChat(); renderHome();
                 pushNotification('🎞️', `${senderName}의 움짤`, `${senderName}发来动图`, '🎞️ 움짤을 보냈어요', '🎞️ 发来一张动图', 'translator', 'messenger', 'post', false, sender);
               });
@@ -19739,28 +19915,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             if (!stickerGrid.__cwWcDelegated) {
               stickerGrid.__cwWcDelegated = true;
-              stickerGrid.addEventListener('pointerdown', (ev) => {
-                const b = ev.target && ev.target.closest ? ev.target.closest('.insert-wc-emoji-btn') : null;
-                if (b) b.__cwDirectDownTs = Date.now();
-              }, { passive: true });
-              stickerGrid.addEventListener('touchstart', (ev) => {
-                const b = ev.target && ev.target.closest ? ev.target.closest('.insert-wc-emoji-btn') : null;
-                if (b) b.__cwDirectDownTs = Date.now();
-              }, { passive: true });
               stickerGrid.addEventListener('click', (ev) => {
-                const openedAgo = Date.now() - (window.__cwDrawerOpenedAt || 0);
-                if (window.__cwToggleTouchActive || (stickerTray && !stickerTray.__cwPointerStartedInside && ev.detail > 0) || openedAgo < 340) {
+                if ((Date.now() - (window.__cwDrawerOpenedAt || 0)) < 75) {
                   ev.preventDefault();
                   ev.stopPropagation();
                   return;
                 }
                 const btn = ev.target && ev.target.closest ? ev.target.closest('.insert-wc-emoji-btn') : null;
                 if (!btn) return;
-                if (ev.detail > 0 && (!btn.__cwDirectDownTs || (Date.now() - btn.__cwDirectDownTs) > 1200 || btn.__cwDirectDownTs < (window.__cwDrawerOpenedAt || 0) + 180)) {
-                  ev.preventDefault();
-                  ev.stopPropagation();
-                  return;
-                }
                 ev.preventDefault();
                 const icon = btn.getAttribute('data-icon') || '';
                 const openEditBox = document.querySelector('[id^="editMsgBox_"]:not(.hidden)');
@@ -19780,7 +19942,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                     : val.length;
                   ta.value = val.slice(0, pos) + icon + val.slice(pos);
                   window.__cwChatCursorPos = pos + icon.length;
+                  if (typeof window.__syncChatInputHeight === 'function') window.__syncChatInputHeight();
                   if (typeof window.__syncWechatSendButton === 'function') window.__syncWechatSendButton();
+                  if (typeof window.__syncInputEmoticonPreview === 'function') window.__syncInputEmoticonPreview(ta.value);
+                  try {
+                    ta.scrollTop = ta.scrollHeight;
+                    ta.scrollLeft = ta.scrollWidth;
+                  } catch (_) {}
+                  ta.dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 try {
                   let rec = JSON.parse(localStorage.getItem('chanwan_recent_wechat_v2') || '[]');
@@ -19821,6 +19990,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               window.__pendingChatReply = null;
               document.getElementById('chatReplyBar')?.classList.add('hidden');
               if (stickerTray) stickerTray.classList.add('hidden');
+              if (typeof window.__sendChatSignal === 'function') {
+                const lastStMsg = state.chat.messages[state.chat.messages.length - 1];
+                if (lastStMsg && lastStMsg.sticker) window.__sendChatSignal('chat_msg_fast', { msg: { ...lastStMsg } });
+              }
               saveState(true); renderChat(); renderHome();
               pushNotification(st.icon, `${senderName}의 스티커`, `${senderName}发来表情贴纸`, `${st.icon} ${st.ko}`, `${st.icon} ${st.zh}`, 'translator', 'messenger', 'post', false, sender);
             });
@@ -19926,26 +20099,43 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
         window.__syncChatPlusBtnIcon = syncChatPlusBtnIcon;
-        if (!window.__cwDrawerTouchReleaseBound) {
-          window.__cwDrawerTouchReleaseBound = true;
-          const clearToggleTouch = () => {
-            if (!window.__cwToggleTouchActive) return;
-            setTimeout(() => { window.__cwToggleTouchActive = false; }, 90);
-          };
-          window.addEventListener('touchend', clearToggleTouch, { passive: true, capture: true });
-          window.addEventListener('touchcancel', clearToggleTouch, { passive: true, capture: true });
-          window.addEventListener('pointerup', clearToggleTouch, { passive: true, capture: true });
-          window.addEventListener('pointercancel', clearToggleTouch, { passive: true, capture: true });
-        }
+        window.__cwToggleTouchActive = false;
+        const syncInputEmoticonPreview = (rawStr) => {
+          const prevEl = document.getElementById('cwInputEmoticonPreview');
+          if (!prevEl) return;
+          const s = typeof rawStr === 'string' ? rawStr : (chatInputTa ? chatInputTa.value : '');
+          if (!s || s.indexOf('[') === -1) {
+            prevEl.classList.add('hidden');
+            prevEl.innerHTML = '';
+            return;
+          }
+          let hasWcTag = false;
+          const mList = s.match(/\[[^\[\]]{1,6}\]/g);
+          if (mList) {
+            for (let i = 0; i < mList.length; i++) {
+              if (WECHAT_TAG_MAP.has(mList[i])) { hasWcTag = true; break; }
+            }
+          }
+          if (!hasWcTag) {
+            prevEl.classList.add('hidden');
+            prevEl.innerHTML = '';
+            return;
+          }
+          const rendered = typeof window.renderTextWithWechatEmoticons === 'function'
+            ? window.renderTextWithWechatEmoticons(escapeHtml(s), 20)
+            : escapeHtml(s);
+          prevEl.innerHTML = rendered;
+          prevEl.classList.remove('hidden');
+          try { prevEl.scrollTop = prevEl.scrollHeight; } catch (_) {}
+        };
+        window.__syncInputEmoticonPreview = syncInputEmoticonPreview;
+
         const attachDrawerGhostClickShield = (trayEl) => {
           if (!trayEl || trayEl.__cwGhostShieldBound) return;
           trayEl.__cwGhostShieldBound = true;
-          trayEl.__cwPointerStartedInside = false;
-          trayEl.addEventListener('pointerdown', () => { trayEl.__cwPointerStartedInside = true; }, true);
-          trayEl.addEventListener('touchstart', () => { trayEl.__cwPointerStartedInside = true; }, { passive: true, capture: true });
-          trayEl.addEventListener('mousedown', () => { trayEl.__cwPointerStartedInside = true; }, true);
+          // Pure self-expiring 75ms timestamp guard — NEVER uses a boolean flag that can get stuck when Android keyboard closes!
           trayEl.addEventListener('click', (ev) => {
-            if (window.__cwToggleTouchActive || (!trayEl.__cwPointerStartedInside && ev.detail > 0) || (Date.now() - (window.__cwDrawerOpenedAt || 0) < 60)) {
+            if ((Date.now() - (window.__cwDrawerOpenedAt || 0)) < 75) {
               ev.preventDefault();
               ev.stopPropagation();
               if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
@@ -19954,38 +20144,23 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         };
         attachDrawerGhostClickShield(stickerTray);
         attachDrawerGhostClickShield(chatPlusDrawer);
+
         const bindInstantDrawerToggle = (btnEl, onToggle) => {
           if (!btnEl) return;
-          let lastPtrTs = 0;
-          btnEl.addEventListener('touchstart', (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            lastPtrTs = Date.now();
-            window.__cwLastDrawerToggleTs = lastPtrTs;
-            window.__cwToggleTouchActive = true;
-            onToggle();
-          }, { passive: false });
-          btnEl.addEventListener('mousedown', (ev) => {
-            if (ev.button !== 0) return;
-            if (Date.now() - lastPtrTs < 550) {
-              ev.preventDefault();
-              ev.stopPropagation();
-              return;
+          const snapshotCursorBeforeBlur = () => {
+            if (chatInputTa && document.activeElement === chatInputTa && typeof chatInputTa.selectionStart === 'number') {
+              window.__cwChatCursorPos = chatInputTa.selectionStart;
             }
-            ev.preventDefault();
-            ev.stopPropagation();
-            lastPtrTs = Date.now();
-            window.__cwLastDrawerToggleTs = lastPtrTs;
-            onToggle();
-          });
+          };
+          btnEl.addEventListener('pointerdown', snapshotCursorBeforeBlur, { passive: true });
+          btnEl.addEventListener('touchstart', snapshotCursorBeforeBlur, { passive: true });
           btnEl.addEventListener('click', (ev) => {
+            ev.preventDefault();
             ev.stopPropagation();
-            if (Date.now() - lastPtrTs < 550) {
-              ev.preventDefault();
-              return;
-            }
-            lastPtrTs = Date.now();
-            window.__cwLastDrawerToggleTs = lastPtrTs;
+            const nowTs = Date.now();
+            if (nowTs - (btnEl.__cwLastClickTs || 0) < 180) return;
+            btnEl.__cwLastClickTs = nowTs;
+            window.__cwLastDrawerToggleTs = nowTs;
             onToggle();
           });
         };
@@ -19999,7 +20174,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         if (chatInputTa) {
           chatInputTa.addEventListener('input', () => {
             syncWechatSendButton();
+            syncInputEmoticonPreview(chatInputTa.value);
           });
+          chatInputTa.addEventListener('keyup', () => {
+            if (typeof chatInputTa.selectionStart === 'number') window.__cwChatCursorPos = chatInputTa.selectionStart;
+          }, { passive: true });
           chatInputTa.addEventListener('click', () => {
             if (typeof chatInputTa.selectionStart === 'number') window.__cwChatCursorPos = chatInputTa.selectionStart;
           }, { passive: true });
@@ -20164,7 +20343,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (chatInputTa.style.height) chatInputTa.style.removeProperty('height');
             return;
           }
-          if (v.length > 14 || v.indexOf('\n') !== -1) {
+          if (v.length > 10 || v.indexOf('\n') !== -1 || v.indexOf('[') !== -1) {
             chatInputTa.style.height = 'auto';
             chatInputTa.style.height = Math.min(92, Math.max(24, chatInputTa.scrollHeight)) + 'px';
           }
@@ -20180,7 +20359,19 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               lastTypingSigTs = now;
               window.__cwWasTyping = true;
               setTimeout(() => {
-                if (typeof window.__sendChatSignal === 'function') window.__sendChatSignal('typing', { active: true });
+                let __latestPTs = 0;
+                try {
+                  const __myR = state.myRole || 'suwan';
+                  (state.chat?.messages || []).forEach(m => {
+                    if (!m) return;
+                    const __ns = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+                    if (__ns !== __myR && Number(m.ts || 0) > __latestPTs) __latestPTs = Number(m.ts || 0);
+                  });
+                } catch (_) {}
+                if (typeof window.__sendChatSignal === 'function') {
+                  window.__sendChatSignal('typing', { active: true, ...(__latestPTs > 0 ? { readUpToTs: __latestPTs } : {}) });
+                }
+                if (typeof window.__emitChatReadIfVisible === 'function') window.__emitChatReadIfVisible(false);
               }, 0);
             } else if (!hasTxt && window.__cwWasTyping) {
               window.__cwWasTyping = false;
@@ -20306,6 +20497,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (foundM && ok) { foundM.__voiceVaultUploaded = true; foundM.deliveryStatus = 'sent'; saveState(false); renderChat(); }
             }).catch(() => {});
           }
+          setTimeout(() => {
+            if (typeof window.__runAiVoiceSubtitleForMsg === 'function') {
+              window.__runAiVoiceSubtitleForMsg(msgId, true).catch(() => {});
+            }
+          }, 750);
           showToast(state.lang === 'zh' ? '🎙️ 语音消息已发送！' : '🎙️ 음성 메시지를 보냈어요!');
           pushNotification('🎙️', `${senderName}의 음성 메시지`, `${senderName}发来语音消息`, '메신저에서 바로 들어보세요 💜', '快去聊天里听听吧 💜', 'translator', 'messenger', 'post', false, sender);
         };
@@ -20790,10 +20986,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v6',
+          ver: 'Prime · v7',
           date: '2026-11-29',
-          koTitle: 'Prime · v6 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v6 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v7 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v7 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -20812,7 +21008,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v6 更新日志' : '📜 灿完时光 Prime · v6 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v7 更新日志' : '📜 灿完时光 Prime · v7 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -23793,6 +23989,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             fileInput.value = '';
             capInput.value = '';
             renderPendingAlbumPreviews();
+            try { persistMediaVaultsNow(true); } catch (_) {}
             saveState(true);
             renderBucketAndAlbum();
             renderHome();
@@ -24884,7 +25081,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (typeof window.__hydrateAndHealChatMediaMessages === 'function') {
               if (window.__hydrateAndHealChatMediaMessages(state.chat.messages)) { changed = true; chatChanged = true; __mediaHydratedInMerge = true; }
             }
-            if (state.chat.messages.length !== beforeCount) { changed = true; chatChanged = true; }
+            if (state.chat.messages.length !== beforeCount) {
+              changed = true;
+              chatChanged = true;
+              if (typeof window.__emitChatReadIfVisible === 'function') {
+                setTimeout(() => { try { window.__emitChatReadIfVisible(false); } catch (_) {} }, 25);
+              }
+            }
             if (__mediaHydratedInMerge) { try { persistMediaVaultsNow(true); } catch (_) {} }
             const missingPhotoMsgs = (state.chat.messages || []).filter(m => {
               if (!m || !m.id || window.__cwAutoTriedMediaIds?.has('ph_' + m.id)) return false;
@@ -25761,11 +25964,32 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           return changed;
         }
 
+        let __cwSbTimeoutStreak = 0;
+        let __cwSbFastFailUntil = 0;
         async function fetchWithTimeout(url, options, timeoutMs) {
+          const isSbUrl = typeof url === 'string' && url.indexOf(SUPABASE_URL) === 0;
+          const isHeavyVaultChunk = isSbUrl && url.indexOf('__vm__') !== -1;
+          let effTimeout = timeoutMs || SYNC_FETCH_TIMEOUT_MS;
+          if (isSbUrl && !isHeavyVaultChunk && Date.now() < __cwSbFastFailUntil && effTimeout > 4200) {
+            effTimeout = 4200;
+          }
           const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), timeoutMs || SYNC_FETCH_TIMEOUT_MS);
+          const timer = setTimeout(() => ctrl.abort(), effTimeout);
           try {
-            return await fetch(url, { ...(options || {}), signal: ctrl.signal });
+            const res = await fetch(url, { ...(options || {}), signal: ctrl.signal });
+            if (isSbUrl && res && res.ok) {
+              __cwSbTimeoutStreak = 0;
+              __cwSbFastFailUntil = 0;
+            }
+            return res;
+          } catch (err) {
+            if (isSbUrl) {
+              __cwSbTimeoutStreak++;
+              if (__cwSbTimeoutStreak >= 2) {
+                __cwSbFastFailUntil = Date.now() + 75000;
+              }
+            }
+            throw err;
           } finally {
             clearTimeout(timer);
           }
@@ -25936,6 +26160,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 if (msg.event === 'phx_reply') {
                   if (msg.topic === topic && msg.payload && msg.payload.status === 'ok') {
                     seoulDirectJoined = true;
+                    if (typeof window.__libraRecordRouteSuccess === 'function') window.__libraRecordRouteSuccess('seoul_ws');
                     syncTransportMode = 'realtime';
                     liveSyncSource = { readyState: 1 };
                     sbLastOkTs = Date.now();
@@ -26063,14 +26288,22 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         const __cwRetainedVidRx = {};
         let __lastRetainedVidUploadedId = '';
+        function rePullEmqxRetainedMediaFromServer(room) {
+          if (!room || !syncCombinedMqttFlag()) return false;
+          try {
+            const subTopic = mqttStr(getEmqxRoomPrefix(room) + '/#');
+            return sendRawFrameToActiveMqttSockets(mqttPacket(0x82, [new Uint8Array([0, 9]), subTopic, new Uint8Array([0])]));
+          } catch (_) { return false; }
+        }
+
         async function publishEmqxRetainedVideoVault(room, senderRole, msgId, meta, rawDataUrl) {
           if (!room || !msgId || !rawDataUrl || !String(rawDataUrl).startsWith('data:video/')) return false;
           if (!syncCombinedMqttFlag()) return false;
           const str = String(rawDataUrl);
-          if (str.length > 4200000) return false; // Up to ~3.1MB binary video stored in EMQX Retained Cloud!
+          if (str.length > 6200000) return false; // Up to ~4.6MB binary video stored in EMQX Retained Cloud!
           const CHUNK = 115000;
           const total = Math.max(1, Math.ceil(str.length / CHUNK));
-          if (total > 36) return false;
+          if (total > 54) return false;
           const roleSlot = senderRole === 'jingchan' ? 'jc' : 'sw';
           const nowTs = Date.now();
           for (let i = 0; i < total; i++) {
@@ -26085,10 +26318,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               data: str.slice(i * CHUNK, (i + 1) * CHUNK)
             });
             publishEmqxRetained(room, `vidc_${roleSlot}_${i}`, cJson);
-            if (i + 1 < total) await new Promise(r => setTimeout(r, 38));
+            if (i + 1 < total) await new Promise(r => setTimeout(r, 35));
           }
           // Clear any leftover higher-index chunks from an older larger video
-          for (let k = total; k < Math.min(total + 4, 36); k++) {
+          for (let k = total; k < Math.min(total + 4, 54); k++) {
             publishEmqxRetained(room, `vidc_${roleSlot}_${k}`, '');
           }
           publishEmqxRetained(room, `vidc_${roleSlot}_head`, JSON.stringify({
@@ -26161,6 +26394,233 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           tryAssembleRetainedVid(mid).catch(() => {});
         }
 
+        // China-Direct EMQX Retained Photo Vault: keeps latest 3 chat photos per role in chunked Port-443/8084 Retained Cloud!
+        const __cwRetainedPhotoRx = {};
+        async function publishEmqxRetainedPhotoVault(room, senderRole, msgId, meta, rawDataUrl) {
+          if (!room || !msgId || !rawDataUrl || !String(rawDataUrl).startsWith('data:image/')) return false;
+          if (!syncCombinedMqttFlag()) return false;
+          const str = String(rawDataUrl);
+          if (str.length > 920000) return false;
+          const CHUNK = 90000;
+          const total = Math.max(1, Math.ceil(str.length / CHUNK));
+          if (total > 11) return false;
+          const roleSlot = senderRole === 'jingchan' ? 'jc' : 'sw';
+          let slotIdx = 0;
+          try {
+            const rawSlot = Number(localStorage.getItem('cw_rph_slot_' + roleSlot) || 0);
+            slotIdx = ((isFinite(rawSlot) ? rawSlot : 0) % 3 + 3) % 3;
+            localStorage.setItem('cw_rph_slot_' + roleSlot, String((slotIdx + 1) % 3));
+          } catch (_) {
+            slotIdx = Math.floor(Math.random() * 3);
+          }
+          const nowTs = Number((meta && meta.origTs) || 0) || Date.now();
+          const itemKey = (meta && meta.batchIdx !== undefined) ? `${msgId}_${meta.batchIdx}` : String(msgId);
+          for (let i = 0; i < total; i++) {
+            const cJson = JSON.stringify({
+              v: 'cw_rph_chunk',
+              itemKey,
+              msgId,
+              idx: i,
+              total,
+              ts: nowTs,
+              clientId: myDeviceClientId,
+              myRole: senderRole,
+              data: str.slice(i * CHUNK, (i + 1) * CHUNK)
+            });
+            publishEmqxRetained(room, `phc_${roleSlot}_${slotIdx}_${i}`, cJson);
+            if (i + 1 < total) await new Promise(r => setTimeout(r, 32));
+          }
+          for (let k = total; k < Math.min(total + 2, 11); k++) {
+            publishEmqxRetained(room, `phc_${roleSlot}_${slotIdx}_${k}`, '');
+          }
+          publishEmqxRetained(room, `phc_${roleSlot}_${slotIdx}_head`, JSON.stringify({
+            v: 'cw_rph_head',
+            itemKey,
+            msgId,
+            total,
+            ts: nowTs,
+            clientId: myDeviceClientId,
+            myRole: senderRole,
+            meta: meta || {}
+          }));
+          return true;
+        }
+
+        async function tryAssembleRetainedPhoto(itemKey) {
+          const entry = __cwRetainedPhotoRx[itemKey];
+          if (!entry || !entry.total || !entry.headReady) return false;
+          if (entry.parts.length < entry.total) return false;
+          for (let i = 0; i < entry.total; i++) {
+            if (typeof entry.parts[i] !== 'string') return false;
+          }
+          const fullDataUrl = entry.parts.join('');
+          delete __cwRetainedPhotoRx[itemKey];
+          if (!fullDataUrl.startsWith('data:image/')) return false;
+          const mid = String(entry.msgId || itemKey);
+          try {
+            const myR = (state && state.myRole) || 'suwan';
+            const k = myR + 'NeedMediaIds';
+            if (state && state.profile && Array.isArray(state.profile[k]) && state.profile[k].includes(mid)) {
+              const bTot = Math.max(1, Number(entry.meta?.batchTotal || 1));
+              if (bTot <= 1) {
+                state.profile[k] = state.profile[k].filter(x => x !== mid);
+                saveState(true);
+              }
+            }
+          } catch (_) {}
+          return await handleIncomingMediaPacket({
+            v: 'pro2_media',
+            kind: 'chat_photo',
+            mediaId: 'p2p_rph_' + itemKey,
+            ts: entry.ts || Date.now(),
+            myRole: entry.myRole || 'jingchan',
+            dataUrl: fullDataUrl,
+            meta: { ...(entry.meta || {}), msgId: mid, isBackfill: true }
+          }, false, true);
+        }
+
+        function handleIncomingRetainedPhotoPkt(data) {
+          if (!data || (!data.itemKey && !data.msgId)) return;
+          const ik = String(data.itemKey || data.msgId);
+          const mid = String(data.msgId || ik);
+          const bTot = Math.max(1, Number((data.meta && data.meta.batchTotal) || 1));
+          const bIdx = (data.meta && data.meta.batchIdx !== undefined) ? Number(data.meta.batchIdx) : -1;
+          const alreadyHave = (state && state.chat && Array.isArray(state.chat.messages)) && state.chat.messages.some(m => {
+            if (!m || m.id !== mid) return false;
+            if (bTot > 1 || Number(m.photoCount || 0) > 1) {
+              const needN = Math.max(bTot, Number(m.photoCount || 0));
+              if (bIdx >= 0) return Array.isArray(m.photoUrls) && m.photoUrls.filter(Boolean).length > bIdx && m.photoUrls.filter(Boolean).length >= needN;
+              return Array.isArray(m.photoUrls) && m.photoUrls.filter(Boolean).length >= needN;
+            }
+            return !!m.photoUrl;
+          });
+          if (alreadyHave) {
+            delete __cwRetainedPhotoRx[ik];
+            return;
+          }
+          if (!__cwRetainedPhotoRx[ik]) {
+            __cwRetainedPhotoRx[ik] = { msgId: mid, total: 0, headReady: false, parts: [], meta: {}, myRole: data.myRole || 'jingchan', ts: data.ts || Date.now() };
+          }
+          const entry = __cwRetainedPhotoRx[ik];
+          if (data.v === 'cw_rph_head') {
+            entry.msgId = mid;
+            entry.total = Number(data.total || 0);
+            entry.meta = data.meta || {};
+            entry.myRole = data.myRole || entry.myRole;
+            entry.ts = data.ts || entry.ts;
+            entry.headReady = true;
+          } else if (data.v === 'cw_rph_chunk' && typeof data.idx === 'number' && typeof data.data === 'string') {
+            if (data.total && !entry.total) entry.total = Number(data.total);
+            entry.parts[data.idx] = data.data;
+          }
+          tryAssembleRetainedPhoto(ik).catch(() => {});
+        }
+
+        // China-Direct EMQX Retained Voice Vault: keeps latest 3 chat voice messages per role on server for instant offline listening!
+        const __cwRetainedVoiceRx = {};
+        async function publishEmqxRetainedVoiceVault(room, senderRole, msgId, meta, rawAudioUrl) {
+          if (!room || !msgId || !rawAudioUrl) return false;
+          const normStr = normalizeAudioDataUrl(String(rawAudioUrl));
+          if (!normStr || normStr.indexOf('data:audio/') !== 0) return false;
+          if (!syncCombinedMqttFlag()) return false;
+          if (normStr.length > 720000) return false;
+          const CHUNK = 90000;
+          const total = Math.max(1, Math.ceil(normStr.length / CHUNK));
+          if (total > 9) return false;
+          const roleSlot = senderRole === 'jingchan' ? 'jc' : 'sw';
+          let slotIdx = 0;
+          try {
+            const rawSlot = Number(localStorage.getItem('cw_rvoc_slot_' + roleSlot) || 0);
+            slotIdx = ((isFinite(rawSlot) ? rawSlot : 0) % 3 + 3) % 3;
+            localStorage.setItem('cw_rvoc_slot_' + roleSlot, String((slotIdx + 1) % 3));
+          } catch (_) {
+            slotIdx = Math.floor(Math.random() * 3);
+          }
+          const nowTs = Number((meta && meta.origTs) || 0) || Date.now();
+          for (let i = 0; i < total; i++) {
+            const cJson = JSON.stringify({
+              v: 'cw_rvoc_chunk',
+              msgId,
+              idx: i,
+              total,
+              ts: nowTs,
+              clientId: myDeviceClientId,
+              myRole: senderRole,
+              data: normStr.slice(i * CHUNK, (i + 1) * CHUNK)
+            });
+            publishEmqxRetained(room, `voc_${roleSlot}_${slotIdx}_${i}`, cJson);
+            if (i + 1 < total) await new Promise(r => setTimeout(r, 28));
+          }
+          for (let k = total; k < Math.min(total + 2, 9); k++) {
+            publishEmqxRetained(room, `voc_${roleSlot}_${slotIdx}_${k}`, '');
+          }
+          publishEmqxRetained(room, `voc_${roleSlot}_${slotIdx}_head`, JSON.stringify({
+            v: 'cw_rvoc_head',
+            msgId,
+            total,
+            ts: nowTs,
+            clientId: myDeviceClientId,
+            myRole: senderRole,
+            meta: meta || {}
+          }));
+          return true;
+        }
+
+        async function tryAssembleRetainedVoice(msgId) {
+          const entry = __cwRetainedVoiceRx[msgId];
+          if (!entry || !entry.total || !entry.headReady) return false;
+          if (entry.parts.length < entry.total) return false;
+          for (let i = 0; i < entry.total; i++) {
+            if (typeof entry.parts[i] !== 'string') return false;
+          }
+          const fullDataUrl = normalizeAudioDataUrl(entry.parts.join(''));
+          delete __cwRetainedVoiceRx[msgId];
+          if (!fullDataUrl || fullDataUrl.indexOf('data:audio/') !== 0) return false;
+          try {
+            const myR = (state && state.myRole) || 'suwan';
+            const k = myR + 'NeedMediaIds';
+            if (state && state.profile && Array.isArray(state.profile[k]) && state.profile[k].includes(msgId)) {
+              state.profile[k] = state.profile[k].filter(x => x !== msgId);
+              saveState(true);
+            }
+          } catch (_) {}
+          return await handleIncomingMediaPacket({
+            v: 'pro2_media',
+            kind: 'chat_voice',
+            mediaId: 'p2p_rvoc_' + msgId,
+            ts: entry.ts || Date.now(),
+            myRole: entry.myRole || 'jingchan',
+            dataUrl: fullDataUrl,
+            meta: { ...(entry.meta || {}), msgId, isBackfill: true }
+          }, false, true);
+        }
+
+        function handleIncomingRetainedVoicePkt(data) {
+          if (!data || !data.msgId) return;
+          const mid = String(data.msgId);
+          const alreadyHave = (state && state.chat && Array.isArray(state.chat.messages))
+            && state.chat.messages.some(m => m && m.id === mid && m.audioUrl);
+          if (alreadyHave) {
+            delete __cwRetainedVoiceRx[mid];
+            return;
+          }
+          if (!__cwRetainedVoiceRx[mid]) {
+            __cwRetainedVoiceRx[mid] = { total: 0, headReady: false, parts: [], meta: {}, myRole: data.myRole || 'jingchan', ts: data.ts || Date.now() };
+          }
+          const entry = __cwRetainedVoiceRx[mid];
+          if (data.v === 'cw_rvoc_head') {
+            entry.total = Number(data.total || 0);
+            entry.meta = data.meta || {};
+            entry.myRole = data.myRole || entry.myRole;
+            entry.ts = data.ts || entry.ts;
+            entry.headReady = true;
+          } else if (data.v === 'cw_rvoc_chunk' && typeof data.idx === 'number' && typeof data.data === 'string') {
+            if (data.total && !entry.total) entry.total = Number(data.total);
+            entry.parts[data.idx] = data.data;
+          }
+          tryAssembleRetainedVoice(mid).catch(() => {});
+        }
+
         function publishEmqxBackup(room, jsonStr) {
           if (!jsonStr) return false;
           if (!syncCombinedMqttFlag()) {
@@ -26189,16 +26649,23 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           emqxLastOkTs = Date.now();
           lastSyncOkTs = Math.max(lastSyncOkTs, emqxLastOkTs);
           e2eeUnwrapString(rawStr).then((data) => {
-            if (data && data.clientId !== myDeviceClientId) {
+            if (data && (data.v === 'cw_rvoc_head' || data.v === 'cw_rvoc_chunk')) {
+              handleIncomingRetainedVoicePkt(data);
+            } else if (data && (data.v === 'cw_rph_head' || data.v === 'cw_rph_chunk')) {
+              handleIncomingRetainedPhotoPkt(data);
+            } else if (data && (data.v === 'cw_rvid_head' || data.v === 'cw_rvid_chunk')) {
+              handleIncomingRetainedVidPkt(data);
+            } else if (data && data.v === 'cw_recent_media_v1' && isRetainedMqtt && typeof window.__applyIncomingRecentMediaPack === 'function') {
+              window.__applyIncomingRecentMediaPack(data, false);
+            } else if (data && data.clientId !== myDeviceClientId) {
               const pktTs = Number(data.ts || 0);
               const isFresh = !isRetainedMqtt && (!pktTs || (Date.now() - pktTs) <= 60000) && (Date.now() - __cwBootEpoch) > 3500;
               if (data.v === 'pro2') mergeIncomingCoupleData(data, isFresh);
-              else if (data.v === 'cw_rvid_head' || data.v === 'cw_rvid_chunk') handleIncomingRetainedVidPkt(data);
               else if (data.v === 'cw_recent_media_v1' && typeof window.__applyIncomingRecentMediaPack === 'function') window.__applyIncomingRecentMediaPack(data, false);
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v6') return;
+                  if (data.minVer === 'Prime · v7') return;
                 }
                 handleIncomingChatSignal(data);
               }
@@ -26210,6 +26677,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         function onAnyMqttConnack(ws, room) {
           emqxLastOkTs = Date.now();
+          if (typeof window.__libraRecordRouteSuccess === 'function') {
+            window.__libraRecordRouteSuccess(ws === mqtt443Ws ? 'mqtt_443' : 'emqx_8084');
+          }
           lastSyncOkTs = Math.max(lastSyncOkTs, emqxLastOkTs);
           syncCombinedMqttFlag();
           try {
@@ -27310,17 +27780,28 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 }
               }
               packObj.studyVoices = recentStudyVoices;
-              const compactPackStr = JSON.stringify({
-                v: 'cw_recent_media_v1',
-                updatedAt: packObj.updatedAt,
-                avatars,
-                albums: recentAlbums.slice(0, 3),
-                chatMedia: recentChatMedia.slice(-4),
-                voices: recentVoices.slice(0, 2),
-                studyVoices: recentStudyVoices.slice(-4)
-              });
-              if (compactPackStr.length <= 215000) {
-                publishEmqxRetained(room, 'mpack_' + (state.myRole || 'suwan'), compactPackStr);
+              const packPlans = [
+                { cm: 3, alb: 2, av: true, vc: 1, sv: 2 },
+                { cm: 2, alb: 1, av: true, vc: 1, sv: 1 },
+                { cm: 2, alb: 0, av: false, vc: 0, sv: 0 },
+                { cm: 1, alb: 0, av: false, vc: 0, sv: 0 },
+                { cm: 0, alb: 1, av: true, vc: 0, sv: 0 }
+              ];
+              for (let pi = 0; pi < packPlans.length; pi++) {
+                const pl = packPlans[pi];
+                const candStr = JSON.stringify({
+                  v: 'cw_recent_media_v1',
+                  updatedAt: packObj.updatedAt,
+                  avatars: pl.av ? avatars : {},
+                  albums: pl.alb ? recentAlbums.slice(0, pl.alb) : [],
+                  chatMedia: pl.cm ? recentChatMedia.slice(-pl.cm) : [],
+                  voices: pl.vc ? recentVoices.slice(0, pl.vc) : [],
+                  studyVoices: pl.sv ? recentStudyVoices.slice(-pl.sv) : []
+                });
+                if (candStr.length <= 215000) {
+                  publishEmqxRetained(room, 'mpack_' + (state.myRole || 'suwan'), candStr);
+                  break;
+                }
               }
             } catch (_) {}
             if (!__sbStateUnavailable) {
@@ -27467,13 +27948,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try {
             const headRoom = `${room}__vm__${entry.key}`;
             const hRes = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(headRoom)}&select=payload`, { headers: sbHeaders() }, 16000);
+            const isRecentUploadCandidate = !entry.ts || (Date.now() - Number(entry.ts)) < 900000;
             if (!hRes.ok) {
-              if (hRes.status === 404) markVaultKeySkippedSession(entry.key);
+              if (hRes.status === 404 && !isRecentUploadCandidate) markVaultKeySkippedSession(entry.key);
               return false;
             }
             const hArr = await hRes.json();
             if (!Array.isArray(hArr) || !hArr[0] || !hArr[0].payload) {
-              markVaultKeySkippedSession(entry.key);
+              if (!isRecentUploadCandidate) markVaultKeySkippedSession(entry.key);
               return false;
             }
             const head = await e2eeUnwrapPayload(hArr[0].payload);
@@ -27589,8 +28071,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             r.onerror = reject;
             r.readAsDataURL(file);
           });
-          // Up to 4.5MB: send original untouched MP4 directly; >4.5MB: auto-optimize bitrate for reliable China<->Korea upload!
-          if (!file || file.size <= 4.5 * 1024 * 1024) return await readRawNormalized();
+          // Up to 3.8MB (~5.0MB base64): send original untouched MP4 directly so it 100% fits both Supabase & EMQX Retained Server!
+          if (!file || file.size <= 3.8 * 1024 * 1024) return await readRawNormalized();
           const isZh = state.lang === 'zh';
           const canRec = typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined';
           if (canRec) {
@@ -27690,7 +28172,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (idx < 0 || idx >= total || typeof pkt.chunkData !== 'string') return false;
           // Drop chunks immediately if we ALREADY own this chat media or album media locally!
           const metaIn = (pkt.meta && Object.keys(pkt.meta).length) ? pkt.meta : (__cwChunkBuffer[tid] && __cwChunkBuffer[tid].meta) || {};
-          const checkMsgId = metaIn.msgId || (tid.indexOf('p2p_cvid_') === 0 ? tid.slice(9) : (tid.indexOf('p2p_cm_') === 0 ? tid.slice(7) : ''));
+          const checkMsgId = metaIn.msgId || (tid.indexOf('p2p_cvmsg_') === 0 ? tid.slice(10).replace(/_\d{12,14}$/, '') : (tid.indexOf('p2p_cvid_') === 0 ? tid.slice(9).replace(/_\d{12,14}$/, '') : (tid.indexOf('p2p_cm_') === 0 ? tid.slice(7).replace(/_\d{12,14}$/, '').replace(/_\d+$/, '') : '')));
           const checkAlbId = metaIn.albumId || (tid.indexOf('p2p_alb_') === 0 ? tid.slice(8) : (tid.indexOf('boot_alb_') === 0 ? tid.slice(9) : ''));
           if (checkMsgId) {
             const expectedTot = Math.max(1, Number(metaIn.batchTotal || 1));
@@ -27820,7 +28302,86 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (fill) fill.style.width = safePct + '%';
         }
 
-        async function pushMediaSyncPacket(kind, meta, dataUrl, filename) {
+        let __cwLunaMediaOutboxFlushing = false;
+        window.__cwLunaMediaOutboxCount = 0;
+
+        async function enqueueLunaMediaOutbox(room, vaultKey, kind, meta, rawStr, filename) {
+          try {
+            if (!room || !rawStr || rawStr.length > 7200000) return false;
+            const rawList = await idbGet('media_outbox_vault_v7');
+            const queue = Array.isArray(rawList) ? rawList.filter(Boolean) : [];
+            const now = Date.now();
+            const filtered = queue.filter(item => item && item.vaultKey !== vaultKey && (now - Number(item.queuedAt || 0)) < 172800000);
+            filtered.push({
+              vaultKey: String(vaultKey || (kind + '_' + now)),
+              room: String(room),
+              kind: String(kind),
+              meta: meta ? { ...meta } : {},
+              dataUrl: rawStr,
+              filename: filename || '',
+              queuedAt: now,
+              retries: 0
+            });
+            const trimmed = filtered.slice(-12);
+            await idbPut('media_outbox_vault_v7', trimmed);
+            window.__cwLunaMediaOutboxCount = trimmed.length;
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        async function flushLunaMediaOutboxNow(reason) {
+          if (__cwLunaMediaOutboxFlushing) return 0;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+          __cwLunaMediaOutboxFlushing = true;
+          let sentCount = 0;
+          try {
+            const rawList = await idbGet('media_outbox_vault_v7');
+            const queue = Array.isArray(rawList) ? rawList.filter(Boolean) : [];
+            window.__cwLunaMediaOutboxCount = queue.length;
+            if (!queue.length) return 0;
+            const now = Date.now();
+            const delMsg = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
+            const delAlb = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+            const delVl = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
+            const remaining = [];
+            for (let i = 0; i < queue.length; i++) {
+              const item = queue[i];
+              if (!item || !item.dataUrl || (now - Number(item.queuedAt || 0)) > 172800000 || Number(item.retries || 0) >= 8) {
+                continue;
+              }
+              const m = item.meta || {};
+              if ((m.msgId && delMsg.has(m.msgId)) || (m.albumId && delAlb.has(m.albumId)) || (m.voiceId && delVl.has(m.voiceId))) {
+                continue;
+              }
+              const ok = await pushMediaSyncPacket(item.kind, m, item.dataUrl, item.filename || '', true).catch(() => false);
+              if (ok) {
+                sentCount++;
+              } else {
+                remaining.push({ ...item, retries: Number(item.retries || 0) + 1, lastTryAt: Date.now() });
+              }
+            }
+            await idbPut('media_outbox_vault_v7', remaining);
+            window.__cwLunaMediaOutboxCount = remaining.length;
+            if (sentCount > 0 && !document.hidden) {
+              const isZh = !!(state && state.lang === 'zh');
+              try {
+                showToast(isZh
+                  ? `🌙 LUNA 已自动补发信号盲区暂存的 ${sentCount} 项媒体 ✨`
+                  : `🌙 LUNA가 음영지역 대기열 미디어 ${sentCount}건을 자동 전송 완료했어요 ✨`);
+              } catch (_) {}
+            }
+            return sentCount;
+          } catch (_) {
+            return sentCount;
+          } finally {
+            __cwLunaMediaOutboxFlushing = false;
+          }
+        }
+        window.__flushLunaMediaOutboxNow = flushLunaMediaOutboxNow;
+
+        async function pushMediaSyncPacket(kind, meta, dataUrl, filename, isOutboxReplay) {
           const room = getSyncRoomCode();
           if (!room || !dataUrl || !String(dataUrl).startsWith('data:')) return;
           const rawStr = (kind === 'voice_letter' || kind === 'chat_voice' || kind === 'custom_voice')
@@ -27859,8 +28420,19 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
 
           const [p2pOk, vaultOk] = await Promise.all([liveP2pPromise, vaultPromise]);
-          // Defer EMQX Retained Video Vault until AFTER live transfer finishes so sockets never collide!
-          if (kind === 'chat_video' && meta && meta.msgId && rawStr.length <= 4200000) {
+          // Defer EMQX Retained Voice, Photo & Video Vaults until AFTER live transfer finishes so offline receivers get media in 0.1s!
+          if (kind === 'chat_voice' && meta && meta.msgId && rawStr.length <= 720000) {
+            setTimeout(() => {
+              publishEmqxRetainedVoiceVault(room, (meta.sender || state.myRole || 'suwan'), meta.msgId, { ...meta, origTs: nowTs }, rawStr).catch(() => {});
+            }, 320);
+          }
+          if (kind === 'chat_photo' && meta && meta.msgId && rawStr.length <= 920000) {
+            const rDelay = 650 + Number(meta.batchIdx || 0) * 420;
+            setTimeout(() => {
+              publishEmqxRetainedPhotoVault(room, (meta.sender || state.myRole || 'suwan'), meta.msgId, { ...meta, origTs: nowTs }, rawStr).catch(() => {});
+            }, rDelay);
+          }
+          if (kind === 'chat_video' && meta && meta.msgId && rawStr.length <= 6200000) {
             setTimeout(() => {
               publishEmqxRetainedVideoVault(room, (meta.sender || state.myRole || 'suwan'), meta.msgId, meta, rawStr).catch(() => {});
             }, 1600);
@@ -27878,8 +28450,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           } else {
             if (kind === 'chat_video') updateChatVideoUploadUi(false, 0);
-            if (isVidKind) {
-              try { showToast(isZh ? '⚠️ 网络不稳定，打开应用时将后台自动补传视频' : '⚠️ 네트워크가 불안정해 자동 재전송 대기열에 넣었어요'); } catch (_) {}
+            if (!isOutboxReplay) {
+              await enqueueLunaMediaOutbox(room, vaultKey, kind, meta, rawStr, filename);
+              if (isVidKind || kind === 'chat_photo' || kind === 'chat_voice') {
+                try {
+                  showToast(isZh
+                    ? '🌙 网络盲区：LUNA 已存入离线媒体金库，恢复信号即刻自动补发 ✨'
+                    : '🌙 음영지역 감지: LUNA 대기열 금고에 안전 보관했어요. 신호 복구 즉시 자동 전송돼요 ✨');
+                } catch (_) {}
+              }
             }
           }
           return !!(p2pOk || vaultOk || eventsOk);
@@ -28033,6 +28612,36 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             return;
           }
+          const markMyMsgsReadByPartnerUpTo = (partnerRole, cutoffTs) => {
+            const myRole = state.myRole || 'suwan';
+            if (!partnerRole || partnerRole === myRole || !cutoffTs || cutoffTs <= 0) return false;
+            let changedRead = false;
+            if (!state.profile) state.profile = {};
+            const pReadKey = partnerRole + 'ReadUpToTs';
+            if (cutoffTs > Number(state.profile[pReadKey] || 0)) {
+              state.profile[pReadKey] = cutoffTs;
+              changedRead = true;
+            }
+            (state.chat?.messages || []).forEach(m => {
+              if (!m || m.readByPartner || m.deliveryStatus === 'failed') return;
+              const normS = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+              const msgTs = Number(m.ts || 0);
+              if (normS === myRole && msgTs > 0 && msgTs <= cutoffTs) {
+                m.readByPartner = true;
+                m.deliveryStatus = 'sent';
+                changedRead = true;
+              }
+            });
+            if (changedRead) {
+              saveState(false);
+              if (!updateChatDeliveryBadgesInPlace() && !(window.__isActivelyTyping && window.__isActivelyTyping())) {
+                renderChat();
+              }
+            }
+            return changedRead;
+          };
+          window.__markMyMsgsReadByPartnerUpTo = markMyMsgsReadByPartnerUpTo;
+
           if (sig.kind === 'typing') {
             const myRoleNow = state.myRole || 'suwan';
             if (!sig.myRole || sig.myRole === myRoleNow) return;
@@ -28043,36 +28652,26 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             const ageMs = Math.abs(Date.now() - Number(sig.ts || 0));
             if (!sig.ts || ageMs > 7000) return;
+            // Partner is actively typing inside CW Talk right now -> absorb clock skew and mark my sent messages read in-place!
+            const typingReadCutoff = Math.max(Number(sig.readUpToTs || 0), Number(sig.ts || 0), Date.now());
+            markMyMsgsReadByPartnerUpTo(sig.myRole, typingReadCutoff);
             if (typeof window.__setInChatTypingState === 'function') window.__setInChatTypingState(sig.myRole, true);
             if (partnerTypingHideTimer) clearTimeout(partnerTypingHideTimer);
             partnerTypingHideTimer = setTimeout(() => {
               if (typeof window.__setInChatTypingState === 'function') window.__setInChatTypingState('', false);
             }, 3800);
           } else if (sig.kind === 'read') {
-            let changed = false;
             const myRole = state.myRole || 'suwan';
-            // Strictly require explicit partner role (never self or unknown)
             if (!sig.myRole || sig.myRole === myRole) return;
-            // Strictly bound by timestamp so old read signals NEVER falsely mark newer messages as read!
-            const readCutoff = Number(sig.readUpToTs || sig.ts || 0);
-            if (!readCutoff || readCutoff <= 0) return;
-            (state.chat?.messages || []).forEach(m => {
-              if (!m || m.readByPartner) return;
-              const normS = (m.sender === 'jingchan' || String(m.sender || '').includes('靖灿')) ? 'jingchan' : 'suwan';
-              const msgTs = Number(m.ts || 0);
-              if (normS === myRole && msgTs > 0 && msgTs <= readCutoff) {
-                m.readByPartner = true;
-                m.deliveryStatus = 'sent';
-                changed = true;
-              }
-            });
+            const rawCutoff = Number(sig.readUpToTs || sig.ts || 0);
+            if (!rawCutoff || rawCutoff <= 0) return;
+            // Tolerate minor Korea<->China phone clock skew (up to 8s) on live read signals
+            const isLiveReadNow = sig.ts && Math.abs(Date.now() - Number(sig.ts)) <= 8000;
+            const readCutoff = (!sig.readUpToTs && isLiveReadNow) ? Math.max(rawCutoff, Date.now()) : rawCutoff;
+            markMyMsgsReadByPartnerUpTo(sig.myRole, readCutoff);
             if (typeof window.__maybeAutoUpgradeOldPartnerOnSight === 'function') {
               const knownH = state.profile ? state.profile[sig.myRole + 'Health'] : null;
               setTimeout(() => window.__maybeAutoUpgradeOldPartnerOnSight(sig.myRole, knownH, true), 250);
-            }
-            if (changed) {
-              saveState(false);
-              if (!updateChatDeliveryBadgesInPlace()) renderChat();
             }
           } else if (sig.kind === 'partner_event_push' && sig.myRole && sig.myRole !== (state.myRole || 'suwan')) {
             pushNotification(
@@ -28120,8 +28719,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const pR = sig.myRole || (state.myRole === 'suwan' ? 'jingchan' : 'suwan');
             if (pR !== (state.myRole || 'suwan')) {
               if (!state.profile) state.profile = {};
-              const rttMs = sig.reqTs ? Math.max(12, Date.now() - Number(sig.reqTs)) : 0;
+              const rawDelta = sig.reqTs ? (Date.now() - Number(sig.reqTs)) : 0;
+              const rttMs = (rawDelta > 0 && rawDelta < 60000) ? Math.max(12, rawDelta) : 0;
               state.profile[pR + 'Health'] = { ...sig.health, lastRttMs: rttMs, livePongAt: Date.now() };
+              if (rttMs > 0 && typeof window.__auraRecordAndEvaluateRtt === 'function') {
+                try { window.__auraRecordAndEvaluateRtt({ source: 'partner_pong', rttMs }); } catch (_) {}
+              }
               saveState(false);
               if (typeof window.__onPartnerHealthPong === 'function') window.__onPartnerHealthPong(state.profile[pR + 'Health'], rttMs);
               else if (typeof window.__renderPartnerHealthUi === 'function') window.__renderPartnerHealthUi();
@@ -28262,6 +28865,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 }
                 state.chat.messages.push(incomingMsg);
                 if (typeof sortChatMessagesStable === 'function') state.chat.messages = sortChatMessagesStable(state.chat.messages);
+                if (sig.myRole && sig.myRole !== (state.myRole || 'suwan')) {
+                  if (typeof window.__setInChatTypingState === 'function') window.__setInChatTypingState('', false);
+                  if (typeof window.__markMyMsgsReadByPartnerUpTo === 'function') {
+                    window.__markMyMsgsReadByPartnerUpTo(sig.myRole, Math.max(Number(incomingMsg.ts || 0), Number(sig.ts || 0), Date.now()));
+                  }
+                }
                 saveState(false);
                 renderChat();
                 renderHome();
@@ -28290,7 +28899,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
               if (sig.msg.hasVoice) {
                 const voiceMsgId = sig.msg.id;
-                [2800, 8500].forEach(delayMs => {
+                [420, 1600, 4500, 9500].forEach(delayMs => {
                   setTimeout(() => {
                     const mCheck = (state.chat?.messages || []).find(x => x && x.id === voiceMsgId);
                     if (mCheck && !mCheck.audioUrl && typeof window.__recoverMissingVoiceNow === 'function') {
@@ -28508,11 +29117,20 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (!pkt || pkt.v !== 'pro2_media') return false;
           const isSelfPkt = !!(pkt.clientId && pkt.clientId === myDeviceClientId);
           if (isSelfPkt && !allowSelfRecovery) return false;
-          if (isSelfPkt) isLiveEvent = false;
-          if (isLiveEvent && ((Date.now() - __cwBootEpoch) < 3500 || (pkt.ts && (Date.now() - Number(pkt.ts)) > 90000))) {
+          const m = pkt.meta || {};
+          const rawMidStr = String(pkt.mediaId || pkt.transferId || '');
+          const isBackfillTransfer = !!(
+            m.isBackfill ||
+            rawMidStr.indexOf('p2p_') === 0 ||
+            rawMidStr.indexOf('boot_') === 0 ||
+            isRunningFullCloudRestore ||
+            isRunningSilentLunaCloudSync ||
+            ((pkt.kind === 'album_photo' || pkt.kind === 'album_video') && m.source === 'messenger')
+          );
+          if (isSelfPkt || isBackfillTransfer) isLiveEvent = false;
+          if (isLiveEvent && ((Date.now() - __cwBootEpoch) < 4000 || !pkt.ts || (Date.now() - Number(pkt.ts)) > 90000)) {
             isLiveEvent = false;
           }
-          const m = pkt.meta || {};
           const delSet = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
           const delAlbSet = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
           const delVlSet = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
@@ -28816,10 +29434,40 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               });
               changed = true;
             }
+            if (localDataUrl) {
+              try { preparePlayableAudioAsset(localDataUrl); } catch (_) {}
+            }
             if (changed) {
               saveState(false); renderChat(); renderHome();
               if (typeof renderVoiceLetters === 'function') renderVoiceLetters();
+              if (window.__cwAutoPlayVoiceWhenReady && window.__cwAutoPlayVoiceWhenReady === m.msgId) {
+                const wantPlayId = window.__cwAutoPlayVoiceWhenReady;
+                window.__cwAutoPlayVoiceWhenReady = '';
+                setTimeout(() => {
+                  const vBtn = document.querySelector(`.cw-voice-play-btn[data-msg-id="${wantPlayId}"]`);
+                  if (typeof window.__playChatVoiceMsg === 'function') window.__playChatVoiceMsg(wantPlayId, localDataUrl, vBtn, false);
+                }, 40);
+              }
+              if (m.msgId) {
+                setTimeout(() => {
+                  const vChk = (state.chat?.messages || []).find(x => x && x.id === m.msgId);
+                  if (vChk && vChk.audioUrl && !vChk.aiVoiceTranscript && typeof window.__runAiVoiceSubtitleForMsg === 'function') {
+                    window.__runAiVoiceSubtitleForMsg(m.msgId, true).catch(() => {});
+                  }
+                }, 550);
+              }
               if (isLiveEvent) pushNotification('🎙️', `${pName}의 음성 메시지!`, `${pName}发来语音消息！`, '메신저에서 눌러서 들어보세요 💜', '去聊天里点击收听吧 💜', 'translator', 'messenger', 'post', false, pkt.myRole);
+            }
+          }
+          if (changed) {
+            try { persistMediaVaultsNow(true); } catch (_) {}
+            if (isLiveEvent && (pkt.kind === 'chat_photo' || pkt.kind === 'chat_video' || pkt.kind === 'chat_voice')) {
+              if (pkt.myRole && pkt.myRole !== (state.myRole || 'suwan') && typeof window.__markMyMsgsReadByPartnerUpTo === 'function') {
+                window.__markMyMsgsReadByPartnerUpTo(pkt.myRole, Math.max(Number(pkt.ts || 0), Date.now()));
+              }
+              if (typeof window.__emitChatReadIfVisible === 'function') {
+                setTimeout(() => { try { window.__emitChatReadIfVisible(false); } catch (_) {} }, 30);
+              }
             }
           }
           return changed;
@@ -29046,6 +29694,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               pushCloudSyncDelta(extractLightweightCore(state));
             }
             if (typeof flushSyncOutbox === 'function') flushSyncOutbox();
+            if (typeof window.__flushLunaMediaOutboxNow === 'function') {
+              setTimeout(() => { window.__flushLunaMediaOutboxNow('online').catch(() => {}); }, 900);
+            }
           } catch (_) {}
         });
         window.__connectEmqxNow = connectEmqxChinaDirect;
@@ -29258,7 +29909,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v6', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v7', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -29266,7 +29917,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v6', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v7', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -30072,9 +30723,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const fixed = [];
             const isZh = state.lang === 'zh';
 
-            // 0) Repair state structure & dedupe corrupt entries
+            // 0) Repair state structure & runtime UI/touch/vault/read locks (4-AI Autonomous Runtime Self-Healer!)
             const repCnt = typeof repairStateIntegrity === 'function' ? repairStateIntegrity() : 0;
             if (repCnt > 0) fixed.push(isZh ? `数据结构修复 ${repCnt} 处` : `구조 정리 ${repCnt}건`);
+            if (typeof window.__libraAutoHealUiAndStateLocks === 'function') {
+              const uiFixed = window.__libraAutoHealUiAndStateLocks();
+              if (uiFixed > 0) fixed.push(isZh ? `AI 界面与金库自愈 ${uiFixed} 处` : `UI·금고·읽음 자동 치유 ${uiFixed}건`);
+            }
 
             // 1) Stuck 'sending' (>18s) or 'failed' messages -> auto-retry immediately when online!
             let stuckCnt = 0;
@@ -30117,15 +30772,21 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             // 3) Prune stale NeedMediaIds so old/completed video requests NEVER re-trigger background video chunks!
             try {
               if (state.profile) {
-                const recentMsgMap = new Map((state.chat?.messages || []).slice(-25).map(m => [m && m.id, m]));
+                const recentMsgMap = new Map((state.chat?.messages || []).slice(-80).map(m => [m && m.id, m]));
                 ['suwan', 'jingchan'].forEach(rk => {
                   const nk = rk + 'NeedMediaIds';
                   if (Array.isArray(state.profile[nk]) && state.profile[nk].length) {
                     const cleanedNeed = state.profile[nk].filter(id => {
                       const m = recentMsgMap.get(id);
                       if (!m) return false;
-                      if (rk === (state.myRole || 'suwan') && (m.videoUrl || m.photoUrl || m.audioUrl)) return false;
-                      return (now - Number(m.ts || 0)) < 1800000; // expire >30m old media requests automatically
+                      if (rk === (state.myRole || 'suwan')) {
+                        const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+                        const needPh = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, m.hasPhoto ? 1 : 0);
+                        const havePh = (Array.isArray(m.photoUrls) && m.photoUrls.length) ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
+                        if (needPh > 0 && havePh >= needPh) return false;
+                        if (needPh === 0 && (m.videoUrl || m.photoUrl || m.audioUrl)) return false;
+                      }
+                      return (now - Number(m.ts || 0)) < 86400000 * 7; // keep missing photo/media requests active for 7 days
                     });
                     if (cleanedNeed.length !== state.profile[nk].length) {
                       state.profile[nk] = cleanedNeed;
@@ -30915,15 +31576,206 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v6: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v7: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
+        window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
+
+        // Engine A: Global Capture-Phase Dead `blob:` Image/Media Instant Rebuilder (heals OS-evicted blob URLs in 0.01s!)
+        if (!window.__cwDeadBlobHealerBound) {
+          window.__cwDeadBlobHealerBound = true;
+          document.addEventListener('error', function(ev) {
+            try {
+              const el = ev && ev.target;
+              if (!el || !el.tagName) return;
+              const tag = el.tagName.toUpperCase();
+              if (tag !== 'IMG' && tag !== 'VIDEO' && tag !== 'AUDIO') return;
+              const badSrc = String(el.getAttribute('src') || el.src || '');
+              if (!badSrc || badSrc.indexOf('blob:') !== 0) return;
+              if (el.dataset.cwBlobRetried === '1') return;
+              el.dataset.cwBlobRetried = '1';
+              // Evict dead blob from __cwBlobUrlMap and restore raw dataUrl from chat/album/cache!
+              let recoveredRaw = '';
+              if (typeof __cwBlobUrlMap !== 'undefined' && __cwBlobUrlMap && typeof __cwBlobUrlMap.entries === 'function') {
+                for (const [k, v] of __cwBlobUrlMap.entries()) {
+                  if (v === badSrc) {
+                    __cwBlobUrlMap.delete(k);
+                    try { URL.revokeObjectURL(badSrc); } catch (_) {}
+                    break;
+                  }
+                }
+              }
+              const zoomBtn = el.closest ? el.closest('[data-msg-id]') : null;
+              const mid = zoomBtn ? zoomBtn.getAttribute('data-msg-id') : '';
+              const idxAttr = zoomBtn ? Number(zoomBtn.getAttribute('data-idx') || 0) : 0;
+              if (mid && state && state.chat && Array.isArray(state.chat.messages)) {
+                const mHit = state.chat.messages.find(x => x && x.id === mid);
+                const cHit = (__cwChatMediaCache && __cwChatMediaCache[mid]) || {};
+                if (mHit) {
+                  if (Array.isArray(mHit.photoUrls) && mHit.photoUrls[idxAttr]) recoveredRaw = mHit.photoUrls[idxAttr];
+                  else recoveredRaw = mHit.photoUrl || mHit.videoUrl || cHit.photoUrl || cHit.videoUrl || '';
+                }
+              }
+              if (!recoveredRaw && state && Array.isArray(state.albums)) {
+                const albCard = el.closest ? el.closest('.royal-card') : null;
+                const sel = albCard ? albCard.querySelector('[data-id]') : null;
+                const aid = sel ? sel.getAttribute('data-id') : '';
+                if (aid) {
+                  const aHit = state.albums.find(a => a && a.id === aid && a.dataUrl);
+                  if (aHit) recoveredRaw = aHit.dataUrl;
+                }
+              }
+              if (recoveredRaw && recoveredRaw.indexOf('data:') === 0) {
+                el.src = (tag === 'IMG' && typeof window.__cwMediaUrl === 'function') ? window.__cwMediaUrl(recoveredRaw) : recoveredRaw;
+                window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0) + 1;
+              }
+            } catch (_) {}
+          }, true);
+        }
+
+        // Engine B: Passive Dead-Tap & Orphaned Backdrop Unlocker (ensures touch events NEVER freeze anywhere in the app!)
+        if (!window.__cwDeadTapUnlockerBound) {
+          window.__cwDeadTapUnlockerBound = true;
+          document.addEventListener('pointerdown', function() {
+            try {
+              if (window.__cwToggleTouchActive) window.__cwToggleTouchActive = false;
+              if (document.body && document.body.style && document.body.style.pointerEvents === 'none') {
+                document.body.style.pointerEvents = '';
+                window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0) + 1;
+              }
+              // Clear orphaned backdrops whose paired panel is already hidden!
+              const notifP = document.getElementById('notifPanel');
+              const notifBd = document.getElementById('notifBackdrop');
+              if (notifBd && !notifBd.classList.contains('hidden') && (!notifP || notifP.classList.contains('hidden'))) {
+                notifBd.classList.add('hidden');
+                window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0) + 1;
+              }
+              const ctxMenu = document.getElementById('cwMsgContextMenu');
+              const ctxBd = document.getElementById('cwMsgContextBackdrop');
+              if (ctxBd && !ctxBd.classList.contains('hidden') && (!ctxMenu || ctxMenu.classList.contains('hidden'))) {
+                ctxBd.classList.add('hidden');
+                window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0) + 1;
+              }
+            } catch (_) {}
+          }, { passive: true, capture: true });
+        }
+
+        // Engine C: 10-Point Autonomous UI, Compose Bar, Media Vault, Read-Badge, Couple Space & Memory Self-Healer!
+        window.__libraAutoHealUiAndStateLocks = function() {
+          let fixes = 0;
+          try {
+            const nowMs = Date.now();
+            // 1) Release any stuck touch/zoom/drawer suppression flags & stuck disabled buttons
+            if (window.__cwToggleTouchActive) { window.__cwToggleTouchActive = false; fixes++; }
+            if (window.__cwSuppressZoomUntil && nowMs > window.__cwSuppressZoomUntil) { window.__cwSuppressZoomUntil = 0; }
+            const sendBtn = document.getElementById('chatSendBtn');
+            const chatTa = document.getElementById('chatInput');
+            if (sendBtn && sendBtn.disabled) { sendBtn.disabled = false; fixes++; }
+            if (chatTa && (chatTa.disabled || chatTa.readOnly)) { chatTa.disabled = false; chatTa.readOnly = false; fixes++; }
+
+            // 2) Verify Priority-1 Compose Bar (+ vs 전송) & phantom keyboard class when not focused
+            const actEl = document.activeElement;
+            const isInputFocused = !!(actEl && (actEl.tagName === 'TEXTAREA' || actEl.tagName === 'INPUT'));
+            if (!isInputFocused && !(window.__isActivelyTyping && window.__isActivelyTyping())) {
+              if (typeof window.__syncWechatSendButton === 'function') window.__syncWechatSendButton();
+              if (chatTa && typeof window.__syncInputEmoticonPreview === 'function') window.__syncInputEmoticonPreview(chatTa.value || '');
+              const vv = window.visualViewport;
+              const vhNow = vv ? Math.round(vv.height) : (window.innerHeight || 700);
+              if (document.body && document.body.classList.contains('cw-kb-open') && typeof cwBaseVh === 'number' && (cwBaseVh - vhNow) < 70) {
+                document.documentElement.classList.remove('cw-kb-open');
+                document.body.classList.remove('cw-kb-open');
+                fixes++;
+              }
+            }
+
+            // 3) Clear expired partner typing indicator ('입력 중...') if stuck > 5s
+            if (window.__cwPartnerTypingRole && Number(window.__cwPartnerTypingUntil || 0) > 0 && nowMs > Number(window.__cwPartnerTypingUntil) + 1200) {
+              if (typeof window.__setInChatTypingState === 'function') window.__setInChatTypingState('', false);
+              fixes++;
+            }
+
+            // 4) Flush any RAM chat/album/voice media not yet persisted into __cwChatMediaCache / IndexedDB & pre-warm voice blobs
+            const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
+            let uncachedMedia = false;
+            for (let i = Math.max(0, msgs.length - 35); i < msgs.length; i++) {
+              const m = msgs[i];
+              if (!m || !m.id) continue;
+              if (m.audioUrl) { try { preparePlayableAudioAsset(m.audioUrl); } catch (_) {} }
+              const hasM = !!(m.photoUrl || m.videoUrl || m.audioUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length));
+              if (hasM && (!__cwChatMediaCache || !__cwChatMediaCache[m.id])) { uncachedMedia = true; }
+            }
+            if (uncachedMedia && typeof persistMediaVaultsNow === 'function') {
+              persistMediaVaultsNow(true);
+              fixes++;
+            }
+
+            // 5) Reconcile ReadUpToTs / active partner typing vs readByPartner badges & bottom dock unread badge!
+            const myR = (state && state.myRole) || 'suwan';
+            const pR = myR === 'suwan' ? 'jingchan' : 'suwan';
+            const pTypingNow = (window.__cwPartnerTypingRole === pR && Number(window.__cwPartnerTypingUntil || 0) > nowMs) ? nowMs : 0;
+            const pReadCutoff = Math.max(Number((state && state.profile && state.profile[pR + 'ReadUpToTs']) || 0), pTypingNow);
+            if (pReadCutoff > 0 && typeof window.__markMyMsgsReadByPartnerUpTo === 'function') {
+              if (window.__markMyMsgsReadByPartnerUpTo(pR, pReadCutoff)) fixes++;
+            }
+            if (typeof window.__updateDockChatUnreadBadge === 'function') window.__updateDockChatUnreadBadge();
+
+            // 6) LUNA Love Thermometer dailyHearts & Deleted Album Folder Tombstone reconciliation
+            try {
+              const kstNow = typeof getKstDateString === 'function' ? getKstDateString() : '';
+              if (kstNow && state && Number(state.heartbeatCount || 0) > 0 && (!state.dailyHearts || state.dailyHearts.date !== kstNow) && state.heartResetDate && state.heartResetDate !== kstNow) {
+                state.dailyHearts = { date: kstNow, count: Number(state.heartbeatCount || 0), updatedAt: nowMs };
+                fixes++;
+              }
+              if (state && Array.isArray(state.deletedAlbumFolders) && state.deletedAlbumFolders.length && Array.isArray(state.albumFolders)) {
+                const delSet = new Set(state.deletedAlbumFolders);
+                const beforeAf = state.albumFolders.length;
+                state.albumFolders = state.albumFolders.filter(f => f && !delSet.has(f));
+                if (!state.albumFolders.length) state.albumFolders = ['✨ 일상 순간'];
+                if (state.albumFolders.length !== beforeAf) fixes++;
+              }
+            } catch (_) {}
+
+            // 7) Purge stale >3-min partial chunk assembly buffers so memory stays feather-light
+            if (typeof __cwChunkBuffer === 'object' && __cwChunkBuffer) {
+              for (const tk of Object.keys(__cwChunkBuffer)) {
+                const b = __cwChunkBuffer[tk];
+                if (b && b.ts && (nowMs - Number(b.ts)) > 180000) {
+                  delete __cwChunkBuffer[tk];
+                  fixes++;
+                }
+              }
+            }
+
+            // 8) Re-pull EMQX Retained Server media automatically if any recent bubble lacks photo/video/voice
+            const hasMissingRecentMedia = msgs.slice(-25).some(m => {
+              if (!m) return false;
+              const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+              const needPh = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, m.hasPhoto ? 1 : 0);
+              const havePh = (Array.isArray(m.photoUrls) && m.photoUrls.length) ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
+              if (needPh > 0 && havePh < needPh) return true;
+              if (!m.audioUrl && (m.hasVoice || (sc && sc.kind === 'voice') || String(m.id || '').indexOf('msg_v_') === 0)) return true;
+              if (!m.videoUrl && (m.hasVideo || (sc && sc.kind === 'video'))) return true;
+              return false;
+            });
+            if (hasMissingRecentMedia && (!window.__lastRetainedServerPullTs || (nowMs - window.__lastRetainedServerPullTs) > 14000)) {
+              window.__lastRetainedServerPullTs = nowMs;
+              const rm = getSyncRoomCode();
+              if (rm) rePullEmqxRetainedMediaFromServer(rm);
+            }
+            if (fixes > 0) {
+              window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0) + fixes;
+            }
+          } catch (_) {}
+          return fixes;
+        };
+
         window.__aiWatchAndHealMissingChatNow = async function(opts) {
           const isManual = !!(opts && opts.manual);
           const now = Date.now();
           let recoveredMedia = 0;
           let healedTrans = 0;
           try {
+            if (typeof window.__libraAutoHealUiAndStateLocks === 'function') window.__libraAutoHealUiAndStateLocks();
             // Step A: Instant 0ms local vault + album cross-link + media-caption translation heal (LUNA)
             if (typeof window.__hydrateAndHealChatMediaMessages === 'function') {
               if (window.__hydrateAndHealChatMediaMessages()) {
@@ -31057,7 +31909,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               __cwSkippedVaultKeys.delete(directKey);
               __cwSkippedVaultKeys.delete(pairedVlKey);
 
-              // Reservoir 2 (Live 4-channel P2P) + Reservoir 3 (Direct Cloud Vault `cm_` & `vl_`) + Reservoir 4 (`recent_media_v1`) + Reservoir 5 (`couple_sync_events` media rows)
+              if (!silent) window.__cwAutoPlayVoiceWhenReady = msgId;
+              // Reservoir 2 (EMQX Retained Voice Server + Live P2P) + Reservoir 3 (Direct Cloud Vault `cm_` & `vl_`) + Reservoir 4 (`recent_media_v1`) + Reservoir 5 (`couple_sync_events` media rows)
+              try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
               try { requestPartnerVaultSync(silent ? 'auto_voice' : 'manual_restore', msgId); } catch (_) {}
               const scanRecentEventsPromise = (!__sbEventsUnavailable && room)
                 ? fetchWithTimeout(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=15`, { headers: sbHeaders() }, 5000)
@@ -31099,11 +31953,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               persistMediaVaultsNow(true);
               saveState(false);
               renderChat();
-              if (!silent) {
+              if (!silent || window.__cwAutoPlayVoiceWhenReady === msgId) {
+                window.__cwAutoPlayVoiceWhenReady = '';
                 setTimeout(() => {
                   const btn = document.querySelector(`.cw-voice-play-btn[data-msg-id="${msgId}"]`);
                   if (typeof window.__playChatVoiceMsg === 'function') window.__playChatVoiceMsg(msgId, target.audioUrl, btn, false);
-                }, 80);
+                }, 35);
               }
               return true;
             }
@@ -31129,57 +31984,84 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         };
 
         window.__recoverMissingVideoNow = async function(msgId, silent) {
-          const isZh = state.lang === 'zh';
-          if (!silent) showToast(isZh ? '🎬 正在高速拉取对方视频...' : '🎬 상대방 폰과 클라우드 금고에서 동영상을 불러오는 중...');
-          const room = getSyncRoomCode();
-          const findTarget = () => (state.chat?.messages || []).find(x => x && x.id === msgId);
-          let target = findTarget();
-          if (target && !target.videoUrl) {
-            const cachedCm = (__cwChatMediaCache && __cwChatMediaCache[msgId]) || null;
-            if (cachedCm && cachedCm.videoUrl) {
-              target.videoUrl = cachedCm.videoUrl;
-            } else {
-              const albMatch = (state.albums || []).find(a => a && a.dataUrl && String(a.mediaType || '').includes('video') && (a.id === 'alb_sync_' + msgId || a.id === 'alb_chat_' + msgId));
-              if (albMatch) target.videoUrl = albMatch.dataUrl;
-            }
-          }
-          if (!target || !target.videoUrl) {
-            try {
-              const myR = (state && state.myRole) || 'suwan';
-              if (!state.profile) state.profile = {};
-              const nk = myR + 'NeedMediaIds';
-              const curNeed = Array.isArray(state.profile[nk]) ? state.profile[nk].filter(Boolean) : [];
-              if (!curNeed.includes(msgId)) {
-                curNeed.push(msgId);
-                state.profile[nk] = curNeed.slice(-8);
-                saveState(true);
+          if (!msgId) return false;
+          if (!window.__cwVidRecInFlight) window.__cwVidRecInFlight = new Set();
+          if (window.__cwVidRecInFlight.has(msgId)) return false;
+          window.__cwVidRecInFlight.add(msgId);
+          try {
+            const isZh = state.lang === 'zh';
+            if (!silent) showToast(isZh ? '🎬 正在从云端金库加载视频...' : '🎬 클라우드 서버 금고에서 동영상을 바로 불러오는 중...');
+            const room = getSyncRoomCode();
+            const findTarget = () => (state.chat?.messages || []).find(x => x && x.id === msgId);
+            const epMatch = String(msgId).match(/^msg_(\d+)_/);
+            const epAlbId = epMatch ? ('alb_' + epMatch[1]) : '';
+            let target = findTarget();
+            if (target && !target.videoUrl) {
+              const cachedCm = (__cwChatMediaCache && __cwChatMediaCache[msgId]) || null;
+              if (cachedCm && cachedCm.videoUrl) {
+                target.videoUrl = cachedCm.videoUrl;
+              } else {
+                const albMatch = (state.albums || []).find(a => a && a.dataUrl && (String(a.mediaType || '').indexOf('video') !== -1 || String(a.dataUrl).indexOf('data:video/') === 0) && ((epAlbId && a.id === epAlbId) || a.id === 'alb_sync_' + msgId || a.id === 'alb_chat_' + msgId));
+                if (albMatch) target.videoUrl = albMatch.dataUrl;
               }
-            } catch (_) {}
-            try { requestPartnerVaultSync('manual_restore', msgId); } catch (_) {}
-            const directKey = cwSafeVaultKey('cm_' + msgId);
-            await Promise.allSettled([
-              restoreVaultEntryFromCloudState(room, { key: directKey, kind: 'chat_video', ts: Date.now() }),
-              fetchCloudVaultManifest(room).then(items => restoreVaultBatchParallel(room, items))
-            ]);
+            }
+            if (!target || !target.videoUrl) {
+              try {
+                const myR = (state && state.myRole) || 'suwan';
+                if (!state.profile) state.profile = {};
+                const nk = myR + 'NeedMediaIds';
+                const curNeed = Array.isArray(state.profile[nk]) ? state.profile[nk].filter(Boolean) : [];
+                if (!curNeed.includes(msgId)) {
+                  curNeed.push(msgId);
+                  state.profile[nk] = curNeed.slice(-10);
+                  saveState(true);
+                }
+              } catch (_) {}
+              // Un-poison skipped vault keys so server vault is ALWAYS queried fresh even if partner is 100% offline!
+              const directKey = cwSafeVaultKey('cm_' + msgId);
+              __cwSkippedVaultKeys.delete(directKey);
+              const vaultJobs = [restoreVaultEntryFromCloudState(room, { key: directKey, kind: 'chat_video', ts: Date.now() })];
+              if (epAlbId) {
+                const albVk = cwSafeVaultKey('alb_' + epAlbId);
+                __cwSkippedVaultKeys.delete(albVk);
+                vaultJobs.push(restoreVaultEntryFromCloudState(room, { key: albVk, kind: 'album_video', ts: Date.now() }));
+              }
+              // Re-pull EMQX Retained Server chunks (works in 0.2s even when partner's phone is completely off!)
+              try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
+              try { requestPartnerVaultSync(silent ? 'auto_video' : 'manual_restore', msgId); } catch (_) {}
+              await Promise.allSettled([
+                ...vaultJobs,
+                ...(silent ? [] : [fetchCloudVaultManifest(room).then(items => restoreVaultBatchParallel(room, items))])
+              ]);
+              target = findTarget();
+              if (target && !target.videoUrl && epAlbId) {
+                const hydratedAlb = (state.albums || []).find(a => a && a.dataUrl && a.id === epAlbId && String(a.dataUrl).indexOf('data:video/') === 0);
+                if (hydratedAlb) target.videoUrl = hydratedAlb.dataUrl;
+              }
+            }
+            target = findTarget();
+            if (target && target.videoUrl) {
+              persistMediaVaultsNow(true);
+              saveState(false);
+              renderChat();
+              renderBucketAndAlbum();
+              if (!silent) showToast(isZh ? '🎬 视频加载完成 ✨' : '🎬 동영상 불러오기 완료 ✨');
+              return true;
+            }
+            await new Promise(r => setTimeout(r, 1800));
+            target = findTarget();
+            if (target && target.videoUrl) {
+              persistMediaVaultsNow(true);
+              saveState(false);
+              renderChat();
+              renderBucketAndAlbum();
+              return true;
+            }
+            if (!silent) showToast(isZh ? '🎬 服务器正在同步视频分片，稍后会自动显示 💜' : '🎬 서버에서 동영상 조각을 동기화 중이에요 · 완료 즉시 자동으로 열립니다 💜');
+            return false;
+          } finally {
+            window.__cwVidRecInFlight.delete(msgId);
           }
-          target = findTarget();
-          if (target && target.videoUrl) {
-            persistMediaVaultsNow(true);
-            saveState(false);
-            renderChat();
-            if (!silent) showToast(isZh ? '🎬 视频加载完成 ✨' : '🎬 동영상 불러오기 완료 ✨');
-            return true;
-          }
-          await new Promise(r => setTimeout(r, 2200));
-          target = findTarget();
-          if (target && target.videoUrl) {
-            persistMediaVaultsNow(true);
-            saveState(false);
-            renderChat();
-            return true;
-          }
-          if (!silent) showToast(isZh ? '🎬 已向对方手机请求重传视频，对方打开页面时将自动送达 💜' : '🎬 징찬이 폰에 동영상 재전송 신호를 보냈어요! 징찬이가 앱을 켜면 자동 도착해요 💜');
-          return false;
         };
 
         async function respondToPartnerVaultRequest(sig) {
@@ -31218,25 +32100,35 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const bPri = (priId && b.id === priId) ? 2 : (b.audioUrl ? 1 : 0);
               return bPri - aPri;
             });
+            const parseIdEpoch = (idStr) => {
+              const mEp = String(idStr || '').match(/(\d{12,14})/);
+              return mEp ? Number(mEp[1]) : 1;
+            };
             for (const cm of orderedChatM) {
+              const origTs = Number(cm.ts) || parseIdEpoch(cm.id);
               if (cm.audioUrl) {
                 const normChatAud = normalizeAudioDataUrl(cm.audioUrl);
                 if (normChatAud && normChatAud.startsWith('data:audio/')) {
-                  const meta = { msgId: cm.id, sender: cm.sender, time: cm.time, original: cm.original, translated: cm.translated, tgtLang: cm.tgtLang };
-                  await sendEmqxMediaPaced(room, 'chat_voice', `p2p_cvmsg_${cm.id}`, meta, normChatAud, cm.ts || Date.now());
+                  const meta = { isBackfill: true, origTs, msgId: cm.id, sender: cm.sender, time: cm.time, original: cm.original, translated: cm.translated, tgtLang: cm.tgtLang };
+                  const tidVc = `p2p_cvmsg_${cm.id}_${Date.now()}`;
+                  await sendEmqxMediaPaced(room, 'chat_voice', tidVc, meta, normChatAud, origTs);
+                  if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_voice', tidVc, meta, normChatAud, origTs).catch(() => false);
+                  await publishEmqxRetainedVoiceVault(room, (cm.sender || state.myRole || 'suwan'), cm.id, meta, normChatAud).catch(() => false);
                   await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_voice', meta, cm.id), 'chat_voice', meta, normChatAud);
                 }
               } else if ((Array.isArray(cm.photoUrls) && cm.photoUrls.length > 1) || (cm.photoUrl && String(cm.photoUrl).startsWith('data:image/'))) {
                 const pArr = (Array.isArray(cm.photoUrls) && cm.photoUrls.length > 1) ? cm.photoUrls.filter(u => u && String(u).startsWith('data:image/')) : [cm.photoUrl];
                 for (let bIdx = 0; bIdx < pArr.length; bIdx++) {
-                  const meta = { msgId: cm.id, ...(pArr.length > 1 ? { batchIdx: bIdx, batchTotal: pArr.length } : {}), sender: cm.sender, time: cm.time, original: cm.original, translated: cm.translated, tgtLang: cm.tgtLang, category: cm.photoCat || '✨ 일상 순간' };
-                  const tidKey = pArr.length > 1 ? `p2p_cm_${cm.id}_${bIdx}` : `p2p_cm_${cm.id}`;
-                  await sendEmqxMediaPaced(room, 'chat_photo', tidKey, meta, pArr[bIdx], cm.ts || Date.now());
+                  const meta = { isBackfill: true, msgId: cm.id, ...(pArr.length > 1 ? { batchIdx: bIdx, batchTotal: pArr.length } : {}), sender: cm.sender, time: cm.time, original: cm.original, translated: cm.translated, tgtLang: cm.tgtLang, category: cm.photoCat || '✨ 일상 순간', origTs };
+                  const tidKey = pArr.length > 1 ? `p2p_cm_${cm.id}_${bIdx}_${Date.now()}` : `p2p_cm_${cm.id}_${Date.now()}`;
+                  await sendEmqxMediaPaced(room, 'chat_photo', tidKey, meta, pArr[bIdx], origTs);
+                  if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_photo', tidKey, meta, pArr[bIdx], origTs).catch(() => false);
+                  await publishEmqxRetainedPhotoVault(room, (cm.sender || state.myRole || 'suwan'), cm.id, meta, pArr[bIdx]).catch(() => false);
                   await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_photo', meta, cm.id), 'chat_photo', meta, pArr[bIdx]);
                 }
               } else if (cm.videoUrl && String(cm.videoUrl).startsWith('data:video/')) {
-                const meta = { msgId: cm.id, sender: cm.sender, time: cm.time, original: cm.original || '동영상을 보냈어요 🎬', translated: cm.translated || '', tgtLang: cm.tgtLang || '', category: cm.photoCat || '✨ 일상 순간' };
-                await sendEmqxMediaPaced(room, 'chat_video', `p2p_cvid_${cm.id}`, meta, cm.videoUrl, cm.ts || Date.now());
+                const meta = { isBackfill: true, msgId: cm.id, sender: cm.sender, time: cm.time, original: cm.original || '동영상을 보냈어요 🎬', translated: cm.translated || '', tgtLang: cm.tgtLang || '', category: cm.photoCat || '✨ 일상 순간' };
+                await sendEmqxMediaPaced(room, 'chat_video', `p2p_cvid_${cm.id}`, meta, cm.videoUrl, origTs);
                 await publishEmqxRetainedVideoVault(room, (cm.sender || state.myRole || 'jingchan'), cm.id, meta, cm.videoUrl);
                 await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_video', meta, cm.id), 'chat_video', meta, cm.videoUrl);
               }
@@ -31247,22 +32139,22 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             for (const rk of missingAvs) {
               const avUrl = state.profile[rk + 'Avatar'];
               if (avUrl) {
-                await sendEmqxMediaPaced(room, 'avatar', `av_${rk}_${Date.now()}`, { target: rk }, avUrl, Date.now());
+                await sendEmqxMediaPaced(room, 'avatar', `p2p_av_${rk}`, { isBackfill: true, target: rk }, avUrl, 1);
                 await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('avatar', { target: rk }, rk), 'avatar', { target: rk }, avUrl);
               }
             }
             for (const vl of missingVoices) {
               const normAud = normalizeAudioDataUrl(vl.audioUrl);
               if (!normAud || !normAud.startsWith('data:audio/')) continue;
-              const meta = { id: vl.id, sender: vl.sender || state.myRole || 'jingchan', source: (typeof window.__isMessengerVoiceItem === 'function' && window.__isMessengerVoiceItem(vl)) ? 'messenger' : (vl.source || 'letter'), tag: vl.tag || '🎙️', note: vl.note || '', translated: vl.translated || '', date: vl.date || '', time: vl.time || '' };
-              await sendEmqxMediaPaced(room, 'voice_letter', `p2p_vl_${vl.id}`, meta, normAud, Date.now());
+              const meta = { isBackfill: true, id: vl.id, sender: vl.sender || state.myRole || 'jingchan', source: (typeof window.__isMessengerVoiceItem === 'function' && window.__isMessengerVoiceItem(vl)) ? 'messenger' : (vl.source || 'letter'), tag: vl.tag || '🎙️', note: vl.note || '', translated: vl.translated || '', date: vl.date || '', time: vl.time || '' };
+              await sendEmqxMediaPaced(room, 'voice_letter', `p2p_vl_${vl.id}`, meta, normAud, parseIdEpoch(vl.id));
               await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('voice_letter', meta, vl.id), 'voice_letter', meta, normAud);
               await new Promise(r => setTimeout(r, 140));
             }
             for (const alb of missingAlbums) {
               const mKind = String(alb.mediaType || '').includes('video') ? 'album_video' : 'album_photo';
-              const meta = { albumId: alb.id, authorRole: alb.authorRole || state.myRole || 'jingchan', caption: alb.caption || '', translated: alb.translated || '', date: alb.date || '', category: alb.category || '' };
-              await sendEmqxMediaPaced(room, mKind, `p2p_alb_${alb.id}`, meta, alb.dataUrl, Date.now());
+              const meta = { isBackfill: true, source: alb.source || 'album', albumId: alb.id, authorRole: alb.authorRole || state.myRole || 'jingchan', caption: alb.caption || '', translated: alb.translated || '', date: alb.date || '', category: alb.category || '' };
+              await sendEmqxMediaPaced(room, mKind, `p2p_alb_${alb.id}`, meta, alb.dataUrl, parseIdEpoch(alb.id));
               await saveVaultItemToCloudState(room, deriveDeterministicVaultKey(mKind, meta, alb.id), mKind, meta, alb.dataUrl);
               await new Promise(r => setTimeout(r, 140));
             }
@@ -31270,9 +32162,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const normCv = normalizeAudioDataUrl(cvUrl);
               if (!normCv || !normCv.startsWith('data:audio/')) continue;
               const mInfo = (state.studyVoiceMeta && state.studyVoiceMeta[phr]) || {};
-              const meta = { phrase: phr, speaker: 'suwan', zh: mInfo.zh || '', question: mInfo.question || '', source: mInfo.source || '' };
-              await sendEmqxMediaPaced(room, 'custom_voice', `p2p_cv_sw_${Date.now()}`, meta, normCv, Date.now());
-              await sendSeoulDirectMediaPaced(room, 'custom_voice', `p2p_cv_sw_${Date.now()}`, meta, normCv, Date.now());
+              const meta = { isBackfill: true, phrase: phr, speaker: 'suwan', zh: mInfo.zh || '', question: mInfo.question || '', source: mInfo.source || '' };
+              await sendEmqxMediaPaced(room, 'custom_voice', `p2p_cv_sw_${Date.now()}`, meta, normCv, Number(mInfo.suwanAt || 1));
+              await sendSeoulDirectMediaPaced(room, 'custom_voice', `p2p_cv_sw_${Date.now()}`, meta, normCv, Number(mInfo.suwanAt || 1));
               await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('custom_voice', meta, phr), 'custom_voice', meta, normCv);
             }
             for (const [phr, jcUrl] of Object.entries(state.jingchanVoices || {}).slice(0, 80)) {
@@ -31282,9 +32174,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (!normJc || !normJc.startsWith('data:audio/')) continue;
               const swNorm = (state.customVoices && state.customVoices[phr]) ? normalizeAudioDataUrl(state.customVoices[phr]) : '';
               if (swNorm && swNorm === normJc) continue;
-              const meta = { phrase: phr, speaker: 'jingchan', verifiedByRole: 'jingchan', zh: mInfo.zh || '', question: mInfo.question || '', source: mInfo.source || '' };
-              await sendEmqxMediaPaced(room, 'custom_voice', `p2p_cv_jc_${Date.now()}`, meta, normJc, Date.now());
-              await sendSeoulDirectMediaPaced(room, 'custom_voice', `p2p_cv_jc_${Date.now()}`, meta, normJc, Date.now());
+              const meta = { isBackfill: true, phrase: phr, speaker: 'jingchan', verifiedByRole: 'jingchan', zh: mInfo.zh || '', question: mInfo.question || '', source: mInfo.source || '' };
+              await sendEmqxMediaPaced(room, 'custom_voice', `p2p_cv_jc_${Date.now()}`, meta, normJc, Number(mInfo.jingchanAt || 1));
+              await sendSeoulDirectMediaPaced(room, 'custom_voice', `p2p_cv_jc_${Date.now()}`, meta, normJc, Number(mInfo.jingchanAt || 1));
               await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('custom_voice', meta, phr), 'custom_voice', meta, normJc);
             }
           } catch (_) {} finally {
@@ -31304,13 +32196,24 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (__cwFulfilledNeedMap[mid] && (now - __cwFulfilledNeedMap[mid]) < 45 * 1000) continue;
             const cm = (state.chat?.messages || []).find(m => m && m.id === mid);
             const cached = (__cwChatMediaCache && __cwChatMediaCache[mid]) || {};
-            const vUrl = (cm && cm.videoUrl) || cached.videoUrl || '';
-            const pUrls = (cm && Array.isArray(cm.photoUrls) && cm.photoUrls.length) ? cm.photoUrls : ((cached && Array.isArray(cached.photoUrls) && cached.photoUrls.length) ? cached.photoUrls : []);
-            const pUrl = (cm && cm.photoUrl) || cached.photoUrl || pUrls[0] || '';
-            const aUrl = (cm && cm.audioUrl) || cached.audioUrl || '';
+            const epM = mid.match(/^msg_(\d+)_/);
+            const epAlbPrefix = epM ? ('alb_' + epM[1]) : '';
+            const syncAlbPfx = 'alb_sync_' + mid;
+            const matchedAlbUrls = (state.albums || [])
+              .filter(a => a && a.id && a.dataUrl && String(a.dataUrl).indexOf('data:image/') === 0 && ((epAlbPrefix && (a.id === epAlbPrefix || a.id.indexOf(epAlbPrefix + '_') === 0)) || a.id === syncAlbPfx || a.id.indexOf(syncAlbPfx + '_') === 0))
+              .map(a => a.dataUrl);
+            const matchedAlbVid = (state.albums || []).find(a => a && a.id && a.dataUrl && String(a.dataUrl).indexOf('data:video/') === 0 && ((epAlbPrefix && a.id === epAlbPrefix) || a.id === syncAlbPfx));
+            const vUrl = (cm && cm.videoUrl) || cached.videoUrl || (matchedAlbVid ? matchedAlbVid.dataUrl : '') || '';
+            const pUrls = (cm && Array.isArray(cm.photoUrls) && cm.photoUrls.length) ? cm.photoUrls : ((cached && Array.isArray(cached.photoUrls) && cached.photoUrls.length) ? cached.photoUrls : (matchedAlbUrls.length > 1 ? matchedAlbUrls : []));
+            const pUrl = (cm && cm.photoUrl) || cached.photoUrl || pUrls[0] || matchedAlbUrls[0] || '';
+            const matchedVl = (state.voiceLetters || []).find(v => v && v.audioUrl && v.id === 'vl_chat_' + mid);
+            const aUrl = (cm && cm.audioUrl) || cached.audioUrl || (matchedVl ? matchedVl.audioUrl : '') || '';
             if (!vUrl && !pUrl && !pUrls.length && !aUrl) continue;
             __cwFulfilledNeedMap[mid] = now;
+            const origMsgTs = (cm && Number(cm.ts)) || (epM ? Number(epM[1]) : now);
             const meta = {
+              isBackfill: true,
+              origTs: origMsgTs,
               msgId: mid,
               sender: (cm && cm.sender) || state.myRole || 'suwan',
               time: (cm && cm.time) || '',
@@ -31320,20 +32223,35 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               category: (cm && cm.photoCat) || '✨ 일상 순간'
             };
             if (vUrl && String(vUrl).indexOf('data:video/') === 0) {
-              await sendEmqxMediaPaced(room, 'chat_video', `p2p_cvid_${mid}`, meta, vUrl, (cm && cm.ts) || now);
+              const tidV = `p2p_cvid_${mid}_${now}`;
+              await sendEmqxMediaPaced(room, 'chat_video', tidV, meta, vUrl, origMsgTs);
+              if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_video', tidV, meta, vUrl, origMsgTs).catch(() => false);
+              await publishEmqxRetainedVideoVault(room, meta.sender, mid, meta, vUrl).catch(() => false);
+              await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_video', meta, mid), 'chat_video', meta, vUrl);
             } else if (pUrls.length > 1) {
               for (let bIdx = 0; bIdx < pUrls.length; bIdx++) {
                 if (!pUrls[bIdx] || String(pUrls[bIdx]).indexOf('data:image/') !== 0) continue;
                 const bMeta = { ...meta, batchIdx: bIdx, batchTotal: pUrls.length };
-                await sendEmqxMediaPaced(room, 'chat_photo', `p2p_cm_${mid}_${bIdx}`, bMeta, pUrls[bIdx], (cm && cm.ts) || now);
+                const tidB = `p2p_cm_${mid}_${bIdx}_${now}`;
+                await sendEmqxMediaPaced(room, 'chat_photo', tidB, bMeta, pUrls[bIdx], origMsgTs);
+                if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_photo', tidB, bMeta, pUrls[bIdx], origMsgTs).catch(() => false);
+                await publishEmqxRetainedPhotoVault(room, meta.sender, mid, bMeta, pUrls[bIdx]).catch(() => false);
                 await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_photo', bMeta, mid), 'chat_photo', bMeta, pUrls[bIdx]);
               }
             } else if (pUrl && String(pUrl).indexOf('data:image/') === 0) {
-              await sendEmqxMediaPaced(room, 'chat_photo', `p2p_cm_${mid}`, meta, pUrl, (cm && cm.ts) || now);
+              const tidS = `p2p_cm_${mid}_${now}`;
+              await sendEmqxMediaPaced(room, 'chat_photo', tidS, meta, pUrl, origMsgTs);
+              if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_photo', tidS, meta, pUrl, origMsgTs).catch(() => false);
+              await publishEmqxRetainedPhotoVault(room, meta.sender, mid, meta, pUrl).catch(() => false);
+              await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_photo', meta, mid), 'chat_photo', meta, pUrl);
             } else if (aUrl) {
               const normA = normalizeAudioDataUrl(aUrl);
               if (normA && normA.indexOf('data:audio/') === 0) {
-                await sendEmqxMediaPaced(room, 'chat_voice', `p2p_cvmsg_${mid}`, meta, normA, (cm && cm.ts) || now);
+                const tidA = `p2p_cvmsg_${mid}_${now}`;
+                await sendEmqxMediaPaced(room, 'chat_voice', tidA, meta, normA, origMsgTs);
+                if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_voice', tidA, meta, normA, origMsgTs).catch(() => false);
+                await publishEmqxRetainedVoiceVault(room, meta.sender, mid, meta, normA).catch(() => false);
+                await saveVaultItemToCloudState(room, deriveDeterministicVaultKey('chat_voice', meta, mid), 'chat_voice', meta, normA);
               }
             }
             break; // At most 1 targeted item per cycle so chat bandwidth stays 100% free!
@@ -31400,21 +32318,21 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             for (const alb of localAlbums.slice(0, 80)) {
               const mKind = String(alb.mediaType || '').includes('video') ? 'album_video' : 'album_photo';
-              const meta = { albumId: alb.id, authorRole: alb.authorRole || state.myRole || 'suwan', caption: alb.caption || '', translated: alb.translated || '', date: alb.date || '', category: alb.category || '' };
+              const meta = { isBackfill: true, source: alb.source || 'album', albumId: alb.id, authorRole: alb.authorRole || state.myRole || 'suwan', caption: alb.caption || '', translated: alb.translated || '', date: alb.date || '', category: alb.category || '' };
               const vk = deriveDeterministicVaultKey(mKind, meta, alb.id);
               if (!isAlreadyBackedUp(vk)) {
                 await saveVaultItemToCloudState(room, vk, mKind, meta, alb.dataUrl);
-                await sendEmqxMediaPaced(room, mKind, `boot_alb_${alb.id}`, meta, alb.dataUrl, Date.now());
+                await sendEmqxMediaPaced(room, mKind, `boot_alb_${alb.id}`, meta, alb.dataUrl, 1);
               }
             }
             for (const vl of localVoices.slice(0, 50)) {
               const normAud = normalizeAudioDataUrl(vl.audioUrl);
               if (!normAud || !normAud.startsWith('data:audio/')) continue;
-              const meta = { id: vl.id, sender: vl.sender || state.myRole || 'suwan', source: (typeof window.__isMessengerVoiceItem === 'function' && window.__isMessengerVoiceItem(vl)) ? 'messenger' : (vl.source || 'letter'), tag: vl.tag || '🎙️', note: vl.note || '', translated: vl.translated || '', date: vl.date || '', time: vl.time || '' };
+              const meta = { isBackfill: true, id: vl.id, sender: vl.sender || state.myRole || 'suwan', source: (typeof window.__isMessengerVoiceItem === 'function' && window.__isMessengerVoiceItem(vl)) ? 'messenger' : (vl.source || 'letter'), tag: vl.tag || '🎙️', note: vl.note || '', translated: vl.translated || '', date: vl.date || '', time: vl.time || '' };
               const vk = deriveDeterministicVaultKey('voice_letter', meta, vl.id);
               if (!isAlreadyBackedUp(vk)) {
                 await saveVaultItemToCloudState(room, vk, 'voice_letter', meta, normAud);
-                await sendEmqxMediaPaced(room, 'voice_letter', `boot_vl_${vl.id}`, meta, normAud, Date.now());
+                await sendEmqxMediaPaced(room, 'voice_letter', `boot_vl_${vl.id}`, meta, normAud, 1);
               }
             }
             for (const [phr, cvUrl] of Object.entries(state.customVoices || {})) {
@@ -33668,15 +34586,27 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           activeAudio.onerror = () => {
             playViaWebAudioFallback();
           };
+          updateUiPlaying();
           activeAudio.src = asset ? asset.blobUrl : audioUrl;
           activeAudio.currentTime = 0;
           try { activeAudio.playbackRate = (window.__cwVoicePlayRate === 1.5) ? 1.5 : 1.0; } catch (_) {}
+
+          let stallGuardTimer = null;
+          if (!isAutoPlay && asset && asset.bytes) {
+            stallGuardTimer = setTimeout(() => {
+              if (activeMsgId === msgId && !triedWebFallback && activeAudio && (activeAudio.paused || Number(activeAudio.currentTime || 0) === 0) && activeAudio.readyState < 3) {
+                try { activeAudio.pause(); } catch (_) {}
+                playViaWebAudioFallback();
+              }
+            }, 480);
+          }
 
           const p = activeAudio.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {
               updateUiPlaying();
             }).catch(() => {
+              if (stallGuardTimer) { clearTimeout(stallGuardTimer); stallGuardTimer = null; }
               if (isAutoPlay) {
                 resetBtnUi(activeBtn);
                 activeMsgId = '';
@@ -34973,7 +35903,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v1)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v7)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -35609,7 +36539,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v6';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v7';
         try {
           if (!localStorage.getItem('cw_clean_auto_wechat_v83')) {
             localStorage.setItem('cw_clean_auto_wechat_v83', '1');
@@ -36816,7 +37746,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v6';
+        const APP_VER_NOW = 'Prime · v7';
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
         function detectBrowserShort() {
@@ -37148,6 +38078,82 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         let __cwDiagInFlight = false;
         let __cwLastAutoMonitorTs = 0;
+        const __auraNetRttStats = {
+          partnerRttMs: 0,
+          partnerAvgMs: 0,
+          cloudRttMs: 0,
+          mmRttMs: 0,
+          bestMs: 0,
+          samples: [],
+          proactiveSwitches: 0,
+          lastSwitchTs: 0,
+          lastCheckedAt: 0
+        };
+        window.__auraNetRttStats = __auraNetRttStats;
+
+        function auraRecordAndEvaluateRtt(sample) {
+          if (!sample || typeof sample !== 'object') return;
+          const now = Date.now();
+          if (sample.source === 'partner_pong' && sample.rttMs > 0) {
+            __auraNetRttStats.partnerRttMs = Math.round(sample.rttMs);
+            __auraNetRttStats.samples.push(__auraNetRttStats.partnerRttMs);
+            if (__auraNetRttStats.samples.length > 6) __auraNetRttStats.samples.shift();
+            const sum = __auraNetRttStats.samples.reduce((a, b) => a + b, 0);
+            __auraNetRttStats.partnerAvgMs = Math.round(sum / __auraNetRttStats.samples.length);
+            if (sample.rttMs < 380 && typeof window.__libraRecordRouteSuccess === 'function') {
+              const netNow = getBridge() ? getBridge().getNetStats() : {};
+              if (netNow.emqxOk) window.__libraRecordRouteSuccess('emqx');
+              else if (netNow.mqtt443Ok) window.__libraRecordRouteSuccess('mqtt443');
+              else if (netNow.seoulDirectOk) window.__libraRecordRouteSuccess('seoul443');
+            }
+          }
+          if (sample.cloudMs > 0) __auraNetRttStats.cloudRttMs = Math.round(sample.cloudMs);
+          if (sample.mmMs > 0) __auraNetRttStats.mmRttMs = Math.round(sample.mmMs);
+          const candidatesMs = [__auraNetRttStats.partnerRttMs, __auraNetRttStats.cloudRttMs, __auraNetRttStats.mmRttMs].filter(n => n > 0);
+          if (candidatesMs.length) __auraNetRttStats.bestMs = Math.min.apply(null, candidatesMs);
+          __auraNetRttStats.lastCheckedAt = now;
+
+          // Proactive Pipe Switcher: if live RTT spikes > 1200ms (or cloud > 1600ms while WS down), pre-warm & switch before user feels lag!
+          const br = getBridge();
+          const net = br ? br.getNetStats() : {};
+          const wsHealthy = !!(net.emqxOk || net.mqtt443Ok || net.seoulDirectOk);
+          const highLag = (__auraNetRttStats.partnerRttMs > 1200) || (!wsHealthy && __auraNetRttStats.cloudRttMs > 1500) || (sample.cloudFailed && !wsHealthy);
+          if (highLag && (now - __auraNetRttStats.lastSwitchTs) > 45000) {
+            __auraNetRttStats.lastSwitchTs = now;
+            __auraNetRttStats.proactiveSwitches++;
+            try {
+              if (typeof window.__connectEmqxNow === 'function') window.__connectEmqxNow();
+              const severelyStalled = (!wsHealthy || __auraNetRttStats.partnerRttMs > 2200) && !(window.__isActivelyTyping && window.__isActivelyTyping());
+              if (severelyStalled && br && typeof br.forceReconnectMyNet === 'function') {
+                br.forceReconnectMyNet().catch(() => {});
+              }
+              if (typeof window.__flushLunaMediaOutboxNow === 'function') {
+                setTimeout(() => { window.__flushLunaMediaOutboxNow('aura_rtt_switch').catch(() => {}); }, 1200);
+              }
+            } catch (_) {}
+          }
+          if (typeof window.__renderAuraLiveAutoReport === 'function') {
+            try { window.__renderAuraLiveAutoReport(0); } catch (_) {}
+          }
+        }
+        window.__auraRecordAndEvaluateRtt = auraRecordAndEvaluateRtt;
+
+        window.__getAuraRttSummaryLabel = function(isZh) {
+          const st = __auraNetRttStats;
+          const msVal = st.partnerRttMs || st.cloudRttMs || st.bestMs || 0;
+          const swCnt = st.proactiveSwitches || 0;
+          if (!msVal) {
+            return isZh ? '⚡ 跨国毫秒级测速待命' : '⚡ 한·중 실시간 ms 측정 대기';
+          }
+          const grade = msVal < 350
+            ? (isZh ? '极速' : '쾌속')
+            : (msVal < 950 ? (isZh ? '稳定' : '안정') : (isZh ? '智能切路保护' : '선제 우회보호'));
+          const kindLbl = st.partnerRttMs
+            ? (isZh ? `双端往返 ${st.partnerRttMs}ms` : `한·중 왕복 ${st.partnerRttMs}ms`)
+            : (isZh ? `直连响应 ${msVal}ms` : `직통 응답 ${msVal}ms`);
+          const swBadge = swCnt > 0 ? (isZh ? ` · 预切换${swCnt}次` : ` · 선제전환 ${swCnt}회`) : '';
+          return `⚡ ${kindLbl}(${grade})${swBadge}`;
+        };
 
         async function runChinaRouteDiagnostics(isManual) {
           const out = document.getElementById('chinaSimResultBox');
@@ -37206,6 +38212,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (sbRes.ok && br && typeof br.markSbStateAvailable === 'function') {
               br.markSbStateAvailable();
             }
+            auraRecordAndEvaluateRtt({
+              source: 'route_diag',
+              cloudMs: sbRes.ok ? sbRes.ms : 0,
+              mmMs: mmRes.ok ? mmRes.ms : 0,
+              cloudFailed: !sbRes.ok
+            });
             const freshNet = br ? br.getNetStats() : net;
             const pipeCnt = (freshNet.seoulDirectOk ? 1 : 0) + (freshNet.mqtt443Ok ? 1 : 0) + (freshNet.emqxOk ? 1 : 0) + (freshNet.ntfySseOk ? 1 : 0);
             const emqxStr = (freshNet.seoulDirectOk || freshNet.mqtt443Ok || freshNet.emqxOk)
@@ -37242,6 +38254,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               <div>• ${isZh ? '云端消息与离线库' : '서울 클라우드·오프라인 보관'}: <b>${sbStr}</b></div>
               <div>• ${isZh ? '中国免翻墙翻译' : '중국 무VPN 번역 응답'}: <b>${mmStr}</b></div>
               <div>• ${isZh ? '无CDN内置直连核心' : '알리바바 CDN · 내장코어'}: <b>${cdnStr}</b></div>
+              <div>• ${isZh ? 'AURA 跨国延迟守护' : 'AURA 한·중 응답속도 지휘'}: <b>${escapeHtml(window.__getAuraRttSummaryLabel(isZh))}</b></div>
             `;
             if (isManual && br) { try { br.pushFull(); } catch (_) {} }
           } finally {
@@ -37703,44 +38716,98 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             return c > 0 ? `기록 정리(${c}건)` : '기록 상태 정상';
           },
           repair_net: async () => {
+            try {
+              if (window.ChanwanNative && typeof window.ChanwanNative.nativeRepairSystemNow === 'function') {
+                window.ChanwanNative.nativeRepairSystemNow();
+              }
+            } catch (_) {}
             if (typeof window.__repairPresenceNotifAndReadState === 'function') {
               await window.__repairPresenceNotifAndReadState({ autoMode: true, forceNetReset: true });
             }
             if (typeof window.__flushSyncOutbox === 'function') window.__flushSyncOutbox();
-            return '실시간 연결 · 알림 · 읽음 점검';
+            return '네이티브 푸시 · 실시간 443 · 읽음 소생';
           },
           repair_audio: async () => {
+            try {
+              if (window.ChanwanNative && typeof window.ChanwanNative.nativeRepairSystemNow === 'function') {
+                window.ChanwanNative.nativeRepairSystemNow();
+              }
+            } catch (_) {}
             if (typeof window.__repairAllAudioAndVoiceSystems === 'function') {
               await window.__repairAllAudioAndVoiceSystems({ autoMode: false });
             }
-            return '발음 듣기 · 음성 재생 점검';
+            return '통화 후 오디오모드 · 네이티브 TTS · 음성 소생';
           },
           repair_media: async () => {
             if (window.__cwSkippedVaultKeys && window.__cwSkippedVaultKeys.clear) window.__cwSkippedVaultKeys.clear();
-            const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages.slice(-15) : [];
+            const rm = typeof getSyncRoomCode === 'function' ? getSyncRoomCode() : '';
+            if (rm && typeof rePullEmqxRetainedMediaFromServer === 'function') rePullEmqxRetainedMediaFromServer(rm);
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+            const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages.slice(-25) : [];
             for (const m of msgs) {
               if (!m || !m.id) continue;
-              if ((m.hasVoice || String(m.id).startsWith('msg_v_')) && !m.audioUrl && typeof window.__recoverMissingVoiceNow === 'function') {
+              const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+              const needPh = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, m.hasPhoto ? 1 : 0);
+              const havePh = (Array.isArray(m.photoUrls) && m.photoUrls.length) ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
+              if (needPh > 0 && havePh < needPh && typeof window.__recoverMissingPhotoNow === 'function') {
+                await window.__recoverMissingPhotoNow(m.id, true).catch(() => {});
+              } else if ((m.hasVoice || (sc && sc.kind === 'voice') || String(m.id).startsWith('msg_v_')) && !m.audioUrl && typeof window.__recoverMissingVoiceNow === 'function') {
                 await window.__recoverMissingVoiceNow(m.id, true).catch(() => {});
-              } else if (m.hasVideo && !m.videoUrl && typeof window.__recoverMissingVideoNow === 'function') {
+              } else if ((m.hasVideo || (sc && sc.kind === 'video')) && !m.videoUrl && typeof window.__recoverMissingVideoNow === 'function') {
                 await window.__recoverMissingVideoNow(m.id, true).catch(() => {});
               }
             }
-            return '음성 · 사진 · 동영상 보관함 점검';
+            if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true);
+            return '사진 · 음성 · 동영상 6중 금고 복구';
           },
           repair_trans: async () => {
             if (typeof window.__resetTransKeyCacheAndCooldowns === 'function') window.__resetTransKeyCacheAndCooldowns();
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
             if (typeof autoResolvePendingTranslations === 'function') autoResolvePendingTranslations();
-            return '번역 엔진 쿨다운 해제 및 미번역 재처리';
+            if (typeof window.__lunaAutoTranslateMoodNow === 'function' && state && state.profile) {
+              ['suwanMood', 'jingchanMood'].forEach(mk => { if (state.profile[mk]) window.__lunaAutoTranslateMoodNow(state.profile[mk], mk); });
+            }
+            return 'LUNA 번역 · 기분상태 · 오답리포트 자동 변환';
           },
           repair_storage: async () => {
+            if (typeof openSharedIdbConnection === 'function') await openSharedIdbConnection(true).catch(() => null);
+            if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true);
             if (typeof window.__runAppTurboSpeedUp === 'function') window.__runAppTurboSpeedUp({ manual: true });
-            return '저장공간·메모리·캐시 경량화';
+            try {
+              if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ type: 'LIBRA_REPAIR_SW_CACHE' });
+              }
+            } catch (_) {}
+            return 'DB 재연결 · 영구금고 · SW캐시 정밀 복구';
           },
           repair_icons_ui: async () => {
+            if (typeof window.__libraAutoHealUiAndStateLocks === 'function') window.__libraAutoHealUiAndStateLocks();
             if (typeof window.__syncEntireAppIconsNow === 'function') window.__syncEntireAppIconsNow();
             autoFixLayoutSpacing();
-            return '아이콘 · 화면 간격 정렬';
+            return '터치 잠금 해제 · 아이콘 · 간격 정렬';
+          },
+          repair_composer: async () => {
+            window.__cwToggleTouchActive = false;
+            window.__cwSuppressZoomUntil = 0;
+            if (typeof window.__syncWechatSendButton === 'function') window.__syncWechatSendButton();
+            if (typeof window.__syncChatInputHeight === 'function') window.__syncChatInputHeight();
+            const ta = document.getElementById('chatInput');
+            if (ta) { ta.disabled = false; ta.readOnly = false; if (typeof window.__syncInputEmoticonPreview === 'function') window.__syncInputEmoticonPreview(ta.value || ''); }
+            return '메신저 작성칸 · 이모티콘 서랍 즉시 복구';
+          },
+          repair_read_badges: async () => {
+            if (typeof window.__libraAutoHealUiAndStateLocks === 'function') window.__libraAutoHealUiAndStateLocks();
+            if (typeof window.__emitChatReadIfVisible === 'function') window.__emitChatReadIfVisible(true);
+            if (typeof updateChatDeliveryBadgesInPlace === 'function') updateChatDeliveryBadgesInPlace();
+            if (typeof window.__updateDockChatUnreadBadge === 'function') window.__updateDockChatUnreadBadge();
+            return '실시간 읽음 · 안읽음 배지 정밀 동기화';
+          },
+          repair_couple_space: async () => {
+            if (typeof window.__lunaAutoCloudDataSync === 'function') await window.__lunaAutoCloudDataSync({ force: false }).catch(() => {});
+            if (typeof renderHome === 'function') renderHome();
+            if (typeof renderBucketAndAlbum === 'function') renderBucketAndAlbum();
+            if (typeof window.__renderNovaWrongSummaryBoxFromCache === 'function') window.__renderNovaWrongSummaryBoxFromCache();
+            return '커플공간 · 온도 하트 · 스마트앨범 정밀 보정';
           }
         };
 
@@ -37920,6 +38987,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               await runToolOnce('repair_media');
               await runToolOnce('repair_storage');
               await runToolOnce('repair_icons_ui');
+              await runToolOnce('repair_composer');
+              await runToolOnce('repair_read_badges');
+              await runToolOnce('repair_couple_space');
               libraAudit = await runLibraWholeAppAudit(true);
               if (typeof window.__runUnifiedRemoteMonitor === 'function') {
                 try { window.__runUnifiedRemoteMonitor(false); } catch (_) {}
@@ -37934,19 +39004,33 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const diagContext = targetLog
                   ? `오류출처: ${targetLog.source} (탭: ${targetLog.tab}) / 메시지: ${targetLog.msg} / 위치: ${targetLog.detail || '없음'}${targetLog.__isPartnerRemote ? ' [중국 칭다오 상대방 폰 원격 오류]' : ''}`
                   : `현재 기록된 오류 0건. 수완(한국 APK)·징찬(칭다오 웹앱) 전체 6개 영역 상태 점검 요청. 상대방 최근 상태: ${pHealth ? JSON.stringify({ ver: pHealth.ver, emqxOk: pHealth.emqxOk, sbOk: pHealth.sbOk, audioOk: pHealth.audioOk, errCnt: pHealth.errCnt }) : '대기중'}`;
-                const aiPrompt = `당신은 최상위 총괄 AI 'AURA' 산하의 앱 전체 점검·수리 최상위 AI 'LIBRA'입니다. 어려운 개발 용어 없이 다정하고 이해하기 쉬운 일상 표현으로 정밀 분석해 JSON만 반환하세요. 사용 가능한 자동수리 도구 목록: ["repair_state","repair_net","repair_audio","repair_media","repair_trans","repair_storage","repair_icons_ui"]. 형식: {"causeKo":"수완님이 바로 이해할 수 있는 자연스럽고 깔끔한 한국어 진단 (1문장)","causeZh":"自然易懂的中文诊断(1句)","tools":["추가 실행할 도구 이름"],"runtimeFixable":true,"patchHint":"소스코드 수정이 꼭 필요한 버그일 때만 개발자용 영문 1줄 힌트, 아니면 빈 문자열"}. 분석 대상: ${diagContext}`;
+                if (targetLog && targetLog.__isPartnerRemote && state && state.profile) {
+                  const lastRemotePulse = Number(window.__lastPartnerAutoHealPulseTs || 0);
+                  if (Date.now() - lastRemotePulse > 300000) {
+                    window.__lastPartnerAutoHealPulseTs = Date.now();
+                    state.profile[pR + 'HealCmdTs'] = Date.now();
+                    saveState(true);
+                  }
+                }
+                const aiPrompt = `당신은 최상위 총괄 AI 'AURA' 산하의 앱 전체 점검·수리 최상위 AI 'LIBRA'입니다. 어려운 개발 용어 없이 다정하고 이해하기 쉬운 일상 표현으로 정밀 분석해 JSON만 반환하세요. 사용 가능한 자동수리 도구 목록: ["repair_state","repair_net","repair_audio","repair_media","repair_trans","repair_storage","repair_icons_ui","repair_composer","repair_read_badges","repair_couple_space"]. 형식: {"causeKo":"수완님이 바로 이해할 수 있는 자연스럽고 깔끔한 한국어 진단 (1문장)","causeZh":"自然易懂的中文诊断(1句)","tools":["추가 실행할 도구 이름"],"cssFix":"화면 잘림·겹침 오류일 때만 안전한 순수 CSS 보정 1줄, 아니면 빈 문자열","runtimeFixable":true,"patchHint":"소스코드 수정이 꼭 필요한 버그일 때만 개발자용 영문 1줄 힌트, 아니면 빈 문자열"}. 분석 대상: ${diagContext}`;
                 const parsed = (typeof window.__callSupremeAiJson === 'function')
                   ? await window.__callSupremeAiJson([{ text: aiPrompt }], 7500, 'supreme')
                   : null;
-                if (parsed) {
-                  if (true) {
-                    if (parsed && parsed.causeKo) {
-                      usedGeminiAi = true;
-                      finalCauseKo = String(parsed.causeKo).trim();
-                      if (parsed.causeZh) finalCauseZh = String(parsed.causeZh).trim();
-                      if (parsed.patchHint) finalPatchHint = String(parsed.patchHint).trim();
-                      if (!targetLog?.__isPartnerRemote && Array.isArray(parsed.tools)) {
-                        for (const t of parsed.tools.slice(0, 4)) { await runToolOnce(String(t)); }
+                if (parsed && parsed.causeKo) {
+                  usedGeminiAi = true;
+                  finalCauseKo = String(parsed.causeKo).trim();
+                  if (parsed.causeZh) finalCauseZh = String(parsed.causeZh).trim();
+                  if (parsed.patchHint) finalPatchHint = String(parsed.patchHint).trim();
+                  if (!targetLog?.__isPartnerRemote && Array.isArray(parsed.tools)) {
+                    for (const t of parsed.tools.slice(0, 4)) { await runToolOnce(String(t)); }
+                  }
+                  if (parsed.cssFix && typeof parsed.cssFix === 'string') {
+                    const rawCss = parsed.cssFix.trim();
+                    if (rawCss.length <= 280 && !/(@import|url\s*\(|expression\s*\(|javascript:|<|>)/i.test(rawCss)) {
+                      const dynEl = document.getElementById('libraDynamicHotfixStyle');
+                      if (dynEl) {
+                        dynEl.textContent = rawCss;
+                        try { localStorage.setItem('cw_libra_css_hotfix_v7', rawCss); } catch (_) {}
                       }
                     }
                   }
@@ -38164,20 +39248,28 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           };
 
-          // 2) 🎙️ Messenger Voice Message STT & Bilingual Subtitle
-          window.__runAiVoiceSubtitleForMsg = async function(msgId, isRemoteRelay) {
+          // 2) 🎙️ LUNA Zero-Tap Automatic + Manual Messenger Voice Message STT & Bilingual Subtitle
+          const __cwVoiceSttInFlight = new Set();
+          window.__runAiVoiceSubtitleForMsg = async function(msgId, isSilentOrRelay) {
+            if (!msgId || __cwVoiceSttInFlight.has(msgId)) return;
             const isZh = !!(state && state.lang === 'zh');
             const target = (state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages.find(m => m && m.id === msgId) : null;
-            if (!target) return;
+            if (!target || (target.aiVoiceTranscript && isSilentOrRelay)) return;
             const gKey = getGeminiKeySafe();
             if (!gKey) {
-              if (!isRemoteRelay && typeof window.__sendChatSignal === 'function') {
-                window.__sendChatSignal('ai_media_req', { msgId: msgId, subKind: 'voice_stt' });
-                showToast(isZh ? '🎙️ 已请求 AI 生成语音字幕，马上显示 ✨' : '🎙️ 음성 자막 변환을 요청했어요. 곧 말풍선에 표시됩니다 ✨');
+              if (typeof window.__sendChatSignal === 'function') {
+                if (!window.__cwVoiceSttRelayAsked) window.__cwVoiceSttRelayAsked = new Set();
+                if (!isSilentOrRelay || !window.__cwVoiceSttRelayAsked.has(msgId)) {
+                  window.__cwVoiceSttRelayAsked.add(msgId);
+                  window.__sendChatSignal('ai_media_req', { msgId: msgId, subKind: 'voice_stt' });
+                }
+                if (!isSilentOrRelay) showToast(isZh ? '🎙️ 已请求 LUNA 生成语音字幕，马上显示 ✨' : '🎙️ LUNA 음성 자막 변환을 요청했어요. 곧 표시됩니다 ✨');
               }
               return;
             }
-            if (!isRemoteRelay) showToast(isZh ? '🎙️ AI 正在听取语音并生成双语字幕...' : '🎙️ AI가 음성을 듣고 자막과 번역을 만들고 있어요...');
+            __cwVoiceSttInFlight.add(msgId);
+            try {
+            if (!isSilentOrRelay) showToast(isZh ? '🎙️ LUNA 正在听取语音并生成双语字幕...' : '🎙️ LUNA가 음성을 듣고 한·중 자막을 달고 있어요...');
             let rawAud = target.audioUrl || '';
             if (!rawAud && typeof window.__recoverMissingVoiceNow === 'function') {
               try { await window.__recoverMissingVoiceNow(msgId, true); rawAud = target.audioUrl || ''; } catch (_) {}
@@ -38204,9 +39296,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (typeof window.__sendChatSignal === 'function') {
                 window.__sendChatSignal('ai_media_result', { msgId: msgId, aiVoiceTranscript: target.aiVoiceTranscript });
               }
-              if (!isRemoteRelay) showToast(isZh ? '🎙️ AI 语音字幕已生成 ✨' : '🎙️ 음성메시지 AI 자막이 달렸어요 ✨');
-            } else if (!isRemoteRelay) {
+              if (!isSilentOrRelay) showToast(isZh ? '🎙️ LUNA 语音字幕已生成 ✨' : '🎙️ LUNA 음성 자막이 달렸어요 ✨');
+            } else if (!isSilentOrRelay) {
               showToast(isZh ? '⚠️ 语音较短或环境嘈杂，请再试一次' : '⚠️ 음성이 너무 짧거나 주변 소음이 있어요. 다시 시도해 주세요');
+            }
+            } finally {
+              __cwVoiceSttInFlight.delete(msgId);
             }
           };
 
@@ -38423,8 +39518,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (__cwMsgSmartRefreshBusy || document.hidden) return false;
             const chatTabEl = document.getElementById('tab-translator');
             const isChatOpen = !!(chatTabEl && chatTabEl.classList.contains('active') && !chatTabEl.classList.contains('hidden'));
-            if (!isChatOpen && reason !== 'manual_heal') return false;
             const now = Date.now();
+            // LUNA Priority-1 Messenger Refresh: 3.5s when CW Talk is open; 10s & immediate on resume even when viewing Home/Space/Study!
+            if (!isChatOpen && reason !== 'manual_heal' && reason !== 'resume') {
+              if ((now - __cwLastSmartRefreshTs) < 10000) return false;
+            }
             if (reason === 'watchdog' && (now - __cwLastSmartRefreshTs) < 2800) return false;
             __cwLastSmartRefreshTs = now;
             __cwMsgSmartRefreshBusy = true;
@@ -38450,7 +39548,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   }
                   const trNow = String(m.translated || '').trim();
                   const ageMs = now - Number(m.ts || now);
-                  if (m.original && !m.sticker && !needV && ageMs > 6000 && (!trNow || /^(⏳ 번역 중\.\.\.|⏳ 正在翻译\.\.\.)$/.test(trNow)) && typeof translateMessage === 'function') {
+                  const isSysCapM = typeof window.__parseSysMediaCaption === 'function' && !!window.__parseSysMediaCaption(m.original);
+                  if (m.original && !m.sticker && !needV && !isSysCapM && ageMs > 5000 && (!trNow || /^(⏳ 번역 중\.\.\.|⏳ 正在翻译\.\.\.)$/.test(trNow)) && typeof translateMessage === 'function') {
                     try {
                       const fresh = await translateMessage(m.original);
                       if (fresh && fresh.translated) {
@@ -38709,20 +39808,71 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           });
 
-          // 5) 🗣️ Korean-Chinese AI Pronunciation Coach (#tab-learn)
+          // 5) 🗣️ NOVA Real-Chat Couple Sentence & 4-Tone/Liaison Pronunciation Coach (#tab-learn)
           let pronRecorder = null;
           let pronChunks = [];
           let pronStream = null;
-          document.querySelectorAll('.ai-pron-chip').forEach(function(chip) {
-            chip.addEventListener('click', function() {
-              const inp = document.getElementById('aiPronTargetInput');
-              if (inp) inp.value = chip.getAttribute('data-phrase') || '';
+
+          function refreshNovaRealChatPronChips(manualToast) {
+            const wrap = document.getElementById('aiPronSampleChips');
+            if (!wrap) return;
+            const isZh = !!(state && state.lang === 'zh');
+            const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
+            const koSet = [];
+            const zhSet = [];
+            for (let i = msgs.length - 1; i >= 0 && (koSet.length < 3 || zhSet.length < 3); i--) {
+              const m = msgs[i];
+              if (!m || m.sticker || m.hasPhoto || m.hasVideo || m.hasVoice) continue;
+              if (typeof window.__parseSysMediaCaption === 'function' && window.__parseSysMediaCaption(m.original)) continue;
+              const candidates = [String(m.original || '').trim(), String(m.translated || '').trim()];
+              for (let ci = 0; ci < candidates.length; ci++) {
+                const s = candidates[ci].replace(/\[[^\[\]]{1,6}\]/g, '').trim();
+                if (!s || s.length < 4 || s.length > 34 || /^https?:/i.test(s) || /^⏳/.test(s)) continue;
+                const hasKo = /[가-힣]/.test(s) && !/[\u4E00-\u9FFF]/.test(s);
+                const hasZh = /[\u4E00-\u9FFF]/.test(s) && !/[가-힣]/.test(s);
+                if (hasKo && koSet.length < 3 && koSet.indexOf(s) === -1) koSet.push(s);
+                if (hasZh && zhSet.length < 3 && zhSet.indexOf(s) === -1) zhSet.push(s);
+              }
+            }
+            const merged = [];
+            const maxL = Math.max(koSet.length, zhSet.length);
+            for (let k = 0; k < maxL; k++) {
+              if (zhSet[k]) merged.push({ txt: zhSet[k], badge: '🇨🇳' });
+              if (koSet[k]) merged.push({ txt: koSet[k], badge: '🇰🇷' });
+            }
+            const finalItems = merged.length >= 2 ? merged.slice(0, 6) : [
+              { txt: '今天辛苦啦，早点休息呀', badge: '🇨🇳' },
+              { txt: '오늘도 너무 보고 싶었어', badge: '🇰🇷' },
+              { txt: '我超级想见你', badge: '🇨🇳' },
+              { txt: '밥 맛있게 챙겨 먹었어?', badge: '🇰🇷' }
+            ];
+            wrap.innerHTML = finalItems.map(function(it) {
+              return '<button type="button" class="ai-pron-chip btn-ghost px-2.5 py-1 rounded-full text-[11px] font-semibold" data-phrase="' + escapeHtml(it.txt) + '">' + it.badge + ' ' + escapeHtml(it.txt) + '</button>';
+            }).join('');
+            wrap.querySelectorAll('.ai-pron-chip').forEach(function(chip) {
+              chip.addEventListener('click', function() {
+                const inp = document.getElementById('aiPronTargetInput');
+                if (inp) inp.value = chip.getAttribute('data-phrase') || '';
+              });
             });
+            if (manualToast) {
+              const inp = document.getElementById('aiPronTargetInput');
+              if (inp && finalItems[0]) inp.value = finalItems[0].txt;
+              showToast(merged.length >= 2
+                ? (isZh ? '💬 NOVA 已提取你们最近聊天的真实句子 ✨' : '💬 두 분이 최근 메신저에서 나눈 실제 대화 문장을 불러왔어요 ✨')
+                : (isZh ? '💬 已载入情侣日常练习句 ✨' : '💬 커플 실전 회화 문장을 준비했어요 ✨'));
+            }
+          }
+          window.__refreshNovaRealChatPronChips = refreshNovaRealChatPronChips;
+          setTimeout(function() { refreshNovaRealChatPronChips(false); }, 1400);
+          document.getElementById('novaLoadRealChatChipsBtn')?.addEventListener('click', function() {
+            refreshNovaRealChatPronChips(true);
           });
+
           document.getElementById('aiPronListenSampleBtn')?.addEventListener('click', function() {
             const txt = (document.getElementById('aiPronTargetInput') && document.getElementById('aiPronTargetInput').value || '').trim();
             if (!txt) return;
-            const lang = /[\u4E00-\u9FFF]/.test(txt) && !/[가-힣]/.test(txt) ? 'zh' : 'ko';
+            const lang = /[\u4E00-\u9FFF]/.test(txt) && !/[가-힣]/.test(txt) ? 'zh-CN' : 'ko-KR';
             if (typeof speakText === 'function') speakText(txt, lang);
           });
           document.getElementById('aiPronRecordBtn')?.addEventListener('click', async function(ev) {
@@ -38739,7 +39889,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               return;
             }
             try {
-              pronStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              pronStream = typeof requestSafeAudioStream === 'function'
+                ? await requestSafeAudioStream()
+                : await navigator.mediaDevices.getUserMedia({ audio: true });
               pronChunks = [];
               pronRecorder = new MediaRecorder(pronStream);
               btn.textContent = isZh ? '⏹️ 结束并分析' : '⏹️ 완료 · 분석';
@@ -38752,7 +39904,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 try { if (pronStream) pronStream.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {}
                 btn.textContent = isZh ? '🎙️ 录音测评' : '🎙️ 녹음 코칭';
                 const blob = new Blob(pronChunks, { type: (pronRecorder && pronRecorder.mimeType) || 'audio/webm' });
-                if (outBox) outBox.innerHTML = '<div class="text-mut">' + (isZh ? '🤖 AI 教练正在认真听你的发音...' : '🤖 AI 코치가 발음과 억양을 분석하고 있어요...') + '</div>';
+                if (outBox) outBox.innerHTML = '<div class="text-mut">' + (isZh ? '🎓 NOVA 正在精细分析你的声调与连音...' : '🎓 NOVA가 성조(병음)·연음·정확도를 1:1로 분석하고 있어요...') + '</div>';
                 const dataUrl = await new Promise(function(resolve) {
                   const fr = new FileReader();
                   fr.onloadend = function() { resolve(String(fr.result || '')); };
@@ -38760,25 +39912,38 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   fr.readAsDataURL(blob);
                 });
                 const inline = parseDataUrlParts(dataUrl);
-                const aiRes = inline ? await callGeminiJson([
-                  { inlineData: { mimeType: inline.mimeType.split(';')[0] || 'audio/webm', data: inline.data } },
-                  { text: '목표 문장: "' + targetPhrase + '". 사용자가 소리 내어 읽은 녹음입니다. 들린 발음의 정확도 점수(75~100), 잘 발음한 부분, 더 자연스럽게 읽는 억양/성조/연음 팁을 다정하게 코칭하세요. JSON만 반환: {"score":94,"heard":"실제 들린 발음","praiseKo":"칭찬 한마디","tipKo":"발음·성조 팁","praiseZh":"中文夸奖","tipZh":"中文发音技巧提示"}' }
-                ], 11000, 'vision') : null;
+                let aiRes = null;
+                if (inline) {
+                  const gKey = getGeminiKeySafe();
+                  if (gKey) {
+                    aiRes = await callGeminiJson([
+                      { inlineData: { mimeType: inline.mimeType.split(';')[0] || 'audio/webm', data: inline.data } },
+                      { text: '목표 문장: "' + targetPhrase + '". 한·중 커플이 실제 대화 문장을 소리 내어 읽은 녹음입니다. 들린 발음 정확도 점수(78~100), 중국어일 경우 정확한 한어병음 4성조 표기(pinyin)와 성조 교정 포인트, 한국어일 경우 자연스러운 연음 발음기호(pronKo)와 억양 포인트를 다정하게 코칭하세요. JSON만 반환: {"score":95,"heard":"실제 들린 발음","guide":"병음 4성조 표기 또는 한국어 연음 표기","meaning":"상대 언어 뜻 번역","praiseKo":"한국어 칭찬","tipKo":"한국어 성조/연음 핵심 팁","praiseZh":"中文夸奖","tipZh":"中文声调/连音技巧提示"}' }
+                    ], 11500, 'vision');
+                  } else if (inline.data.length <= 160000 && typeof window.__runNovaStudyWithRelay === 'function') {
+                    aiRes = await window.__runNovaStudyWithRelay('pron_coach', {
+                      targetPhrase: targetPhrase,
+                      mimeType: inline.mimeType.split(';')[0] || 'audio/webm',
+                      audioB64: inline.data
+                    });
+                  }
+                }
                 if (typeof canEarnJingchanXp === 'function' && canEarnJingchanXp() && typeof recordJingchanStudyProgress === 'function') {
                   try { recordJingchanStudyProgress(10); renderLearn(); } catch (_) {}
                 }
                 if (outBox) {
                   if (aiRes && aiRes.score) {
                     outBox.innerHTML =
-                      '<div class="font-extrabold text-sm" style="color: var(--accent-royal);">🎓 ' + (isZh ? 'NOVA 发音评分：' : 'NOVA 발음 코칭 점수: ') + Number(aiRes.score) + '점 <span class="text-xs text-gold">+10 XP</span></div>' +
-                      (aiRes.heard ? '<div>• <b>' + (isZh ? '识别到的发音：' : '들린 발음: ') + '</b>' + escapeHtml(String(aiRes.heard)) + '</div>' : '') +
-                      '<div>• <b>' + (isZh ? '棒棒的地方：' : '잘한 포인트: ') + '</b>' + escapeHtml(String(isZh ? (aiRes.praiseZh || aiRes.praiseKo) : aiRes.praiseKo)) + '</div>' +
-                      '<div>• <b>' + (isZh ? '自然度小贴士：' : '원어민 억양 팁: ') + '</b>' + escapeHtml(String(isZh ? (aiRes.tipZh || aiRes.tipKo) : aiRes.tipKo)) + '</div>';
+                      '<div class="font-extrabold text-sm" style="color: var(--accent-royal);">🎓 ' + (isZh ? 'NOVA 实战发音评分：' : 'NOVA 실전 발음 점수: ') + Number(aiRes.score) + '점 <span class="text-xs text-gold">+10 XP</span></div>' +
+                      (aiRes.guide ? '<div>• <b>' + (isZh ? '声调/连音标音：' : '성조·연음 가이드: ') + '</b><span class="text-gold font-semibold">' + escapeHtml(String(aiRes.guide)) + '</span>' + (aiRes.meaning ? ' <span class="text-mut">(' + escapeHtml(String(aiRes.meaning)) + ')</span>' : '') + '</div>' : '') +
+                      (aiRes.heard ? '<div>• <b>' + (isZh ? '听到的发音：' : '들린 발음: ') + '</b>' + escapeHtml(String(aiRes.heard)) + '</div>' : '') +
+                      '<div>• <b>' + (isZh ? '亮点夸夸：' : '잘한 포인트: ') + '</b>' + escapeHtml(String(isZh ? (aiRes.praiseZh || aiRes.praiseKo) : aiRes.praiseKo)) + '</div>' +
+                      '<div>• <b>' + (isZh ? '1:1 声调·语调秘诀：' : '1:1 성조·억양 비결: ') + '</b>' + escapeHtml(String(isZh ? (aiRes.tipZh || aiRes.tipKo) : aiRes.tipKo)) + '</div>';
                   } else {
                     const isTargetZh = /[\u4E00-\u9FFF]/.test(targetPhrase);
                     outBox.innerHTML = isZh
                       ? '<div class="font-bold" style="color: #059669;">🌟 录音清晰完成！</div><div>• <b>练习贴士：</b>韩语句尾语调轻柔上扬或平缓收尾，连音自然过渡会更像母语者哦 💜</div>'
-                      : '<div class="font-bold" style="color: #059669;">🌟 녹음 확인 완료!</div><div>• <b>발음 코칭 팁:</b> ' + (isTargetZh ? '중국어는 성조 높낮이를 살짝 여유 있게 늘려 읽으면 원어민처럼 훨씬 자연스러워요 💜' : '연음 부분을 부드럽게 이어 읽으면 훨씬 다정하게 들려요 💜') + '</div>';
+                      : '<div class="font-bold" style="color: #059669;">🌟 녹음 확인 완료!</div><div>• <b>1:1 성조·억양 팁:</b> ' + (isTargetZh ? '중국어 3성(낮게 내려갔다 올림)과 4성(단호하게 내림) 대비를 살려 읽으면 훨씬 정확하게 전달돼요 💜' : '연음 부분을 끊지 않고 부드럽게 이어 읽으면 훨씬 다정하게 들려요 💜') + '</div>';
                   }
                 }
               };
@@ -39372,6 +40537,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const pendingNovaStudyCbs = {};
 
           async function computeNovaStudyTask(taskKind, payload, isZh) {
+            if (taskKind === 'pron_coach' && payload && payload.audioB64 && payload.targetPhrase) {
+              const pRes = await callGeminiJson([
+                { inlineData: { mimeType: payload.mimeType || 'audio/webm', data: payload.audioB64 } },
+                { text: '목표 문장: "' + String(payload.targetPhrase) + '". 한·중 커플이 실제 대화 문장을 소리 내어 읽은 녹음입니다. 들린 발음 정확도 점수(78~100), 중국어일 경우 병음 4성조 표기, 한국어일 경우 자연스러운 연음 표기(guide), 상대 언어 뜻(meaning), 칭찬과 성조/연음 팁을 다정하게 코칭하세요. JSON만 반환: {"score":95,"heard":"실제 들린 발음","guide":"성조/연음 가이드","meaning":"상대 언어 뜻","praiseKo":"칭찬","tipKo":"팁","praiseZh":"夸奖","tipZh":"技巧提示"}' }
+              ], 11000, 'vision');
+              if (pRes && pRes.score) return pRes;
+            }
             const p = payload || {};
             const digest = p.digest || buildRecentChatDigest(20);
             if (taskKind === 'vocab_cards') {
@@ -39661,6 +40833,136 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           let __auraCycleBusy = false;
           let __auraVocabBooted = false;
 
+          // ⚖️ LIBRA Time-of-Day Cross-Border Route Self-Learner + System Adaptive Battery Governor
+          window.__cwLowBatteryEcoMode = false;
+          try {
+            if (typeof navigator !== 'undefined' && typeof navigator.getBattery === 'function') {
+              navigator.getBattery().then(function(bat) {
+                const syncBat = function() {
+                  window.__cwLowBatteryEcoMode = !!(bat && !bat.charging && typeof bat.level === 'number' && bat.level <= 0.20);
+                };
+                syncBat();
+                if (bat && typeof bat.addEventListener === 'function') {
+                  bat.addEventListener('levelchange', syncBat);
+                  bat.addEventListener('chargingchange', syncBat);
+                }
+              }).catch(function() {});
+            }
+          } catch (_) {}
+
+          const ROUTE_LEARN_KEY = 'cw_libra_hourly_route_v1';
+          window.__libraRecordRouteSuccess = function(routeId) {
+            if (!routeId) return;
+            try {
+              const hr = new Date().getHours();
+              const tbl = JSON.parse(localStorage.getItem(ROUTE_LEARN_KEY) || '{}') || {};
+              if (!tbl[hr] || typeof tbl[hr] !== 'object') tbl[hr] = {};
+              tbl[hr][routeId] = Math.min(999, Number(tbl[hr][routeId] || 0) + 1);
+              localStorage.setItem(ROUTE_LEARN_KEY, JSON.stringify(tbl));
+            } catch (_) {}
+          };
+          window.__libraGetLearnedBestRouteLabel = function(isZh) {
+            try {
+              const hr = new Date().getHours();
+              const tbl = JSON.parse(localStorage.getItem(ROUTE_LEARN_KEY) || '{}') || {};
+              const row = tbl[hr] || {};
+              let bestK = 'emqx_8084', bestV = -1;
+              ['emqx_8084', 'mqtt_443', 'seoul_ws'].forEach(function(k) {
+                const v = Number(row[k] || 0);
+                if (v > bestV) { bestV = v; bestK = k; }
+              });
+              if (bestV <= 0) return isZh ? '智能双路 443' : '스마트 443 직통';
+              const mapKo = { emqx_8084: '한·중 직통 8084 최적', mqtt_443: '보안 443 터널 최적', seoul_ws: '서울 초고속 443 최적' };
+              const mapZh = { emqx_8084: '中韩直连 8084 最优', mqtt_443: '安全 443 隧道最优', seoul_ws: '首尔高速 443 最优' };
+              return isZh ? (mapZh[bestK] || '智能 443') : (mapKo[bestK] || '스마트 443');
+            } catch (_) {
+              return isZh ? '智能双路 443' : '스마트 443 직통';
+            }
+          };
+
+          // 👑 AURA Weekly Couple Memory Highlight Briefing
+          const WEEKLY_BRIEF_KEY = 'cw_aura_weekly_brief_v7';
+          function renderAuraWeeklyBriefFromCache() {
+            const wBox = document.getElementById('auraWeeklyBriefBox');
+            if (!wBox || wBox.classList.contains('hidden')) return false;
+            try {
+              const cached = JSON.parse(localStorage.getItem(WEEKLY_BRIEF_KEY) || 'null');
+              if (!cached) return false;
+              const isZh = !!(state && state.lang === 'zh');
+              const title = isZh ? '👑 AURA 本周灿完回忆简报' : '👑 AURA 이번 주 수완♥징찬 추억 브리핑';
+              const summaryTxt = isZh ? (cached.zh || cached.ko || '') : (cached.ko || cached.zh || '');
+              const statLine = isZh
+                ? ('💬 对话 ' + cached.msgCnt + ' 条 · 🖼️ 照片/视频 ' + cached.photoCnt + ' 项 · 🌡️ 温度 ' + cached.temp + '°C · 🎓 学习 ' + cached.xp + ' XP')
+                : ('💬 대화 ' + cached.msgCnt + '통 · 🖼️ 사진·영상 ' + cached.photoCnt + '건 · 🌡️ 사랑온도 ' + cached.temp + '°C · 🎓 학습 ' + cached.xp + ' XP');
+              wBox.innerHTML =
+                '<div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span>' + title + '</span><button type="button" id="closeAuraWeeklyBriefBtn" class="text-mut px-1">✕</button></div>' +
+                '<div class="text-[11px] font-bold text-gold">' + escapeHtml(statLine) + '</div>' +
+                '<div class="text-xs leading-relaxed">' + escapeHtml(summaryTxt) + '</div>';
+              document.getElementById('closeAuraWeeklyBriefBtn')?.addEventListener('click', function() {
+                wBox.classList.add('hidden');
+              });
+              return true;
+            } catch (_) { return false; }
+          }
+          window.__renderAuraWeeklyBriefFromCache = renderAuraWeeklyBriefFromCache;
+
+          async function generateAndShowAuraWeeklyBrief() {
+            const wBox = document.getElementById('auraWeeklyBriefBox');
+            const btn = document.getElementById('auraWeeklyBriefBtn');
+            if (!wBox) return;
+            const isZh = !!(state && state.lang === 'zh');
+            if (!wBox.classList.contains('hidden') && wBox.dataset.loadedToday === (typeof getKstDateString === 'function' ? getKstDateString() : '1')) {
+              wBox.classList.add('hidden');
+              return;
+            }
+            wBox.classList.remove('hidden');
+            const nowMs = Date.now();
+            const weekAgo = nowMs - 86400000 * 7;
+            const msgs7d = ((state && state.chat && state.chat.messages) || []).filter(function(m) {
+              return m && (!m.ts || Number(m.ts) >= weekAgo);
+            });
+            const msgCnt = msgs7d.length || ((state && state.chat && state.chat.messages) || []).length;
+            const photoCnt = (state && Array.isArray(state.albums)) ? state.albums.length : 0;
+            const tempObj = typeof computeLoveThermometer === 'function' ? computeLoveThermometer() : { temp: '36.5' };
+            const tempStr = String((tempObj && tempObj.temp) || '36.5');
+            const xpVal = Number((state && state.learn && state.learn.xp) || 0);
+
+            wBox.innerHTML = '<div class="text-mut">' + (isZh ? '👑 AURA 正在整理你们这一周的温暖回忆...' : '👑 AURA가 최근 일주일간 나눈 대화와 추억 하이라이트를 정리하고 있어요...') + '</div>';
+            if (btn) btn.disabled = true;
+            try {
+              const snippet = msgs7d.filter(function(m) { return m && m.original && !m.sticker; }).slice(-20).map(function(m) {
+                const who = /靖灿|징찬/.test(String(m.sender || '')) ? '징찬' : '수완';
+                return who + ': ' + String(m.original).slice(0, 60);
+              }).join(' / ');
+              let koSum = '이번 주에도 서로 하루 일과와 맛있는 음식을 나누며 다정하게 마음을 이어갔어요. 앞으로도 지금처럼 따뜻하게 함께해요 💜';
+              let zhSum = '这一周你们依然温柔地分享日常与美食，满满都是对彼此的牵挂与爱意 💜';
+              if (typeof window.__callSupremeAiJson === 'function' && getGeminiKeySafe()) {
+                const aiBrief = await window.__callSupremeAiJson([{
+                  text: '한국인 남친 수완과 중국인 여친 징찬의 최근 7일 대화 요약 데이터입니다(대화 ' + msgCnt + '통, 앨범 ' + photoCnt + '장, 사랑온도 ' + tempStr + '도). 두 사람이 함께 읽으면 미소 지을 수 있도록 이번 주 대화의 다정한 하이라이트를 한국어(ko, 2문장)와 중국어(zh, 2문장)로 따뜻하게 브리핑하세요. JSON만 반환: {"ko":"한국어 2문장 브리핑","zh":"中文2句温馨简报"} 최근 대화 일부: ' + (snippet || '서로 안부와 응원을 다정하게 주고받음')
+                }], 9500, 'fast');
+                if (aiBrief && aiBrief.ko) koSum = String(aiBrief.ko).trim();
+                if (aiBrief && aiBrief.zh) zhSum = String(aiBrief.zh).trim();
+              }
+              const payload = {
+                date: typeof getKstDateString === 'function' ? getKstDateString() : '',
+                msgCnt: msgCnt,
+                photoCnt: photoCnt,
+                temp: tempStr,
+                xp: xpVal,
+                ko: koSum,
+                zh: zhSum
+              };
+              try { localStorage.setItem(WEEKLY_BRIEF_KEY, JSON.stringify(payload)); } catch (_) {}
+              wBox.dataset.loadedToday = payload.date || '1';
+              renderAuraWeeklyBriefFromCache();
+            } finally {
+              if (btn) btn.disabled = false;
+            }
+          }
+          document.getElementById('auraWeeklyBriefBtn')?.addEventListener('click', function() {
+            generateAndShowAuraWeeklyBrief();
+          });
+
           function renderAuraLiveAutoReport(extraMovedCnt) {
             const box = document.getElementById('auraMasterReportBox');
             if (!box) return;
@@ -39672,15 +40974,19 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const wrongCnt = (state.learn && Array.isArray(state.learn.wrongNotes)) ? state.learn.wrongNotes.length : 0;
             const tStr = (window.__lastAuraCycleTimeStr) || new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             const cyc = Math.max(1, __auraAutoCycleCount);
+            const rttLbl = (typeof window.__getAuraRttSummaryLabel === 'function') ? window.__getAuraRttSummaryLabel(isZh) : '';
+            const outboxMediaCnt = Number(window.__cwLunaMediaOutboxCount || 0);
+            const shadowTagKo = outboxMediaCnt > 0 ? (' · 음영대기 ' + outboxMediaCnt + '건 자동전송중') : ' · 이중 그림자금고 정상';
+            const shadowTagZh = outboxMediaCnt > 0 ? (' · 盲区待发 ' + outboxMediaCnt + '项补传中') : ' · 双重影子金库正常';
             box.innerHTML = isZh
-              ? '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 实时自动指挥中</span><span class="text-[10.5px] text-gold">累计 ' + cyc + ' 次 · ' + tStr + '</span></div>' +
-                '<div>• <b>🌙 LUNA 聊天·空间·云同步：</b>实时精译 · 全量云数据自动导入 · 14类相册(秀完美食 ' + swFoodCnt + ' / 靖灿美食 ' + jcFoodCnt + ')' + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div>' +
+              ? '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 实时自动指挥中</span><span class="text-[10.5px] text-gold">' + (rttLbl ? rttLbl + ' · ' : '') + '累计 ' + cyc + ' 次 · ' + tStr + '</span></div>' +
+                '<div>• <b>🌙 LUNA 聊天·空间·盲区金库：</b>实时精译 · 全量云同步' + shadowTagZh + ' · 14类相册(秀完美食 ' + swFoodCnt + ' / 靖灿美食 ' + jcFoodCnt + ')' + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div>' +
                 '<div>• <b>🎓 NOVA 学习与韩中语音：</b>韩语·中文朗读引擎正常 · 词卡 ' + vocabCnt + ' 张 · 错题 ' + wrongCnt + ' 题</div>' +
-                '<div>• <b>⚖️ LIBRA 系统守护：</b>443服务器 · 漏收照片/语音自动补齐' + (window.__cwAiRecoveredMediaTotal ? '(已恢复 ' + window.__cwAiRecoveredMediaTotal + ' 项)' : '') + ' · 备份加密正常</div>'
-              : '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 실시간 자동 지휘 중</span><span class="text-[10.5px] text-gold">누적 ' + cyc + '회 · ' + tStr + '</span></div>' +
-                '<div>• <b>🌙 LUNA 메신저·커플공간·클라우드:</b> 실시간 번역 · 전체 데이터 자동 가져오기 · 14폴더 앨범(수완음식 ' + swFoodCnt + ' / 징찬음식 ' + jcFoodCnt + ')' + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div>' +
+                '<div>• <b>⚖️ LIBRA 10重自愈·智能选路：</b>' + window.__libraGetLearnedBestRouteLabel(true) + ' · 触控/已读/破损图/媒体修复' + ((window.__cwAiRecoveredMediaTotal || window.__cwAiRuntimeFixesTotal) ? '(已自愈 ' + (Number(window.__cwAiRecoveredMediaTotal || 0) + Number(window.__cwAiRuntimeFixesTotal || 0)) + ' 处)' : '') + ' · 备份加密正常</div>'
+              : '<div class="font-extrabold flex items-center justify-between" style="color: var(--accent-royal);"><span>🟢 AURA 실시간 자동 지휘 중</span><span class="text-[10.5px] text-gold">' + (rttLbl ? rttLbl + ' · ' : '') + '누적 ' + cyc + '회 · ' + tStr + '</span></div>' +
+                '<div>• <b>🌙 LUNA 메신저·공간·음영금고:</b> 실시간 번역 · 클라우드 동기화' + shadowTagKo + ' · 14폴더 앨범(수완음식 ' + swFoodCnt + ' / 징찬음식 ' + jcFoodCnt + ')' + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div>' +
                 '<div>• <b>🎓 NOVA 학습·한중 음성듣기:</b> 한국어·중국어 음성엔진 정상 · 단어장 ' + vocabCnt + '개 · 오답 ' + wrongCnt + '건</div>' +
-                '<div>• <b>⚖️ LIBRA 서버·수리·보안:</b> 443 서버·징찬 모니터 · 누락 미디어 자동복구' + (window.__cwAiRecoveredMediaTotal ? '(' + window.__cwAiRecoveredMediaTotal + '건 복구됨)' : '') + ' · 백업·보안 정상</div>';
+                '<div>• <b>⚖️ LIBRA 10대 수리·회선학습:</b> ' + window.__libraGetLearnedBestRouteLabel(false) + ' · 터치/읽음/깨진사진/미디어 치유' + ((window.__cwAiRecoveredMediaTotal || window.__cwAiRuntimeFixesTotal) ? '(' + (Number(window.__cwAiRecoveredMediaTotal || 0) + Number(window.__cwAiRuntimeFixesTotal || 0)) + '건 치유)' : '') + ' · 백업·보안 정상</div>';
           }
           window.__renderAuraLiveAutoReport = renderAuraLiveAutoReport;
 
@@ -39707,6 +41013,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               // 1) LUNA: Messenger + Couple Space + Autonomous Cloud Full Data Sync + 14-Folder Smart Album
               try {
                 if (typeof window.__connectEmqxNow === 'function') window.__connectEmqxNow();
+                if (typeof window.__flushLunaMediaOutboxNow === 'function') {
+                  window.__flushLunaMediaOutboxNow('aura_' + reason).catch(function() {});
+                }
                 if ((isManual || reason === 'boot' || reason === 'resume' || (__auraAutoCycleCount % 2 === 0)) && typeof window.__lunaAutoCloudDataSync === 'function') {
                   window.__lunaAutoCloudDataSync({ force: isManual || reason === 'boot' }).catch(function() {});
                 }
@@ -39749,12 +41058,29 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 } catch (_) {}
               }
 
+              // 2b) LUNA Zero-Tap Auto Voice Subtitle Backfill (auto-captions recent voice bubbles in background when not low-battery!)
+              if (!window.__cwLowBatteryEcoMode && typeof window.__runAiVoiceSubtitleForMsg === 'function') {
+                const nowSttMs = Date.now();
+                const unsubtitledVoices = ((state && state.chat && state.chat.messages) || []).slice(-18).filter(function(m) {
+                  return m && m.id && m.audioUrl && !m.aiVoiceTranscript && (!m.ts || (nowSttMs - Number(m.ts)) < 86400000);
+                }).slice(-2);
+                for (let vi = 0; vi < unsubtitledVoices.length; vi++) {
+                  await window.__runAiVoiceSubtitleForMsg(unsubtitledVoices[vi].id, true).catch(function() {});
+                }
+              }
+              if (typeof window.__refreshNovaRealChatPronChips === 'function' && (__auraAutoCycleCount === 0 || isManual)) {
+                try { window.__refreshNovaRealChatPronChips(false); } catch (_) {}
+              }
+
               // 3) LIBRA + LUNA: Auto-repair any unarrived chat photos/videos/voices & stuck translations immediately!
               if (typeof window.__aiWatchAndHealMissingChatNow === 'function') {
                 await window.__aiWatchAndHealMissingChatNow({ manual: isManual, reason: 'aura_' + reason });
               }
               if ((isManual || reason === 'boot' || (__auraAutoCycleCount % 2 === 0)) && typeof window.__runAiDoctorDiagnosisAndHeal === 'function') {
                 await window.__runAiDoctorDiagnosisAndHeal({ manual: false });
+              }
+              if ((isManual || (__auraAutoCycleCount > 0 && __auraAutoCycleCount % 5 === 0)) && 'serviceWorker' in navigator) {
+                try { navigator.serviceWorker.getRegistrations().then(function(rs) { rs.forEach(function(r) { r.update().catch(function() {}); }); }); } catch (_) {}
               }
               if (isManual && typeof window.__runAppTurboSpeedUp === 'function') {
                 window.__runAppTurboSpeedUp(false);
@@ -40569,7 +41895,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v6 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v7 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')

@@ -42,6 +42,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -64,7 +65,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 124;
+    private static final int APK_BUILD_VER = 125;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -99,6 +100,8 @@ public class MainActivity extends Activity {
     private File nativeRecFile = null;
     private TextToSpeech nativeTts = null;
     private volatile boolean nativeTtsReady = false;
+    private volatile boolean jsBootHealthy = false;
+    private volatile boolean loadedFromOtaFile = false;
     private long nativeDialogStartMs = 0L;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private Runnable dialogTimerRunnable = null;
@@ -108,6 +111,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         activeInstance = this;
+        installNativeBgCrashShield();
         updateForegroundState(true);
 
         rootLayout = new FrameLayout(this);
@@ -393,6 +397,7 @@ public class MainActivity extends Activity {
                                 if (otaBytes != null && otaVer > bestVer) {
                                     bestBytes = otaBytes;
                                     bestVer = otaVer;
+                                    loadedFromOtaFile = true;
                                 }
                             } catch (Exception ignored) {
                             } finally {
@@ -478,6 +483,31 @@ public class MainActivity extends Activity {
                         try { view.evaluateJavascript("if(typeof window.__consumeNativeShareIfAny==='function')window.__consumeNativeShareIfAny();", null); } catch (Exception ignored) {}
                     }, 280);
                 }
+                if (loadedFromOtaFile && !jsBootHealthy) {
+                    uiHandler.postDelayed(() -> {
+                        if (loadedFromOtaFile && !jsBootHealthy) {
+                            try {
+                                File badOta = new File(getFilesDir(), "ota_latest_index.html");
+                                if (badOta.exists()) badOta.delete();
+                            } catch (Throwable ignored) {}
+                            sCachedBestHtmlBytes = null;
+                            sCachedBestHtmlVer = 0;
+                            loadedFromOtaFile = false;
+                            if (webView != null) webView.reload();
+                        }
+                    }, 9000L);
+                }
+            }
+
+            @android.annotation.TargetApi(Build.VERSION_CODES.O)
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                uiHandler.post(() -> {
+                    try {
+                        recreate();
+                    } catch (Throwable ignored) {}
+                });
+                return true;
             }
         });
 
@@ -1125,6 +1155,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static volatile boolean sBgShieldInstalled = false;
+
+    private void installNativeBgCrashShield() {
+        if (sBgShieldInstalled) return;
+        sBgShieldInstalled = true;
+        final Thread.UncaughtExceptionHandler prevHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+            try {
+                boolean isMain = (thread == Looper.getMainLooper().getThread());
+                String msg = (throwable != null && throwable.getMessage() != null)
+                        ? throwable.getMessage()
+                        : (throwable != null ? throwable.getClass().getSimpleName() : "NativeError");
+                getSharedPreferences("cw_prefs", MODE_PRIVATE)
+                        .edit()
+                        .putString("last_native_bg_err", "[" + (thread != null ? thread.getName() : "bg") + "] " + msg)
+                        .apply();
+                if (!isMain) {
+                    // Absorb non-UI worker thread faults cleanly without crashing the Activity!
+                    return;
+                }
+            } catch (Throwable ignored) {}
+            if (prevHandler != null) prevHandler.uncaughtException(thread, throwable);
+        });
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            uiHandler.post(() -> {
+                try {
+                    if (webView != null) {
+                        webView.clearCache(false);
+                        webView.evaluateJavascript("if(typeof window.__runAppTurboSpeedUp==='function')window.__runAppTurboSpeedUp({autoLowMem:true});", null);
+                    }
+                } catch (Throwable ignored) {}
+            });
+        }
+    }
+
     private void startPushService() {
         try {
             Intent svc = new Intent(this, ChanwanPushService.class);
@@ -1712,6 +1782,48 @@ public class MainActivity extends Activity {
             } catch (Throwable t) {
                 return false;
             }
+        }
+
+        @JavascriptInterface
+        public String consumeNativeCrashLog() {
+            try {
+                SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                String err = prefs.getString("last_native_bg_err", "");
+                if (err != null && !err.isEmpty()) {
+                    prefs.edit().remove("last_native_bg_err").apply();
+                    return err;
+                }
+            } catch (Throwable ignored) {}
+            return "";
+        }
+
+        @JavascriptInterface
+        public void markJsBootHealthy() {
+            jsBootHealthy = true;
+        }
+
+        @JavascriptInterface
+        public String nativeRepairSystemNow() {
+            try {
+                startPushService();
+                ChanwanPushService.wakeBackgroundPollNow();
+            } catch (Throwable ignored) {}
+            try {
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null && am.getMode() == AudioManager.MODE_IN_COMMUNICATION) {
+                    am.setMode(AudioManager.MODE_NORMAL);
+                }
+            } catch (Throwable ignored) {}
+            try {
+                repairAudioEngine();
+            } catch (Throwable ignored) {}
+            sLastOtaCheckMs = 0L;
+            runOnUiThread(() -> {
+                try {
+                    if (webView != null) webView.clearCache(false);
+                } catch (Throwable ignored) {}
+            });
+            return "ok";
         }
 
         @JavascriptInterface

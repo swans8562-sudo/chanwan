@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v6';
+const SW_VER = 'chanwan-sw-prime-v7';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -33,7 +33,8 @@ async function fetchCompleteHtmlWithTimeout(req, ms) {
     if (!res || !res.ok) throw new Error('bad_status');
     const text = await res.text();
     clearTimeout(timer);
-    if (!text || !text.includes('</html>')) throw new Error('incomplete_html');
+    // Strict Captive-Portal Wi-Fi Poison Shield: verify BOTH closing </html> AND authentic Chanwan signature!
+    if (!text || !text.includes('</html>') || !text.includes('APP_VER_NOW')) throw new Error('unverified_html');
     return new Response(text, {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8' }
@@ -54,7 +55,6 @@ self.addEventListener('fetch', (e) => {
   const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 
   if (isNav) {
-    // China-Safe Network-First (9.5s for 2.2MB HTML over Qingdao 4G/5G) + Background 30s Cache Refresh so Huawei Browser NEVER gets stuck on an old version!
     e.respondWith((async () => {
       const cache = await caches.open(SW_VER);
       try {
@@ -73,7 +73,14 @@ self.addEventListener('fetch', (e) => {
           );
           return cached;
         }
-        return fetchCompleteHtmlWithTimeout(e.request, 25000);
+        try {
+          return await fetchCompleteHtmlWithTimeout(e.request, 22000);
+        } catch (__) {
+          return new Response(
+            '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="3"><title>灿完时光</title></head><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#140e24;color:#f5e6ff;font-family:sans-serif;text-align:center;padding:24px;"><div><div style="font-size:20px;font-weight:700;margin-bottom:8px;">✨ 灿完时光 ✨</div><div style="font-size:13px;opacity:0.85;">네트워크 재연결 중 · 正在自动重连 (3초 후 자동 복구)...</div></div></body></html>',
+            { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          );
+        }
       }
     })());
     return;
@@ -128,7 +135,8 @@ self.addEventListener('notificationclick', (e) => {
 });
 
 self.addEventListener('message', (e) => {
-  if (e && e.data && e.data.type === 'CLEAR_APP_BADGE') {
+  if (!e || !e.data) return;
+  if (e.data.type === 'CLEAR_APP_BADGE') {
     e.waitUntil((async () => {
       try {
         if (self.registration && typeof self.registration.setAppBadge === 'function') await self.registration.setAppBadge(0);
@@ -138,6 +146,17 @@ self.addEventListener('message', (e) => {
           const list = await self.registration.getNotifications();
           if (Array.isArray(list)) list.forEach((n) => { try { n.close(); } catch (_) {} });
         }
+      } catch (_) {}
+    })());
+  } else if (e.data.type === 'LIBRA_REPAIR_SW_CACHE') {
+    e.waitUntil((async () => {
+      try {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k !== SW_VER).map((k) => caches.delete(k)));
+        const cache = await caches.open(SW_VER);
+        const freshRes = await fetchCompleteHtmlWithTimeout('./index.html?_swheal=' + Date.now(), 15000);
+        await cache.put('./index.html', freshRes.clone());
+        await cache.put('./', freshRes.clone());
       } catch (_) {}
     })());
   }
