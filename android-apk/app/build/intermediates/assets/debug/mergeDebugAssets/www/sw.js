@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v12';
+const SW_VER = 'chanwan-sw-prime-v16';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -49,6 +49,22 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   let url;
   try { url = new URL(e.request.url); } catch (_) { return; }
+  if (url.hostname === 'res.wx.qq.com' && url.pathname.indexOf('/we-emoji/') !== -1) {
+    e.respondWith(
+      caches.open('chanwan-wx-emoji-v1').then((cache) =>
+        cache.match(e.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(e.request).then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              cache.put(e.request, res.clone()).catch(() => {});
+            }
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('.apk')) return;
 

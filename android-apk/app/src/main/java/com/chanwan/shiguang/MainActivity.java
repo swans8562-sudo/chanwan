@@ -4,6 +4,8 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -62,10 +64,11 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 130;
+    private static final int APK_BUILD_VER = 134;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -219,28 +222,7 @@ public class MainActivity extends Activity {
             }
 
             private byte[] fetchHtmlBytes(String urlStr, int connTimeout, int readTimeout) {
-                HttpURLConnection conn = null;
-                try {
-                    URL netUrl = new URL(urlStr);
-                    conn = (HttpURLConnection) netUrl.openConnection();
-                    conn.setConnectTimeout(connTimeout);
-                    conn.setReadTimeout(readTimeout);
-                    conn.setRequestProperty("Cache-Control", "no-cache, no-store");
-                    if (conn.getResponseCode() == 200) {
-                        InputStream in = conn.getInputStream();
-                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                        byte[] buf = new byte[8192];
-                        int n;
-                        while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
-                        byte[] bytes = bos.toByteArray();
-                        String checkEnd = new String(bytes, Math.max(0, bytes.length - 128), Math.min(128, bytes.length), "UTF-8");
-                        if (checkEnd.contains("</html>")) return bytes;
-                    }
-                } catch (Exception ignored) {
-                } finally {
-                    if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
-                }
-                return null;
+                return fetchHtmlBytesStatic(urlStr, connTimeout, readTimeout);
             }
 
             private byte[] fetchSmallBytes(String urlStr, int connTimeout, int readTimeout) {
@@ -349,6 +331,47 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) return null;
                 Uri u = request.getUrl();
+                if (u != null && "res.wx.qq.com".equalsIgnoreCase(u.getHost())) {
+                    String wxPath = u.getPath();
+                    if (wxPath != null && wxPath.startsWith("/t/wx_fed/we-emoji/") && wxPath.endsWith(".png")) {
+                        try {
+                            File wxDir = new File(getFilesDir(), "wx_emoji_v1");
+                            if (!wxDir.exists()) wxDir.mkdirs();
+                            String safeKey = wxPath.substring("/t/wx_fed/we-emoji/".length()).replaceAll("[^a-zA-Z0-9._-]", "_");
+                            File cachedPng = new File(wxDir, safeKey);
+                            if (cachedPng.exists() && cachedPng.length() > 64) {
+                                return new WebResourceResponse("image/png", null, new FileInputStream(cachedPng));
+                            }
+                            HttpURLConnection conn = (HttpURLConnection) new URL(u.toString()).openConnection();
+                            conn.setConnectTimeout(3500);
+                            conn.setReadTimeout(3500);
+                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+                            conn.setRequestProperty("Accept", "image/png,image/*,*/*;q=0.8");
+                            if (conn.getResponseCode() == 200) {
+                                InputStream in = conn.getInputStream();
+                                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                                byte[] buf = new byte[8192];
+                                int r;
+                                while ((r = in.read(buf)) != -1) bos.write(buf, 0, r);
+                                in.close();
+                                conn.disconnect();
+                                byte[] pngBytes = bos.toByteArray();
+                                if (pngBytes.length > 64) {
+                                    File tmp = new File(wxDir, safeKey + ".tmp");
+                                    FileOutputStream fos = new FileOutputStream(tmp);
+                                    fos.write(pngBytes);
+                                    fos.flush();
+                                    fos.close();
+                                    tmp.renameTo(cachedPng);
+                                    return new WebResourceResponse("image/png", null, new ByteArrayInputStream(pngBytes));
+                                }
+                            } else {
+                                conn.disconnect();
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                    return null;
+                }
                 if (u == null || !"swans8562-sudo.github.io".equalsIgnoreCase(u.getHost())) return null;
                 String path = u.getPath();
                 if (path == null) path = "/chanwan/";
@@ -376,7 +399,14 @@ public class MainActivity extends Activity {
                 }
 
                 if (isIndex) {
-                    // 0.005s Zero-GC Launch: Serve from RAM cache after first read, check 3.8KB sw.js before downloading 2.2MB HTML!
+                    String qStr = u.getQuery();
+                    boolean forcePurgeReq = qStr != null && (qStr.contains("_purge=") || qStr.contains("force_ota=1"));
+                    if (forcePurgeReq) {
+                        sCachedBestHtmlBytes = null;
+                        sCachedBestHtmlVer = 0;
+                        sLastOtaCheckMs = 0L;
+                    }
+                    // 0.005s Zero-GC Launch: Serve from RAM cache after first read, check both GitHub Pages & Raw sw.js with 28s gzip OTA!
                     byte[] bestBytes = sCachedBestHtmlBytes;
                     int bestVer = sCachedBestHtmlVer;
                     if (bestBytes == null || bestVer <= 0) {
@@ -412,48 +442,13 @@ public class MainActivity extends Activity {
 
                     final int loadedVerNow = bestVer;
                     long nowOtaMs = System.currentTimeMillis();
-                    if ((nowOtaMs - sLastOtaCheckMs) > 60000L) {
+                    if (forcePurgeReq || (nowOtaMs - sLastOtaCheckMs) > 35000L) {
                         sLastOtaCheckMs = nowOtaMs;
+                        final boolean immediatePull = forcePurgeReq;
                         new Thread(() -> {
                             try {
-                                Thread.sleep(3500L);
-                                String tsQ = "?_t=" + System.currentTimeMillis();
-                                byte[] swBytes = fetchSmallBytes("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ, 3500, 4000);
-                                boolean fromRaw = true;
-                                int remoteVer = extractPrimeVer(swBytes);
-                                if (remoteVer <= 0) {
-                                    byte[] pagesSw = fetchSmallBytes(APP_URL + "sw.js" + tsQ, 3500, 4000);
-                                    int pSwVer = extractPrimeVer(pagesSw);
-                                    if (pSwVer > remoteVer) {
-                                        remoteVer = pSwVer;
-                                        fromRaw = false;
-                                    }
-                                }
-                                if (remoteVer <= loadedVerNow) return;
-
-                                String htmlUrl = fromRaw
-                                        ? ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html" + tsQ)
-                                        : (APP_URL + "index.html" + tsQ);
-                                byte[] netBytes = fetchHtmlBytes(htmlUrl, 4500, 8000);
-                                int netVer = extractPrimeVer(netBytes);
-                                if (netBytes != null && netVer > loadedVerNow) {
-                                    File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
-                                    File dst = new File(getFilesDir(), "ota_latest_index.html");
-                                    FileOutputStream fos = new FileOutputStream(tmp);
-                                    fos.write(netBytes);
-                                    fos.flush();
-                                    fos.close();
-                                    tmp.renameTo(dst);
-                                    sCachedBestHtmlBytes = netBytes;
-                                    sCachedBestHtmlVer = netVer;
-                                    uiHandler.post(() -> {
-                                        if (webView != null && isAppInForeground) {
-                                            webView.evaluateJavascript(
-                                                    "(function(){var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.reload();})();",
-                                                    null);
-                                        }
-                                    });
-                                }
+                                if (!immediatePull) Thread.sleep(2200L);
+                                pullLatestOtaHtmlIfNewer(loadedVerNow, immediatePull);
                             } catch (Exception ignored) {}
                         }, "ChanwanBgOta").start();
                     }
@@ -658,6 +653,171 @@ public class MainActivity extends Activity {
         }, 850L);
     }
 
+    private static byte[] fetchHtmlBytesStatic(String urlStr, int connTimeout, int readTimeout) {
+        HttpURLConnection conn = null;
+        try {
+            URL netUrl = new URL(urlStr);
+            conn = (HttpURLConnection) netUrl.openConnection();
+            conn.setConnectTimeout(connTimeout);
+            conn.setReadTimeout(readTimeout);
+            conn.setRequestProperty("Accept-Encoding", "gzip");
+            conn.setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate");
+            conn.setRequestProperty("Pragma", "no-cache");
+            if (conn.getResponseCode() == 200) {
+                InputStream rawIn = conn.getInputStream();
+                String enc = conn.getContentEncoding();
+                InputStream in = (enc != null && enc.toLowerCase(Locale.US).contains("gzip"))
+                        ? new GZIPInputStream(rawIn)
+                        : rawIn;
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
+                in.close();
+                byte[] bytes = bos.toByteArray();
+                String checkEnd = new String(bytes, Math.max(0, bytes.length - 160), Math.min(160, bytes.length), "UTF-8");
+                if (checkEnd.contains("</html>")) return bytes;
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+        }
+        return null;
+    }
+
+    private static byte[] fetchSmallBytesStatic(String urlStr, int connTimeout, int readTimeout) {
+        HttpURLConnection conn = null;
+        try {
+            URL netUrl = new URL(urlStr);
+            conn = (HttpURLConnection) netUrl.openConnection();
+            conn.setConnectTimeout(connTimeout);
+            conn.setReadTimeout(readTimeout);
+            conn.setRequestProperty("Accept-Encoding", "gzip");
+            conn.setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate");
+            if (conn.getResponseCode() == 200) {
+                InputStream rawIn = conn.getInputStream();
+                String enc = conn.getContentEncoding();
+                InputStream in = (enc != null && enc.toLowerCase(Locale.US).contains("gzip"))
+                        ? new GZIPInputStream(rawIn)
+                        : rawIn;
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                int total = 0;
+                while ((n = in.read(buf)) != -1) {
+                    bos.write(buf, 0, n);
+                    total += n;
+                    if (total > 65536) break;
+                }
+                in.close();
+                return bos.toByteArray();
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+        }
+        return null;
+    }
+
+    private static int scanAsciiMarkerVerStatic(byte[] bytes, byte[] pat) {
+        if (bytes == null || pat == null || bytes.length <= pat.length) return 0;
+        int limit = bytes.length - pat.length;
+        for (int i = 0; i < limit; i++) {
+            if (bytes[i] != pat[0]) continue;
+            boolean match = true;
+            for (int j = 1; j < pat.length; j++) {
+                if (bytes[i + j] != pat[j]) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                int p = i + pat.length;
+                int num = 0;
+                boolean found = false;
+                while (p < bytes.length) {
+                    int b = bytes[p] & 0xFF;
+                    if (b >= '0' && b <= '9') {
+                        num = num * 10 + (b - '0');
+                        found = true;
+                        p++;
+                    } else {
+                        break;
+                    }
+                }
+                if (found) return num;
+            }
+        }
+        return 0;
+    }
+
+    private static int extractPrimeVerStatic(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) return 0;
+        try {
+            int newSwBuild = scanAsciiMarkerVerStatic(bytes, "chanwan-sw-prime-v1b".getBytes("UTF-8"));
+            if (newSwBuild > 0) return 10100 + newSwBuild;
+            int newSwVer = scanAsciiMarkerVerStatic(bytes, "chanwan-sw-prime-v".getBytes("UTF-8"));
+            if (newSwVer > 0) return 10000 + newSwVer * 100;
+            byte[] newUtf8Marker = new byte[]{'P','r','i','m','e',' ',(byte)0xC2,(byte)0xB7,' ','v'};
+            int newHtmlVer = scanAsciiMarkerVerStatic(bytes, newUtf8Marker);
+            if (newHtmlVer > 0) return 10000 + newHtmlVer * 100;
+        } catch (Exception ignored) {}
+        return 0;
+    }
+
+    private boolean pullLatestOtaHtmlIfNewer(int loadedVerNow, boolean forceReloadEvenIfSame) {
+        try {
+            String tsQ = "?_t=" + System.currentTimeMillis();
+            String pagesSwUrl = APP_URL + "sw.js" + tsQ;
+            String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
+            int pagesVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 5000, 6000));
+            int rawVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 5000, 6000));
+            int bestRemoteVer = Math.max(pagesVer, rawVer);
+            if (!forceReloadEvenIfSame && bestRemoteVer <= loadedVerNow) {
+                return false;
+            }
+            String firstHtmlUrl = (pagesVer >= rawVer)
+                    ? (APP_URL + "index.html" + tsQ)
+                    : ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html" + tsQ);
+            String secondHtmlUrl = (pagesVer >= rawVer)
+                    ? ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html" + tsQ)
+                    : (APP_URL + "index.html" + tsQ);
+            byte[] netBytes = fetchHtmlBytesStatic(firstHtmlUrl, 8000, 28000);
+            int netVer = extractPrimeVerStatic(netBytes);
+            if (netBytes == null || netVer < bestRemoteVer) {
+                byte[] altBytes = fetchHtmlBytesStatic(secondHtmlUrl, 8000, 28000);
+                int altVer = extractPrimeVerStatic(altBytes);
+                if (altBytes != null && altVer > netVer) {
+                    netBytes = altBytes;
+                    netVer = altVer;
+                }
+            }
+            if (netBytes != null && (netVer > loadedVerNow || (forceReloadEvenIfSame && netVer > 0))) {
+                File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
+                File dst = new File(getFilesDir(), "ota_latest_index.html");
+                FileOutputStream fos = new FileOutputStream(tmp);
+                fos.write(netBytes);
+                fos.flush();
+                fos.close();
+                tmp.renameTo(dst);
+                sCachedBestHtmlBytes = netBytes;
+                sCachedBestHtmlVer = netVer;
+                final boolean shouldReload = (netVer > loadedVerNow) || forceReloadEvenIfSame;
+                if (shouldReload) {
+                    uiHandler.post(() -> {
+                        if (webView != null && isAppInForeground) {
+                            webView.evaluateJavascript(
+                                    "(function(){var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.reload();})();",
+                                    null);
+                        }
+                    });
+                }
+                return true;
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     private void downloadAndInstallApkInApp(final String apkUrl) {
         if (apkUrl == null || apkUrl.isEmpty()) return;
         runOnUiThread(() -> {
@@ -681,11 +841,26 @@ public class MainActivity extends Activity {
                 try {
                     File outApk = new File(getCacheDir(), "chanwan-update.apk");
                     if (outApk.exists()) outApk.delete();
-                    conn = (HttpURLConnection) new URL(apkUrl).openConnection();
-                    conn.setConnectTimeout(15000);
-                    conn.setReadTimeout(30000);
-                    conn.connect();
-                    if (conn.getResponseCode() != 200) throw new RuntimeException("HTTP " + conn.getResponseCode());
+                    String altUrl = apkUrl.contains("raw.githubusercontent.com")
+                            ? (APP_URL + "chanwan-shiguang.apk?t=" + System.currentTimeMillis())
+                            : ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?t=" + System.currentTimeMillis());
+                    String[] tryUrls = new String[]{apkUrl, altUrl};
+                    boolean connectedOk = false;
+                    for (String candidateUrl : tryUrls) {
+                        try {
+                            if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+                            conn = (HttpURLConnection) new URL(candidateUrl).openConnection();
+                            conn.setConnectTimeout(15000);
+                            conn.setReadTimeout(45000);
+                            conn.setRequestProperty("Cache-Control", "no-cache, no-store");
+                            conn.connect();
+                            if (conn.getResponseCode() == 200) {
+                                connectedOk = true;
+                                break;
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    if (!connectedOk || conn == null) throw new RuntimeException("APK mirrors unreachable");
                     int total = conn.getContentLength();
                     InputStream in = conn.getInputStream();
                     FileOutputStream fos = new FileOutputStream(outApk);
@@ -1117,7 +1292,19 @@ public class MainActivity extends Activity {
     }
 
     public static void nudgeForegroundWebViewSync() {
-        deliverIncomingFromService("", "", "");
+        final MainActivity act = activeInstance;
+        if (act != null) {
+            act.runOnUiThread(() -> {
+                try {
+                    if (act.webView != null) {
+                        act.webView.evaluateJavascript(
+                                "(function(){try{if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);}catch(e){}})();",
+                                null
+                        );
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
     }
 
     public static boolean dispatchBackgroundDirectReplyToWebView(final String replyText) {
@@ -1152,7 +1339,24 @@ public class MainActivity extends Activity {
             if (!need.isEmpty()) {
                 requestPermissions(need.toArray(new String[0]), PERM_REQ);
             }
+            uiHandler.postDelayed(this::maybeRequestBatteryExemptionOnce, 1800L);
         }
+    }
+
+    private void maybeRequestBatteryExemptionOnce() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                if (!prefs.getBoolean("asked_ignore_battery_v14", false)) {
+                    prefs.edit().putBoolean("asked_ignore_battery_v14", true).apply();
+                    Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    i.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                }
+            }
+        } catch (Throwable ignored) {}
     }
 
     private static volatile boolean sBgShieldInstalled = false;
@@ -1721,6 +1925,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String consumePendingIncomingPacketsJson() {
+            return ChanwanPushService.drainPendingWebViewPackets(MainActivity.this);
+        }
+
+        @JavascriptInterface
         public String consumePendingNativeRepliesJson() {
             SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
             String cur = prefs.getString("pending_native_replies_json", "");
@@ -1814,6 +2023,26 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void forceImmediateOtaUpdate() {
+            sCachedBestHtmlBytes = null;
+            sCachedBestHtmlVer = 0;
+            sLastOtaCheckMs = 0L;
+            new Thread(() -> {
+                boolean updated = pullLatestOtaHtmlIfNewer(0, true);
+                if (!updated) {
+                    uiHandler.post(() -> {
+                        try {
+                            if (webView != null) {
+                                webView.clearCache(true);
+                                webView.reload();
+                            }
+                        } catch (Throwable ignored) {}
+                    });
+                }
+            }, "ChanwanManualOta").start();
+        }
+
+        @JavascriptInterface
         public String nativeRepairSystemNow() {
             try {
                 startPushService();
@@ -1835,6 +2064,70 @@ public class MainActivity extends Activity {
                 } catch (Throwable ignored) {}
             });
             return "ok";
+        }
+
+        @JavascriptInterface
+        public boolean isBatteryOptimizationIgnored() {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            try {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+            } catch (Throwable t) {
+                return true;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean requestIgnoreBatteryOptimization() {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            runOnUiThread(() -> {
+                try {
+                    PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                    if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                        Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                        i.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    }
+                } catch (Throwable ignored) {}
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean isFgDaemonBarHidden() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false;
+            try {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                if (nm == null) return false;
+                NotificationChannel ch = nm.getNotificationChannel(ChanwanPushService.CH_FG);
+                return ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openFgChannelHideSettings() {
+            runOnUiThread(() -> {
+                try {
+                    String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
+                    String msg = "jingchan".equals(role)
+                            ? "关闭此开关即可永久隐藏「后台待命」提示，实时消息通知照常响铃 💜"
+                            : "스위치를 끄면 '대기 중' 고정바만 완전히 사라지고 실시간 메시지 알림은 그대로 울려요 💜";
+                    Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Intent i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+                        i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        i.putExtra(Settings.EXTRA_CHANNEL_ID, ChanwanPushService.CH_FG);
+                        startActivity(i);
+                    } else {
+                        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(Uri.fromParts("package", getPackageName(), null));
+                        startActivity(i);
+                    }
+                } catch (Throwable ignored) {}
+            });
+            return true;
         }
 
         @JavascriptInterface
