@@ -66,6 +66,7 @@ public class ChanwanPushService extends Service {
     private volatile OutputStream activeMqttOut = null;
     private final Object mqttWriteLock = new Object();
     private static final Object bgQueueLock = new Object();
+    private static volatile String lastEnqueuedPartnerPacketJson = "";
     private volatile String activeRole = "";
     private volatile String activeRoom = "";
     private Thread worker;
@@ -189,9 +190,27 @@ public class ChanwanPushService extends Service {
                     if (!item.isEmpty()) trimmed.put(item);
                 }
                 trimmed.put(rawJson);
-                prefs.edit().putString("pending_bg_incoming_packets_json", trimmed.toString()).apply();
+                SharedPreferences.Editor ed = prefs.edit().putString("pending_bg_incoming_packets_json", trimmed.toString());
+                if (rawJson.contains("\"chat_msg_fast\"")) {
+                    lastEnqueuedPartnerPacketJson = rawJson;
+                    ed.putString("last_notif_raw_packet_json", rawJson);
+                }
+                ed.apply();
             } catch (Throwable ignored) {}
         }
+    }
+
+    private void enqueueSynthFastMsgPacket(SharedPreferences prefs, String senderRole, long msgTs, JSONObject msgObj) {
+        if (prefs == null || msgObj == null) return;
+        try {
+            JSONObject synth = new JSONObject();
+            synth.put("v", "pro2_signal");
+            synth.put("kind", "chat_msg_fast");
+            synth.put("myRole", senderRole);
+            synth.put("ts", msgTs > 0L ? msgTs : System.currentTimeMillis());
+            synth.put("msg", msgObj);
+            enqueuePendingWebViewPacket(prefs, synth.toString());
+        } catch (Throwable ignored) {}
     }
 
     public static String drainPendingWebViewPackets(Context ctx) {
@@ -971,6 +990,7 @@ public class ChanwanPushService extends Service {
                     else if (m.optBoolean("hasVideo", false)) dispBody = "suwan".equals(role) ? "동영상을 보냈어요 🎬" : "发送了一段视频 🎬";
                     else dispBody = "suwan".equals(role) ? "새 메시지가 도착했어요" : "发来了一条新消息";
                 }
+                enqueueSynthFastMsgPacket(prefs, normSender, mts > 0L ? mts : fallbackWhenMs, m);
                 String dispTitle = "suwan".equals(role) ? "💜 징찬" : "💜 秀完";
                 dispatchIncomingPush(prefs, role, dispTitle, dispBody, mts > 0L ? mts : fallbackWhenMs, rawMsg);
             }
@@ -1008,6 +1028,27 @@ public class ChanwanPushService extends Service {
             if (r < 0) throw new EOFException("mqtt_stream_eof");
             off += r;
         }
+    }
+
+    public static boolean publishFastSignalFromWebView(Context ctx, final String jsonStr) {
+        final ChanwanPushService svc = activeServiceInstance;
+        if (svc == null || jsonStr == null || jsonStr.isEmpty() || jsonStr.length() > 220000) return false;
+        String room = DEFAULT_ROOM;
+        try {
+            if (ctx != null) {
+                room = ctx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("room", DEFAULT_ROOM);
+            }
+        } catch (Throwable ignored) {}
+        if (room == null || room.trim().isEmpty()) room = DEFAULT_ROOM;
+        String cleanR = room.replaceAll("[^a-zA-Z0-9_-]", "");
+        if (cleanR.length() > 48) cleanR = cleanR.substring(0, 48);
+        if (cleanR.isEmpty()) cleanR = DEFAULT_ROOM;
+        final String finalCleanRoom = cleanR;
+        if (svc.activeMqttOut == null) return false;
+        new Thread(() -> {
+            try { svc.publishOverActiveMqtt(finalCleanRoom, jsonStr); } catch (Throwable ignored) {}
+        }, "CwNatMqttPub").start();
+        return true;
     }
 
     private boolean publishOverActiveMqtt(String cleanRoom, String jsonStr) {
@@ -1159,18 +1200,22 @@ public class ChanwanPushService extends Service {
                                 SharedPreferences curPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
                                 String curRole = curPrefs.getString("role", "suwan");
                                 if (isRetained) {
-                                    // Retained packet on reconnect: if WebView is open, deliver immediately; if backgrounded, ring only if fresh (<=45s)!
-                                    if (MainActivity.isActivelyVisibleOnScreen()) {
-                                        MainActivity.deliverIncomingFromService("", "", rawPayload);
-                                    } else {
-                                        try {
-                                            JSONObject rObj = new JSONObject(rawPayload);
+                                    // Always cache retained partner packet locally so OS notification tap has 0ms data!
+                                    try {
+                                        JSONObject rObj = new JSONObject(rawPayload);
+                                        String rRole = rObj.optString("myRole", "");
+                                        if (!rRole.isEmpty() && !rRole.equals(curRole) && "chat_msg_fast".equals(rObj.optString("kind", ""))) {
+                                            enqueuePendingWebViewPacket(curPrefs, rawPayload);
+                                        }
+                                        if (MainActivity.isActivelyVisibleOnScreen()) {
+                                            MainActivity.deliverIncomingFromService("", "", rawPayload);
+                                        } else {
                                             long rTs = rObj.optLong("ts", 0L);
-                                            if (rTs > 0L && Math.abs(nowLoopMs - rTs) <= 45000L) {
+                                            if (rTs > 0L && Math.abs(nowLoopMs - rTs) <= 60000L) {
                                                 handlePro2SyncStreamPayload(curPrefs, curRole, rawPayload, nowLoopMs, seenPro2Ids);
                                             }
-                                        } catch (Exception ignored) {}
-                                    }
+                                        }
+                                    } catch (Exception ignored) {}
                                 } else {
                                     handlePro2SyncStreamPayload(curPrefs, curRole, rawPayload, nowLoopMs, seenPro2Ids);
                                 }
@@ -1311,6 +1356,7 @@ public class ChanwanPushService extends Service {
                         }
                         markSeenAcrossAllPipes(prefs, pushMid, seenPro2Ids, null);
                     }
+                    wakeBackgroundPollNow();
                     String body = rawMessage.isEmpty() ? "새 메시지가 도착했어요" : rawMessage;
                     dispatchIncomingPush(prefs, role, title, body, whenMs, null);
                 }
@@ -1581,6 +1627,7 @@ public class ChanwanPushService extends Service {
                     String tr = m.optString("translated", "").trim();
                     String dispBody = (!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig;
                     if (dispBody.isEmpty()) dispBody = "suwan".equals(role) ? "새 메시지가 도착했어요" : "发来了一条新消息";
+                    enqueueSynthFastMsgPacket(prefs, normSender, mts > 0L ? mts : nowMs, m);
                     String dispTitle = "suwan".equals(role) ? "💜 징찬" : "💜 秀完";
 
                     dispatchIncomingPush(prefs, role, dispTitle, dispBody, mts > 0L ? mts : nowMs);
@@ -1606,6 +1653,13 @@ public class ChanwanPushService extends Service {
         open.putExtra("notif_title", title);
         open.putExtra("notif_body", body);
         open.putExtra("notif_when", whenMs);
+        try {
+            SharedPreferences rawPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+            String latestPkt = rawPrefs.getString("last_notif_raw_packet_json", lastEnqueuedPartnerPacketJson);
+            if (latestPkt != null && !latestPkt.isEmpty() && latestPkt.length() <= 32768) {
+                open.putExtra("notif_raw_json", latestPkt);
+            }
+        } catch (Throwable ignored) {}
         if (targetTab != null && !targetTab.isEmpty()) open.putExtra("notif_tab", targetTab);
         if (targetSub != null && !targetSub.isEmpty()) open.putExtra("notif_sub", targetSub);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);

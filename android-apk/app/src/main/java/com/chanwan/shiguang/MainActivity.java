@@ -68,7 +68,7 @@ import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 135;
+    private static final int APK_BUILD_VER = 136;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -1259,18 +1259,22 @@ public class MainActivity extends Activity {
         String nBody = intent.getStringExtra("notif_body");
         String nTab = intent.getStringExtra("notif_tab");
         String nSub = intent.getStringExtra("notif_sub");
+        String nRawJson = intent.getStringExtra("notif_raw_json");
         long nWhen = intent.getLongExtra("notif_when", System.currentTimeMillis());
         intent.removeExtra("from_notif");
         ChanwanPushService.cancelAllMessageNotifs(this);
+        String drainedArrJson = ChanwanPushService.drainPendingWebViewPackets(this);
 
         final String safeTitle = JSONObject.quote(nTitle != null ? nTitle : "");
         final String safeBody = JSONObject.quote(nBody != null ? nBody : "");
         final String safeTab = JSONObject.quote(nTab != null ? nTab : "");
         final String safeSub = JSONObject.quote(nSub != null ? nSub : "");
+        final String safeRawJson = JSONObject.quote(nRawJson != null ? nRawJson : "");
+        final String safeDrained = JSONObject.quote(drainedArrJson != null ? drainedArrJson : "");
         final String js = "(function(){try{"
-                + "window.__pendingNotifOpen={title:" + safeTitle + ",body:" + safeBody + ",when:" + nWhen + ",tab:" + safeTab + ",sub:" + safeSub + "};"
-                + "if(typeof window.__openChatFromNotification==='function')window.__openChatFromNotification(" + safeTitle + "," + safeBody + "," + nWhen + "," + safeTab + "," + safeSub + ");"
-                + "else if(typeof window.switchTab==='function')window.switchTab('translator');"
+                + "window.__pendingNotifOpen={title:" + safeTitle + ",body:" + safeBody + ",when:" + nWhen + ",tab:" + safeTab + ",sub:" + safeSub + ",rawJson:" + safeRawJson + ",drained:" + safeDrained + "};"
+                + "if(typeof window.__openChatFromNotification==='function'){window.__pendingNotifOpen=null;window.__openChatFromNotification(" + safeTitle + "," + safeBody + "," + nWhen + "," + safeTab + "," + safeSub + "," + safeRawJson + "," + safeDrained + ");}"
+                + "else if(typeof window.switchTab==='function'){window.switchTab('translator');}"
                 + "}catch(e){}})();";
 
         if (webView != null) {
@@ -1280,9 +1284,9 @@ public class MainActivity extends Activity {
             webView.postDelayed(() -> {
                 try {
                     ChanwanPushService.cancelAllMessageNotifs(MainActivity.this);
-                    webView.evaluateJavascript("if(typeof window.__openChatFromNotification==='function'&&window.__pendingNotifOpen){var p=window.__pendingNotifOpen;window.__pendingNotifOpen=null;window.__openChatFromNotification(p.title,p.body,p.when,p.tab||'',p.sub||'');}", null);
+                    webView.evaluateJavascript("if(typeof window.__openChatFromNotification==='function'&&window.__pendingNotifOpen){var p=window.__pendingNotifOpen;window.__pendingNotifOpen=null;window.__openChatFromNotification(p.title,p.body,p.when,p.tab||'',p.sub||'',p.rawJson||'',p.drained||'');}", null);
                 } catch (Exception ignored) {}
-            }, 350);
+            }, 300);
         }
     }
 
@@ -1321,7 +1325,7 @@ public class MainActivity extends Activity {
                 try {
                     if (act.webView != null) {
                         act.webView.evaluateJavascript(
-                                "(function(){try{if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);}catch(e){}})();",
+                                "(function(){try{if(typeof window.__healAndVerifyAllTransportsNow==='function')window.__healAndVerifyAllTransportsNow(true);if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);if(typeof window.__emitChatReadIfVisible==='function')window.__emitChatReadIfVisible(true);}catch(e){}})();",
                                 null
                         );
                     }
@@ -1945,6 +1949,11 @@ public class MainActivity extends Activity {
             } else {
                 openUrlExternally(url);
             }
+        }
+
+        @JavascriptInterface
+        public boolean publishFastSignalJson(String rawJson) {
+            return ChanwanPushService.publishFastSignalFromWebView(MainActivity.this, rawJson);
         }
 
         @JavascriptInterface
