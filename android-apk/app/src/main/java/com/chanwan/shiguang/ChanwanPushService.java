@@ -629,16 +629,24 @@ public class ChanwanPushService extends Service {
     }
 
     private Notification buildForegroundNotif() {
-        Intent open = new Intent(this, MainActivity.class);
-        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent tapIntent;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            tapIntent = new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+            tapIntent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+            tapIntent.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, CH_FG);
+            tapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        } else {
+            tapIntent = new Intent(this, MainActivity.class);
+            tapIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        }
         int pFlags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, open, pFlags);
+        PendingIntent pi = PendingIntent.getActivity(this, 107, tapIntent, pFlags);
 
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CH_FG)
                 : new Notification.Builder(this);
-        b.setContentTitle("灿完时光")
-                .setContentText("백그라운드 연결 유지 중")
+        b.setContentTitle("灿完时光 백그라운드 연결")
+                .setContentText("여기를 눌러 스위치만 끄면 이 고정바가 영구 숨김돼요")
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setContentIntent(pi)
                 .setGroup(GRP_FG_DAEMON)

@@ -2721,7 +2721,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v16: App-Wide Couture Boutique Elevation
+       Prime · v17: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2965,7 +2965,7 @@
     }
 
     /* ============================================================
-       Prime · v16: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v17: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3108,7 +3108,7 @@
       }
     }
 
-    /* ==================== Prime · v16 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v17 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3243,7 +3243,7 @@
     }
 </style>
   <style>
-    /* Prime · v16 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v17 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5787,7 +5787,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v16</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v17</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -9743,6 +9743,28 @@
           const strippedLeadKo = out.replace(/^(?:[ㅋㅎ]{2,}|(?:하){2,}|(?:헤){2,}|(?:히){2,}|헤헿+|히힇+)[\s,~～!！]+/u, '');
           if (strippedLeadKo.trim()) out = strippedLeadKo;
         }
+
+        // 2c) Strip unrequested AI-hallucinated crying words (呜呜/嘤嘤 or ㅠㅠ/ㅜㅜ/흑흑) when `origRaw` has ZERO crying!
+        const origHasCry = /(?:[ㅠㅜ]|흑흑|훌쩍|엉엉|울어|울컥|울고|눈물|슬퍼|서러워|呜呜+|555+|嘤嘤+|😭|😢|🥲|😿|\[(?:流泪|大哭|快哭了|委屈|可怜|泪|哭|呜呜)\])/iu.test(orig);
+        if (!origHasCry && out) {
+          out = out.replace(/[\s,，]*(?:呜呜+|嘤嘤+)([\s~～!！?？。…♥❤️💜🥰✨]*)$/u, '$1');
+          const strippedLeadCryZh = out.replace(/^(?:呜呜+|嘤嘤+)[\s,，~～!！]*/u, '');
+          if (strippedLeadCryZh.trim()) out = strippedLeadCryZh;
+          out = out.replace(/([,，!！?？。~～])\s*(?:呜呜+|嘤嘤+)(?=[,，!！?？。~～\s]|$)/gu, '$1');
+          out = out.replace(/[\s,]*(?:[ㅠㅜ]{2,}|흑흑+|훌쩍+)([\s~～!！?？.…♥❤️💜🥰✨]*)$/u, '$1');
+          const strippedLeadCryKo = out.replace(/^(?:[ㅠㅜ]{2,}|흑흑+|훌쩍+)[\s,~～!！]+/u, '');
+          if (strippedLeadCryKo.trim()) out = strippedLeadCryKo;
+        }
+
+        // 2d) Strip context-bleed prefixes from prior chat turns (e.g., "응응, 많이 먹어~ " prepended to "这个时间很塞车")
+        if (out && !/[吃饱饭餐饿먹밥식사]/.test(orig) && /^(?:응+|어+|네+)[,，\s~～]*많이\s*먹어[요~～!！,，.\s]+/u.test(out)) {
+          const deBled = out.replace(/^(?:응+|어+|네+)[,，\s~～]*많이\s*먹어[요~～!！,，.\s]+/u, '').trim();
+          if (deBled) out = deBled;
+        }
+        if (out && !/(?:嗯|好|是|对|行|응|어|네|맞아)/.test(orig) && /^응{2,}[,，~～!！]+\s+/u.test(out)) {
+          const deAck = out.replace(/^응{2,}[,，~～!！]+\s+/u, '').trim();
+          if (deAck) out = deAck;
+        }
         out = out.replace(/\s{2,}/g, ' ').trim();
 
         // 3) Guaranteed Carry-Over: if `origRaw` had emojis or WeChat `[...]` emoticons that MT/AI dropped, restore them in place!
@@ -10621,7 +10643,7 @@
                 signal: ctrl.signal,
                 body: JSON.stringify({
                   model: tgt.model,
-                  temperature: 0.8,
+                  temperature: 0.25,
                   max_tokens: 2048,
                   messages: [
                     { role: 'system', content: (sysNote ? (sysNote + ' ') : '') + '请严格只输出有效的 JSON 对象，不要输出任何 Markdown 代码块或多余文字。' },
@@ -10895,7 +10917,7 @@
         }
         const isOrigZh = /[一-鿿]/.test(rawText) && !/[가-힣]/.test(rawText);
         const tgtLang = isOrigZh ? 'ko' : 'zh';
-        const __auraCtxSnippet = (typeof window.__buildAuraRecentChatContext === 'function') ? window.__buildAuraRecentChatContext(4) : '';
+        const __auraCtxSnippet = (typeof window.__buildAuraRecentChatContext === 'function' && String(rawText || '').trim().length <= 16) ? window.__buildAuraRecentChatContext(2, rawText) : '';
         const isStdOnly = (toneOverride === 'standard');
         const studioToneGuide = (!isStdOnly && toneOverride && toneOverride !== 'lover')
           ? ({
@@ -10911,8 +10933,8 @@
               ? `중국어 원문을 임의의 애교체·말투 꾸밈·감탄사 덧붙임 없이 원문 뜻 그대로 정확하고 깔끔한 한국어 표준어로 번역하세요. 규칙: 원문에 없는 단어·물결표(~)·웃음(ㅎㅎ)·이모티콘을 절대 덧붙이지 말 것! 고유명사 靖灿->징찬, 秀完->수완, 호칭 哥/哥哥/欧巴->오빠로 번역하며, 위챗 줄임말·오타(~辽=~了, 木有=없다, 干啥呢=무엇을 하고 있어?, 520=사랑해 등)는 원문 의미만 정확히 파악해 깔끔한 표준어로 옮기세요. JSON만 반환: {"translated":"정확하고 깔끔한 한국어 표준어 번역","altTranslated":"자연스러운 표준어 대안 표현 1개","pronunciation":"","toneKo":"","toneZh":"","nuanceKo":"핵심 어휘·문장 의미 1줄 설명","nuanceZh":"核心词汇与句意1句解析"}. 원문: ${rawText}`
               : `한국어 원문(오타·줄임말 포함)의 정확한 의미를 파악하여, 인위적인 애교 어기조사(呀, 啦, 哟, 哒, 嘛 등)나 원문에 없는 수식어·이모티콘을 덧붙이지 말고 정확하고 깔끔한 현대 표준 중국어(普通话 표준 표현)로만 번역하세요. 예: '뭐해?' -> '你在做什么？'(병음: Nǐ zài zuò shénme?, 대안: '在干什么？'), '밥 먹었어?' -> '你吃饭了吗？', '오늘 고생했어' -> '今天辛苦了', '오빠는 피자 먹을거야' -> '我要吃披萨'(남자친구 수완 본인을 가리키는 1인칭 '오빠는/오빠가'는 '我'로 번역). 고유명사 수완->秀完, 징찬/장찬->靖灿 고정, 한글 자모 남기지 말 것. JSON만 반환: {"translated":"정확하고 깔끔한 표준 중국어 번역","altTranslated":"자연스러운 표준 중국어 대안 표현 1개","pronunciation":"정확한 한어병음","toneKo":"","toneZh":"","nuanceKo":"핵심 중국어 어휘·표현 1줄 해설","nuanceZh":"核心中文表达1句解析"}. 원문: ${rawText}`)
           : ((isOrigZh
-              ? `한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 중국어 원문을 과장 없이 원문 길이와 뜻에 딱 맞는 가장 자연스러운 한국어 연인 구어체(반말)로 번역하세요.${studioToneGuide} 규칙: 원문에 없는 애칭이나 문장을 억지로 덧붙이지 말 것(예: 早上好->좋은 아침!). 哥/哥哥/欧巴는 무조건 '오빠'로 번역, 是的呢/是呀/对呀/对呢는 딱딱한 '네, 그렇죠' 대신 다정한 맞장구인 '응, 맞아~'/'응 그렇지'로 번역(절대 질문형 아님!), 특히 원문에 哈哈/嘿嘿/嘻嘻/233 등 웃음 표현이 없는데 번역문·대안번역문에 'ㅋㅋ/ㅎㅎ/하하/헤헤' 같은 웃음어를 절대 임의로 덧붙이지 말 것, 嗯嗯->응응, 嘿嘿->헤헤, 嘻嘻->히히, 중국 위챗 애교체·병음오타·줄임말('~辽'는 랴오닝성이 아니라 '~了', '~鸭'는 오리가 아니라 '~呀', '~捏'는 주무르다가 아니라 '~呢', 木有->없어, 酱紫->이렇게, 宝子->자기야, 贴贴->딱 붙어있자/안아줘, 干啥呢/干哈呢->뭐 해?, 咋啦->왜 그래?, 老想你了/贼想你->엄청 보고 싶어, 520->사랑해, 2333->ㅋㅋㅋ, 555->ㅠㅠ, xswl->웃겨 죽겠어, yyds->진짜 최고, emo了->센치해졌어/우울해)도 한국 연인이 실제로 쓰는 찰떡같은 반말로 번역하세요. 원문에 실제로 포함된 이모티콘(❤️, 💜, 🥰 등)과 위챗 이모티콘 태그([爱心], [亲亲], [拥抱] 등)는 원래 위치 그대로 번역문·대안번역문에도 반드시 유지하되, 원문에 없는 이모티콘이나 대괄호 태그만 임의로 새로 붙이지 말 것! JSON만 반환: {"translated":"가장 자연스러운 번역문","altTranslated":"조금 다른 느낌의 자연스러운 대안 번역 1개","pronunciation":"","toneKo":"짧은 한국어 감정 태그(예: 다정한 챙김)","toneZh":"简短中文语气标签(例: 暖心照顾)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}. 원문: ${rawText}`
-              : `한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 한국어 카톡 애교체·구어체(ㅇ받침, 줄임말, 감탄사 '어머머/어머'는 이모티콘 없이 '哎呀呀/天哪'로만 번역, '아이 이뻐/예뻐'는 절대 孩子로 오역하지 말고 '哎呀真漂亮呀/真好看呀', '오구/오구오구/우쭈쭈 잘했어'는 '哎哟真棒呀/乖乖真厉害', '~하고오께/~올께/~하께/~가께'는 '~하고 올게/할게/갈게(马上回来/我去...就回来)', '뭐하고오께'는 의문문이 아니라 '我去忙点事马上回来呀', 오타 장찬/정찬->징찬, 헤헤/헤헿->嘿嘿, 한국인 실제 카톡 말버릇인 모음늘림 '으아아아/왜애애/보고싶어어어', 자판오타 '~했어여/뭐해여/좋아여', 소리대로 적는 '있자나/그랬자나/할꺼야/거가타/갠차나/귀차나/미아내/기여워/마시써/먹구/해가지구/맛점/맛저/칼퇴/ㄱㅊ/ㄹㅇ/도착함')를 정확히 이해해 실제 중국 연인이 쓰는 자연스러운 구어체로 번역하세요.${studioToneGuide} 규칙: 원문에 없는 말 덧붙이지 말 것, 원문에 실제로 포함된 이모티콘(❤️, 💜, 🥰 등)과 위챗 이모티콘 태그([爱心], [亲亲], [拥抱] 등)는 원래 위치 그대로 번역문·대안번역문에도 반드시 유지하되, 원문에 없는 얼굴 이모티콘(😂,🤣,😭 등)이나 원문에 없는 대괄호 태그만 새로 붙이지 말 것(ㅠㅠ/ㅜㅜ는 글자 呜呜로 번역), [직전 대화 맥락]상 상대방의 행동에 '응 나갈 준비 해요 / 얼른 쉬어요'처럼 주어 없이 답할 때는 무턱대고 '我(나)'를 넣지 말고 문맥에 맞게 상대방('快准备出门吧' 등)으로 자연스럽게 번역할 것, 원문에 ㅎㅎ/ㅋㅋ/하하/헤헤/히히가 있을 때만 嘿嘿/哈哈/嘻嘻로 옮기고 원문에 웃음 표현이 전혀 없으면 번역문과 대안번역문(altTranslated) 어디에도 절대 哈哈/嘿嘿/嘻嘻/呵呵 같은 웃음어를 임의로 덧붙이지 말 것!(예: '징찬 피부 완전 좋아' -> '靖灿皮肤真的超好呀' / 대안: '靖灿的皮肤太好啦', 웃음어 추가 엄금!). 수완->秀完, 징찬/장찬->靖灿(절대 张灿/俊灿/静蝉 등 오역·중복 금지), 상대방 징찬을 지칭할 때 어색한 '你靖灿/跟你靖灿' 금지('就像靖灿一样'/'跟我们靖灿一样'처럼 자연스럽게 번역), 특히 남자친구 수완이 자기 자신을 3인칭으로 부르는 한국 연인 표현인 '오빠는/오빠가/오빠도/오빠 지금 ~할거야/~먹을거야/~할게/~했어'(물음표 없는 평서문)에서 '오빠'는 1인칭 발신자 본인('我' 또는 다정한 '哥哥我')이므로 절대 '秀完，你要...'나 의문문('...吗')으로 오역하지 말고 반드시 1인칭 평서문(예: '오빠는 피자 먹을거야 ㅎㅎ' -> '哥哥我要吃披萨啦嘿嘿' / 대안: '我要吃披萨啦哈哈')으로 번역할 것! 인사 '안녕'은 嗨/你好呀 사용. JSON만 반환: {"translated":"가장 자연스러운 중국어 번역","altTranslated":"조금 다른 느낌의 중국어 대안 번역 1개","pronunciation":"병음","toneKo":"짧은 한국어 감정 태그(예: 다정한 연인체)","toneZh":"简短中文语气标签(例: 甜蜜恋人语气)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}. 원문: ${rawText}`) + (__auraCtxSnippet ? `\n[직전 대화 맥락 참고(번역은 원문만 할 것)]: ${__auraCtxSnippet}` : ''));
+              ? `${__auraCtxSnippet ? `[이전 대화 배경(참고만 하고 이전 메시지의 인사·맞장구·내용을 절대 번역문에 섞거나 앞에 붙이지 말 것!)]: ${__auraCtxSnippet}\n` : ''}한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 오직 맨 아래 <원문> 한 문장만 과장 없이 원문 길이와 뜻에 딱 맞는 가장 자연스러운 한국어 연인 구어체(반말)로 1:1 번역하세요(이전 대화가 '많이 먹어'였더라도 원문이 '这个时间很塞车'면 오직 '이 시간엔 차가 엄청 막혀'만 출력하고 앞에 '응응, 많이 먹어~'를 절대 붙이지 말 것!). 중국어 원문을 과장 없이 원문 길이와 뜻에 딱 맞는 가장 자연스러운 한국어 연인 구어체(반말)로 번역하세요.${studioToneGuide} 규칙: 원문에 없는 애칭이나 문장을 억지로 덧붙이지 말 것(예: 早上好->좋은 아침!). 哥/哥哥/欧巴는 무조건 '오빠'로 번역, 是的呢/是呀/对呀/对呢는 딱딱한 '네, 그렇죠' 대신 다정한 맞장구인 '응, 맞아~'/'응 그렇지'로 번역(절대 질문형 아님!), 특히 원문에 哈哈/嘿嘿/嘻嘻/233 등 웃음 표현이 없는데 번역문·대안번역문에 'ㅋㅋ/ㅎㅎ/하하/헤헤' 같은 웃음어를 절대 임의로 덧붙이지 말 것, 嗯嗯->응응, 嘿嘿->헤헤, 嘻嘻->히히, 중국 위챗 애교체·병음오타·줄임말('~辽'는 랴오닝성이 아니라 '~了', '~鸭'는 오리가 아니라 '~呀', '~捏'는 주무르다가 아니라 '~呢', 木有->없어, 酱紫->이렇게, 宝子->자기야, 贴贴->딱 붙어있자/안아줘, 干啥呢/干哈呢->뭐 해?, 咋啦->왜 그래?, 老想你了/贼想你->엄청 보고 싶어, 520->사랑해, 2333->ㅋㅋㅋ, 555->ㅠㅠ, xswl->웃겨 죽겠어, yyds->진짜 최고, emo了->센치해졌어/우울해)도 한국 연인이 실제로 쓰는 찰떡같은 반말로 번역하세요. 원문에 실제로 포함된 이모티콘(❤️, 💜, 🥰 등)과 위챗 이모티콘 태그([爱心], [亲亲], [拥抱] 등)는 원래 위치 그대로 번역문·대안번역문에도 반드시 유지하되, 원문에 없는 이모티콘이나 대괄호 태그만 임의로 새로 붙이지 말 것! JSON만 반환: {"translated":"가장 자연스러운 번역문","altTranslated":"조금 다른 느낌의 자연스러운 대안 번역 1개","pronunciation":"","toneKo":"짧은 한국어 감정 태그(예: 다정한 챙김)","toneZh":"简短中文语气标签(例: 暖心照顾)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}\n[번역할 단일 원문 — 오직 이 문장만 번역]: <원문>${rawText}</원문>`
+              : `${__auraCtxSnippet ? `[이전 대화 배경(참고만 하고 이전 메시지의 울음·웃음·내용을 절대 번역문에 섞지 말 것!)]: ${__auraCtxSnippet}\n` : ''}한국인 남자친구(수완/秀完)와 중국인 여자친구(징찬/靖灿)의 다정한 커플 메신저 대화입니다. 한국어 카톡 애교체·구어체(ㅇ받침, 줄임말, 감탄사 '어머머/어머'는 이모티콘 없이 '哎呀呀/天哪'로만 번역, '아이 이뻐/예뻐'는 절대 孩子로 오역하지 말고 '哎呀真漂亮呀/真好看呀', '오구/오구오구/우쭈쭈 잘했어'는 '哎哟真棒呀/乖乖真厉害', '~하고오께/~올께/~하께/~가께'는 '~하고 올게/할게/갈게(马上回来/我去...就回来)', '뭐하고오께'는 의문문이 아니라 '我去忙点事马上回来呀', 오타 장찬/정찬->징찬, 헤헤/헤헿->嘿嘿, 한국인 실제 카톡 말버릇인 모음늘림 '으아아아/왜애애/보고싶어어어', 자판오타 '~했어여/뭐해여/좋아여', 소리대로 적는 '있자나/그랬자나/할꺼야/거가타/갠차나/귀차나/미아내/기여워/마시써/먹구/해가지구/맛점/맛저/칼퇴/ㄱㅊ/ㄹㅇ/도착함')를 정확히 이해해 실제 중국 연인이 쓰는 자연스러운 구어체로 번역하세요.${studioToneGuide} 규칙: 원문에 없는 말 덧붙이지 말 것, 원문에 실제로 포함된 이모티콘(❤️, 💜, 🥰 등)과 위챗 이모티콘 태그([爱心], [亲亲], [拥抱] 등)는 원래 위치 그대로 번역문·대안번역문에도 반드시 유지하되, 원문에 없는 얼굴 이모티콘(😂,🤣,😭 등)이나 원문에 없는 대괄호 태그만 새로 붙이지 말 것(원문에 ㅠㅠ/ㅜㅜ가 실제로 있을 때만 呜呜로 번역하고, '으 엄청 졸리네'처럼 ㅠㅠ/ㅜㅜ가 없는 일반 문장·탄식에는 번역문·대안번역문 어디에도 절대 呜呜/嘤嘤을 붙이지 말 것!), [직전 대화 맥락]상 상대방의 행동에 '응 나갈 준비 해요 / 얼른 쉬어요'처럼 주어 없이 답할 때는 무턱대고 '我(나)'를 넣지 말고 문맥에 맞게 상대방('快准备出门吧' 등)으로 자연스럽게 번역할 것, 원문에 ㅎㅎ/ㅋㅋ/하하/헤헤/히히가 있을 때만 嘿嘿/哈哈/嘻嘻로 옮기고 원문에 웃음 표현이 전혀 없으면 번역문과 대안번역문(altTranslated) 어디에도 절대 哈哈/嘿嘿/嘻嘻/呵呵 같은 웃음어를 임의로 덧붙이지 말 것!(예: '징찬 피부 완전 좋아' -> '靖灿皮肤真的超好呀' / 대안: '靖灿的皮肤太好啦', 웃음어 추가 엄금!). 수완->秀完, 징찬/장찬->靖灿(절대 张灿/俊灿/静蝉 등 오역·중복 금지), 상대방 징찬을 지칭할 때 어색한 '你靖灿/跟你靖灿' 금지('就像靖灿一样'/'跟我们靖灿一样'처럼 자연스럽게 번역), 특히 남자친구 수완이 자기 자신을 3인칭으로 부르는 한국 연인 표현인 '오빠는/오빠가/오빠도/오빠 지금 ~할거야/~먹을거야/~할게/~했어'(물음표 없는 평서문)에서 '오빠'는 1인칭 발신자 본인('我' 또는 다정한 '哥哥我')이므로 절대 '秀完，你要...'나 의문문('...吗')으로 오역하지 말고 반드시 1인칭 평서문(예: '오빠는 피자 먹을거야 ㅎㅎ' -> '哥哥我要吃披萨啦嘿嘿' / 대안: '我要吃披萨啦哈哈')으로 번역할 것! 인사 '안녕'은 嗨/你好呀 사용. JSON만 반환: {"translated":"가장 자연스러운 중국어 번역","altTranslated":"조금 다른 느낌의 중국어 대안 번역 1개","pronunciation":"병음","toneKo":"짧은 한국어 감정 태그(예: 다정한 연인체)","toneZh":"简短中文语气标签(例: 甜蜜恋人语气)","nuanceKo":"한국어 1문장 말투 설명","nuanceZh":"中文1句语气解析"}\n[번역할 단일 원문 — 오직 이 문장만 번역]: <원문>${rawText}</원문>`));
         // Route directly to China-Direct (GLM-4.7-Flash / DeepSeek) / Claude / GPT-5.4 / Groq 120B / OpenRouter / Built-in Kilo Frontier!
         if (isCnNow || !gKey || keyProv !== 'gemini' || prefModel === 'kilo-auto/free') {
           const extRes = await __callExternalOrFreeFrontierJson(prompt, '', isCnNow ? 2800 : (gKey ? 6200 : 3400), prefModel === 'kilo-auto/free');
@@ -12881,7 +12903,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v16: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v17: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -12911,7 +12933,7 @@
         return null;
       };
 
-      // Prime · v16: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v17: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -13210,7 +13232,7 @@
         return mutated;
       };
 
-      // Prime · v16: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v17: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -15388,7 +15410,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v16';
+          __verPillEl.textContent = 'Prime · v17';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -21884,10 +21906,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 134;
+          const EXPECTED_APK_BUILD_VER = 135;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
-            try { sessionStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
+            try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
             return;
           }
           if (t.closest('#cwInAppUpdInstallBtn') || t.closest('#directApkDownloadBtn')) {
@@ -21952,39 +21974,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         });
 
-        // Automatic In-App APK Update Popup when running an older APK inside the app!
-        setTimeout(async () => {
-          try {
-            if (typeof window.ChanwanNative === 'undefined') return;
-            const EXPECTED_APK_VER = 134;
-            const curApkVer = typeof window.ChanwanNative.getApkVersion === 'function' ? Number(window.ChanwanNative.getApkVersion() || 0) : 0;
-            if (curApkVer >= EXPECTED_APK_VER || sessionStorage.getItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_VER) === '1') return;
-            let apkReady = false;
-            for (const chkUrl of [
-              'https://swans8562-sudo.github.io/chanwan/chanwan-shiguang.apk?_chk=' + Date.now(),
-              'https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_chk=' + Date.now()
-            ]) {
-              try {
-                const r = await fetch(chkUrl, { method: 'HEAD', cache: 'no-store' });
-                if (r && r.ok) { apkReady = true; break; }
-              } catch (_) {}
-            }
-            if (!apkReady) return;
-            const isZh = state.lang === 'zh';
-            const modal = document.getElementById('cwInAppUpdateModal');
-            const ttl = document.getElementById('cwInAppUpdTitle');
-            const dsc = document.getElementById('cwInAppUpdDesc');
-            const btn = document.getElementById('cwInAppUpdInstallBtn');
-            const lat = document.getElementById('cwInAppUpdLaterBtn');
-            if (ttl) ttl.textContent = isZh ? '✨ 发现灿完时光新版 App (Prime · v16)' : '✨ 새 버전 앱 업데이트 도착 (Prime · v16)';
-            if (dsc) dsc.textContent = isZh
-              ? '聊天、相册与学习记录100%保留！立即一键升级至最新版本 💜'
-              : '대화·사진·학습 기록은 100% 그대로 유지돼요! 앱 안에서 바로 최신 버전으로 올릴 수 있어요 💜';
-            if (btn) btn.textContent = isZh ? '📲 立即在应用内一键更新' : '📲 지금 앱 안에서 바로 업데이트';
-            if (lat) lat.textContent = isZh ? '稍后再说' : '나중에 하기';
-            if (modal) modal.classList.remove('hidden');
-          } catch (_) {}
-        }, 2800);
+        // Silent OTA policy: never auto-popup cwInAppUpdateModal on startup; user updates APK manually via Setting -> 📲 앱 업데이트 only when desired!
         document.addEventListener('change', (e) => {
           const inp = e.target;
           if (!inp || inp.id !== 'cwNativeVoiceCaptureInput') return;
@@ -22004,10 +21994,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v16',
+          ver: 'Prime · v17',
           date: '2026-11-29',
-          koTitle: 'Prime · v16 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v16 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v17 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v17 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -22026,7 +22016,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v16 更新日志' : '📜 灿完时光 Prime · v16 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v17 更新日志' : '📜 灿完时光 Prime · v17 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -27736,7 +27726,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v16') return;
+                  if (data.minVer === 'Prime · v17') return;
                 }
                 handleIncomingChatSignal(data);
               }
@@ -31099,7 +31089,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v16', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v17', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -31107,7 +31097,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v16', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v17', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -32914,7 +32904,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v16: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v17: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -37261,7 +37251,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v16)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v17)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -37917,7 +37907,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v16';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v17';
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
             localStorage.setItem('cw_emoji_preserve_v13', '1');
@@ -38050,6 +38040,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         } else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           const hadInitialController = !!navigator.serviceWorker.controller;
+          navigator.serviceWorker.addEventListener('message', (ev) => {
+            if (ev && ev.data && ev.data.type === 'SW_BG_HTML_UPDATED' && ev.data.ver && ev.data.ver !== RUNNING_SW_VER) {
+              const act = document.activeElement;
+              const typing = !!(act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA') && String(act.value || '').trim().length > 0);
+              if (!typing) location.reload();
+            }
+          });
           navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
             try {
               reg.update().catch(() => {});
@@ -39139,7 +39136,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v16';
+        const APP_VER_NOW = 'Prime · v17';
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
         function detectBrowserShort() {
@@ -39303,7 +39300,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               <span class="text-mut shrink-0">${formatAgo(h.ts, isZh)}${rttStr}</span>
             </div>
             <div><b>${isZh ? '版本' : '버전'}:</b> ${verTag}</div>
-            <div><b>${isZh ? '通道' : '연결'}:</b> ${netTag}${h.outboxCnt > 0 ? ` · 待发 ${h.outboxCnt}` : ''}</div>
+            <div><b>${isZh ? '通道' : '연결'}:</b> ${netTag}${h.outboxCnt > 0 ? (isZh ? ` · 待发 ${h.outboxCnt}` : ` · 전송대기 ${h.outboxCnt}건`) : ''}</div>
             <div><b>${isZh ? '诊断' : '오류'}:</b> ${errTag}</div>
           `;
           const setTabActive = !!document.getElementById('tab-settings')?.classList.contains('active');
@@ -42401,16 +42398,22 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           // ============================================================================
           // 👑 AURA (최상위 총괄 AI) + 🌙 LUNA 정밀 미디어 분류 + 🎓 NOVA 1:1 학습 튜터 (v1b14)
           // ============================================================================
-          window.__buildAuraRecentChatContext = function(limitCount) {
+          window.__buildAuraRecentChatContext = function(limitCount, excludeOrig) {
             try {
+              const ex = String(excludeOrig || '').trim();
               const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
               return msgs
-                .filter(function(m) { return m && m.original && !m.sticker && !/^(사진을 보냈어요|동영상을 보냈어요)/.test(String(m.original)); })
-                .slice(-(limitCount || 5))
+                .filter(function(m) {
+                  if (!m || !m.original || m.sticker) return false;
+                  const origTrim = String(m.original).trim();
+                  if (!origTrim || origTrim === ex) return false;
+                  return !/^(사진을 보냈어요|동영상을 보냈어요)/.test(origTrim);
+                })
+                .slice(-(limitCount || 2))
                 .map(function(m) {
                   const who = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? '징찬(靖灿)' : '수완(秀完)';
-                  return who + ': ' + String(m.original).slice(0, 60);
-                }).join(' / ');
+                  return who + ': ' + String(m.original).slice(0, 45);
+                }).join(' | ');
             } catch (_) {
               return '';
             }
@@ -44107,7 +44110,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v16 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v17 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')

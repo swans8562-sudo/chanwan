@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v16';
+const SW_VER = 'chanwan-sw-prime-v17';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -67,6 +67,7 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('.apk')) return;
+  if (url.pathname.endsWith('/sw.js')) return;
 
   const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 
@@ -74,7 +75,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const cache = await caches.open(SW_VER);
       try {
-        const freshRes = await fetchCompleteHtmlWithTimeout(e.request, 9500);
+        const freshRes = await fetchCompleteHtmlWithTimeout(e.request, 16000);
         cache.put('./index.html', freshRes.clone()).catch(() => {});
         cache.put('./', freshRes.clone()).catch(() => {});
         return freshRes;
@@ -82,9 +83,11 @@ self.addEventListener('fetch', (e) => {
         const cached = (await cache.match('./index.html')) || (await cache.match('./'));
         if (cached) {
           e.waitUntil(
-            fetchCompleteHtmlWithTimeout(e.request, 30000).then((bgRes) => {
-              cache.put('./index.html', bgRes.clone()).catch(() => {});
-              cache.put('./', bgRes.clone()).catch(() => {});
+            fetchCompleteHtmlWithTimeout(e.request, 45000).then(async (bgRes) => {
+              await cache.put('./index.html', bgRes.clone()).catch(() => {});
+              await cache.put('./', bgRes.clone()).catch(() => {});
+              const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+              clients.forEach((c) => { try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (_) {} });
             }).catch(() => {})
           );
           return cached;

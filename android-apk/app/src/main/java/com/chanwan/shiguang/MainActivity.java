@@ -68,7 +68,7 @@ import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 134;
+    private static final int APK_BUILD_VER = 135;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     private volatile int pendingDirectCaptureMode = 0;
     private volatile long pendingDirectCaptureTs = 0L;
     private boolean waitingCapturePermGrant = false;
+    private File pendingInstallApkAfterPerm = null;
     private boolean pendingCaptureIsVideo = false;
     private PermissionRequest pendingWebPermReq;
     private boolean waitingSettingsMicReturn = false;
@@ -898,6 +899,21 @@ public class MainActivity extends Activity {
     private void launchApkPackageInstaller(File apkFile) {
         if (apkFile == null || !apkFile.exists()) return;
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                pendingInstallApkAfterPerm = apkFile;
+                String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
+                Toast.makeText(
+                        this,
+                        "jingchan".equals(role)
+                                ? "📲 请先开启「允许安装此来源的应用」，返回后自动开始安装！"
+                                : "📲 '이 출처 허용' 스위치를 켜고 뒤로 돌아오면 새 앱 설치 창이 바로 열려요!",
+                        Toast.LENGTH_LONG
+                ).show();
+                Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(permIntent);
+                return;
+            }
             Uri apkUri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                     ? Uri.parse("content://com.chanwan.shiguang.apkprovider/chanwan-update.apk")
                     : Uri.fromFile(apkFile);
@@ -1007,6 +1023,13 @@ public class MainActivity extends Activity {
         updateForegroundState(true);
         handleNotificationOpenIntent(getIntent());
         nudgeForegroundWebViewSync();
+        if (pendingInstallApkAfterPerm != null) {
+            final File readyApk = pendingInstallApkAfterPerm;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                pendingInstallApkAfterPerm = null;
+                uiHandler.postDelayed(() -> launchApkPackageInstaller(readyApk), 260L);
+            }
+        }
         if (waitingSettingsMicReturn) {
             waitingSettingsMicReturn = false;
             if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
