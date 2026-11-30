@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v8';
+const SW_VER = 'chanwan-sw-prime-v11';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -136,6 +136,16 @@ self.addEventListener('notificationclick', (e) => {
 
 self.addEventListener('message', (e) => {
   if (!e || !e.data) return;
+  if (e.data.type === 'SHOW_OS_NOTIF' && e.data.title) {
+    e.waitUntil((async () => {
+      try {
+        if (self.registration && typeof self.registration.showNotification === 'function') {
+          await self.registration.showNotification(e.data.title, e.data.opts || {});
+        }
+      } catch (_) {}
+    })());
+    return;
+  }
   if (e.data.type === 'CLEAR_APP_BADGE') {
     e.waitUntil((async () => {
       try {

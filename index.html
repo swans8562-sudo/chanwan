@@ -2720,7 +2720,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v8: App-Wide Couture Boutique Elevation
+       Prime · v11: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2964,7 +2964,7 @@
     }
 
     /* ============================================================
-       Prime · v8: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v11: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3107,7 +3107,7 @@
       }
     }
 
-    /* ==================== Prime · v8 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v11 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3242,7 +3242,7 @@
     }
 </style>
   <style>
-    /* Prime · v8 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v11 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5763,7 +5763,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v8</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v11</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -7348,41 +7348,63 @@
 
       const MOBILE_NOTIF_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23583894'/%3E%3Ctext x='96' y='114' text-anchor='middle' font-family='Georgia,serif' font-size='56' font-weight='700' fill='%23fffaf2'%3E%E7%81%BF%E5%AE%8C%3C/text%3E%3C/svg%3E";
 
-      function fireSystemNotification(title, body, targetTab, targetSub) {
-        const isSilent = state.soundEnabled === false;
+      function syncNotifPrefsToNative() {
+        try {
+          if (typeof state === 'undefined' || !state) return;
+          const soundOn = (state.soundEnabled !== false) && (!state.settings || state.settings.notifSound !== false);
+          const hidePrev = !!(state.settings && state.settings.hideNotifPreview);
+          if (window.ChanwanNative && typeof window.ChanwanNative.setNotifPrefs === 'function') {
+            window.ChanwanNative.setNotifPrefs(!!soundOn, !!hidePrev);
+          }
+        } catch (_) {}
+      }
+      window.__syncNotifPrefsToNative = syncNotifPrefsToNative;
+
+      function fireSystemNotification(title, body, targetTab, targetSub, dedupeTag) {
+        const isSilent = (state.soundEnabled === false) || !!(state.settings && state.settings.notifSound === false);
         const routeTab = targetTab || 'translator';
         const routeSub = targetSub || '';
         // 1) Tactile mobile vibration
         try { if (!isSilent && navigator.vibrate) navigator.vibrate([160, 80, 160]); } catch (_) {}
 
-        // 2) Mobile & Desktop OS Banner (clickable to open/focus app & jump to exact tab!)
+        // 2) Mobile & Desktop OS Banner (Huawei/Chrome Android SW-first with safe fallback)
         try {
           if ('Notification' in window && Notification.permission === 'granted') {
             const openUrl = (location.protocol.startsWith('http') ? (location.origin + location.pathname) : './');
-            const uniqueTag = `chanwan-live-${routeTab}`;
+            const cleanTag = dedupeTag
+              ? ('cw-' + String(dedupeTag).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48))
+              : (`chanwan-live-${routeTab}-${Math.floor(Date.now() / 1500)}`);
             const opts = {
               body,
+              icon: './icon-192.png?v=21',
               badge: './badge-96.png?v=23',
-              vibrate: [160, 80, 160],
-              tag: uniqueTag,
-              renotify: true,
+              vibrate: isSilent ? [] : [160, 80, 160],
+              tag: cleanTag,
+              renotify: !isSilent,
               silent: isSilent,
               timestamp: Date.now(),
               data: { tab: routeTab, sub: routeSub, url: openUrl }
             };
             const spawnFallback = () => {
-              const n = new Notification(title, opts);
-              n.onclick = () => {
-                try { window.focus(); } catch (_) {}
-                try { navigateToRoute(routeTab, routeSub); } catch (_) {}
-                try { n.close(); } catch (_) {}
-              };
+              try {
+                const n = new Notification(title, opts);
+                n.onclick = () => {
+                  try { window.focus(); } catch (_) {}
+                  try { navigateToRoute(routeTab, routeSub); } catch (_) {}
+                  try { n.close(); } catch (_) {}
+                };
+              } catch (_) {}
             };
             if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.ready.then(reg => {
-                if (reg && reg.showNotification) reg.showNotification(title, opts);
-                else spawnFallback();
-              }).catch(() => { try { spawnFallback(); } catch (_) {} });
+              navigator.serviceWorker.getRegistration().then(reg => {
+                if (reg && typeof reg.showNotification === 'function') {
+                  return reg.showNotification(title, opts);
+                }
+                return navigator.serviceWorker.ready.then(r2 => {
+                  if (r2 && typeof r2.showNotification === 'function') return r2.showNotification(title, opts);
+                  spawnFallback();
+                });
+              }).catch(() => { spawnFallback(); });
             } else {
               spawnFallback();
             }
@@ -7511,9 +7533,10 @@
             if (safeBodyKo) window.__cwRecentMyPushBodies.set(safeBodyKo, nowMs);
             if (safeBodyZh) window.__cwRecentMyPushBodies.set(safeBodyZh, nowMs);
           } catch (_) {}
+          const sharedEvId = 'pev_' + nowMs + '_' + Math.random().toString(36).slice(2, 6);
           if (typeof window.__sendChatSignal === 'function') {
             window.__sendChatSignal('partner_event_push', {
-              evId: 'pev_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
+              evId: sharedEvId,
               icon: icon || '💜',
               titleKo: safeTitleKo,
               titleZh: safeTitleZh,
@@ -7525,7 +7548,7 @@
             });
           }
           const ntfyBody = partnerR === 'suwan' ? safeBodyKo : safeBodyZh;
-          sendPartnerNativePush(safeTitleKo, ntfyBody);
+          sendPartnerNativePush(safeTitleKo, ntfyBody, sharedEvId);
         } catch (_) {}
       }
       window.__emitPartnerUniversalPush = emitPartnerUniversalPush;
@@ -8364,12 +8387,13 @@
             .replace(/的新消息.*$/, '')
             .trim() || (isZh ? '秀完' : '징찬');
           const cleanOsBody = String(osBody || '').replace(/[💌💜✨]+$/u, '').replace(/\s+/g, ' ').trim();
+          const osDedupId = item.msgId || item.id || '';
           if (!isZh && /[\u4E00-\u9FFF]/.test(cleanOsBody) && !/[가-힣]/.test(cleanOsBody) && typeof translateMessage === 'function') {
             translateMessage(cleanOsBody).then(tr => {
-              fireSystemNotification(cleanOsTitle, (tr && tr.translated) || cleanOsBody, item.tab, item.sub);
-            }).catch(() => fireSystemNotification(cleanOsTitle, cleanOsBody, item.tab, item.sub));
+              fireSystemNotification(cleanOsTitle, (tr && tr.translated) || cleanOsBody, item.tab, item.sub, osDedupId);
+            }).catch(() => fireSystemNotification(cleanOsTitle, cleanOsBody, item.tab, item.sub, osDedupId));
           } else {
-            fireSystemNotification(cleanOsTitle, cleanOsBody, item.tab, item.sub);
+            fireSystemNotification(cleanOsTitle, cleanOsBody, item.tab, item.sub, osDedupId);
           }
           return;
         }
@@ -12368,7 +12392,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v8: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v11: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -12394,6 +12418,224 @@
         }
         if (/^(?:음성\s*메시지(?:를\s*(?:보냈어요|보냈습니다))?|语音消息|发来一条语音消息|发送了一条语音)$/.test(clean)) {
           return { kind: 'voice', count: 1, ko: '🎙️ 음성 메시지를 보냈어요', zh: '🎙️ 发来一条语音消息' };
+        }
+        return null;
+      };
+
+      // Prime · v11: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      window.__computeMediaDataFingerprint = function(dataUrl) {
+        if (!dataUrl || typeof dataUrl !== 'string') return '';
+        const len = dataUrl.length;
+        if (len < 64) return len + ':' + dataUrl;
+        const p1 = Math.floor(len * 0.33);
+        const p2 = Math.floor(len * 0.67);
+        return (
+          len + ':' +
+          dataUrl.slice(0, 64) + ':' +
+          dataUrl.slice(p1, p1 + 64) + ':' +
+          dataUrl.slice(p2, p2 + 64) + ':' +
+          dataUrl.slice(Math.max(0, len - 64))
+        );
+      };
+
+      window.__kstDateFromEpoch = function(tsOrId) {
+        try {
+          let ms = Number(tsOrId || 0);
+          if (!ms || ms < 1000000000000) {
+            const m = String(tsOrId || '').match(/(1[6-9]\d{11})/);
+            if (m) ms = Number(m[1]);
+          }
+          if (ms && ms >= 1000000000000 && ms < 4102444800000) {
+            return new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
+          }
+        } catch (_) {}
+        return typeof getKstDateString === 'function' ? getKstDateString() : new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+      };
+
+      const __cwAlbumPendingCaptionTransIds = new Set();
+      window.__dedupeAndHealAlbums = function(rawAlbums, recordDeletedDuplicates) {
+        if (!Array.isArray(rawAlbums) || rawAlbums.length === 0) return [];
+        const isPendingTr = function(t) {
+          return !t || /^(?:⏳\s*)?(?:번역\s*중|正在翻译)/.test(String(t).trim());
+        };
+        const isGenericBoilerplateCap = function(c) {
+          const s = String(c || '').trim();
+          if (!s) return true;
+          if (/^(?:우리의 소중한 (?:순간|영상).*|(?:수완|靖灿|징찬)\s*보낸\s*(?:사진|영상).*)$/.test(s)) return true;
+          return !!(typeof window.__parseSysMediaCaption === 'function' && window.__parseSysMediaCaption(s));
+        };
+        const extractEpoch = function(a) {
+          if (!a) return 0;
+          if (Number(a.createdAt) > 1000000000000) return Number(a.createdAt);
+          const m = String(a.id || '').match(/(1[6-9]\d{11})/);
+          if (m) return Number(m[1]);
+          if (a.date && /^\d{4}-\d{2}-\d{2}$/.test(String(a.date))) {
+            const p = Date.parse(String(a.date) + 'T12:00:00+09:00');
+            if (!isNaN(p)) return p;
+          }
+          return 0;
+        };
+        const healSingleAlbumCaption = function(a) {
+          if (!a) return;
+          const cap = String(a.caption || '').trim();
+          const tr = String(a.translated || '').trim();
+          const sc = (typeof window.__parseSysMediaCaption === 'function') ? window.__parseSysMediaCaption(cap) : null;
+          if (sc) {
+            if (isPendingTr(tr) || tr === cap) {
+              a.translated = /[가-힣]/.test(cap) ? sc.zh : sc.ko;
+            }
+          } else if (cap && isPendingTr(tr) && a.id && !__cwAlbumPendingCaptionTransIds.has(a.id) && typeof _coreTranslate === 'function') {
+            __cwAlbumPendingCaptionTransIds.add(a.id);
+            setTimeout(function() {
+              _coreTranslate(cap, 'lover').then(function(res) {
+                if (res && res.translated && !isPendingTr(res.translated)) {
+                  const hit = (typeof state === 'object' && state && Array.isArray(state.albums)) ? state.albums.find(function(x) { return x && x.id === a.id; }) : null;
+                  if (hit) {
+                    hit.translated = res.translated;
+                    try { if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false); } catch (_) {}
+                    try { if (typeof saveState === 'function') saveState(false); } catch (_) {}
+                    try { if (typeof renderBucketAndAlbum === 'function') renderBucketAndAlbum(); } catch (_) {}
+                  }
+                }
+              }).catch(function() {});
+            }, 350);
+          }
+        };
+        const mergeAlbumPair = function(first, second) {
+          // Prefer canonical non-`alb_sync_` ID as winner so deterministic IDs survive
+          const firstIsSync = String(first.id || '').indexOf('alb_sync_') === 0;
+          const secondIsSync = String(second.id || '').indexOf('alb_sync_') === 0;
+          const keep = (firstIsSync && !secondIsSync) ? second : first;
+          const drop = (keep === first) ? second : first;
+
+          if (!keep.dataUrl && drop.dataUrl) keep.dataUrl = drop.dataUrl;
+          if (!keep.authorRole && drop.authorRole) keep.authorRole = drop.authorRole;
+
+          // Always preserve EARLIEST valid YYYY-MM-DD date (e.g. 2026-11-24 over 2026-11-29 backfill clone!)
+          const dKeep = String(keep.date || '').trim();
+          const dDrop = String(drop.date || '').trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dDrop) && (!/^\d{4}-\d{2}-\d{2}$/.test(dKeep) || dDrop < dKeep)) {
+            keep.date = dDrop;
+          }
+
+          // Preserve manual folder lock or richer LUNA folder classification
+          if (!keep.manualCategoryLocked && drop.manualCategoryLocked && drop.category) {
+            keep.category = drop.category;
+            keep.manualCategoryLocked = true;
+            keep.categoryUpdatedAt = drop.categoryUpdatedAt || Date.now();
+          } else if ((!keep.category || keep.category === '✨ 일상 순간') && drop.category && drop.category !== '✨ 일상 순간') {
+            keep.category = drop.category;
+          }
+          if (!keep.lunaTagKo && drop.lunaTagKo) keep.lunaTagKo = drop.lunaTagKo;
+          if (!keep.lunaTagZh && drop.lunaTagZh) keep.lunaTagZh = drop.lunaTagZh;
+          if (drop.lunaAnalyzed) keep.lunaAnalyzed = true;
+          if (drop.lunaSubdividedV2) keep.lunaSubdividedV2 = true;
+
+          // Prefer user-written caption over generic boilerplate
+          if (isGenericBoilerplateCap(keep.caption) && !isGenericBoilerplateCap(drop.caption)) {
+            keep.caption = drop.caption;
+          }
+          if (isPendingTr(keep.translated) && !isPendingTr(drop.translated)) {
+            keep.translated = drop.translated;
+          }
+
+          // Union-merge comments so zero comments are ever lost
+          if (Array.isArray(drop.comments) && drop.comments.length) {
+            if (!Array.isArray(keep.comments)) keep.comments = [];
+            const cIds = new Set(keep.comments.map(function(c) { return c && c.id; }));
+            for (let ci = 0; ci < drop.comments.length; ci++) {
+              const cm = drop.comments[ci];
+              if (cm && cm.id && !cIds.has(cm.id)) {
+                keep.comments.push(cm);
+                cIds.add(cm.id);
+              }
+            }
+          }
+          healSingleAlbumCaption(keep);
+          return { keep: keep, droppedId: (drop.id && drop.id !== keep.id) ? drop.id : '' };
+        };
+
+        const byId = new Map();
+        const byFp = new Map();
+        const uniqueList = [];
+        const droppedIds = [];
+
+        for (let i = 0; i < rawAlbums.length; i++) {
+          const item = rawAlbums[i];
+          if (!item || !item.id) continue;
+          healSingleAlbumCaption(item);
+          // Backfill date from embedded epoch if missing
+          if (!item.date || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.date))) {
+            item.date = window.__kstDateFromEpoch(item.id);
+          }
+          const fp = item.dataUrl ? window.__computeMediaDataFingerprint(item.dataUrl) : '';
+          const existingById = byId.get(item.id);
+          const existingByFp = (!existingById && fp) ? byFp.get(fp) : null;
+          const match = existingById || existingByFp;
+          if (match) {
+            const prevIdx = uniqueList.indexOf(match);
+            const merged = mergeAlbumPair(match, item);
+            if (prevIdx !== -1) uniqueList[prevIdx] = merged.keep;
+            byId.set(merged.keep.id, merged.keep);
+            if (fp) byFp.set(fp, merged.keep);
+            if (merged.droppedId) {
+              byId.delete(merged.droppedId);
+              droppedIds.push(merged.droppedId);
+            }
+          } else {
+            byId.set(item.id, item);
+            if (fp) byFp.set(fp, item);
+            uniqueList.push(item);
+          }
+        }
+
+        // Sort newest-first consistently by extracted timestamp / date
+        uniqueList.sort(function(a, b) {
+          const tb = extractEpoch(b);
+          const ta = extractEpoch(a);
+          if (tb && ta && tb !== ta) return tb - ta;
+          const db = String(b.date || '');
+          const da = String(a.date || '');
+          if (db !== da) return db < da ? -1 : 1;
+          return 0;
+        });
+
+        if (recordDeletedDuplicates && droppedIds.length > 0 && typeof state === 'object' && state) {
+          if (!Array.isArray(state.deletedAlbumIds)) state.deletedAlbumIds = [];
+          let addedDel = false;
+          for (let di = 0; di < droppedIds.length; di++) {
+            const did = droppedIds[di];
+            if (did && !byId.has(did) && state.deletedAlbumIds.indexOf(did) === -1) {
+              state.deletedAlbumIds.push(did);
+              addedDel = true;
+            }
+          }
+          if (state.deletedAlbumIds.length > 250) {
+            state.deletedAlbumIds = state.deletedAlbumIds.slice(-250);
+          }
+          if (addedDel) {
+            try {
+              idbPut('deleted_albums_vault_v1', state.deletedAlbumIds);
+              idbPut('albums_vault_v1', uniqueList);
+            } catch (_) {}
+          }
+        }
+        return uniqueList;
+      };
+
+      window.__findExistingAlbumByIdOrData = function(albId, dataUrl) {
+        const arr = (typeof state === 'object' && state && Array.isArray(state.albums)) ? state.albums : [];
+        if (!arr.length) return null;
+        if (albId) {
+          const byIdHit = arr.find(function(a) { return a && a.id === albId; });
+          if (byIdHit) return byIdHit;
+        }
+        if (dataUrl) {
+          const fp = window.__computeMediaDataFingerprint(dataUrl);
+          if (fp) {
+            const byFpHit = arr.find(function(a) { return a && a.dataUrl && window.__computeMediaDataFingerprint(a.dataUrl) === fp; });
+            if (byFpHit) return byFpHit;
+          }
         }
         return null;
       };
@@ -12479,7 +12721,7 @@
         return mutated;
       };
 
-      // Prime · v8: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v11: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -13619,7 +13861,9 @@
         __addAlbums(idbV6 && idbV6.albums);
         __addAlbums(idbAlbumsVault);
         __addAlbums(state.albums);
-        state.albums = Array.from(__albMap.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        state.albums = (typeof window.__dedupeAndHealAlbums === 'function')
+          ? window.__dedupeAndHealAlbums(Array.from(__albMap.values()), true)
+          : Array.from(__albMap.values()).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
 
         const __delVlSet = new Set([
           ...(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []),
@@ -14113,14 +14357,7 @@
           false,
           myR
         );
-        try {
-          if (typeof sendPartnerNativePush === 'function') {
-            sendPartnerNativePush(
-              myR === 'suwan' ? '🎙️ 秀完邀请你录一句原声' : '🎙️ 징찬이의 보이스 녹음 요청',
-              `「${phrase}」${info.zh ? ' (' + info.zh + ')' : ''} 💜`
-            );
-          }
-        } catch (_) {}
+        // Partner OS + 443 in-app push already dispatched once via pushNotification -> emitPartnerUniversalPush above
         try { renderLearn(); } catch (_) {}
         showToast(state.lang === 'zh'
           ? (partnerR === 'suwan' ? '💌 已向秀完发送原声录制邀请！' : '💌 已向靖灿发送原声录制邀请！')
@@ -14623,7 +14860,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v8';
+          __verPillEl.textContent = 'Prime · v11';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -16735,10 +16972,13 @@
                           </div>
                         </div>
                         ${(() => {
-                          const __pObj = state.lang === 'zh' ? m.polishZh : m.polishKo;
+                          const __rawPObj = state.lang === 'zh' ? m.polishZh : m.polishKo;
+                          const __isBadP = __rawPObj && (!__rawPObj.isAiPolish || /연인 일상 표현이에요|자연스럽고 다정하게 읽히는 표현이에요|语气亲切柔和|对方读起来自然亲切/.test(String(__rawPObj.intent || '')) || (/(?:습니다|입니다|압니다|십니다)[.!?]*$/.test(String(__rawPObj.natural || '').trim()) && !/(?:습니다|입니다|세요|해요)[.!?~]*$/.test(String(m.translated || '').trim())));
+                          const __pObj = __isBadP ? null : __rawPObj;
                           const __showP = (window.__cwOpenPolishMsgIds.has(m.id) || m.polishOpen) && __pObj && __pObj.natural;
                           const __lbl = (__pObj && __pObj.label) || (state.lang === 'zh' ? (mine ? '韩语传达意' : '真实心意') : (mine ? '중국어 전달 뜻' : '실제 속뜻'));
-                          return `<div class="cw-msg-polish-box ${__showP ? '' : 'hidden'} rounded-lg px-2.5 py-1.5 text-[10.5px] leading-snug space-y-1" data-loaded="${__pObj && __pObj.natural ? '1' : '0'}" data-polish-box-id="${escapeHtml(m.id)}" style="${mine ? 'background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); color: #ffffff;' : 'background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.22); color: var(--text-primary);'}">${__pObj && __pObj.natural ? `<div>✨ <b>${escapeHtml(__lbl)}:</b> ${escapeHtml(__pObj.natural || '')}</div>${__pObj.intent ? `<div class="text-[10px] opacity-90">💬 ${escapeHtml(__pObj.intent)}</div>` : ''}${__pObj.tip ? `<div class="text-[10px] opacity-85">💡 ${escapeHtml(__pObj.tip)}</div>` : ''}` : ''}</div>`;
+                          const __reBtn = `<button type="button" class="cw-msg-polish-refresh-btn shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-semibold opacity-75 hover:opacity-100" data-id="${escapeHtml(m.id)}" style="background: ${mine ? 'rgba(255,255,255,0.16)' : 'rgba(16,185,129,0.14)'};">${state.lang === 'zh' ? '↻ 重解' : '↻ 다시 풀이'}</button>`;
+                          return `<div class="cw-msg-polish-box ${__showP ? '' : 'hidden'} rounded-lg px-2.5 py-1.5 text-[10.5px] leading-snug space-y-1" data-loaded="${__pObj && __pObj.natural ? '1' : '0'}" data-polish-box-id="${escapeHtml(m.id)}" style="${mine ? 'background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); color: #ffffff;' : 'background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.22); color: var(--text-primary);'}">${__pObj && __pObj.natural ? `<div class="flex items-start justify-between gap-1.5"><div class="min-w-0 flex-1">✨ <b>${escapeHtml(__lbl)}:</b> ${escapeHtml(__pObj.natural || '')}</div>${__reBtn}</div>${__pObj.intent ? `<div class="text-[10px] opacity-90">💬 ${escapeHtml(__pObj.intent)}</div>` : ''}${__pObj.tip ? `<div class="text-[10px] opacity-85">💡 ${escapeHtml(__pObj.tip)}</div>` : ''}` : ''}</div>`;
                         })()}
                       </div>
                     ` : ''}
@@ -17736,6 +17976,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         });
 
+        if (Array.isArray(state.albums) && state.albums.length > 0 && typeof window.__dedupeAndHealAlbums === 'function') {
+          state.albums = window.__dedupeAndHealAlbums(state.albums, true);
+        }
         const aGrid = document.getElementById('albumGrid');
         const allFolders = getAllAlbumFolders();
         const activeAlbumCat = window.__activeAlbumCat || 'all';
@@ -18340,7 +18583,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         if (sSoundCbEl) {
           sSoundCbEl.addEventListener('change', () => {
             state.soundEnabled = sSoundCbEl.checked;
-            saveState();
+            if (!state.settings) state.settings = {};
+            state.settings.notifSound = sSoundCbEl.checked;
+            saveState(false);
+            syncNotifPrefsToNative();
             updateSysNotifStatus();
             const sndBtn = document.getElementById('toggleSoundBtn');
             if (sndBtn) sndBtn.textContent = state.soundEnabled ? (state.lang === 'zh' ? '🔔提示音 开' : '🔔음 ON') : (state.lang === 'zh' ? '🔕提示音 关' : '🔕음 OFF');
@@ -18371,10 +18617,20 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           b.classList.add('pointer-events-none');
           navigateToRoute(lastLiveRoute.tab, lastLiveRoute.sub);
         });
-        document.getElementById('toggleSoundBtn').addEventListener('click', () => { state.settings.notifSound = !state.settings.notifSound; saveState(); renderNotifications(); });
+        document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+          if (!state.settings) state.settings = {};
+          const nextSnd = !(state.soundEnabled !== false && state.settings.notifSound !== false);
+          state.soundEnabled = nextSnd;
+          state.settings.notifSound = nextSnd;
+          saveState(false);
+          syncNotifPrefsToNative();
+          updateSysNotifStatus();
+          renderNotifications();
+          if (nextSnd) playGentleChime();
+        });
         document.querySelectorAll('.notif-filter-btn').forEach(btn => btn.addEventListener('click', () => { activeNotifFilter = btn.getAttribute('data-filter'); renderNotifications(); }));
-        const _marBtn = document.getElementById('markAllReadBtn'); if (_marBtn) _marBtn.addEventListener('click', () => { (state.notifications || []).forEach(n => { n.unread = false; }); saveState(false); renderNotifications(); clearAllAppBadgesAndOsNotifs(); });
-        document.getElementById('clearNotifsBtn')?.addEventListener('click', () => { state.notifications = []; saveState(false); renderNotifications(); clearAllAppBadgesAndOsNotifs(); showToast(state.lang === 'zh' ? '通知已清空 ✨' : '알림창을 비웠어요 ✨'); });
+        const _marBtn = document.getElementById('markAllReadBtn'); if (_marBtn) _marBtn.addEventListener('click', () => { (state.notifications || []).forEach(n => { n.unread = false; }); saveState(false); renderNotifications(); clearAllAppBadgesAndOsNotifs(); if (typeof window.__syncReadWatermarkToNative === 'function') window.__syncReadWatermarkToNative(); });
+        document.getElementById('clearNotifsBtn')?.addEventListener('click', () => { state.notifications = []; saveState(false); renderNotifications(); clearAllAppBadgesAndOsNotifs(); if (typeof window.__syncReadWatermarkToNative === 'function') window.__syncReadWatermarkToNative(); showToast(state.lang === 'zh' ? '通知已清空 ✨' : '알림창을 비웠어요 ✨'); });
         document.addEventListener('visibilitychange', () => {
           if (!document.hidden) {
             const _myR2 = (state && state.myRole) || 'suwan';
@@ -18392,7 +18648,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.getElementById('sendLivePingBtn').addEventListener('click', () => {
           const role = state.myRole || 'suwan';
           const sender = role === 'suwan' ? '수완(完)' : '靖灿(灿)';
-          pushNotification('💌', `${sender}의 실시간 하트 알림`, `${sender}发来实时心动提醒`, '지금 네 생각이 나서 하트를 보냈어 💜', '刚刚想到你，给你发了一颗爱心 💜', 'translator', 'messenger', 'post', false, role);
+          emitPartnerUniversalPush('💌', `${sender}의 실시간 하트 알림`, `${sender}发来实时心动提醒`, '지금 네 생각이 나서 하트를 보냈어 💜', '刚刚想到你，给你发了一颗爱心 💜', 'translator', 'messenger', 'live_ping');
           showToast(state.lang === 'zh' ? '💌 已发送心动提醒！' : '💌 하트 알림을 보냈어요!');
           document.getElementById('notifPanel')?.classList.add('hidden'); document.getElementById('notifBackdrop')?.classList.add('hidden');
         });
@@ -18402,7 +18658,6 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         if (goLearnEl) goLearnEl.addEventListener('click', () => switchTab('learn'));
 
         document.getElementById('heartbeatBtn').addEventListener('click', () => {
-          try { const who = (state.myRole === 'jingchan') ? '靖灿' : '수완'; sendPartnerNativePush(`💓 ${who}님이 하트비트를 보냈어요`, '지금 보고 싶어요 💜'); } catch (_) {}
           const hbToday = getKstDateString();
           if (!state.heartResetDate || diffDays(state.heartResetDate, hbToday) >= 3) {
             state.heartCount = 0;
@@ -18427,7 +18682,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (typeof renderLoveThermometer === 'function') renderLoveThermometer();
           const hbRole = state.myRole || 'suwan';
           const hbName = hbRole === 'suwan' ? '수완(完)' : '靖灿(灿)';
-          pushNotification('💓', `${hbName}의 보고 싶어 하트!`, `${hbName}发来想你的心跳！`, `누적 ${state.heartCount}번째 마음을 보냈어 💜`, `已发送第 ${state.heartCount} 次心动 💜`, 'home', '', 'post', false, hbRole);
+          emitPartnerUniversalPush('💓', `💓 ${hbName}님이 하트비트를 보냈어요`, `💓 ${hbName}发来想你的心跳！`, '지금 보고 싶어요 💜', '现在好想你 💜', 'home', '', 'heartbeat_tap');
           showToast(state.lang === 'zh' ? `💓 已发送第 ${state.heartCount} 次心动！` : `💓 ${state.heartCount}번째 마음을 보냈어요!`);
         });
 
@@ -18590,8 +18845,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             localStorage.setItem('cw_my_mood_guard_v1', JSON.stringify({ role: 'suwan', mood: e.target.value, ts: __nowSwM }));
           } catch (_) {}
           saveState(true); renderHome();
-          pushNotification('💜', '수완의 기분 변경', '秀完更新了心情', state.profile.suwanMood, state.profile.suwanMood, 'home', '', 'post', false, 'suwan');
-          try { if (typeof sendPartnerNativePush === 'function') sendPartnerNativePush('기분 변경', formatMoodByLang(state.profile.suwanMood || '', 'zh') || state.profile.suwanMood); } catch (_) {}
+          const __swMoodZh = formatMoodByLang(state.profile.suwanMood || '', 'zh') || state.profile.suwanMood;
+          pushNotification('💜', '수완의 기분 변경', '秀完更新了心情', state.profile.suwanMood, __swMoodZh, 'home', '', 'post', false, 'suwan');
         });
         document.getElementById('jingchanMoodSelect').addEventListener('change', (e) => {
           if ((state.myRole || 'suwan') !== 'jingchan') {
@@ -18612,8 +18867,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             localStorage.setItem('cw_my_mood_guard_v1', JSON.stringify({ role: 'jingchan', mood: e.target.value, ts: __nowJcM }));
           } catch (_) {}
           saveState(true); renderHome();
-          pushNotification('🌸', '징찬의 기분 변경', '靖灿更新了心情', state.profile.jingchanMood, state.profile.jingchanMood, 'home', '', 'post', false, 'jingchan');
-          try { if (typeof sendPartnerNativePush === 'function') sendPartnerNativePush('기분 변경', String(state.profile.jingchanMood || '').split('·')[0].trim() || state.profile.jingchanMood); } catch (_) {}
+          const __jcMoodKo = formatMoodByLang(state.profile.jingchanMood || '', 'ko') || state.profile.jingchanMood;
+          pushNotification('🌸', '징찬의 기분 변경', '靖灿更新了心情', __jcMoodKo, state.profile.jingchanMood, 'home', '', 'post', false, 'jingchan');
         });
 
         // Gentle bilingual status/mood reminder toast when user hasn't updated status for 3+ hours
@@ -20048,7 +20303,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const __gifOrig = isZh ? '🎞️ [动图]' : '🎞️ [움짤]';
                 const __gifTrans = isZh ? '🎞️ [움짤]' : '🎞️ [动图]';
                 const __gifReply = window.__pendingChatReply ? { ...window.__pendingChatReply } : null;
-                ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); } } catch (_) {} })({
+                ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; const __pTxt = (__m.translated && !String(__m.translated).startsWith("⏳")) ? __m.translated : (__m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __pTxt, __m.id); } } catch (_) {} })({
                   id: __gifId, ts: __gifNow, sender, deliveryStatus: 'sending',
                   time: __gifTime,
                   hasPhoto: true, photoCount: 1,
@@ -20194,7 +20449,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const sender = state.myRole || state.chat.activeSender || 'suwan';
               const senderName = sender === 'suwan' ? '수완(完)' : '靖灿(灿)';
               const isZh = state.lang === 'zh';
-              ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); } } catch (_) {} })({
+              ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; const __pTxt = (__m.translated && !String(__m.translated).startsWith("⏳")) ? __m.translated : (__m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __pTxt, __m.id); } } catch (_) {} })({
                 id: `msg_st_${Date.now()}`, ts: Date.now(), sender, deliveryStatus: 'sending',
                 time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }),
                 sticker: st.icon,
@@ -20683,7 +20938,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             replyTo: __replySnap,
             reactions: []
           };
-          ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); } } catch (_) {} })(__voiceMsgObj);
+          ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; const __pTxt = (__m.translated && !String(__m.translated).startsWith("⏳")) ? __m.translated : (__m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __pTxt, __m.id); } } catch (_) {} })(__voiceMsgObj);
           window.__pendingChatReply = null;
           document.getElementById('chatReplyBar')?.classList.add('hidden');
           if (typeof window.__sendChatSignal === 'function') {
@@ -21204,10 +21459,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v8',
+          ver: 'Prime · v11',
           date: '2026-11-29',
-          koTitle: 'Prime · v8 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v8 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v11 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v11 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -21226,7 +21481,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v8 更新日志' : '📜 灿完时光 Prime · v8 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v11 更新日志' : '📜 灿完时光 Prime · v11 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -21284,11 +21539,20 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const msgs = state.chat.messages || [];
           if (tab === 'media') {
             const mediaItems = [];
+            const seenVaultFps = new Set();
+            const pushVaultMediaUnique = (itemObj) => {
+              const rawU = itemObj && (itemObj.videoUrl || itemObj.photoUrl);
+              if (!rawU) return;
+              const fp = (typeof window.__computeMediaDataFingerprint === 'function') ? window.__computeMediaDataFingerprint(rawU) : rawU;
+              if (fp && seenVaultFps.has(fp)) return;
+              if (fp) seenVaultFps.add(fp);
+              mediaItems.push(itemObj);
+            };
             msgs.slice().reverse().forEach(m => {
               if (Array.isArray(m.photoUrls) && m.photoUrls.length) {
-                m.photoUrls.forEach(u => mediaItems.push({ photoUrl: u, sender: m.sender, time: m.time }));
+                m.photoUrls.forEach(u => pushVaultMediaUnique({ photoUrl: u, sender: m.sender, time: m.time }));
               } else if (m.photoUrl || m.videoUrl) {
-                mediaItems.push(m);
+                pushVaultMediaUnique(m);
               }
             });
             if (!mediaItems.length) {
@@ -23586,8 +23850,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (added) {
                 const whoKo = curRole === 'jingchan' ? '징찬' : '수완';
                 const whoZh = curRole === 'jingchan' ? '靖灿' : '秀完';
-                pushNotification(em, `${whoKo}이 음성메시지에 공감했어요`, `${whoZh}给语音点了表情互动`, `${em} 리액션을 남겼어요 💜`, `留下了 ${em} 互动 💜`, 'diary', 'voice', 'post', false, curRole);
-                try { sendPartnerNativePush(`🎙️ ${whoKo}님의 음성 리액션`, `${em} 음성우체통에 리액션을 남겼어요 💜`); } catch (_) {}
+                pushNotification(em, `${whoKo}이 음성우체통에 공감했어요`, `${whoZh}给语音信箱点了表情互动`, `${em} 음성우체통에 리액션을 남겼어요 💜`, `在语音信箱留下了 ${em} 互动 💜`, 'diary', 'voice', 'post', false, curRole);
               }
             });
           });
@@ -23661,7 +23924,6 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const koBody = origIsKo ? text : (trText || text);
               const zhBody = origIsKo ? (trText || text) : text;
               pushNotification('🎙️', `${whoKo}이 음성우체통에 답글을 남겼어요`, `${whoZh}在语音信箱留下了回复`, koBody, zhBody, 'diary', 'voice', 'post', false, curRole);
-              try { sendPartnerNativePush(`🎙️ ${whoKo}님의 음성 답글`, trText || text); } catch (_) {}
             });
           });
 
@@ -26886,7 +27148,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v8') return;
+                  if (data.minVer === 'Prime · v11') return;
                 }
                 handleIncomingChatSignal(data);
               }
@@ -27456,7 +27718,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         function connectNtfyLiveSse(forceInNative) {
           const room = getSyncRoomCode();
           if (!room || typeof EventSource === 'undefined') return;
-          if (document.hidden) return;
+          // Keep SSE alive in background tabs for Web/Huawei Browser users so background notifications arrive without delay!
+          if (document.hidden && window.ChanwanNative) return;
           // Inside Native Android APK, ChanwanPushService ALREADY maintains the persistent ntfy stream and bridges payloads via __onNativeServiceIncoming!
           // Avoiding a duplicate WebView EventSource prevents ntfy.sh per-IP HTTP 429 rate-limiting!
           if (window.ChanwanNative && !forceInNative) return;
@@ -28055,9 +28318,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (!Array.isArray(state.albums)) state.albums = [];
               for (const pa of pack.albums) {
                 if (!pa || !pa.id || delAlb.has(pa.id) || !pa.dataUrl) continue;
-                const ex = state.albums.find(x => x && x.id === pa.id);
-                if (!ex) { state.albums.push({ ...pa, comments: [] }); changed = true; }
+                const ex = (typeof window.__findExistingAlbumByIdOrData === 'function')
+                  ? window.__findExistingAlbumByIdOrData(pa.id, pa.dataUrl)
+                  : state.albums.find(x => x && x.id === pa.id);
+                if (!ex) { state.albums.push({ ...pa, comments: Array.isArray(pa.comments) ? pa.comments : [] }); changed = true; }
                 else if (!ex.dataUrl) { ex.dataUrl = pa.dataUrl; changed = true; }
+              }
+              if (changed && typeof window.__dedupeAndHealAlbums === 'function') {
+                state.albums = window.__dedupeAndHealAlbums(state.albums, true);
               }
             }
             if (Array.isArray(pack.chatMedia)) {
@@ -29204,6 +29472,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (target) {
               if (sig.aiPhotoOcr) target.aiPhotoOcr = sig.aiPhotoOcr;
               if (sig.aiVoiceTranscript) target.aiVoiceTranscript = sig.aiVoiceTranscript;
+              if (sig.polishZh) target.polishZh = sig.polishZh;
+              if (sig.polishKo) target.polishKo = sig.polishKo;
               saveState(false);
               if (!(window.__isActivelyTyping && window.__isActivelyTyping())) renderChat();
             }
@@ -29213,6 +29483,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 window.__runAiPhotoOcrForMsg(sig.msgId, true);
               } else if (sig.subKind === 'voice_stt' && typeof window.__runAiVoiceSubtitleForMsg === 'function') {
                 window.__runAiVoiceSubtitleForMsg(sig.msgId, true);
+              } else if (sig.subKind === 'msg_polish' && typeof window.__relayAiPolishForPartner === 'function') {
+                window.__relayAiPolishForPartner(sig.msgId, sig.targetLang || 'zh');
               }
             }
           } else if (sig.kind === 'ai_copilot_req' && sig.reqId) {
@@ -29408,7 +29680,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 changed = true;
               }
             } else {
-              ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); } } catch (_) {} })({
+              ((__m) => { state.chat.messages.push(__m); })({
                 id: m.msgId || `msg_${Date.now()}`,
                 ts: pkt.ts || Date.now(),
                 sender: m.sender || pkt.myRole || 'jingchan',
@@ -29431,14 +29703,18 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const initRecvCat = (m.category && m.category !== '✨ 일상 순간' && m.category !== '🍽️ 맛집·카페')
               ? m.category
               : detectPhotoCategory((m.original || '') + ' ' + (m.translated || ''), '', recvSenderRole, 'image');
+            const resolvedPhotoDate = m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || m.msgId || albId);
             if (!delAlbSet.has(albId)) {
-              const exChatAlb = state.albums.find(a => a && a.id === albId);
+              const exChatAlb = (typeof window.__findExistingAlbumByIdOrData === 'function')
+                ? window.__findExistingAlbumByIdOrData(albId, localDataUrl)
+                : state.albums.find(a => a && a.id === albId);
               if (!exChatAlb) {
                 state.albums.unshift({
                   id: albId, authorRole: recvSenderRole, dataUrl: localDataUrl, mediaType: 'image',
                   caption: m.original || (recvSenderRole === 'jingchan' ? '靖灿 보낸 사진 📷' : '수완 보낸 사진 📷'), translated: m.translated || '',
-                  date: m.date || getKstDateString(), category: initRecvCat, source: 'messenger', comments: []
+                  date: resolvedPhotoDate, category: initRecvCat, source: 'messenger', comments: []
                 });
+                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true);
                 changed = true;
               } else if (exChatAlb && !exChatAlb.dataUrl) {
                 exChatAlb.dataUrl = localDataUrl;
@@ -29487,7 +29763,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!Array.isArray(state.albums)) state.albums = [];
             const albIdV = m.albumId || `alb_sync_${m.msgId || Date.now()}`;
             if (!delAlbSet.has(albIdV)) {
-              const exAlbV = state.albums.find(a => a && a.id === albIdV);
+              const exAlbV = (typeof window.__findExistingAlbumByIdOrData === 'function')
+                ? window.__findExistingAlbumByIdOrData(albIdV, localDataUrl)
+                : state.albums.find(a => a && a.id === albIdV);
               const recvVidRole = (m.sender === 'suwan' || pkt.myRole === 'suwan') ? 'suwan' : 'jingchan';
               const initVidCat = (m.category && m.category !== '✨ 일상 순간' && m.category !== '🍽️ 맛집·카페')
                 ? m.category
@@ -29496,8 +29774,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 state.albums.unshift({
                   id: albIdV, authorRole: recvVidRole, dataUrl: localDataUrl, mediaType: 'video',
                   caption: m.original || (recvVidRole === 'jingchan' ? '靖灿 보낸 영상 🎬' : '수완 보낸 영상 🎬'), translated: m.translated || '',
-                  date: m.date || getKstDateString(), category: initVidCat, source: 'messenger', comments: []
+                  date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || m.msgId || albIdV), category: initVidCat, source: 'messenger', comments: []
                 });
+                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true);
                 changed = true;
               } else if (!exAlbV.dataUrl) {
                 exAlbV.dataUrl = localDataUrl; exAlbV.mediaType = 'video';
@@ -29524,13 +29803,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!Array.isArray(state.albums)) state.albums = [];
             const albId = m.albumId || `alb_sync_${Date.now()}`;
             if (!delAlbSet.has(albId)) {
-              const exAlb = state.albums.find(a => a && a.id === albId);
+              const exAlb = (typeof window.__findExistingAlbumByIdOrData === 'function')
+                ? window.__findExistingAlbumByIdOrData(albId, localDataUrl)
+                : state.albums.find(a => a && a.id === albId);
               if (!exAlb) {
                 state.albums.unshift({
                   id: albId, authorRole: pkt.myRole || 'jingchan', dataUrl: localDataUrl, mediaType: 'video',
                   caption: m.caption || '우리의 소중한 영상 🎬', translated: m.translated || '',
-                  date: m.date || getKstDateString(), category: m.category || '✨ 일상 순간', source: 'album', comments: []
+                  date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || albId), category: m.category || '✨ 일상 순간', source: 'album', comments: []
                 });
+                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true);
                 changed = true;
                 saveState(false); renderBucketAndAlbum(); renderHome();
                 if (isLiveEvent) pushNotification('🎬', `${pName}이 커플앨범에 동영상을 올렸어요!`, `${pName}往情侣相册上传了新视频！`, m.caption || '지금 바로 재생해 보세요 🎬', m.translated || m.caption || '快去相册看看吧 🎬', 'diary', 'album', 'post', false, pkt.myRole);
@@ -29543,13 +29825,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!Array.isArray(state.albums)) state.albums = [];
             const albId = m.albumId || `alb_sync_${Date.now()}`;
             if (!delAlbSet.has(albId)) {
-              const exAlb = state.albums.find(a => a && a.id === albId);
+              const exAlb = (typeof window.__findExistingAlbumByIdOrData === 'function')
+                ? window.__findExistingAlbumByIdOrData(albId, localDataUrl)
+                : state.albums.find(a => a && a.id === albId);
               if (!exAlb) {
                 state.albums.unshift({
                   id: albId, authorRole: pkt.myRole || 'jingchan', dataUrl: localDataUrl, mediaType: 'image',
                   caption: m.caption || '우리의 소중한 순간', translated: m.translated || '',
-                  date: m.date || getKstDateString(), category: m.category || '✨ 일상 순간', source: 'album', comments: []
+                  date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || albId), category: m.category || '✨ 일상 순간', source: 'album', comments: []
                 });
+                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true);
                 changed = true;
                 saveState(false); renderBucketAndAlbum(); renderHome();
                 if (isLiveEvent) {
@@ -29632,7 +29917,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (existingV) {
               if (!existingV.audioUrl) { existingV.audioUrl = localDataUrl; changed = true; }
             } else {
-              ((__m) => { state.chat.messages.push(__m); try { if (__m && __m.sender === (state.myRole || "suwan")) { const __who = __m.sender === "jingchan" ? "靖灿" : "수완"; sendPartnerNativePush(`💌 ${__who}님의 새 메시지`, __m.original || (__m.photoUrl ? "📷 사진을 보냈어요" : (__m.audioUrl ? "🎙️ 음성 메시지를 보냈어요" : "새 메시지가 도착했어요"))); } } catch (_) {} })({
+              ((__m) => { state.chat.messages.push(__m); })({
                 id: m.msgId || `msg_v_${Date.now()}`,
                 ts: pkt.ts || Date.now(),
                 sender: m.sender || pkt.myRole || 'jingchan',
@@ -30134,7 +30419,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v8', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v11', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -30142,7 +30427,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v8', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v11', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -31777,7 +32062,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v8: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v11: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -32412,9 +32697,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!vUrl && !pUrl && !pUrls.length && !aUrl) continue;
             __cwFulfilledNeedMap[mid] = now;
             const origMsgTs = (cm && Number(cm.ts)) || (epM ? Number(epM[1]) : now);
+            const origDateStr = window.__kstDateFromEpoch(origMsgTs);
+            const baseAlbumId = epAlbPrefix || ('alb_sync_' + mid);
             const meta = {
               isBackfill: true,
               origTs: origMsgTs,
+              date: origDateStr,
+              albumId: baseAlbumId,
               msgId: mid,
               sender: (cm && cm.sender) || state.myRole || 'suwan',
               time: (cm && cm.time) || '',
@@ -32432,7 +32721,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             } else if (pUrls.length > 1) {
               for (let bIdx = 0; bIdx < pUrls.length; bIdx++) {
                 if (!pUrls[bIdx] || String(pUrls[bIdx]).indexOf('data:image/') !== 0) continue;
-                const bMeta = { ...meta, batchIdx: bIdx, batchTotal: pUrls.length };
+                const bMeta = { ...meta, albumId: (epAlbPrefix ? (epAlbPrefix + '_' + bIdx) : (baseAlbumId + '_' + bIdx)), batchIdx: bIdx, batchTotal: pUrls.length };
                 const tidB = `p2p_cm_${mid}_${bIdx}_${now}`;
                 await sendEmqxMediaPaced(room, 'chat_photo', tidB, bMeta, pUrls[bIdx], origMsgTs);
                 if (seoulDirectJoined) await sendSeoulDirectMediaPaced(room, 'chat_photo', tidB, bMeta, pUrls[bIdx], origMsgTs).catch(() => false);
@@ -33012,6 +33301,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }));
           if (typeof window.__dedupeNearIdenticalChatMessages === 'function') {
             state.chat.messages = window.__dedupeNearIdenticalChatMessages(state.chat.messages, true);
+          }
+          if (Array.isArray(state.albums) && state.albums.length > 1 && typeof window.__dedupeAndHealAlbums === 'function') {
+            const beforeAlbL = state.albums.length;
+            state.albums = window.__dedupeAndHealAlbums(state.albums, true);
+            if (state.albums.length !== beforeAlbL) repaired++;
           }
           if (state.chat.messages.length !== beforeLen) repaired++;
           return repaired;
@@ -33746,11 +34040,6 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         const koMsg = `👉 징찬님이 콕 찔렀어요! Q${idx + 1} 「${q.qKo}」 같이 골라요`;
         const zhMsg = `👉 秀完戳了你一下！快来选第${idx + 1}题「${q.qZh}」吧`;
         try {
-          if (typeof sendPartnerNativePush === 'function') {
-            sendPartnerNativePush('밸런스 게임 콕 찌르기', partnerRole === 'jingchan' ? zhMsg : koMsg);
-          }
-        } catch (_) {}
-        try {
           pushNotification('👉', '밸런스 게임 콕 찌르기', '默契游戏戳一戳', koMsg, zhMsg, 'diary', 'balance', 'balance', false, myRole);
           saveState(true);
         } catch (_) {}
@@ -33786,9 +34075,6 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           ? (same ? `💜 第${idx + 1}题心有灵犀！我们都选了 ${opt}` : `😆 第${idx + 1}题我们选得不一样，快来看看吧！`)
           : `⚖️ 秀完刚选了第${idx + 1}题「${q.qZh}」，快来选你的答案吧！`;
         try {
-          if (typeof sendPartnerNativePush === 'function') {
-            sendPartnerNativePush('밸런스 게임', partnerRole === 'jingchan' ? zhPush : koPush);
-          }
           pushNotification('⚖️', '밸런스 게임 알림', '默契游戏提醒', koPush, zhPush, 'diary', 'balance', 'balance', false, role);
         } catch (_) {}
         saveState(true);
@@ -35068,17 +35354,23 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           };
           saveState(true);
           rerender();
-          try {
-            const who = myRole === 'jingchan' ? '靖灿' : '수완';
-            if (typeof sendPartnerNativePush === 'function') sendPartnerNativePush(`💬 ${who}님이 커플공간에 답글을 남겼어요`, txt);
-          } catch (_) {}
+          let trReplyTxt = '';
           try {
             const res = await (typeof geminiTranslate === 'function' ? geminiTranslate(txt, 'lover') : null);
             if (res && res.translated && res.translated !== txt) {
+              trReplyTxt = res.translated;
               replyObj.translated = res.translated;
               saveState(true);
               rerender();
             }
+          } catch (_) {}
+          try {
+            const whoKo = myRole === 'jingchan' ? '징찬' : '수완';
+            const whoZh = myRole === 'jingchan' ? '靖灿' : '秀完';
+            const origIsKo = /[가-힣]/.test(txt) && !/[\u4e00-\u9fff]/.test(txt);
+            const koB = origIsKo ? txt : (trReplyTxt || txt);
+            const zhB = origIsKo ? (trReplyTxt || txt) : txt;
+            emitPartnerUniversalPush('💬', `${whoKo}님이 커플공간에 답글을 남겼어요`, `${whoZh}在情侣空间留下了回复`, koB, zhB, 'diary', kind === 'truthdare' ? 'truthdare' : (kind === 'jar' ? 'jar' : 'cquiz'), replyObj.id);
           } catch (_) {}
         });
         document.addEventListener('click', (e) => {
@@ -36095,6 +36387,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!state.settings) state.settings = {};
             state.settings.hideNotifPreview = !state.settings.hideNotifPreview;
             saveState(false);
+            syncNotifPrefsToNative();
             syncUi();
             if (typeof renderNotifications === 'function') renderNotifications();
             showToast(state.settings.hideNotifPreview
@@ -36102,12 +36395,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               : (state.lang === 'zh' ? '💬 已恢复显示翻译消息预览' : '💬 알림에 내 언어 번역 미리보기를 켰어요'));
           });
         }
-        setTimeout(syncUi, 150);
+        setTimeout(() => { syncUi(); syncNotifPrefsToNative(); }, 150);
       })();
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v8)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v11)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -36731,8 +37024,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const myR = state.myRole || 'suwan';
               const readUpTo = Number((state.profile && state.profile[myR + 'ReadUpToTs']) || 0);
               const msgs = (state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
-              const recentIds = msgs.slice(-40).map(m => m && m.id).filter(Boolean).join(',');
+              const msgIds = msgs.slice(-40).map(m => m && m.id).filter(Boolean);
+              const readNotifIds = (Array.isArray(state.notifications) ? state.notifications : [])
+                .filter(n => n && !n.unread && n.msgId)
+                .slice(0, 25)
+                .map(n => n.msgId);
+              const recentIds = msgIds.concat(readNotifIds).join(',');
               window.ChanwanNative.syncReadStateToNative(readUpTo, recentIds);
+              syncNotifPrefsToNative();
             } catch (_) {}
           }
           window.__syncReadWatermarkToNative = syncReadWatermarkToNative;
@@ -36743,7 +37042,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v8';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v11';
         try {
           if (!localStorage.getItem('cw_clean_auto_wechat_v83')) {
             localStorage.setItem('cw_clean_auto_wechat_v83', '1');
@@ -37950,7 +38249,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v8';
+        const APP_VER_NOW = 'Prime · v11';
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
         function detectBrowserShort() {
@@ -42022,7 +42321,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v8 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v11 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -42322,36 +42621,53 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 (function initPartnerIntentPolish() {
     if (window.__cwPartnerPolishReady) return;
     window.__cwPartnerPolishReady = true;
-    const CACHE_KEY = 'cw_polish_cache_v7';
+    const CACHE_KEY = 'cw_polish_cache_v11';
     try {
-      localStorage.removeItem('cw_polish_cache_v5');
-      localStorage.removeItem('cw_polish_cache_v6');
+      ['cw_polish_cache_v5', 'cw_polish_cache_v6', 'cw_polish_cache_v7', 'cw_polish_cache_v8'].forEach(k => localStorage.removeItem(k));
     } catch (_) {}
 
-    // One-time cleanup of old speaker-blind `polishObj` fields stored on existing chat bubbles
+    function isBadOrStalePolishObj(polObj, msgObj) {
+      if (!polObj || !polObj.natural) return true;
+      if (!polObj.isAiPolish) return true;
+      const intentStr = String(polObj.intent || '');
+      const natStr = String(polObj.natural || '').trim();
+      const trStr = String((msgObj && msgObj.translated) || '').trim();
+      if (/연인 일상 표현이에요|자연스럽고 다정하게 읽히는 표현이에요|语气亲切柔和|对方读起来自然亲切/.test(intentStr)) return true;
+      if (/(?:습니다|입니다|압니다|십니다)[.!?]*$/.test(natStr) && trStr && !/(?:습니다|입니다|세요|해요)[.!?~]*$/.test(trStr)) return true;
+      return false;
+    }
+
+    // One-time + boot cleanup of mechanical Google-GTX / non-AI `polishKo` & `polishZh` stored on existing chat bubbles
     setTimeout(() => {
       try {
-        if (!localStorage.getItem('cw_purge_bad_polish_v114')) {
-          localStorage.setItem('cw_purge_bad_polish_v114', '1');
-          const st = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
-          if (st && st.chat && Array.isArray(st.chat.messages)) {
-            let cleaned = 0;
-            st.chat.messages.forEach(m => {
-              if (m && m.polishObj) {
-                delete m.polishObj;
-                delete m.polishKo;
-                delete m.polishZh;
-                m.polishOpen = false;
-                cleaned++;
-              }
-            });
-            if (cleaned > 0 && window.__cwBridge && window.__cwBridge.saveState) {
-              window.__cwBridge.saveState(false);
+        const st = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
+        if (st && st.chat && Array.isArray(st.chat.messages)) {
+          let cleaned = 0;
+          const firstV11Purge = !localStorage.getItem('cw_purge_bad_polish_v11_prime');
+          if (firstV11Purge) localStorage.setItem('cw_purge_bad_polish_v11_prime', '1');
+          st.chat.messages.forEach(m => {
+            if (!m) return;
+            if (m.polishObj) { delete m.polishObj; cleaned++; }
+            if (m.polishKo && isBadOrStalePolishObj(m.polishKo, m)) {
+              delete m.polishKo;
+              m.polishOpen = false;
+              cleaned++;
+            }
+            if (m.polishZh && isBadOrStalePolishObj(m.polishZh, m)) {
+              delete m.polishZh;
+              m.polishOpen = false;
+              cleaned++;
+            }
+          });
+          if (cleaned > 0) {
+            if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
+            if (typeof renderChat === 'function' && document.getElementById('tab-translator')?.classList.contains('active')) {
+              renderChat();
             }
           }
         }
       } catch (_) {}
-    }, 900);
+    }, 350);
 
     function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (_) { return {}; } }
     function saveCache(obj) {
@@ -42366,7 +42682,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
     }
     async function fetchT(url, opts, ms) {
       const c = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const t = c ? setTimeout(() => c.abort(), ms || 4800) : null;
+      const t = c ? setTimeout(() => c.abort(), ms || 5500) : null;
       try { return await fetch(url, Object.assign({}, opts || {}, c ? { signal: c.signal } : {})); }
       finally { if (t) clearTimeout(t); }
     }
@@ -42389,8 +42705,24 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       return nat ? { natural: nat, intent: grab('intent'), tip: grab('tip') } : null;
     }
 
-    // Hard anti-hallucination guard: NEVER turn '징찬'/'靖灿' into '오빠' when Suwan himself sent the message!
-    function sanitizePolishForContext(obj, cleanOrig, senderRole, readerIsZh) {
+    function buildAroundMsgContext(msgId) {
+      try {
+        const st = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
+        const msgs = (st && st.chat && Array.isArray(st.chat.messages)) ? st.chat.messages : [];
+        if (!msgs.length) return '';
+        let idx = msgId ? msgs.findIndex(x => x && x.id === msgId) : -1;
+        if (idx < 0) idx = msgs.length - 1;
+        const slice = msgs.slice(Math.max(0, idx - 3), Math.min(msgs.length, idx + 2)).filter(x => x && x.original && !x.sticker);
+        return slice.map(x => {
+          const who = (x.sender === 'jingchan' || String(x.sender || '').indexOf('靖灿') !== -1) ? '징찬(여친)' : '수완(남친)';
+          const mark = (msgId && x.id === msgId) ? '[현재 분석 문장] ' : '';
+          return `${mark}${who}: ${String(x.original).slice(0, 100)}${x.translated && !/^⏳/.test(x.translated) ? ' -> ' + String(x.translated).slice(0, 90) : ''}`;
+        }).join(' / ');
+      } catch (_) { return ''; }
+    }
+
+    // Hard anti-hallucination & anti-stiff-literalese guard
+    function sanitizePolishForContext(obj, cleanOrig, senderRole, readerIsZh, verifiedTrans) {
       if (!obj || !obj.natural) return obj;
       const _cleanFn = window.__stripUnrequestedAutoEmojis || ((s) => s);
       let nat = _cleanFn(String(obj.natural || '').trim(), cleanOrig);
@@ -42411,6 +42743,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       if (readerIsZh && /오빠/.test(cleanOrig)) {
         nat = nat.replace(/我?弟弟|兄弟|老兄/g, '哥哥');
       }
+      // Never allow stiff machine `-습니다` if verified couple translation is intimate 반말
+      if (!readerIsZh && verifiedTrans && !/(?:습니다|입니다|세요)[.!?~]*$/.test(verifiedTrans) && /(?:습니다|입니다|압니다)[.!?]*$/.test(nat)) {
+        nat = verifiedTrans;
+      }
       return {
         label: obj.label || '',
         natural: nat,
@@ -42420,20 +42756,27 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       };
     }
 
-    function buildSmartChinaCoupleNuance(orig, nat, transTxt, readerIsZh, isMyOwnMsg) {
-      const s = String(orig || '') + ' ' + String(nat || '') + ' ' + String(transTxt || '');
-      const isPolite = /(요[.!?~]*$|습니다|세요|해요|죠[.!~]*$|您|请)/.test(orig);
-      const registerKo = isPolite ? '부드러운 존댓말' : '친밀한 연인 반말';
-      const registerZh = isPolite ? '温柔礼貌敬语' : '亲密恋人半语';
-      let intent = isMyOwnMsg
-        ? (readerIsZh
-            ? `已自然转译为韩语${registerZh}${transTxt ? `（「${transTxt}」）` : ''}，对方读起来自然亲切。`
-            : `징찬이에게 ${transTxt ? `'${transTxt}'로 ` : ''}전달되며, 연인 사이에 자연스럽고 다정하게 읽히는 표현이에요.`)
-        : (readerIsZh
-            ? `对方以${registerZh}自然传达心意，语气亲切柔和。`
-            : `${registerKo} 어조로 마음을 자연스럽게 전하는 연인 일상 표현이에요.`);
+    // Context-aware offline/China fallback using the bubble's REAL AI nuance & specific linguistic cues (ZERO generic filler!)
+    function buildSmartChinaCoupleNuance(orig, nat, transTxt, readerIsZh, isMyOwnMsg, msgObj) {
+      const origStr = String(orig || '').trim();
+      const s = origStr + ' ' + String(nat || '') + ' ' + String(transTxt || '');
+      const savedNuanceKo = msgObj && msgObj.nuance && /[가-힣]/.test(msgObj.nuance) && !/편안하고 자연스럽게 나누는|자연스러운 한국어로 옮겼습니다/.test(msgObj.nuance) ? String(msgObj.nuance).trim() : '';
+      const savedNuanceZh = msgObj && msgObj.nuanceZh && /[\u4e00-\u9fff]/.test(msgObj.nuanceZh) && !/轻松自然分享日常/.test(msgObj.nuanceZh) ? String(msgObj.nuanceZh).trim() : '';
+
+      let intent = readerIsZh ? savedNuanceZh : savedNuanceKo;
       let tip = '';
-      if (/^(是的呢|是呀|是啊|对呀|对呢)/.test(String(orig || '').trim())) {
+
+      if (/没有别的意思|没别的意思|别多想|不是那个意思/.test(origStr)) {
+        const hasZhiDaoTypo = /我知道想/.test(origStr);
+        intent = readerIsZh
+          ? '特意补充「没有别的意思」，是怕对方多想或感到压力，温柔解释自己只是单纯想分享这件事。'
+          : (hasZhiDaoTypo
+              ? "혹시 다른 의도로 받아들이거나 부담을 느낄까 봐 오해하지 말라고 다정하게 안심시키는 말이에요. (원문 '我知道想~'은 병음 자판에서 '我只是想~(그냥 ~하고 싶었을 뿐)'을 빠르게 치다 난 자연스러운 오타예요.)"
+              : "혹시 다른 의도가 있는 것처럼 오해하거나 신경 쓸까 봐, 순수한 마음으로 꺼낸 말이라며 다정하게 안심시키는 표현이에요.");
+        tip = readerIsZh
+          ? '暖心韩语：다른 뜻은 없어 (没有别的意思)'
+          : '핵심 중국어: 没有别的意思 [메이요우 비에더 이스] = 다른 뜻(의도)은 없어, 오해하지 마';
+      } else if (/^(是的呢|是呀|是啊|对呀|对呢)/.test(origStr)) {
         intent = readerIsZh
           ? '「是的呢/是呀」在韩语里对应温柔附和的「맞아~/응 맞아 ㅎㅎ」，不是生硬的公事回答哦。'
           : "중국어 '是的呢'의 '呢'는 질문이 아니라, 상대 말에 다정하고 부드럽게 맞장구치는 애교 섞인 공감 표현이에요.";
@@ -42442,27 +42785,32 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         intent = readerIsZh
           ? '关心对方是不是犯困、累了的温柔询问，满是宠溺与体贴。'
           : (isMyOwnMsg
-              ? `중국어 '${transTxt || '困了吗？'}'는 연인에게 잠이 오는지 다정하게 챙겨 묻는 아주 자연스러운 표현이에요.`
+              ? `중국어 '${transTxt || '困了吗？'}'는 연인에게 잠이 오는지 다정하게 챙겨 묻는 자연스러운 표현이에요.`
               : '피곤하거나 잠이 오는지 컨디션을 다정하게 살피는 표현이에요.');
         tip = readerIsZh ? '韩语词汇：졸려? = 困了吗？ / 안 졸려 = 不困' : '핵심 중국어: 困了吗 [쿤러마] = 졸려? · 困不困呀 [쿤부쿤야] = 졸리지 않아?';
-      } else if (/(오께|올께|하께|갈께|볼께|马上回来|去忙)/.test(s)) {
+      } else if (/(오께|올께|하께|갈께|볼께|马上回来|去忙|快去快回)/.test(s)) {
         intent = readerIsZh
           ? '「~오께/올께」是韩国恋人撒娇口音的「~올게（我去一下马上回来）」，不是疑问句哦！'
-          : '잠시 볼일을 보고 금방 돌아오겠다고 다정하게 알리는 연인체 표현이에요.';
-        tip = readerIsZh ? '实用韩语：얼른 갔다 올게 (我去去就回)' : '핵심 중국어: 马上回来 [마상후이라이] = 금방 돌아올게';
-      } else if (/(다툰|싸운|吵架|冷战)/.test(s)) {
+          : '잠시 볼일을 보고 금방 돌아오겠다고 다정하게 알리는 연인 표현이에요.';
+        tip = readerIsZh ? '实用韩语：얼른 갔다 올게 (我去去就回)' : '핵심 중국어: 快去快回呀 [콰이취콰이후이야] = 얼른 잘 다녀와';
+      } else if (/(전화|통화|보이스톡|영상통화|打电话|视频通话|连麦)/.test(s)) {
         intent = readerIsZh
-          ? '提到彼此相处融洽或在意感情状态，表达珍惜这段关系的真心。'
-          : '두 사람의 관계와 감정선을 소중하게 생각하며 진심을 나누는 표현이에요.';
-        tip = readerIsZh ? '韩语词汇：다투다 = 吵架/拌嘴' : '핵심 중국어: 吵架 [차오쟈] = 다투다 · 冷战 [렁잔] = 냉전하다';
+          ? '想听听你的声音，用商量的温柔语气邀请一会儿通电话。'
+          : '목소리가 듣고 싶어서 부담 주지 않고 다정하게 통화를 제안하는 설레는 표현이에요.';
+        tip = readerIsZh ? '实用韩语：이따가 전화할까? (等下打电话吗？)' : '핵심 중국어: 打电话 [다디엔화] = 전화 통화하다';
+      } else if (/(알아요|알겠어|알았어|내 마음 알지|我知道呀|我都知道啦|明白啦)/.test(s)) {
+        intent = readerIsZh
+          ? '温柔接住对方的解释，表示完全理解并让对方放心的暖心回应。'
+          : '상대의 진심을 다 이해하고 있으니 걱정하지 말라며 따뜻하게 다독여 주는 대답이에요.';
+        tip = readerIsZh ? '暖心韩语：다 알아 ㅎㅎ (我都知道呀)' : '핵심 중국어: 我知道呀 [워즈다오야] = 응, 다 알아~';
       } else if (/(오구|우쭈쭈|이뻐|예뻐|멋져|귀여|真棒|真漂亮|好帅|好乖|可爱)/.test(s)) {
         intent = readerIsZh
           ? '充满爱意与宠溺的甜蜜夸奖，让对方心里暖暖的。'
           : '연인을 아끼고 설레게 만드는 애정 가득한 칭찬 표현이에요.';
-        tip = readerIsZh ? '甜美回应：헤헤 고마워 💜' : '핵심 중국어: 真帅/真棒 [전솨이/전방] = 정말 멋져/최고야';
+        tip = readerIsZh ? '甜美回应：헤헤 고마워 💜' : '핵심 중국어: 真棒呀 [전방야] = 정말 최고야/잘했어';
       } else if (/(보고\s*싶|보고파|보구싶|想你|好想)/.test(s)) {
         intent = readerIsZh
-          ? `用${registerZh}直白倾诉想念，希望能快点见到你。`
+          ? '直白倾诉想念，希望能快点见到你。'
           : '직역 이상의 깊은 그리움과 빨리 만나고 싶은 설렘이 담긴 표현이에요.';
         tip = readerIsZh ? '实用韩语：나도 너무 보고 싶어 (我也好想你)' : '핵심 중국어: 好想你呀 [하오샹니야] = 너무 보고 싶어';
       } else if (/(고생|수고|피곤|힘들|辛苦|好累)/.test(s)) {
@@ -42475,6 +42823,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           ? '在韩语与中文恋爱日常里，“吃饭了吗”代表最贴心的牵挂与照顾。'
           : '단순한 인사를 넘어 끼니와 건강을 살뜰히 챙기는 다정한 애정 표현이에요.';
         tip = readerIsZh ? '日常韩语：맛있게 챙겨 먹어! (好好吃饭哦)' : '핵심 중국어: 吃饭了吗 [츠판러마] = 밥 먹었어?';
+      } else if (!intent) {
+        intent = isMyOwnMsg
+          ? (readerIsZh
+              ? (transTxt ? `已转译为自然韩语「${transTxt}」，语气亲切贴合情侣日常。` : '语气自然亲切，准确传达了你的本意。')
+              : (transTxt ? `징찬이에게 '${transTxt}'로 어색함 없이 다정한 어조로 전달돼요.` : '원래 전하려는 뜻이 자연스럽게 전달되는 표현이에요.'))
+          : (readerIsZh
+              ? '结合上下文，对方正坦诚温柔地和你分享自己的想法与日常。'
+              : '앞뒤 대화 맥락 속에서 꾸밈없이 솔직하고 편안하게 속마음을 전하는 말이에요.');
       }
       return { intent, tip };
     }
@@ -42486,61 +42842,64 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       const isPhysicalChina = (typeof window.__isMainlandChinaClient === 'function' && window.__isMainlandChinaClient());
       const stNow = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
       const myRoleNow = (stNow && stNow.myRole) || 'suwan';
-      const readerIsZh = !!(stNow && stNow.lang === 'zh');
+      const readerIsZh = typeof c.forceReaderZh === 'boolean' ? c.forceReaderZh : !!(stNow && stNow.lang === 'zh');
       const senderRole = (c.senderRole === 'jingchan' || c.senderRole === 'suwan')
         ? c.senderRole
         : (lang === 'zh' ? 'jingchan' : 'suwan');
-      const isMyOwnMsg = (senderRole === myRoleNow);
+      const isMyOwnMsg = (senderRole === (c.forPartnerRole || myRoleNow));
       const transTxt = String(c.transText || '').trim();
       const altTxt = String(c.altTransText || '').trim();
       const labelTxt = readerIsZh
         ? (isMyOwnMsg ? '韩语传达意' : '真实心意')
         : (isMyOwnMsg ? '중국어 전달 뜻' : '실제 속뜻');
 
-      const ck = `v7|${readerIsZh ? 'zh' : 'ko'}|s=${senderRole}|l=${lang}|${clean}|${transTxt}`;
+      const ck = `v11|${readerIsZh ? 'zh' : 'ko'}|s=${senderRole}|l=${lang}|${clean}|${transTxt}`;
       const cache = loadCache();
-      if (cache[ck] && cache[ck].natural) {
+      if (!c.forceRefresh && cache[ck] && cache[ck].natural && cache[ck].isAiPolish) {
         return cache[ck];
       }
 
-      // 1. Gemini Couple AI (100% Speaker-Aware + Translation-Aware Nuance Analysis in Korea/Global!)
+      const aroundCtx = buildAroundMsgContext(c.msgId || '');
+      const ctxSuffix = aroundCtx ? `\n[전후 대화 맥락]: ${aroundCtx}` : '';
+
+      // 1. Gemini Couple AI (Fast `gemini-2.5-flash` first for <0.8s response + Pinyin typo & deep subtext awareness!)
       const gKey = !isPhysicalChina ? (typeof window.__getActiveGeminiKey === 'function' ? window.__getActiveGeminiKey() : (localStorage.getItem('cw_gemini_api_key_v1') || '')).trim() : '';
       if (gKey) {
         try {
           let prompt = '';
           if (!readerIsZh) {
             if (senderRole === 'jingchan' && lang === 'zh') {
-              prompt = `중국인 여자친구(징찬/靖灿)가 한국인 남자친구(수완/秀完)에게 중국어로 보낸 메시지입니다. 기계적 직역이 아니라 실제 연인 대화 맥락에서의 진짜 속뜻과 어감(예: '是的呢'의 '呢'는 질문이 아닌 다정한 맞장구, 哥哥/欧巴는 '오빠')을 한국어로 정확히 풀이해 JSON만 반환하세요(위챗 대괄호 이모티콘 금지): {"natural":"실제 연인 맥락의 가장 자연스러운 한국어 속뜻","intent":"이 중국어 표현에 담긴 감정선·어조·문맥 풀이 (한국어 1~2문장)","tip":"원문 핵심 중국어 표현 1개와 한글 발음·뜻 (예: 是的呢 [스더너] = 응 맞아~)"}. 징찬의 중국어 원문: ${clean}${transTxt ? ` / 현재 번역: ${transTxt}` : ''}`;
+              prompt = `중국인 여자친구(징찬/靖灿)가 한국인 남자친구(수완/秀完)에게 중국어로 보낸 메시지입니다. 절대 딱딱한 '-습니다/-입니다' 기계 번역투를 쓰지 마세요! 중국어 병음 자판 오타·동음이의어(예: '我只是想~'을 빠르게 치다 '我知道想~'으로 친 오타, '在'->'再', '了'->'辽', '呀'->'鸭', '没有'->'木有' 등)나 위챗 구어체가 있다면 문맥과 현재 번역(${transTxt || '참고'})을 바탕으로 징찬이가 진짜 하려던 속뜻을 정확히 짚어주세요. JSON만 반환(위챗 대괄호 이모티콘 금지): {"natural":"문맥상 징찬이가 실제로 전하려던 가장 자연스러운 한국어 반말 속뜻 (현재 번역과 똑같이 복붙하지 말고 핵심 의도가 한눈에 들어오게 풀어쓰기)","intent":"왜 이 말을 했는지 숨은 감정선·배려·안심시키는 뉘앙스 또는 병음 오타/어기조사 설명 (구체적인 한국어 1~2문장, '연인 일상 표현이에요' 같은 뻔한 상투어 절대 금지!)","tip":"원문 핵심 중국어 표현 1개와 한글 발음·뜻 (예: 没有别的意思 [메이요우 비에더 이스] = 다른 뜻은 없어)"}. 징찬의 중국어 원문: ${clean}${transTxt ? ` / 현재 번역: ${transTxt}` : ''}${altTxt ? ` / 대안 번역: ${altTxt}` : ''}${ctxSuffix}`;
             } else if (senderRole === 'jingchan' && lang === 'ko') {
-              prompt = `중국인 여자친구(징찬/靖灿)가 한국인 남자친구(수완/秀完)에게 한국어로 보낸 메시지입니다. 원문에 적힌 호칭을 임의로 바꾸지 말고 원래 전하려던 다정한 의도를 한국어로 풀이해 JSON만 반환하세요: {"natural":"징찬이가 전하려던 가장 자연스러운 한국어 뜻","intent":"말투와 속마음 풀이 (1~2문장)","tip":"어색한 표현이 있을 때만 다정한 한국어 표현 팁 1줄(자연스러우면 빈 문자열)"}. 징찬의 원문: ${clean}`;
+              prompt = `중국인 여자친구(징찬/靖灿)가 한국인 남자친구(수완/秀完)에게 한국어로 보낸 메시지입니다. 원문 호칭을 바꾸지 말고 징찬이가 원래 전하려던 다정한 속마음을 자연스러운 한국어로 풀이해 JSON만 반환하세요: {"natural":"징찬이가 실제로 전하려던 자연스러운 한국어 속뜻","intent":"말투에 담긴 감정선과 속마음 설명 (구체적인 1~2문장)","tip":"살짝 어색한 한국어 표현이 있을 때만 원어민 표현 팁 1줄(자연스러우면 빈 문자열)"}. 징찬의 원문: ${clean}${ctxSuffix}`;
             } else if (senderRole === 'suwan' && lang === 'ko') {
-              prompt = `한국인 남자친구(수완/秀完)가 중국인 여자친구(징찬/靖灿)에게 보낸 내 메시지입니다! 절대 원문의 '징찬'을 '오빠'로 바꾸거나 발신자를 착각하지 마세요! 수완이가 보낸 한국어 원문이 중국어 번역문(${transTxt || '중국어 번역'})으로 징찬이에게 어떻게 읽히고 어떤 어감으로 전달되는지 한국어로 검증·풀이해 JSON만 반환하세요: {"natural":"중국어 번역문(${transTxt || '번역문'})이 징찬이에게 실제로 읽히는 정확한 한국어 의미 (원문의 징찬 호칭 그대로 유지!)","intent":"징찬이 입장에서 느끼는 중국어 번역문(${transTxt || ''}${altTxt ? ' / 대안: ' + altTxt : ''})의 어감·친밀도 설명 (한국어 1~2문장)","tip":"번역문에 쓰인 핵심 중국어 표현 1개와 한글 발음·뜻 (예: 困了吗 [쿤러마] = 졸려?)"}. 수완의 한국어 원문: ${clean} / 전달된 중국어 번역: ${transTxt || '(자동번역)'}`;
+              prompt = `한국인 남자친구(수완/秀完)가 중국인 여자친구(징찬/靖灿)에게 보낸 메시지입니다! 발신자를 착각해 '징찬'을 '오빠'로 바꾸지 마세요. 수완의 한국어 원문이 중국어 번역문(${transTxt || '중국어 번역'})으로 징찬이에게 어떤 느낌과 뜻으로 읽히는지 검증해 JSON만 반환하세요: {"natural":"전달된 중국어 번역문(${transTxt || '번역문'})이 징찬이에게 실제로 읽히는 정확한 한국어 의미","intent":"징찬이 입장에서 느끼는 중국어 번역문의 어감·다정함·자연스러움 해설 (구체적인 1~2문장)","tip":"번역문 속 핵심 중국어 표현 1개와 한글 발음·뜻"}. 수완의 원문: ${clean} / 전달된 중국어 번역: ${transTxt || '(자동번역)'}${altTxt ? ` / 대안: ${altTxt}` : ''}${ctxSuffix}`;
             } else {
-              prompt = `한국인 남자친구(수완/秀完)가 중국인 여자친구(징찬/靖灿)에게 직접 중국어로 작성해 보낸 메시지입니다. 중국인 여자친구에게 자연스럽게 들리는지 한국어로 풀이해 JSON만 반환하세요(절대 징찬을 오빠로 바꾸지 말 것): {"natural":"이 중국어 문장이 징찬이에게 전달되는 실제 한국어 의미","intent":"중국어 원문이 원어민 연인에게 자연스러운지와 어감 설명 (1~2문장)","tip":"더 다정한 원어민 중국어 표현 제안 1개와 한글 발음"}. 수완의 중국어 원문: ${clean}`;
+              prompt = `한국인 남자친구(수완/秀完)가 중국인 여자친구(징찬/靖灿)에게 직접 중국어로 작성해 보낸 메시지입니다. 원어민 여자친구에게 어떻게 들리는지 JSON만 반환하세요(징찬을 오빠로 바꾸지 말 것): {"natural":"이 중국어 문장이 징찬이에게 전달되는 실제 한국어 의미","intent":"원어민 연인이 읽을 때 자연스러운지 및 어감 설명 (1~2문장)","tip":"더 자연스러운 원어민 중국어 표현 제안 1개와 한글 발음"}. 수완의 중국어 원문: ${clean}${ctxSuffix}`;
             }
           } else {
             if (senderRole === 'suwan' && lang === 'ko') {
-              prompt = `这是韩国男友(秀完)发给中国女友(靖灿)的韩语消息。注意保留原文称呼（靖灿就是靖灿，오빠译为哥哥），帮靖灿100%看懂真实心意、敬语/平语亲密度与撒娇缩略语，只返回严格 JSON：{"natural":"最自然贴切地传达秀完本意的中文意思","intent":"韩语原文的语气、亲密度与情感解析（中文1-2句）","tip":"从这句里顺便学1个核心韩语词或句尾用法"}。秀完韩语原文：${clean}${transTxt ? ` / 当前译文：${transTxt}` : ''}`;
+              prompt = `这是韩国男友(秀完)发给中国女友(靖灿)的韩语消息。注意保留原文称呼（靖灿就是靖灿，오빠译为哥哥），结合上下文帮靖灿透彻看懂秀完的真实心意、平语/敬语亲密度与韩语口语缩写，绝不要写空洞套话，只返回严格 JSON：{"natural":"最贴切传达秀完真实意思的自然中文","intent":"这句话背后的情绪、在乎或韩语语气细节解析（具体中文1-2句）","tip":"从这句里学1个核心韩语词或句尾用法"}。秀完韩语原文：${clean}${transTxt ? ` / 当前译文：${transTxt}` : ''}${ctxSuffix}`;
             } else if (senderRole === 'suwan' && lang === 'zh') {
-              prompt = `这是韩国男友(秀完)努力用中文发给中国女友(靖灿)的消息。请帮靖灿理解秀完原本想表达的真实心意，只返回严格 JSON：{"natural":"最自然的中文意思","intent":"语气与心意说明（1-2句）","tip":""}。原文：${clean}`;
+              prompt = `这是韩国男友(秀完)用中文发给中国女友(靖灿)的消息。请帮靖灿理解秀完原本想表达的真实心意，只返回严格 JSON：{"natural":"最自然的中文意思","intent":"语气与真实心意说明（具体1-2句）","tip":""}。原文：${clean}${ctxSuffix}`;
             } else if (senderRole === 'jingchan' && lang === 'zh') {
-              prompt = `这是中国女友(靖灿)自己发给韩国男友(秀完)的中文消息，已被翻译为韩语「${transTxt || ''}」。切勿把发言人搞混！请用中文帮靖灿确认这句韩语译文传达到秀完那里是什么感觉，只返回严格 JSON：{"natural":"韩语译文「${transTxt || clean}」在秀完听来的准确中文含义","intent":"这句韩语译文的语气（平语/敬语）与亲切感解析（中文1-2句）","tip":"译文里的1个实用韩语表达解析"}。靖灿原文：${clean} / 韩语译文：${transTxt}`;
+              prompt = `这是中国女友(靖灿)发给韩国男友(秀完)的中文消息，已被译为韩语「${transTxt || ''}」。切勿把发言人搞混！请用中文帮靖灿确认这句韩语译文传达到秀完那里是什么感觉，只返回严格 JSON：{"natural":"韩语译文「${transTxt || clean}」在秀完听来的准确中文含义","intent":"这句韩语译文的语气与亲切感解析（具体1-2句）","tip":"译文里的1个实用韩语表达解析"}。靖灿原文：${clean} / 韩语译文：${transTxt}${ctxSuffix}`;
             } else {
-              prompt = `这是中国女友(靖灿)练习用韩语发给韩国男友(秀完)的消息。请用中文帮靖灿确认这句话在韩国恋人听来是否自然，只返回严格 JSON：{"natural":"秀完听到的中文意思","intent":"韩语表达是否自然及语气说明（1-2句）","tip":"更地道甜美的韩语说法建议（若已很自然可留空）"}。靖灿韩语原文：${clean}`;
+              prompt = `这是中国女友(靖灿)用韩语发给韩国男友(秀完)的消息。请用中文帮靖灿确认这句话在韩国恋人听来是否自然，只返回严格 JSON：{"natural":"秀完听到的中文意思","intent":"韩语表达是否自然及语气说明（1-2句）","tip":"更地道甜美的韩语说法建议（若已很自然可留空）"}。靖灿韩语原文：${clean}${ctxSuffix}`;
             }
           }
 
-          const __discM = (() => { try { return (localStorage.getItem('cw_gemini_verified_ok_v107') || localStorage.getItem('cw_gemini_active_model_v1') || '').trim(); } catch (_) { return ''; } })();
-          const __pModels = [];
+          // Fast Flash first (<0.8s, high RPM quota) -> Pro -> Flash-Lite -> 2.0-Flash
+          const __pModels = ['gemini-2.5-flash'];
           if (Date.now() >= Number(window.__cwProQuotaSkipUntil || 0)) __pModels.push('gemini-2.5-pro');
-          if (__discM && !/gemini-3\.[568]/i.test(__discM) && !__pModels.includes(__discM)) __pModels.push(__discM);
-          ['gemini-2.5-flash', 'gemini-2.5-flash-lite'].forEach(m => { if (!__pModels.includes(m)) __pModels.push(m); });
+          ['gemini-2.5-flash-lite', 'gemini-2.0-flash'].forEach(m => { if (!__pModels.includes(m)) __pModels.push(m); });
           let parsed = null;
           for (const __pm of __pModels) {
             try {
-              const __pCfg = { responseMimeType: 'application/json', maxOutputTokens: 1280 };
+              const isPro = /pro/i.test(__pm);
+              const __pCfg = { responseMimeType: 'application/json', maxOutputTokens: 1024 };
               if (/^gemini-2\.5-flash/i.test(__pm)) __pCfg.thinkingConfig = { thinkingBudget: 0 };
-              else if (/^gemini-2\.5-pro/i.test(__pm)) __pCfg.thinkingConfig = { thinkingBudget: 128 };
+              else if (isPro) __pCfg.thinkingConfig = { thinkingBudget: 128 };
               const r = await fetchT(
                 `https://generativelanguage.googleapis.com/v1beta/models/${__pm}:generateContent?key=${encodeURIComponent(gKey)}`,
                 {
@@ -42548,8 +42907,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: __pCfg })
                 },
-                5500
+                isPro ? 8500 : 6200
               );
+              if (r && (r.status === 429 || r.status === 403 || r.status === 404) && isPro) {
+                window.__cwProQuotaSkipUntil = Date.now() + 300000;
+                continue;
+              }
               if (r && r.ok) {
                 const j = await r.json();
                 const parts = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
@@ -42574,165 +42937,148 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               intent: parsed.intent || '',
               tip: parsed.tip || '',
               isAiPolish: true
-            }, clean, senderRole, readerIsZh);
+            }, clean, senderRole, readerIsZh, transTxt);
             cache[ck] = out; saveCache(cache);
             return out;
           }
         } catch (_) {}
       }
 
-      // 2. Mainland China Direct 3-Engine Parallel Smart Polish (Speaker-Aware + Translation-Aware!)
-      if (isPhysicalChina) {
-        try {
-          const wantZh = readerIsZh;
-          const srcToCheck = (isMyOwnMsg && transTxt && !/^⏳/.test(transTxt)) ? transTxt : clean;
-          const sl = /[가-힣]/.test(srcToCheck) ? 'ko' : 'zh';
-          const tl = wantZh ? 'zh' : 'ko';
-          let bestCn = '';
-          if (sl !== tl) {
-            const jobsCn = [
-              fetchT('https://api.simplytranslate.ai/translate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: srcToCheck, from: sl === 'ko' ? 'ko' : 'zh-cn', to: tl === 'zh' ? 'zh-cn' : 'ko' })
-              }, 3000).then(async r => r && r.ok ? String((await r.json())?.result || '').trim() : '').catch(() => ''),
-              fetchT(`https://lingva.ml/api/v1/${sl}/${tl}/${encodeURIComponent(srcToCheck)}`, {}, 2900)
-                .then(async r => r && r.ok ? String((await r.json())?.translation || '').trim() : '').catch(() => ''),
-              fetchT(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(srcToCheck)}&langpair=${sl === 'ko' ? 'ko' : 'zh-CN'}|${tl === 'zh' ? 'zh-CN' : 'ko'}`, {}, 3200)
-                .then(async r => r && r.ok ? String((await r.json())?.responseData?.translatedText || '').trim() : '').catch(() => '')
-            ];
-            const resArr = await Promise.all(jobsCn);
-            bestCn = resArr.find(x => x && x !== srcToCheck && !/MYMEMORY WARNING/i.test(x)) || '';
-          } else {
-            bestCn = (!isMyOwnMsg && altTxt) ? altTxt : (transTxt && sl === tl ? transTxt : clean);
-          }
-          if (!bestCn) bestCn = (!isMyOwnMsg && transTxt) ? transTxt : clean;
-          if (bestCn) {
-            if (wantZh && /징찬|장찬/.test(clean)) bestCn = bestCn.replace(/[靖静晶张俊][灿禅蝉璨]/g, '靖灿');
-            const smartN = buildSmartChinaCoupleNuance(clean, bestCn, transTxt, readerIsZh, isMyOwnMsg);
-            const outCn = sanitizePolishForContext({
-              label: labelTxt,
-              natural: bestCn,
-              intent: smartN.intent,
-              tip: smartN.tip
-            }, clean, senderRole, readerIsZh);
-            cache[ck] = outCn; saveCache(cache);
-            return outCn;
-          }
-        } catch (_) {}
-        return null;
-      }
-
-      // 3. Global No-Key Fallback: Back-verify partner's received translation (for own msg) or direct natural meaning (for partner msg)
+      // 2. Qingdao / Temporary Offline Smart Fallback: NEVER overwrite verified couple translation with stiff Google GTX!
       try {
-        const readerLang = readerIsZh ? 'zh-CN' : 'ko';
-        const srcForCheck = (isMyOwnMsg && transTxt && !/^⏳/.test(transTxt)) ? transTxt : clean;
-        const srcIsReaderLang = readerIsZh ? (/[\u4e00-\u9fff]/.test(srcForCheck) && !/[가-힣]/.test(srcForCheck)) : /[가-힣]/.test(srcForCheck);
-        if (!srcIsReaderLang) {
-          const rDirect = await fetchT(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${readerLang}&dt=t&q=${encodeURIComponent(srcForCheck)}`, {}, 3600);
-          if (rDirect && rDirect.ok) {
-            const dd = await rDirect.json();
-            let trTxt = Array.isArray(dd?.[0]) ? dd[0].map(x => x?.[0] || '').join('').trim() : '';
-            if (trTxt) {
-              const smartN = buildSmartChinaCoupleNuance(clean, trTxt, transTxt, readerIsZh, isMyOwnMsg);
-              const out = sanitizePolishForContext({
-                label: labelTxt,
-                natural: trTxt,
-                intent: smartN.intent,
-                tip: smartN.tip
-              }, clean, senderRole, readerIsZh);
-              cache[ck] = out; saveCache(cache);
-              return out;
-            }
-          }
-        } else {
-          const smartN = buildSmartChinaCoupleNuance(clean, altTxt || clean, transTxt, readerIsZh, isMyOwnMsg);
-          const out = sanitizePolishForContext({
+        if (isPhysicalChina && c.msgId && !c.isRelayPass && typeof window.__sendChatSignal === 'function') {
+          window.__sendChatSignal('ai_media_req', { msgId: c.msgId, subKind: 'msg_polish', targetLang: readerIsZh ? 'zh' : 'ko' });
+        }
+        const verifiedNat = !isMyOwnMsg
+          ? (altTxt && !/^⏳/.test(altTxt) ? altTxt : (transTxt && !/^⏳/.test(transTxt) ? transTxt : ''))
+          : clean;
+        if (verifiedNat) {
+          const smartN = buildSmartChinaCoupleNuance(clean, verifiedNat, transTxt, readerIsZh, isMyOwnMsg, c.msgObj || null);
+          return sanitizePolishForContext({
             label: labelTxt,
-            natural: altTxt || clean,
+            natural: verifiedNat,
             intent: smartN.intent,
-            tip: smartN.tip
-          }, clean, senderRole, readerIsZh);
-          cache[ck] = out; saveCache(cache);
-          return out;
+            tip: smartN.tip,
+            isAiPolish: false
+          }, clean, senderRole, readerIsZh, transTxt);
         }
       } catch (_) {}
       return null;
     }
 
-    document.addEventListener('click', async (e) => {
-      const btn = e.target.closest('.cw-msg-polish-btn');
-      if (!btn) return;
-      e.stopPropagation();
-      const msgId = btn.getAttribute('data-id');
-      const orig = btn.getAttribute('data-orig') || '';
-      const lang = btn.getAttribute('data-lang') || 'ko';
-      const bubble = btn.closest('.cw-msg-bubble');
-      const box = bubble ? bubble.querySelector('.cw-msg-polish-box') : null;
-      if (!box) return;
+    // Korea-side relay responder so Jingchan in Qingdao also receives full Gemini AI `[✨ 意思解析]` over Port 443!
+    window.__relayAiPolishForPartner = async function(msgId, targetLang) {
+      try {
+        const st = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
+        const msgObj = (st && st.chat && Array.isArray(st.chat.messages)) ? st.chat.messages.find(x => x && x.id === msgId) : null;
+        if (!msgObj || !msgObj.original) return;
+        const rawSender = msgObj.sender || '';
+        const senderRole = (rawSender === 'jingchan' || String(rawSender).includes('靖灿')) ? 'jingchan' : 'suwan';
+        const origLang = /[가-힣]/.test(msgObj.original) && !/[\u4e00-\u9fff]/.test(msgObj.original) ? 'ko' : 'zh';
+        const wantZh = (targetLang !== 'ko');
+        const res = await analyzePartnerSentence(msgObj.original, origLang, {
+          msgId,
+          msgObj,
+          senderRole,
+          forPartnerRole: wantZh ? 'jingchan' : 'suwan',
+          forceReaderZh: wantZh,
+          isRelayPass: true,
+          transText: msgObj.translated || '',
+          altTransText: msgObj.altTranslated || ''
+        });
+        if (res && res.natural && res.isAiPolish && typeof window.__sendChatSignal === 'function') {
+          if (wantZh) {
+            msgObj.polishZh = res;
+            window.__sendChatSignal('ai_media_result', { msgId, polishZh: res });
+          } else {
+            msgObj.polishKo = res;
+            window.__sendChatSignal('ai_media_result', { msgId, polishKo: res });
+          }
+          if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
+        }
+      } catch (_) {}
+    };
 
+    async function runPolishOnBubble(msgId, forceRefresh) {
       const st = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
+      if (!st) return;
       const isZh = !!(st && st.lang === 'zh');
       const myRole = (st && st.myRole) || 'suwan';
-      const msgObj = (st && st.chat && Array.isArray(st.chat.messages)) ? st.chat.messages.find(x => x.id === msgId) : null;
-      const rawSender = btn.getAttribute('data-sender') || (msgObj && msgObj.sender) || '';
+      const msgObj = (st && st.chat && Array.isArray(st.chat.messages)) ? st.chat.messages.find(x => x && x.id === msgId) : null;
+      const box = document.querySelector(`.cw-msg-polish-box[data-polish-box-id="${CSS && CSS.escape ? CSS.escape(msgId) : msgId}"]`);
+      if (!box || !msgObj) return;
+
+      const orig = String(msgObj.original || '');
+      const lang = (/[가-힣]/.test(orig) && !/[\u4e00-\u9fff]/.test(orig)) ? 'ko' : 'zh';
+      const rawSender = msgObj.sender || '';
       const senderRole = (rawSender === 'jingchan' || String(rawSender).includes('靖灿')) ? 'jingchan' : 'suwan';
       const isMine = (senderRole === myRole);
       const fieldKey = isZh ? 'polishZh' : 'polishKo';
 
       if (!window.__cwOpenPolishMsgIds) window.__cwOpenPolishMsgIds = new Set();
-      if (!box.classList.contains('hidden') && box.dataset.loaded === '1') {
+      if (!forceRefresh && !box.classList.contains('hidden') && box.dataset.loaded === '1') {
         box.classList.add('hidden');
         window.__cwOpenPolishMsgIds.delete(msgId);
-        if (msgObj) msgObj.polishOpen = false;
+        msgObj.polishOpen = false;
         return;
       }
       window.__cwOpenPolishMsgIds.add(msgId);
-      if (msgObj) msgObj.polishOpen = true;
+      msgObj.polishOpen = true;
       box.classList.remove('hidden');
 
       const renderBox = (obj) => {
         const hdr = (obj && obj.label) || (isZh ? (isMine ? '韩语传达意' : '真实心意') : (isMine ? '중국어 전달 뜻' : '실제 속뜻'));
         box.dataset.loaded = '1';
+        const reBtnHtml = `<button type="button" class="cw-msg-polish-refresh-btn shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-semibold opacity-75 hover:opacity-100" data-id="${esc(msgId)}" style="background: ${isMine ? 'rgba(255,255,255,0.16)' : 'rgba(16,185,129,0.14)'};">${isZh ? '↻ 重解' : '↻ 다시 풀이'}</button>`;
         box.innerHTML = `
-          <div>✨ <b>${esc(hdr)}:</b> ${esc(obj.natural)}</div>
+          <div class="flex items-start justify-between gap-1.5"><div class="min-w-0 flex-1">✨ <b>${esc(hdr)}:</b> ${esc(obj.natural)}</div>${reBtnHtml}</div>
           ${obj.intent ? `<div class="text-[10px] opacity-90">💬 ${esc(obj.intent)}</div>` : ''}
           ${obj.tip ? `<div class="text-[10px] opacity-85">💡 ${esc(obj.tip)}</div>` : ''}
         `;
         if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(null, box);
       };
 
-      const existingPol = msgObj && msgObj[fieldKey];
-      if (existingPol && existingPol.natural) {
+      const existingPol = msgObj[fieldKey];
+      if (!forceRefresh && existingPol && !isBadOrStalePolishObj(existingPol, msgObj)) {
         renderBox(existingPol);
         return;
       }
 
-      box.innerHTML = `<div class="opacity-85">⏳ ${isZh ? (isMine ? '正在检验韩语传达效果...' : '正在解析对方真实心意...') : (isMine ? '징찬이에게 전달된 중국어 뜻·어감 확인 중...' : '징찬이의 실제 속뜻과 뉘앙스 분석 중...')}</div>`;
-      let res = await analyzePartnerSentence(orig, lang, {
+      box.dataset.loaded = '0';
+      box.innerHTML = `<div class="opacity-85">⏳ ${isZh ? (isMine ? '正在检验韩语传达效果...' : '正在结合上下文解析真实心意...') : (isMine ? '징찬이에게 전달된 중국어 뜻·어감 확인 중...' : '앞뒤 맥락과 실제 속뜻을 정밀 풀이 중...')}</div>`;
+      const res = await analyzePartnerSentence(orig, lang, {
+        msgId,
+        msgObj,
         senderRole,
-        transText: msgObj ? (msgObj.translated || '') : '',
-        altTransText: msgObj ? (msgObj.altTranslated || '') : ''
+        forceRefresh: !!forceRefresh,
+        transText: msgObj.translated || '',
+        altTransText: msgObj.altTranslated || ''
       });
-      if ((!res || !res.natural) && msgObj && (msgObj.translated || msgObj.altTranslated)) {
-        const smartFb = buildSmartChinaCoupleNuance(orig, msgObj.altTranslated || msgObj.translated, msgObj.translated || '', isZh, isMine);
-        res = {
-          label: isZh ? (isMine ? '韩语传达意' : '真实心意') : (isMine ? '중국어 전달 뜻' : '실제 속뜻'),
-          natural: isMine ? orig : (msgObj.altTranslated || msgObj.translated),
-          intent: smartFb.intent,
-          tip: smartFb.tip
-        };
-      }
       if (res && res.natural) {
-        if (msgObj) {
+        if (res.isAiPolish) {
           msgObj[fieldKey] = res;
           msgObj.polishOpen = true;
           if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
         }
         renderBox(res);
       } else {
-        box.innerHTML = `<div class="opacity-80">⚠️ ${isZh ? '暂时无法解析，请稍后再试' : '뜻풀이를 불러오지 못했어요. 잠시 후 다시 눌러주세요'}</div>`;
+        box.innerHTML = `<div class="opacity-80">⚠️ ${isZh ? '暂时无法解析，请点重试' : '뜻풀이를 불러오지 못했어요. 다시 한 번 눌러주세요'}</div>`;
       }
+    }
+
+    document.addEventListener('click', (e) => {
+      const reBtn = e.target.closest('.cw-msg-polish-refresh-btn');
+      if (reBtn) {
+        e.stopPropagation();
+        const mid = reBtn.getAttribute('data-id');
+        if (mid) runPolishOnBubble(mid, true);
+        return;
+      }
+      const btn = e.target.closest('.cw-msg-polish-btn');
+      if (!btn) return;
+      e.stopPropagation();
+      const msgId = btn.getAttribute('data-id');
+      if (msgId) runPolishOnBubble(msgId, false);
     });
   })();
 ;

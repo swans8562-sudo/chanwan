@@ -65,7 +65,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 126;
+    private static final int APK_BUILD_VER = 129;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -1483,6 +1483,17 @@ public class MainActivity extends Activity {
         public void syncReadStateToNative(long readUpToTs, String recentMsgIdsCsv) {
             try {
                 ChanwanPushService.recordWebViewReadWatermark(MainActivity.this, readUpToTs, recentMsgIdsCsv);
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public void setNotifPrefs(boolean soundOn, boolean hidePreview) {
+            try {
+                SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                prefs.edit()
+                        .putBoolean("notif_sound_on", soundOn)
+                        .putBoolean("notif_hide_preview", hidePreview)
+                        .apply();
             } catch (Throwable ignored) {}
         }
 
