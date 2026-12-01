@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v18';
+const SW_VER = 'chanwan-sw-prime-v19';
 const CHINA_HTML_MIRRORS = [
   './index.html',
   'https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
@@ -40,7 +40,7 @@ async function fetchOneHtmlWithTimeout(url, ms, requireCurrentSwVer) {
 }
 
 async function fetchBestVerifiedHtml(msTotal, requireCurrentSwVer) {
-  // Try primary origin first with fast head-start; after 1.8s race China-fast mirrors in parallel!
+  // Race China-fast CDN mirrors just 400ms after primary origin so Qingdao Huawei Browser never waits on github.io!
   return await new Promise((resolve, reject) => {
     let settled = false;
     let pending = 1;
@@ -62,24 +62,27 @@ async function fetchBestVerifiedHtml(msTotal, requireCurrentSwVer) {
       if (settled) return;
       for (let i = 1; i < CHINA_HTML_MIRRORS.length; i++) {
         pending++;
-        fetchOneHtmlWithTimeout(CHINA_HTML_MIRRORS[i], Math.max(8000, msTotal - 1800), true).then(onWin).catch(onFail);
+        fetchOneHtmlWithTimeout(CHINA_HTML_MIRRORS[i], Math.max(6500, msTotal - 400), true).then(onWin).catch(onFail);
       }
-    }, 1800);
+    }, 400);
   });
 }
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(SW_VER);
-    // Download verified index.html ONCE (never twice!) and store under both './' and './index.html'
+    // Bound pre-fetch tightly (8.5s) and static assets (2.2s) so slow github.io NEVER delays skipWaiting() when Jingchan opens tab briefly!
     try {
-      const freshHtml = await fetchBestVerifiedHtml(28000, true).catch(() => fetchBestVerifiedHtml(20000, false));
+      const freshHtml = await fetchBestVerifiedHtml(8500, true).catch(() => fetchBestVerifiedHtml(6500, false));
       if (freshHtml) {
         await cache.put('./index.html', freshHtml.clone());
         await cache.put('./', freshHtml.clone());
       }
     } catch (_) {}
-    await Promise.allSettled(STATIC_ASSETS.map((u) => cache.add(u)));
+    await Promise.race([
+      Promise.allSettled(STATIC_ASSETS.map((u) => cache.add(u))),
+      new Promise((r) => setTimeout(r, 2200))
+    ]);
     await self.skipWaiting();
   })());
 });
@@ -97,8 +100,8 @@ self.addEventListener('activate', (e) => {
     winClients.forEach((c) => {
       try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (_) {}
     });
-    // Guarantee stuck older tabs (like Prime · v12 with scoped RUNNING_SW_VER) auto-navigate into Prime · v18!
-    await new Promise((r) => setTimeout(r, 900));
+    // Guarantee stuck older tabs (like Prime · v12 with scoped RUNNING_SW_VER) auto-navigate into Prime · v19!
+    await new Promise((r) => setTimeout(r, 650));
     const stillOpen = await self.clients.matchAll({ type: 'window' });
     for (const c of stillOpen) {
       try {
@@ -143,9 +146,8 @@ self.addEventListener('fetch', (e) => {
       if (!forcePurge) {
         const cached = (await cache.match('./index.html')) || (await cache.match('./'));
         if (cached) {
-          // Serve pre-verified SW_VER HTML in 10ms (instant Qingdao boot!) & refresh silently in background!
           e.waitUntil(
-            fetchBestVerifiedHtml(25000, false).then(async (bgRes) => {
+            fetchBestVerifiedHtml(20000, false).then(async (bgRes) => {
               const bgTxt = await bgRes.clone().text();
               await cache.put('./index.html', bgRes.clone()).catch(() => {});
               await cache.put('./', bgRes.clone()).catch(() => {});
@@ -159,7 +161,7 @@ self.addEventListener('fetch', (e) => {
         }
       }
       try {
-        const freshRes = await fetchBestVerifiedHtml(18000, false);
+        const freshRes = await fetchBestVerifiedHtml(14000, false);
         await cache.put('./index.html', freshRes.clone()).catch(() => {});
         await cache.put('./', freshRes.clone()).catch(() => {});
         return freshRes;
@@ -253,7 +255,7 @@ self.addEventListener('message', (e) => {
         const keys = await caches.keys();
         await Promise.all(keys.filter((k) => k !== SW_VER && k !== 'chanwan-wx-emoji-v1').map((k) => caches.delete(k)));
         const cache = await caches.open(SW_VER);
-        const freshRes = await fetchBestVerifiedHtml(18000, false);
+        const freshRes = await fetchBestVerifiedHtml(14000, false);
         await cache.put('./index.html', freshRes.clone());
         await cache.put('./', freshRes.clone());
       } catch (_) {}

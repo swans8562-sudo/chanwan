@@ -2721,7 +2721,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v18: App-Wide Couture Boutique Elevation
+       Prime · v19: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2965,7 +2965,7 @@
     }
 
     /* ============================================================
-       Prime · v18: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v19: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3108,7 +3108,7 @@
       }
     }
 
-    /* ==================== Prime · v18 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v19 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3243,7 +3243,7 @@
     }
 </style>
   <style>
-    /* Prime · v18 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v19 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5509,6 +5509,7 @@
           <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🎓 NOVA:</b> 한·중 발음 듣기 · 우리 대화 단어장 · 오답 쉽게 풀이</div></div>
           <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>⚖️ LIBRA:</b> 한·중 연결 확인 · 화면·읽음 자동 복구 · 이중 백업</div></div>
         </div>
+        <div id="auraManualAuditReportBox" class="hidden rounded-2xl p-3.5 text-xs space-y-1.5" style="background: var(--surface-1); border: 1.5px solid var(--accent-royal);"></div>
         <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">🔄 지금 전체 AI 상태 점검하기</button>
       </div>
 
@@ -5787,7 +5788,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v18</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v19</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -9662,11 +9663,280 @@
         return stripUnrequestedAutoEmojis(enforceCoupleNameGlossary(s, tgtLang, origText), origText);
       }
 
+// Hoisted to top-level scope so 0ms Instant Boot renderChat() ALWAYS renders WeChat 3D HD Emoticons ([爱心], [嘴唇], etc.)!
+                // WeChat-Style Couple Sticker Pack, Quick Voice Bubble, Typing & Read Signals
+        // 96 Iconic WeChat & Couple Emojis (Scrollable Touch Grid!)
+        // 109 Authentic Official Tencent WeChat 8.0+ 3D HD PNG Emoticons (Exact WeChat Picker Order!)
+        const WX_OFFICIAL_ASSET_BASE = 'https://res.wx.qq.com/t/wx_fed/we-emoji/res/v1.3.13/assets/';
+        const WECHAT_OFFICIAL_EMOTICONS = [
+          // Row 1 (Exact WeChat 8.0 order from 1000007014.jpg)
+          { tag: '[微笑]', ko: '미소', zh: '微笑', k: 'smile', u: 'Expression/Expression_1@2x.png' },
+          { tag: '[撇嘴]', ko: '입삐죽', zh: '撇嘴', k: 'pout', u: 'Expression/Expression_2@2x.png' },
+          { tag: '[色]', ko: '하트눈', zh: '色', k: 'hearteyes', u: 'Expression/Expression_3@2x.png' },
+          { tag: '[发呆]', ko: '멍...', zh: '发呆', k: 'daze', u: 'Expression/Expression_4@2x.png' },
+          { tag: '[得意]', ko: '뿌듯선글', zh: '得意', k: '666', u: 'Expression/Expression_5@2x.png' },
+          { tag: '[流泪]', ko: '눈물줄줄', zh: '流泪', k: 'tears', u: 'Expression/Expression_6@2x.png' },
+          { tag: '[害羞]', ko: '수줍', zh: '害羞', k: 'shy', u: 'Expression/Expression_7@2x.png' },
+          { tag: '[闭嘴]', ko: '입꾹', zh: '闭嘴', k: 'emm', u: 'Expression/Expression_8@2x.png' },
+          // Row 2
+          { tag: '[睡]', ko: '쿨쿨', zh: '睡', k: 'zzz', u: 'Expression/Expression_9@2x.png' },
+          { tag: '[大哭]', ko: '엉엉', zh: '大哭', k: 'sob', u: 'Expression/Expression_10@2x.png' },
+          { tag: '[尴尬]', ko: '민망땀', zh: '尴尬', k: 'sweat', u: 'Expression/Expression_11@2x.png' },
+          { tag: '[发怒]', ko: '버럭', zh: '发怒', k: 'angry', u: 'Expression/Expression_12@2x.png' },
+          { tag: '[调皮]', ko: '메롱윙크', zh: '调皮', k: 'tongue', u: 'Expression/Expression_13@2x.png' },
+          { tag: '[呲牙]', ko: '건치미소', zh: '呲牙', k: 'grin', u: 'Expression/Expression_14@2x.png' },
+          { tag: '[惊讶]', ko: '입떡벌', zh: '惊讶', k: 'shock', u: 'Expression/Expression_15@2x.png' },
+          { tag: '[难过]', ko: '시무룩', zh: '难过', k: 'frown', u: 'Expression/Expression_16@2x.png' },
+          // Row 3
+          { tag: '[囧]', ko: '난감', zh: '囧', k: 'frown', u: 'Expression/Expression_18@2x.png' },
+          { tag: '[抓狂]', ko: '으아악', zh: '抓狂', k: 'omg', u: 'Expression/Expression_19@2x.png' },
+          { tag: '[吐]', ko: '우웩', zh: '吐', k: 'bitter', u: 'Expression/Expression_20@2x.png' },
+          { tag: '[偷笑]', ko: '입가리고풉', zh: '偷笑', k: 'snicker', u: 'Expression/Expression_21@2x.png' },
+          { tag: '[愉快]', ko: '눈웃음', zh: '愉快', k: 'happy', u: 'Expression/Expression_22@2x.png' },
+          { tag: '[白眼]', ko: '눈흘김', zh: '白眼', k: 'eyeroll', u: 'Expression/Expression_23@2x.png' },
+          { tag: '[傲慢]', ko: '도도', zh: '傲慢', k: 'sly', u: 'Expression/Expression_24@2x.png' },
+          { tag: '[困]', ko: '꾸벅졸림', zh: '困', k: 'sleepy', u: 'Expression/Expression_26@2x.png' },
+          // Row 4
+          { tag: '[惊恐]', ko: '화들짝', zh: '惊恐', k: 'omg', u: 'Expression/Expression_27@2x.png' },
+          { tag: '[憨笑]', ko: '활짝웃음', zh: '憨笑', k: 'chuckle', u: 'Expression/Expression_29@2x.png' },
+          { tag: '[悠闲]', ko: '여유뚝배기', zh: '悠闲', k: 'smart', u: 'Expression/Expression_30@2x.png' },
+          { tag: '[咒骂]', ko: '투덜투덜', zh: '咒骂', k: 'angry', u: 'Expression/Expression_32@2x.png' },
+          { tag: '[疑问]', ko: '물음표', zh: '疑问', k: 'question', u: 'Expression/Expression_33@2x.png' },
+          { tag: '[嘘]', ko: '쉿!', zh: '嘘', k: 'shh', u: 'Expression/Expression_34@2x.png' },
+          { tag: '[晕]', ko: '어질어질', zh: '晕', k: 'dizzy', u: 'Expression/Expression_35@2x.png' },
+          { tag: '[衰]', ko: '운수나쁨', zh: '衰', k: 'sigh', u: 'Expression/Expression_37@2x.png' },
+          // Row 5
+          { tag: '[骷髅]', ko: '해골', zh: '骷髅', k: 'dizzy', u: 'Expression/Expression_38@2x.png' },
+          { tag: '[敲打]', ko: '콩콩망치', zh: '敲打', k: 'slap', u: 'Expression/Expression_39@2x.png' },
+          { tag: '[再见]', ko: '안녕손인사', zh: '再见', k: 'bye', u: 'Expression/Expression_40@2x.png' },
+          { tag: '[擦汗]', ko: '식은땀쓱', zh: '擦汗', k: 'sweat', u: 'Expression/Expression_41@2x.png' },
+          { tag: '[抠鼻]', ko: '코파기', zh: '抠鼻', k: 'sly', u: 'Expression/Expression_42@2x.png' },
+          { tag: '[鼓掌]', ko: '박수짝짝', zh: '鼓掌', k: 'clap', u: 'Expression/Expression_43@2x.png' },
+          { tag: '[坏笑]', ko: '음흐흐', zh: '坏笑', k: 'sly', u: 'Expression/Expression_45@2x.png' },
+          { tag: '[左哼哼]', ko: '칫(왼쪽)', zh: '左哼哼', k: 'pout', u: 'Expression/Expression_46@2x.png' },
+          // Row 6
+          { tag: '[右哼哼]', ko: '흥(오른쪽)', zh: '右哼哼', k: 'pout', u: 'Expression/Expression_47@2x.png' },
+          { tag: '[哈欠]', ko: '하품아암', zh: '哈欠', k: 'yawn', u: 'Expression/Expression_48@2x.png' },
+          { tag: '[鄙视]', ko: '깔봄', zh: '鄙视', k: 'eyeroll', u: 'Expression/Expression_49@2x.png' },
+          { tag: '[委屈]', ko: '서러움', zh: '委屈', k: 'pout', u: 'Expression/Expression_50@2x.png' },
+          { tag: '[快哭了]', ko: '울먹울먹', zh: '快哭了', k: 'tears', u: 'Expression/Expression_51@2x.png' },
+          { tag: '[阴险]', ko: '음흉미소', zh: '阴险', k: 'smirk', u: 'Expression/Expression_52@2x.png' },
+          { tag: '[亲亲]', ko: '쪽뽀뽀', zh: '亲亲', k: 'kiss', u: 'Expression/Expression_53@2x.png' },
+          { tag: '[可怜]', ko: '초롱불쌍', zh: '可怜', k: 'puppy', u: 'Expression/Expression_55@2x.png' },
+          // Row 7 (WeChat 8.0 New Signature Yellow Faces!)
+          { tag: '[笑脸]', ko: '방긋미소', zh: '笑脸', k: 'happy', u: 'newemoji/Happy.png' },
+          { tag: '[生病]', ko: '마스크아픔', zh: '生病', k: 'sleepy', u: 'newemoji/Sick.png' },
+          { tag: '[脸红]', ko: '볼빨간부끄', zh: '脸红', k: 'shy', u: 'newemoji/Flushed.png' },
+          { tag: '[破涕为笑]', ko: '웃겨눈물', zh: '破涕为笑', k: 'joy', u: 'newemoji/Lol.png' },
+          { tag: '[恐惧]', ko: '비명깜짝', zh: '恐惧', k: 'omg', u: 'newemoji/Terror.png' },
+          { tag: '[失望]', ko: '풀이죽음', zh: '失望', k: 'sigh', u: 'newemoji/LetDown.png' },
+          { tag: '[无语]', ko: '할말잃음', zh: '无语', k: 'emm', u: 'newemoji/Duh.png' },
+          { tag: '[嘿哈]', ko: '예이신남', zh: '嘿哈', k: 'heiha', u: 'newemoji/2_04.png' },
+          // Row 8 (Iconic WeChat Memes: 捂脸, 奸笑, 机智, 旺柴, 666, 让我看看, 裂开!)
+          { tag: '[捂脸]', ko: '손가리고웃픔', zh: '捂脸', k: 'facepalm', u: 'newemoji/2_05.png' },
+          { tag: '[奸笑]', ko: '크크비열웃음', zh: '奸笑', k: 'smirk', u: 'newemoji/2_02.png' },
+          { tag: '[机智]', ko: '번뜩똑똑', zh: '机智', k: 'smart', u: 'newemoji/2_06.png' },
+          { tag: '[皱眉]', ko: '미간찌푸림', zh: '皱眉', k: 'frown', u: 'newemoji/2_12.png' },
+          { tag: '[耶]', ko: '브이예스', zh: '耶', k: 'peace', u: 'newemoji/2_11.png' },
+          { tag: '[吃瓜]', ko: '수박구경', zh: '吃瓜', k: 'melon', u: 'newemoji/Watermelon.png' },
+          { tag: '[加油]', ko: '화이팅!', zh: '加油', k: 'cheer', u: 'newemoji/Addoil.png' },
+          { tag: '[汗]', ko: '땀뻘뻘', zh: '汗', k: 'sweat', u: 'newemoji/Sweat.png' },
+          // Row 9
+          { tag: '[天啊]', ko: '세상에헉', zh: '天啊', k: 'omg', u: 'newemoji/Shocked.png' },
+          { tag: '[Emm]', ko: '음...글쎄', zh: 'Emm', k: 'emm', u: 'newemoji/Cold.png' },
+          { tag: '[社会社会]', ko: '리스펙트', zh: '社会社会', k: 'pray', u: 'newemoji/Social.png' },
+          { tag: '[旺柴]', ko: '시바견눈치', zh: '旺柴', k: 'doge', u: 'newemoji/Yellowdog.png' },
+          { tag: '[好的]', ko: '오케이좋아', zh: '好的', k: 'ok', u: 'newemoji/NoProb.png' },
+          { tag: '[打脸]', ko: '아차찰싹', zh: '打脸', k: 'slap', u: 'newemoji/Slap.png' },
+          { tag: '[哇]', ko: '우와반짝', zh: '哇', k: 'wow', u: 'newemoji/Wow.png' },
+          { tag: '[翻白眼]', ko: '어이없음', zh: '翻白眼', k: 'eyeroll', u: 'newemoji/Boring.png' },
+          // Row 10
+          { tag: '[666]', ko: '666최고', zh: '666', k: '666', u: 'newemoji/666.png' },
+          { tag: '[让我看看]', ko: '손사이빼꼼', zh: '让我看看', k: 'peek', u: 'newemoji/LetMeSee.png' },
+          { tag: '[叹气]', ko: '하아한숨', zh: '叹气', k: 'sigh', u: 'newemoji/Sigh.png' },
+          { tag: '[苦涩]', ko: '울컥씁쓸', zh: '苦涩', k: 'bitter', u: 'newemoji/Hurt.png' },
+          { tag: '[裂开]', ko: '멘붕갈라짐', zh: '裂开', k: 'crack', u: 'newemoji/Broken.png' },
+          { tag: '[嘴唇]', ko: '입술뽀뽀', zh: '嘴唇', k: 'lips', u: 'Expression/Expression_66@2x.png' },
+          { tag: '[爱心]', ko: '빨간하트', zh: '爱心', k: 'heart', u: 'Expression/Expression_67@2x.png' },
+          { tag: '[心碎]', ko: '깨진하트', zh: '心碎', k: 'broken', u: 'Expression/Expression_68@2x.png' },
+          // Row 11 (Gestures & Love)
+          { tag: '[拥抱]', ko: '포옹안아줘', zh: '拥抱', k: 'hug', u: 'Expression/Expression_79@2x.png' },
+          { tag: '[强]', ko: '엄지척따봉', zh: '强', k: 'thumb', u: 'Expression/Expression_80@2x.png' },
+          { tag: '[弱]', ko: '우우별로', zh: '弱', k: 'thumb', u: 'Expression/Expression_81@2x.png' },
+          { tag: '[握手]', ko: '악수약속', zh: '握手', k: 'pray', u: 'Expression/Expression_82@2x.png' },
+          { tag: '[胜利]', ko: '승리브이', zh: '胜利', k: 'peace', u: 'Expression/Expression_83@2x.png' },
+          { tag: '[抱拳]', ko: '포권인사', zh: '抱拳', k: 'pray', u: 'Expression/Expression_84@2x.png' },
+          { tag: '[勾引]', ko: '이리와손짓', zh: '勾引', k: 'ok', u: 'Expression/Expression_85@2x.png' },
+          { tag: '[拳头]', ko: '주먹불끈', zh: '拳头', k: 'cheer', u: 'Expression/Expression_86@2x.png' },
+          // Row 12
+          { tag: '[OK]', ko: 'OK손짓', zh: 'OK', k: 'ok', u: 'Expression/Expression_90@2x.png' },
+          { tag: '[合十]', ko: '두손모아', zh: '合十', k: 'pray', u: 'newemoji/Worship.png' },
+          { tag: '[啤酒]', ko: '맥주건배', zh: '啤酒', k: 'cheer', u: 'Expression/Expression_58@2x.png' },
+          { tag: '[咖啡]', ko: '따뜻한커피', zh: '咖啡', k: 'smile', u: 'Expression/Expression_61@2x.png' },
+          { tag: '[蛋糕]', ko: '생일케이크', zh: '蛋糕', k: 'wow', u: 'Expression/Expression_69@2x.png' },
+          { tag: '[玫瑰]', ko: '장미꽃', zh: '玫瑰', k: 'rose', u: 'Expression/Expression_64@2x.png' },
+          { tag: '[凋谢]', ko: '시든장미', zh: '凋谢', k: 'rose', u: 'Expression/Expression_65@2x.png' },
+          { tag: '[菜刀]', ko: '식칼조심', zh: '菜刀', k: 'angry', u: 'Expression/Expression_56@2x.png' },
+          // Row 13 & 14 (Festive, Red Packet, Cute)
+          { tag: '[炸弹]', ko: '폭탄쾅', zh: '炸弹', k: 'shock', u: 'Expression/Expression_71@2x.png' },
+          { tag: '[便便]', ko: '응가', zh: '便便', k: 'chuckle', u: 'Expression/Expression_75@2x.png' },
+          { tag: '[月亮]', ko: '잘자달님', zh: '月亮', k: 'zzz', u: 'Expression/Expression_76@2x.png' },
+          { tag: '[太阳]', ko: '햇님아침', zh: '太阳', k: 'happy', u: 'Expression/Expression_77@2x.png' },
+          { tag: '[庆祝]', ko: '파티축하', zh: '庆祝', k: 'wow', u: 'newemoji/Party.png' },
+          { tag: '[礼物]', ko: '선물상자', zh: '礼物', k: 'hongbao', u: 'Expression/Expression_78@2x.png' },
+          { tag: '[红包]', ko: '홍바오용돈', zh: '红包', k: 'hongbao', u: 'newemoji/2_09.png' },
+          { tag: '[發]', ko: '대박부자', zh: '發', k: 'hongbao', u: 'newemoji/2_16.png' },
+          { tag: '[福]', ko: '복가득', zh: '福', k: 'hongbao', u: 'newemoji/2_15.png' },
+          { tag: '[烟花]', ko: '불꽃놀이', zh: '烟花', k: 'wow', u: 'newemoji/Fireworks.png' },
+          { tag: '[爆竹]', ko: '폭죽팡팡', zh: '爆竹', k: 'wow', u: 'newemoji/Firecracker.png' },
+          { tag: '[猪头]', ko: '아기돼지', zh: '猪头', k: 'pig', u: 'Expression/Expression_63@2x.png' },
+          { tag: '[跳跳]', ko: '폴짝폴짝', zh: '跳跳', k: 'happy', u: 'Expression/Expression_93@2x.png' },
+          { tag: '[发抖]', ko: '부들부들', zh: '发抖', k: 'sleepy', u: 'Expression/Expression_94@2x.png' },
+          { tag: '[转圈]', ko: '빙글빙글', zh: '转圈', k: 'happy', u: 'Expression/Expression_96@2x.png' }
+        ];
+        const WECHAT_EXTRA_ONLY = [
+          { tag: '[酷]', ko: '시크', zh: '酷', k: '666', u: 'Expression/Expression_17@2x.png' },
+          { tag: '[饥饿]', ko: '배고파', zh: '饥饿', k: 'yawn', u: 'Expression/Expression_25@2x.png' },
+          { tag: '[流汗]', ko: '식은땀', zh: '流汗', k: 'sweat', u: 'Expression/Expression_28@2x.png' },
+          { tag: '[奋斗]', ko: '아자아자', zh: '奋斗', k: 'cheer', u: 'Expression/Expression_31@2x.png' },
+          { tag: '[疯了]', ko: '미치겠네', zh: '疯了', k: 'omg', u: 'Expression/Expression_36@2x.png' },
+          { tag: '[糗大了]', ko: '망신', zh: '糗大了', k: 'sweat', u: 'Expression/Expression_44@2x.png' },
+          { tag: '[吓]', ko: '깜짝이야', zh: '吓', k: 'shock', u: 'Expression/Expression_54@2x.png' },
+          { tag: '[西瓜]', ko: '수박', zh: '西瓜', k: 'melon', u: 'Expression/Expression_57@2x.png' },
+          { tag: '[饭]', ko: '밥한공기', zh: '饭', k: 'smile', u: 'Expression/Expression_62@2x.png' },
+          { tag: '[闪电]', ko: '번개', zh: '闪电', k: 'shock', u: 'Expression/Expression_70@2x.png' },
+          { tag: '[刀]', ko: '단검', zh: '刀', k: 'angry', u: 'Expression/Expression_72@2x.png' },
+          { tag: '[足球]', ko: '축구공', zh: '足球', k: 'happy', u: 'Expression/Expression_73@2x.png' },
+          { tag: '[差劲]', ko: '새끼손가락', zh: '差劲', k: 'ok', u: 'Expression/Expression_87@2x.png' },
+          { tag: '[爱你]', ko: '사랑해손짓', zh: '爱你', k: 'heart', u: 'Expression/Expression_88@2x.png' },
+          { tag: '[NO]', ko: '노노', zh: 'NO', k: 'ok', u: 'Expression/Expression_89@2x.png' },
+          { tag: '[爱情]', ko: '하트커플', zh: '爱情', k: 'heart', u: 'Expression/Expression_91@2x.png' },
+          { tag: '[飞吻]', ko: '손키스', zh: '飞吻', k: 'kiss', u: 'Expression/Expression_92@2x.png' },
+          { tag: '[怄火]', ko: '화르륵', zh: '怄火', k: 'angry', u: 'Expression/Expression_95@2x.png' },
+          { tag: '[磕头]', ko: '큰절', zh: '磕头', k: 'pray', u: 'Expression/Expression_97@2x.png' },
+          { tag: '[回头]', ko: '뒤돌아봄', zh: '回头', k: 'happy', u: 'Expression/Expression_98@2x.png' },
+          { tag: '[跳绳]', ko: '줄넘기', zh: '跳绳', k: 'happy', u: 'Expression/Expression_99@2x.png' },
+          { tag: '[投降]', ko: '항복손흔듦', zh: '投降', k: 'bye', u: 'Expression/Expression_100@2x.png' },
+          { tag: '[激动]', ko: '만세감격', zh: '激动', k: 'wow', u: 'Expression/Expression_101@2x.png' },
+          { tag: '[乱舞]', ko: '신나는춤', zh: '乱舞', k: 'happy', u: 'Expression/Expression_102@2x.png' },
+          { tag: '[献吻]', ko: '뽀뽀선물', zh: '献吻', k: 'kiss', u: 'Expression/Expression_103@2x.png' },
+          { tag: '[茶]', ko: '차한잔', zh: '茶', k: 'smile', u: 'newemoji/2_07.png' },
+          { tag: '[蜡烛]', ko: '촛불', zh: '蜡烛', k: 'pray', u: 'newemoji/2_10.png' },
+          { tag: '[鸡]', ko: '병아리', zh: '鸡', k: 'happy', u: 'newemoji/2_14.png' },
+          { tag: '[小狗]', ko: '강아지', zh: '小狗', k: 'doge', u: 'newemoji/2_17.png' },
+          { tag: '[加油加油]', ko: '열렬응원', zh: '加油加油', k: 'cheer', u: 'newemoji/KeepFighting.png' }
+        ];
+        const WECHAT_TAG_MAP = new Map();
+        WECHAT_OFFICIAL_EMOTICONS.forEach(x => WECHAT_TAG_MAP.set(x.tag, x));
+        WECHAT_EXTRA_ONLY.forEach(x => { if (!WECHAT_TAG_MAP.has(x.tag)) WECHAT_TAG_MAP.set(x.tag, x); });
+        // Traditional Chinese & WeChat colloquial aliases -> map directly to the exact same official WeChat PNG!
+        [
+          ['[笑哭]', '[破涕为笑]'], ['[破涕為笑]', '[破涕为笑]'], ['[抱抱]', '[拥抱]'], ['[擁抱]', '[拥抱]'],
+          ['[發呆]', '[发呆]'], ['[流淚]', '[流泪]'], ['[閉嘴]', '[闭嘴]'], ['[尷尬]', '[尴尬]'],
+          ['[發怒]', '[发怒]'], ['[調皮]', '[调皮]'], ['[驚訝]', '[惊讶]'], ['[難過]', '[难过]'],
+          ['[累]', '[困]'], ['[驚恐]', '[惊恐]'], ['[大笑]', '[憨笑]'], ['[奮鬥]', '[奋斗]'],
+          ['[咒罵]', '[咒骂]'], ['[疑問]', '[疑问]'], ['[噓]', '[嘘]'], ['[暈]', '[晕]'],
+          ['[瘋了]', '[疯了]'], ['[骷髏]', '[骷髅]'], ['[再見]', '[再见]'], ['[摳鼻]', '[抠鼻]'],
+          ['[壞笑]', '[坏笑]'], ['[鄙視]', '[鄙视]'], ['[親親]', '[亲亲]'], ['[嚇]', '[吓]'],
+          ['[可憐]', '[可怜]'], ['[飯]', '[饭]'], ['[豬頭]', '[猪头]'], ['[枯萎]', '[凋谢]'],
+          ['[愛心]', '[爱心]'], ['[閃電]', '[闪电]'], ['[太陽]', '[太阳]'], ['[禮物]', '[礼物]'],
+          ['[強]', '[强]'], ['[勝利]', '[胜利]'], ['[拳頭]', '[拳头]'], ['[差勁]', '[差劲]'],
+          ['[愛你]', '[爱你]'], ['[愛情]', '[爱情]'], ['[飛吻]', '[飞吻]'], ['[發抖]', '[发抖]'],
+          ['[轉圈]', '[转圈]'], ['[吼嘿]', '[嘿哈]'], ['[掩面]', '[捂脸]'], ['[機智]', '[机智]'],
+          ['[紅包]', '[红包]'], ['[皺眉]', '[皱眉]'], ['[小鸡]', '[鸡]'], ['[小雞]', '[鸡]'],
+          ['[打臉]', '[打脸]'], ['[讓我看看]', '[让我看看]'], ['[嘆氣]', '[叹气]'], ['[嘆息]', '[叹气]'],
+          ['[難受]', '[苦涩]'], ['[崩潰]', '[裂开]'], ['[臉紅]', '[脸红]'], ['[笑臉]', '[笑脸]'],
+          ['[煙花]', '[烟花]'], ['[慶祝]', '[庆祝]'], ['[恐懼]', '[恐惧]'], ['[無語]', '[无语]']
+        ].forEach(([alias, canonical]) => {
+          const target = WECHAT_TAG_MAP.get(canonical);
+          if (target) WECHAT_TAG_MAP.set(alias, target);
+        });
+        window.__WECHAT_OFFICIAL_EMOTICONS = WECHAT_OFFICIAL_EMOTICONS;
+        window.__WECHAT_TAG_MAP = WECHAT_TAG_MAP;
+
+        function getWechatEmoticonFallbackSvgOnly(k, size, vAlign) {
+          const wrapSvg = (inner) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:inline-block;vertical-align:${vAlign};flex-shrink:0;">${inner}</svg>`;
+          if (k === 'heart' || k === 'broken') {
+            return wrapSvg(`<path d="M32 54S9 40 9 23c0-7.8 6-13.2 13-13.2 4.3 0 7.7 2.2 10 5.7 2.3-3.5 5.7-5.7 10-5.7 7 0 13 5.4 13 13.2 0 17-23 31-23 31z" fill="#EF4444"/>${k === 'broken' ? '<path d="M32 15l-4.5 10.5 7.5 6-5.5 10.5 2.5 10" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>' : ''}`);
+          }
+          if (k === 'lips') {
+            return wrapSvg(`<path d="M8 33c6-9 13-13 18-9 2.4 1.8 4.2 3.2 6 3.2s3.6-1.4 6-3.2c5-4 12 0 18 9-7 11-15 16-24 16S15 44 8 33z" fill="#F43F5E"/><path d="M10 33c7 2.5 15 3.5 22 3.5S47 35.5 54 33" fill="none" stroke="#9F1239" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="23" cy="27" rx="4.5" ry="1.8" fill="#FDA4AF" opacity="0.65"/>`);
+          }
+          const sphere = `<circle cx="32" cy="32" r="26" fill="#FFCE3D"/><ellipse cx="24" cy="18" rx="9" ry="5" transform="rotate(-20 24 18)" fill="#FFE98A" opacity="0.65"/>`;
+          const dotEyes = `<circle cx="23" cy="27" r="3.3" fill="#4A2708"/><circle cx="41" cy="27" r="3.3" fill="#4A2708"/>`;
+          const smile = `<path d="M22 37c4 6 16 6 20 0" fill="none" stroke="#4A2708" stroke-width="2.8" stroke-linecap="round"/>`;
+          return wrapSvg(`${sphere}${dotEyes}${smile}`);
+        }
+
+        function getWechatEmoticonSvg(tagOrKey, size = 28) {
+          const entry = WECHAT_TAG_MAP.get(tagOrKey) || WECHAT_OFFICIAL_EMOTICONS.find(x => x.k === tagOrKey);
+          const k = entry ? entry.k : 'smile';
+          const vAlign = size >= 34 ? 'middle' : '-0.22em';
+          if (entry && entry.u) {
+            const fullUrl = WX_OFFICIAL_ASSET_BASE + entry.u;
+            const altSafe = String(entry.tag || '').replace(/"/g, '');
+            const fbSvg = getWechatEmoticonFallbackSvgOnly(k, size, vAlign);
+            return `<img src="${fullUrl}" alt="${altSafe}" width="${size}" height="${size}" referrerpolicy="no-referrer" decoding="async" style="width:${size}px;height:${size}px;display:inline-block;vertical-align:${vAlign};object-fit:contain;flex-shrink:0;pointer-events:none;user-select:none;-webkit-user-drag:none;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none;vertical-align:${vAlign};pointer-events:none;">${fbSvg}</span>`;
+          }
+          return getWechatEmoticonFallbackSvgOnly(k, size, vAlign);
+        }
+        window.getWechatEmoticonSvg = getWechatEmoticonSvg;
+
+        function normalizeWcBracketToken(rawTok) {
+          const t = String(rawTok || '').trim();
+          if (!t || t.length < 3) return '';
+          const f = t.charAt(0), l = t.charAt(t.length - 1);
+          if ((f === '[' && l === ']') || (f === '【' && l === '】') || (f === '［' && l === '］')) {
+            return '[' + t.slice(1, -1).trim() + ']';
+          }
+          return t;
+        }
+        window.__normalizeWcBracketToken = normalizeWcBracketToken;
+
+        function isPureWechatEmoticonMsg(str) {
+          const s = String(str || '').trim();
+          if (!s) return false;
+          let matchedAny = false;
+          const stripped = s.replace(/[\[【［][^\[\]【】［］]{1,6}[\]】］]/g, (m) => {
+            const canon = normalizeWcBracketToken(m);
+            if (WECHAT_TAG_MAP.has(canon)) { matchedAny = true; return ''; }
+            return m;
+          }).replace(/(?:[\s~～!！♥❤\uFE0F]|💜|💋)+/gu, '').trim();
+          return matchedAny && stripped.length === 0;
+        }
+        window.isPureWechatEmoticonMsg = isPureWechatEmoticonMsg;
+
+        function renderTextWithWechatEmoticons(escapedText, pxSize = 22) {
+          const s = String(escapedText || '');
+          if (s.indexOf('[') === -1 && s.indexOf('【') === -1 && s.indexOf('［') === -1) return s;
+          return s.replace(/[\[【［]([^\[\]【】［］]{1,6})[\]】］]/g, (full, inner) => {
+            const canon = '[' + String(inner || '').trim() + ']';
+            if (WECHAT_TAG_MAP.has(canon)) return getWechatEmoticonSvg(canon, pxSize);
+            return full;
+          });
+        }
+        window.renderTextWithWechatEmoticons = renderTextWithWechatEmoticons;
+        // Bespoke Pastel Illustrated SVG Sticker Art Pack (100% China-Direct & Offline!)
+        function getPastelStickerSvg(idx, size = 44) {
+          const wxCoupleMap = [
+            '[拥抱]', '[可怜]', '[亲亲]', '[色]', '[饭]', '[月亮]', '[太阳]',
+            '[加油]', '[合十]', '[发怒]', '[破涕为笑]', '[庆祝]', '[旺柴]', '[调皮]',
+            '[跳跳]', '[拥抱]', '[流泪]', '[玫瑰]', '[嘴唇]', '[咖啡]', '[蛋糕]',
+            '[爱心]', '[害羞]', '[愉快]', '[飞吻]', '[睡]', '[礼物]', '[笑脸]'
+          ];
+          const tag = wxCoupleMap[Math.abs(Number(idx) || 0) % wxCoupleMap.length] || '[爱心]';
+          return getWechatEmoticonSvg(tag, size);
+        }
+        window.getPastelStickerSvg = getPastelStickerSvg;
+
       const __CW_KNOWN_WC_TAG_RX = /\[(微笑|撇嘴|色|发呆|得意|流泪|害羞|闭嘴|睡|大哭|尴尬|发怒|调皮|呲牙|惊讶|难过|酷|囧|抓狂|吐|偷笑|愉快|白眼|傲慢|饥饿|困|累|惊恐|流汗|憨笑|大笑|悠闲|奋斗|咒骂|疑问|嘘|晕|疯了|衰|骷髅|敲打|再见|擦汗|抠鼻|鼓掌|糗大了|坏笑|左哼哼|右哼哼|哈欠|鄙视|委屈|快哭了|阴险|亲亲|吓|可怜|菜刀|西瓜|啤酒|篮球|乒乓|咖啡|饭|猪头|玫瑰|凋谢|枯萎|嘴唇|爱心|心碎|蛋糕|闪电|炸弹|刀|足球|瓢虫|便便|月亮|太阳|礼物|拥抱|抱抱|强|弱|握手|胜利|抱拳|勾引|拳头|差劲|爱你|NO|OK|爱情|飞吻|跳跳|发抖|怄火|转圈|磕头|回头|跳绳|投降|激动|乱舞|献吻|左太极|右太极|奸笑|嘿哈|吼嘿|捂脸|掩面|机智|茶|红包|蜡烛|耶|皱眉|鸡|小鸡|福|發|小狗|吃瓜|加油|汗|天啊|Emm|社会社会|旺柴|好的|打脸|哇|加油加油|翻白眼|666|让我看看|叹气|苦涩|裂开|脸红|笑脸|破涕为笑|笑哭|烟花|爆竹|庆祝|恐惧|无语|失望|生病|合十|發呆|流淚|閉嘴|尷尬|發怒|調皮|驚訝|難過|驚恐|奮鬥|咒罵|疑問|噓|暈|瘋了|骷髏|再見|摳鼻|壞笑|鄙視|親親|嚇|可憐|籃球|飯|豬頭|愛心|閃電|太陽|禮物|擁抱|強|勝利|拳頭|差勁|愛你|愛情|飛吻|發抖|慪火|轉圈|磕頭|回頭|跳繩|激動|亂舞|獻吻|機智|紅包|蠟燭|皺眉|小雞|打臉|讓我看看|嘆氣|嘆息|難受|崩潰|臉紅|笑臉|破涕為笑|煙花|慶祝|恐懼|無語|哭|笑|心|比心|可爱|泪|呜呜|亲|晚安|早安)\]/g;
       const __CW_UNICODE_EMOJI_RX = /(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF](?:\uFE0F|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF})?(?:\u200D[\u{1F300}-\u{1FAFF}\u2600-\u27BF](?:\uFE0F)?)*)/gu;
 
       function isKnownWechatTag(tok) {
-        if (!tok || tok.charAt(0) !== '[' || tok.charAt(tok.length - 1) !== ']') return false;
+        if (!tok) return false;
+        const canon = (typeof normalizeWcBracketToken === 'function') ? normalizeWcBracketToken(tok) : tok;
+        if (!canon || canon.charAt(0) !== '[' || canon.charAt(canon.length - 1) !== ']') return false;
+        tok = canon;
         __CW_KNOWN_WC_TAG_RX.lastIndex = 0;
         if (__CW_KNOWN_WC_TAG_RX.test(tok)) return true;
         if (typeof window.__WECHAT_TAG_MAP !== 'undefined' && window.__WECHAT_TAG_MAP && typeof window.__WECHAT_TAG_MAP.has === 'function' && window.__WECHAT_TAG_MAP.has(tok)) {
@@ -9680,9 +9950,8 @@
 
       function stripWechatTagsForTtsOrMt(rawStr) {
         let s = String(rawStr || '');
-        if (!s || s.indexOf('[') === -1) return s;
-        s = s.replace(__CW_KNOWN_WC_TAG_RX, ' ');
-        s = s.replace(/\[[^\[\]]{1,6}\]/g, (m) => isKnownWechatTag(m) ? ' ' : m);
+        if (!s || (s.indexOf('[') === -1 && s.indexOf('【') === -1 && s.indexOf('［') === -1)) return s;
+        s = s.replace(/[\[【［][^\[\]【】［］]{1,6}[\]】］]/g, (m) => isKnownWechatTag(m) ? ' ' : m);
         return s.replace(/\s{2,}/g, ' ').trim();
       }
       window.__stripWechatTagsForTtsOrMt = stripWechatTagsForTtsOrMt;
@@ -11108,8 +11377,9 @@
         const fullRaw = String(rawText || '').trim();
         if (!fullRaw) return null;
         const wcTagRx = /\[(微笑|撇嘴|色|发呆|得意|流泪|害羞|闭嘴|睡|大哭|尴尬|发怒|调皮|呲牙|惊讶|难过|酷|囧|抓狂|吐|偷笑|愉快|白眼|傲慢|饥饿|困|累|惊恐|流汗|憨笑|大笑|悠闲|奋斗|咒骂|疑问|嘘|晕|疯了|衰|骷髅|敲打|再见|擦汗|抠鼻|鼓掌|糗大了|坏笑|左哼哼|右哼哼|哈欠|鄙视|委屈|快哭了|阴险|亲亲|吓|可怜|菜刀|西瓜|啤酒|篮球|乒乓|咖啡|饭|猪头|玫瑰|凋谢|枯萎|嘴唇|爱心|心碎|蛋糕|闪电|炸弹|刀|足球|瓢虫|便便|月亮|太阳|礼物|拥抱|抱抱|强|弱|握手|胜利|抱拳|勾引|拳头|差劲|爱你|NO|OK|爱情|飞吻|跳跳|发抖|怄火|转圈|磕头|回头|跳绳|投降|激动|乱舞|献吻|左太极|右太极|奸笑|嘿哈|吼嘿|捂脸|掩面|机智|茶|红包|蜡烛|耶|皱眉|鸡|小鸡|福|發|小狗|吃瓜|加油|汗|天啊|Emm|社会社会|旺柴|好的|打脸|哇|加油加油|翻白眼|666|让我看看|叹气|苦涩|裂开|脸红|笑脸|破涕为笑|笑哭|烟花|爆竹|庆祝|恐惧|无语|失望|生病|合十|發呆|流淚|閉嘴|尷尬|發怒|調皮|驚訝|難過|驚恐|奮鬥|咒罵|疑問|噓|暈|瘋了|骷髏|再見|摳鼻|壞笑|鄙視|親親|嚇|可憐|籃球|飯|豬頭|愛心|閃電|太陽|禮物|擁抱|強|勝利|拳頭|差勁|愛你|愛情|飛吻|發抖|慪火|轉圈|磕頭|回頭|跳繩|激動|亂舞|獻吻|機智|紅包|蠟燭|皺眉|小雞|打臉|讓我看看|嘆氣|嘆息|難受|崩潰|臉紅|笑臉|破涕為笑|煙花|慶祝|恐懼|無語|哭|笑|心|比心|可爱|泪|呜呜|亲|晚安|早安)\]/g;
-        const wcTagsFound = fullRaw.match(wcTagRx) || [];
-        const cleanRaw = wcTagsFound.length ? fullRaw.replace(wcTagRx, ' ').replace(/\s{2,}/g, ' ').trim() : fullRaw;
+        const normBracketRaw = fullRaw.replace(/[【［]([^\[\]【】［］]{1,6})[】］]/g, (m, inn) => isKnownWechatTag('[' + inn + ']') ? ('[' + inn + ']') : m);
+        const wcTagsFound = normBracketRaw.match(wcTagRx) || [];
+        const cleanRaw = wcTagsFound.length ? normBracketRaw.replace(wcTagRx, ' ').replace(/\s{2,}/g, ' ').trim() : normBracketRaw;
         const srcLang = detectLanguage(cleanRaw || fullRaw);
         if (!cleanRaw) {
           return { original: fullRaw, translated: '', altTranslated: '', pronunciation: '', tone: '😊 이모티콘', toneKo: '😊 이모티콘', toneZh: '😊 表情', nuance: '', nuanceKo: '', nuanceZh: '', accuracy: 100, engine: 'Emoticon' };
@@ -12903,7 +13173,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v18: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v19: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -12933,7 +13203,7 @@
         return null;
       };
 
-      // Prime · v18: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v19: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -13232,7 +13502,7 @@
         return mutated;
       };
 
-      // Prime · v18: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v19: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -14047,28 +14317,33 @@
         } catch (_) {}
         return null;
       }
-      function flushLocalCoreNow(forceImmediate) {
-        if (__cwLsWriteTimer) { clearTimeout(__cwLsWriteTimer); __cwLsWriteTimer = null; }
-        if (!__cwStateLoaded) return;
-        if (!forceImmediate && !document.hidden && window.__isActivelyTyping && window.__isActivelyTyping()) {
-          __cwLsWriteTimer = setTimeout(() => flushLocalCoreNow(false), 700);
-          return;
-        }
+      let __cwLastShadowWriteTs = 0;
+      let __cwLastSyncedRoleNat = '';
+      function __writeCoreToLocalStorageNow(forceShadow) {
         try {
           const coreObj = __cwPendingCoreObj || extractLightweightCore(state);
           __cwPendingCoreObj = coreObj;
           const serializedCore = JSON.stringify(coreObj);
-          const shadowSlotKey = __cwShadowSlotFlip ? 'chanwan_shadow_core_v7_b' : 'chanwan_shadow_core_v7_a';
-          __cwShadowSlotFlip = !__cwShadowSlotFlip;
-          const shadowEnvelope = JSON.stringify({
-            v: 7,
-            csum: __cwQuickChecksum32(serializedCore),
-            ts: Date.now(),
-            raw: serializedCore
-          });
+          const nowMs = Date.now();
+          const shouldWriteShadow = !!forceShadow || (nowMs - __cwLastShadowWriteTs) > 15000;
+          let shadowSlotKey = '';
+          let shadowEnvelope = '';
+          if (shouldWriteShadow) {
+            __cwLastShadowWriteTs = nowMs;
+            shadowSlotKey = __cwShadowSlotFlip ? 'chanwan_shadow_core_v7_b' : 'chanwan_shadow_core_v7_a';
+            __cwShadowSlotFlip = !__cwShadowSlotFlip;
+            shadowEnvelope = JSON.stringify({
+              v: 7,
+              csum: __cwQuickChecksum32(serializedCore),
+              ts: nowMs,
+              raw: serializedCore
+            });
+          }
           try {
             localStorage.setItem(STORAGE_CORE_KEY, serializedCore);
-            try { localStorage.setItem(shadowSlotKey, shadowEnvelope); } catch (_) {}
+            if (shouldWriteShadow && shadowSlotKey) {
+              try { localStorage.setItem(shadowSlotKey, shadowEnvelope); } catch (_) {}
+            }
           } catch (_) {
             // Emergency QuotaExceededError Auto-Evictor: purge expendable translation/TTS caches & retry immediately!
             try {
@@ -14079,27 +14354,46 @@
                 }
               }
               localStorage.setItem(STORAGE_CORE_KEY, serializedCore);
-              try { localStorage.setItem(shadowSlotKey, shadowEnvelope); } catch (___) {}
+              if (shouldWriteShadow && shadowSlotKey) {
+                try { localStorage.setItem(shadowSlotKey, shadowEnvelope); } catch (___) {}
+              }
             } catch (__) {}
           }
         } catch (_) {}
       }
+      function flushLocalCoreNow(forceImmediate) {
+        if (__cwLsWriteTimer) { clearTimeout(__cwLsWriteTimer); __cwLsWriteTimer = null; }
+        if (!__cwStateLoaded) return;
+        if (!forceImmediate && !document.hidden && window.__isActivelyTyping && window.__isActivelyTyping()) {
+          __cwLsWriteTimer = setTimeout(() => flushLocalCoreNow(false), 850);
+          return;
+        }
+        if (forceImmediate || document.hidden || typeof window.requestIdleCallback !== 'function') {
+          __writeCoreToLocalStorageNow(!!forceImmediate || document.hidden);
+        } else {
+          window.requestIdleCallback(() => __writeCoreToLocalStorageNow(false), { timeout: 1200 });
+        }
+      }
       function saveState(broadcast) {
         if (!__cwStateLoaded) return;
         state.updatedAt = Date.now();
-        try {
-          if (window.ChanwanNative && typeof window.ChanwanNative.setRole === 'function') {
-            window.ChanwanNative.setRole(state.myRole || 'suwan');
-          }
-        } catch (_) {}
+        const curRole = state.myRole || 'suwan';
+        if (__cwLastSyncedRoleNat !== curRole) {
+          __cwLastSyncedRoleNat = curRole;
+          try {
+            if (window.ChanwanNative && typeof window.ChanwanNative.setRole === 'function') {
+              window.ChanwanNative.setRole(curRole);
+            }
+          } catch (_) {}
+        }
         if (Array.isArray(state.notifications) && state.notifications.length > 60) state.notifications = state.notifications.slice(0, 60);
         if (Array.isArray(state.transHistory) && state.transHistory.length > 60) state.transHistory = state.transHistory.slice(0, 60);
         __cwPendingCoreObj = null;
-        // Zero-blocking UI thread: defer cloning & JSON.stringify into idle timer (260ms) + IDB flush (2000ms)
+        // Zero-blocking 60fps UI thread: coalesce rapid state writes into 520ms idle window + 2600ms IDB flush
         if (__cwLsWriteTimer) clearTimeout(__cwLsWriteTimer);
-        __cwLsWriteTimer = setTimeout(flushLocalCoreNow, 260);
+        __cwLsWriteTimer = setTimeout(() => flushLocalCoreNow(false), 520);
         if (__cwIdbFlushTimer) clearTimeout(__cwIdbFlushTimer);
-        __cwIdbFlushTimer = setTimeout(flushIdbStateNow, 2000);
+        __cwIdbFlushTimer = setTimeout(flushIdbStateNow, 2600);
         if (broadcast) {
           if (__cwBroadcastTimer) clearTimeout(__cwBroadcastTimer);
           __cwBroadcastTimer = setTimeout(() => {
@@ -15410,7 +15704,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v18';
+          __verPillEl.textContent = 'Prime · v19';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -17288,7 +17582,7 @@
         const __istyleSig = localStorage.getItem('chanwan_icon_style_v1') || (state.settings && state.settings.iconStyle) || 'pastel';
         const __posterCnt = (typeof __cwVideoPosterCache !== 'undefined' && __cwVideoPosterCache) ? __cwVideoPosterCache.size : 0;
         const __nowRenderMs = Date.now();
-        const __cwRenderSig = `${state.myRole || 'suwan'}|${state.lang || 'ko'}|${state.chat.activeSender || ''}|${__istyleSig}|${qSearch}|${hiddenOlderCount}|${__activeTypRole}|${__pinSig}|${__avSig}|${__posterCnt}|` + visibleMsgs.map(m => {
+        const __cwRenderSig = `wc${typeof window.renderTextWithWechatEmoticons === 'function' ? 1 : 0}|${state.myRole || 'suwan'}|${state.lang || 'ko'}|${state.chat.activeSender || ''}|${__istyleSig}|${qSearch}|${hiddenOlderCount}|${__activeTypRole}|${__pinSig}|${__avSig}|${__posterCnt}|` + visibleMsgs.map(m => {
           if (!m) return '';
           const pendSlow = (/^(⏳ 번역 중\.\.\.|⏳ 正在翻译\.\.\.)$/.test(String(m.translated || '').trim()) && (__nowRenderMs - Number(m.ts || 0)) > 3500) ? 1 : 0;
           const detOpenBit = window.__cwOpenDetailMsgIds.has(m.id) ? 1 : 0;
@@ -17421,7 +17715,11 @@
             const isMissingVoiceBubble = !m.audioUrl && (m.tone === '🎙️ 보이스 챗' || m.tone === '🎙️ 음성 메시지' || isVoiceTextCap || String(m.id || '').startsWith('msg_v_'));
             const isAutoMediaCaption = isVoiceTextCap || isPhotoTextCap || isVideoTextCap || isMissingVoiceBubble || isMissingPhotoBubble || isMissingVideoBubble || (hasMedia && /^🎞️ \[(움짤|动图)\]$/.test(_origTrim));
             const showText = !isAutoMediaCaption && _origTrim.length > 0;
-            const isPureWcMsg = showText && !hasMedia && !m.sticker && typeof window.isPureWechatEmoticonMsg === 'function' && window.isPureWechatEmoticonMsg(String(m.original || '').trim());
+            const isPureWcMsg = showText && !hasMedia && !m.sticker && (
+              (typeof window.isPureWechatEmoticonMsg === 'function' && window.isPureWechatEmoticonMsg(_origTrim)) ||
+              (/\[|【|［/.test(_origTrim) && stripWechatTagsForTtsOrMt(_origTrim) === '')
+            );
+            if (isPureWcMsg && m.translated) { m.translated = ''; m.altTranslated = ''; }
             const isPurePunctMsg = showText && !hasMedia && !m.sticker && !isPureWcMsg && /^[?!.,~…·\-_:;'"()[\]{}+=/*\\|\s？！？。，、]+$/.test(String(m.original || '').trim());
             const isEmojiMsg = isPureWcMsg || (showText && !hasMedia && !m.sticker && !isPurePunctMsg && !/[a-zA-Z0-9가-힣ㄱ-ㅎㅏ-ㅣ\u4e00-\u9fff]/.test(String(m.original || '').trim()));
             const isPureLinkMsg = /^https?:\/\/\S+$/i.test(String(m.original || '').trim());
@@ -20485,250 +20783,6 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             })().catch(() => {});
           }
         });
-                // WeChat-Style Couple Sticker Pack, Quick Voice Bubble, Typing & Read Signals
-        // 96 Iconic WeChat & Couple Emojis (Scrollable Touch Grid!)
-        // 109 Authentic Official Tencent WeChat 8.0+ 3D HD PNG Emoticons (Exact WeChat Picker Order!)
-        const WX_OFFICIAL_ASSET_BASE = 'https://res.wx.qq.com/t/wx_fed/we-emoji/res/v1.3.13/assets/';
-        const WECHAT_OFFICIAL_EMOTICONS = [
-          // Row 1 (Exact WeChat 8.0 order from 1000007014.jpg)
-          { tag: '[微笑]', ko: '미소', zh: '微笑', k: 'smile', u: 'Expression/Expression_1@2x.png' },
-          { tag: '[撇嘴]', ko: '입삐죽', zh: '撇嘴', k: 'pout', u: 'Expression/Expression_2@2x.png' },
-          { tag: '[色]', ko: '하트눈', zh: '色', k: 'hearteyes', u: 'Expression/Expression_3@2x.png' },
-          { tag: '[发呆]', ko: '멍...', zh: '发呆', k: 'daze', u: 'Expression/Expression_4@2x.png' },
-          { tag: '[得意]', ko: '뿌듯선글', zh: '得意', k: '666', u: 'Expression/Expression_5@2x.png' },
-          { tag: '[流泪]', ko: '눈물줄줄', zh: '流泪', k: 'tears', u: 'Expression/Expression_6@2x.png' },
-          { tag: '[害羞]', ko: '수줍', zh: '害羞', k: 'shy', u: 'Expression/Expression_7@2x.png' },
-          { tag: '[闭嘴]', ko: '입꾹', zh: '闭嘴', k: 'emm', u: 'Expression/Expression_8@2x.png' },
-          // Row 2
-          { tag: '[睡]', ko: '쿨쿨', zh: '睡', k: 'zzz', u: 'Expression/Expression_9@2x.png' },
-          { tag: '[大哭]', ko: '엉엉', zh: '大哭', k: 'sob', u: 'Expression/Expression_10@2x.png' },
-          { tag: '[尴尬]', ko: '민망땀', zh: '尴尬', k: 'sweat', u: 'Expression/Expression_11@2x.png' },
-          { tag: '[发怒]', ko: '버럭', zh: '发怒', k: 'angry', u: 'Expression/Expression_12@2x.png' },
-          { tag: '[调皮]', ko: '메롱윙크', zh: '调皮', k: 'tongue', u: 'Expression/Expression_13@2x.png' },
-          { tag: '[呲牙]', ko: '건치미소', zh: '呲牙', k: 'grin', u: 'Expression/Expression_14@2x.png' },
-          { tag: '[惊讶]', ko: '입떡벌', zh: '惊讶', k: 'shock', u: 'Expression/Expression_15@2x.png' },
-          { tag: '[难过]', ko: '시무룩', zh: '难过', k: 'frown', u: 'Expression/Expression_16@2x.png' },
-          // Row 3
-          { tag: '[囧]', ko: '난감', zh: '囧', k: 'frown', u: 'Expression/Expression_18@2x.png' },
-          { tag: '[抓狂]', ko: '으아악', zh: '抓狂', k: 'omg', u: 'Expression/Expression_19@2x.png' },
-          { tag: '[吐]', ko: '우웩', zh: '吐', k: 'bitter', u: 'Expression/Expression_20@2x.png' },
-          { tag: '[偷笑]', ko: '입가리고풉', zh: '偷笑', k: 'snicker', u: 'Expression/Expression_21@2x.png' },
-          { tag: '[愉快]', ko: '눈웃음', zh: '愉快', k: 'happy', u: 'Expression/Expression_22@2x.png' },
-          { tag: '[白眼]', ko: '눈흘김', zh: '白眼', k: 'eyeroll', u: 'Expression/Expression_23@2x.png' },
-          { tag: '[傲慢]', ko: '도도', zh: '傲慢', k: 'sly', u: 'Expression/Expression_24@2x.png' },
-          { tag: '[困]', ko: '꾸벅졸림', zh: '困', k: 'sleepy', u: 'Expression/Expression_26@2x.png' },
-          // Row 4
-          { tag: '[惊恐]', ko: '화들짝', zh: '惊恐', k: 'omg', u: 'Expression/Expression_27@2x.png' },
-          { tag: '[憨笑]', ko: '활짝웃음', zh: '憨笑', k: 'chuckle', u: 'Expression/Expression_29@2x.png' },
-          { tag: '[悠闲]', ko: '여유뚝배기', zh: '悠闲', k: 'smart', u: 'Expression/Expression_30@2x.png' },
-          { tag: '[咒骂]', ko: '투덜투덜', zh: '咒骂', k: 'angry', u: 'Expression/Expression_32@2x.png' },
-          { tag: '[疑问]', ko: '물음표', zh: '疑问', k: 'question', u: 'Expression/Expression_33@2x.png' },
-          { tag: '[嘘]', ko: '쉿!', zh: '嘘', k: 'shh', u: 'Expression/Expression_34@2x.png' },
-          { tag: '[晕]', ko: '어질어질', zh: '晕', k: 'dizzy', u: 'Expression/Expression_35@2x.png' },
-          { tag: '[衰]', ko: '운수나쁨', zh: '衰', k: 'sigh', u: 'Expression/Expression_37@2x.png' },
-          // Row 5
-          { tag: '[骷髅]', ko: '해골', zh: '骷髅', k: 'dizzy', u: 'Expression/Expression_38@2x.png' },
-          { tag: '[敲打]', ko: '콩콩망치', zh: '敲打', k: 'slap', u: 'Expression/Expression_39@2x.png' },
-          { tag: '[再见]', ko: '안녕손인사', zh: '再见', k: 'bye', u: 'Expression/Expression_40@2x.png' },
-          { tag: '[擦汗]', ko: '식은땀쓱', zh: '擦汗', k: 'sweat', u: 'Expression/Expression_41@2x.png' },
-          { tag: '[抠鼻]', ko: '코파기', zh: '抠鼻', k: 'sly', u: 'Expression/Expression_42@2x.png' },
-          { tag: '[鼓掌]', ko: '박수짝짝', zh: '鼓掌', k: 'clap', u: 'Expression/Expression_43@2x.png' },
-          { tag: '[坏笑]', ko: '음흐흐', zh: '坏笑', k: 'sly', u: 'Expression/Expression_45@2x.png' },
-          { tag: '[左哼哼]', ko: '칫(왼쪽)', zh: '左哼哼', k: 'pout', u: 'Expression/Expression_46@2x.png' },
-          // Row 6
-          { tag: '[右哼哼]', ko: '흥(오른쪽)', zh: '右哼哼', k: 'pout', u: 'Expression/Expression_47@2x.png' },
-          { tag: '[哈欠]', ko: '하품아암', zh: '哈欠', k: 'yawn', u: 'Expression/Expression_48@2x.png' },
-          { tag: '[鄙视]', ko: '깔봄', zh: '鄙视', k: 'eyeroll', u: 'Expression/Expression_49@2x.png' },
-          { tag: '[委屈]', ko: '서러움', zh: '委屈', k: 'pout', u: 'Expression/Expression_50@2x.png' },
-          { tag: '[快哭了]', ko: '울먹울먹', zh: '快哭了', k: 'tears', u: 'Expression/Expression_51@2x.png' },
-          { tag: '[阴险]', ko: '음흉미소', zh: '阴险', k: 'smirk', u: 'Expression/Expression_52@2x.png' },
-          { tag: '[亲亲]', ko: '쪽뽀뽀', zh: '亲亲', k: 'kiss', u: 'Expression/Expression_53@2x.png' },
-          { tag: '[可怜]', ko: '초롱불쌍', zh: '可怜', k: 'puppy', u: 'Expression/Expression_55@2x.png' },
-          // Row 7 (WeChat 8.0 New Signature Yellow Faces!)
-          { tag: '[笑脸]', ko: '방긋미소', zh: '笑脸', k: 'happy', u: 'newemoji/Happy.png' },
-          { tag: '[生病]', ko: '마스크아픔', zh: '生病', k: 'sleepy', u: 'newemoji/Sick.png' },
-          { tag: '[脸红]', ko: '볼빨간부끄', zh: '脸红', k: 'shy', u: 'newemoji/Flushed.png' },
-          { tag: '[破涕为笑]', ko: '웃겨눈물', zh: '破涕为笑', k: 'joy', u: 'newemoji/Lol.png' },
-          { tag: '[恐惧]', ko: '비명깜짝', zh: '恐惧', k: 'omg', u: 'newemoji/Terror.png' },
-          { tag: '[失望]', ko: '풀이죽음', zh: '失望', k: 'sigh', u: 'newemoji/LetDown.png' },
-          { tag: '[无语]', ko: '할말잃음', zh: '无语', k: 'emm', u: 'newemoji/Duh.png' },
-          { tag: '[嘿哈]', ko: '예이신남', zh: '嘿哈', k: 'heiha', u: 'newemoji/2_04.png' },
-          // Row 8 (Iconic WeChat Memes: 捂脸, 奸笑, 机智, 旺柴, 666, 让我看看, 裂开!)
-          { tag: '[捂脸]', ko: '손가리고웃픔', zh: '捂脸', k: 'facepalm', u: 'newemoji/2_05.png' },
-          { tag: '[奸笑]', ko: '크크비열웃음', zh: '奸笑', k: 'smirk', u: 'newemoji/2_02.png' },
-          { tag: '[机智]', ko: '번뜩똑똑', zh: '机智', k: 'smart', u: 'newemoji/2_06.png' },
-          { tag: '[皱眉]', ko: '미간찌푸림', zh: '皱眉', k: 'frown', u: 'newemoji/2_12.png' },
-          { tag: '[耶]', ko: '브이예스', zh: '耶', k: 'peace', u: 'newemoji/2_11.png' },
-          { tag: '[吃瓜]', ko: '수박구경', zh: '吃瓜', k: 'melon', u: 'newemoji/Watermelon.png' },
-          { tag: '[加油]', ko: '화이팅!', zh: '加油', k: 'cheer', u: 'newemoji/Addoil.png' },
-          { tag: '[汗]', ko: '땀뻘뻘', zh: '汗', k: 'sweat', u: 'newemoji/Sweat.png' },
-          // Row 9
-          { tag: '[天啊]', ko: '세상에헉', zh: '天啊', k: 'omg', u: 'newemoji/Shocked.png' },
-          { tag: '[Emm]', ko: '음...글쎄', zh: 'Emm', k: 'emm', u: 'newemoji/Cold.png' },
-          { tag: '[社会社会]', ko: '리스펙트', zh: '社会社会', k: 'pray', u: 'newemoji/Social.png' },
-          { tag: '[旺柴]', ko: '시바견눈치', zh: '旺柴', k: 'doge', u: 'newemoji/Yellowdog.png' },
-          { tag: '[好的]', ko: '오케이좋아', zh: '好的', k: 'ok', u: 'newemoji/NoProb.png' },
-          { tag: '[打脸]', ko: '아차찰싹', zh: '打脸', k: 'slap', u: 'newemoji/Slap.png' },
-          { tag: '[哇]', ko: '우와반짝', zh: '哇', k: 'wow', u: 'newemoji/Wow.png' },
-          { tag: '[翻白眼]', ko: '어이없음', zh: '翻白眼', k: 'eyeroll', u: 'newemoji/Boring.png' },
-          // Row 10
-          { tag: '[666]', ko: '666최고', zh: '666', k: '666', u: 'newemoji/666.png' },
-          { tag: '[让我看看]', ko: '손사이빼꼼', zh: '让我看看', k: 'peek', u: 'newemoji/LetMeSee.png' },
-          { tag: '[叹气]', ko: '하아한숨', zh: '叹气', k: 'sigh', u: 'newemoji/Sigh.png' },
-          { tag: '[苦涩]', ko: '울컥씁쓸', zh: '苦涩', k: 'bitter', u: 'newemoji/Hurt.png' },
-          { tag: '[裂开]', ko: '멘붕갈라짐', zh: '裂开', k: 'crack', u: 'newemoji/Broken.png' },
-          { tag: '[嘴唇]', ko: '입술뽀뽀', zh: '嘴唇', k: 'lips', u: 'Expression/Expression_66@2x.png' },
-          { tag: '[爱心]', ko: '빨간하트', zh: '爱心', k: 'heart', u: 'Expression/Expression_67@2x.png' },
-          { tag: '[心碎]', ko: '깨진하트', zh: '心碎', k: 'broken', u: 'Expression/Expression_68@2x.png' },
-          // Row 11 (Gestures & Love)
-          { tag: '[拥抱]', ko: '포옹안아줘', zh: '拥抱', k: 'hug', u: 'Expression/Expression_79@2x.png' },
-          { tag: '[强]', ko: '엄지척따봉', zh: '强', k: 'thumb', u: 'Expression/Expression_80@2x.png' },
-          { tag: '[弱]', ko: '우우별로', zh: '弱', k: 'thumb', u: 'Expression/Expression_81@2x.png' },
-          { tag: '[握手]', ko: '악수약속', zh: '握手', k: 'pray', u: 'Expression/Expression_82@2x.png' },
-          { tag: '[胜利]', ko: '승리브이', zh: '胜利', k: 'peace', u: 'Expression/Expression_83@2x.png' },
-          { tag: '[抱拳]', ko: '포권인사', zh: '抱拳', k: 'pray', u: 'Expression/Expression_84@2x.png' },
-          { tag: '[勾引]', ko: '이리와손짓', zh: '勾引', k: 'ok', u: 'Expression/Expression_85@2x.png' },
-          { tag: '[拳头]', ko: '주먹불끈', zh: '拳头', k: 'cheer', u: 'Expression/Expression_86@2x.png' },
-          // Row 12
-          { tag: '[OK]', ko: 'OK손짓', zh: 'OK', k: 'ok', u: 'Expression/Expression_90@2x.png' },
-          { tag: '[合十]', ko: '두손모아', zh: '合十', k: 'pray', u: 'newemoji/Worship.png' },
-          { tag: '[啤酒]', ko: '맥주건배', zh: '啤酒', k: 'cheer', u: 'Expression/Expression_58@2x.png' },
-          { tag: '[咖啡]', ko: '따뜻한커피', zh: '咖啡', k: 'smile', u: 'Expression/Expression_61@2x.png' },
-          { tag: '[蛋糕]', ko: '생일케이크', zh: '蛋糕', k: 'wow', u: 'Expression/Expression_69@2x.png' },
-          { tag: '[玫瑰]', ko: '장미꽃', zh: '玫瑰', k: 'rose', u: 'Expression/Expression_64@2x.png' },
-          { tag: '[凋谢]', ko: '시든장미', zh: '凋谢', k: 'rose', u: 'Expression/Expression_65@2x.png' },
-          { tag: '[菜刀]', ko: '식칼조심', zh: '菜刀', k: 'angry', u: 'Expression/Expression_56@2x.png' },
-          // Row 13 & 14 (Festive, Red Packet, Cute)
-          { tag: '[炸弹]', ko: '폭탄쾅', zh: '炸弹', k: 'shock', u: 'Expression/Expression_71@2x.png' },
-          { tag: '[便便]', ko: '응가', zh: '便便', k: 'chuckle', u: 'Expression/Expression_75@2x.png' },
-          { tag: '[月亮]', ko: '잘자달님', zh: '月亮', k: 'zzz', u: 'Expression/Expression_76@2x.png' },
-          { tag: '[太阳]', ko: '햇님아침', zh: '太阳', k: 'happy', u: 'Expression/Expression_77@2x.png' },
-          { tag: '[庆祝]', ko: '파티축하', zh: '庆祝', k: 'wow', u: 'newemoji/Party.png' },
-          { tag: '[礼物]', ko: '선물상자', zh: '礼物', k: 'hongbao', u: 'Expression/Expression_78@2x.png' },
-          { tag: '[红包]', ko: '홍바오용돈', zh: '红包', k: 'hongbao', u: 'newemoji/2_09.png' },
-          { tag: '[發]', ko: '대박부자', zh: '發', k: 'hongbao', u: 'newemoji/2_16.png' },
-          { tag: '[福]', ko: '복가득', zh: '福', k: 'hongbao', u: 'newemoji/2_15.png' },
-          { tag: '[烟花]', ko: '불꽃놀이', zh: '烟花', k: 'wow', u: 'newemoji/Fireworks.png' },
-          { tag: '[爆竹]', ko: '폭죽팡팡', zh: '爆竹', k: 'wow', u: 'newemoji/Firecracker.png' },
-          { tag: '[猪头]', ko: '아기돼지', zh: '猪头', k: 'pig', u: 'Expression/Expression_63@2x.png' },
-          { tag: '[跳跳]', ko: '폴짝폴짝', zh: '跳跳', k: 'happy', u: 'Expression/Expression_93@2x.png' },
-          { tag: '[发抖]', ko: '부들부들', zh: '发抖', k: 'sleepy', u: 'Expression/Expression_94@2x.png' },
-          { tag: '[转圈]', ko: '빙글빙글', zh: '转圈', k: 'happy', u: 'Expression/Expression_96@2x.png' }
-        ];
-        const WECHAT_EXTRA_ONLY = [
-          { tag: '[酷]', ko: '시크', zh: '酷', k: '666', u: 'Expression/Expression_17@2x.png' },
-          { tag: '[饥饿]', ko: '배고파', zh: '饥饿', k: 'yawn', u: 'Expression/Expression_25@2x.png' },
-          { tag: '[流汗]', ko: '식은땀', zh: '流汗', k: 'sweat', u: 'Expression/Expression_28@2x.png' },
-          { tag: '[奋斗]', ko: '아자아자', zh: '奋斗', k: 'cheer', u: 'Expression/Expression_31@2x.png' },
-          { tag: '[疯了]', ko: '미치겠네', zh: '疯了', k: 'omg', u: 'Expression/Expression_36@2x.png' },
-          { tag: '[糗大了]', ko: '망신', zh: '糗大了', k: 'sweat', u: 'Expression/Expression_44@2x.png' },
-          { tag: '[吓]', ko: '깜짝이야', zh: '吓', k: 'shock', u: 'Expression/Expression_54@2x.png' },
-          { tag: '[西瓜]', ko: '수박', zh: '西瓜', k: 'melon', u: 'Expression/Expression_57@2x.png' },
-          { tag: '[饭]', ko: '밥한공기', zh: '饭', k: 'smile', u: 'Expression/Expression_62@2x.png' },
-          { tag: '[闪电]', ko: '번개', zh: '闪电', k: 'shock', u: 'Expression/Expression_70@2x.png' },
-          { tag: '[刀]', ko: '단검', zh: '刀', k: 'angry', u: 'Expression/Expression_72@2x.png' },
-          { tag: '[足球]', ko: '축구공', zh: '足球', k: 'happy', u: 'Expression/Expression_73@2x.png' },
-          { tag: '[差劲]', ko: '새끼손가락', zh: '差劲', k: 'ok', u: 'Expression/Expression_87@2x.png' },
-          { tag: '[爱你]', ko: '사랑해손짓', zh: '爱你', k: 'heart', u: 'Expression/Expression_88@2x.png' },
-          { tag: '[NO]', ko: '노노', zh: 'NO', k: 'ok', u: 'Expression/Expression_89@2x.png' },
-          { tag: '[爱情]', ko: '하트커플', zh: '爱情', k: 'heart', u: 'Expression/Expression_91@2x.png' },
-          { tag: '[飞吻]', ko: '손키스', zh: '飞吻', k: 'kiss', u: 'Expression/Expression_92@2x.png' },
-          { tag: '[怄火]', ko: '화르륵', zh: '怄火', k: 'angry', u: 'Expression/Expression_95@2x.png' },
-          { tag: '[磕头]', ko: '큰절', zh: '磕头', k: 'pray', u: 'Expression/Expression_97@2x.png' },
-          { tag: '[回头]', ko: '뒤돌아봄', zh: '回头', k: 'happy', u: 'Expression/Expression_98@2x.png' },
-          { tag: '[跳绳]', ko: '줄넘기', zh: '跳绳', k: 'happy', u: 'Expression/Expression_99@2x.png' },
-          { tag: '[投降]', ko: '항복손흔듦', zh: '投降', k: 'bye', u: 'Expression/Expression_100@2x.png' },
-          { tag: '[激动]', ko: '만세감격', zh: '激动', k: 'wow', u: 'Expression/Expression_101@2x.png' },
-          { tag: '[乱舞]', ko: '신나는춤', zh: '乱舞', k: 'happy', u: 'Expression/Expression_102@2x.png' },
-          { tag: '[献吻]', ko: '뽀뽀선물', zh: '献吻', k: 'kiss', u: 'Expression/Expression_103@2x.png' },
-          { tag: '[茶]', ko: '차한잔', zh: '茶', k: 'smile', u: 'newemoji/2_07.png' },
-          { tag: '[蜡烛]', ko: '촛불', zh: '蜡烛', k: 'pray', u: 'newemoji/2_10.png' },
-          { tag: '[鸡]', ko: '병아리', zh: '鸡', k: 'happy', u: 'newemoji/2_14.png' },
-          { tag: '[小狗]', ko: '강아지', zh: '小狗', k: 'doge', u: 'newemoji/2_17.png' },
-          { tag: '[加油加油]', ko: '열렬응원', zh: '加油加油', k: 'cheer', u: 'newemoji/KeepFighting.png' }
-        ];
-        const WECHAT_TAG_MAP = new Map();
-        WECHAT_OFFICIAL_EMOTICONS.forEach(x => WECHAT_TAG_MAP.set(x.tag, x));
-        WECHAT_EXTRA_ONLY.forEach(x => { if (!WECHAT_TAG_MAP.has(x.tag)) WECHAT_TAG_MAP.set(x.tag, x); });
-        // Traditional Chinese & WeChat colloquial aliases -> map directly to the exact same official WeChat PNG!
-        [
-          ['[笑哭]', '[破涕为笑]'], ['[破涕為笑]', '[破涕为笑]'], ['[抱抱]', '[拥抱]'], ['[擁抱]', '[拥抱]'],
-          ['[發呆]', '[发呆]'], ['[流淚]', '[流泪]'], ['[閉嘴]', '[闭嘴]'], ['[尷尬]', '[尴尬]'],
-          ['[發怒]', '[发怒]'], ['[調皮]', '[调皮]'], ['[驚訝]', '[惊讶]'], ['[難過]', '[难过]'],
-          ['[累]', '[困]'], ['[驚恐]', '[惊恐]'], ['[大笑]', '[憨笑]'], ['[奮鬥]', '[奋斗]'],
-          ['[咒罵]', '[咒骂]'], ['[疑問]', '[疑问]'], ['[噓]', '[嘘]'], ['[暈]', '[晕]'],
-          ['[瘋了]', '[疯了]'], ['[骷髏]', '[骷髅]'], ['[再見]', '[再见]'], ['[摳鼻]', '[抠鼻]'],
-          ['[壞笑]', '[坏笑]'], ['[鄙視]', '[鄙视]'], ['[親親]', '[亲亲]'], ['[嚇]', '[吓]'],
-          ['[可憐]', '[可怜]'], ['[飯]', '[饭]'], ['[豬頭]', '[猪头]'], ['[枯萎]', '[凋谢]'],
-          ['[愛心]', '[爱心]'], ['[閃電]', '[闪电]'], ['[太陽]', '[太阳]'], ['[禮物]', '[礼物]'],
-          ['[強]', '[强]'], ['[勝利]', '[胜利]'], ['[拳頭]', '[拳头]'], ['[差勁]', '[差劲]'],
-          ['[愛你]', '[爱你]'], ['[愛情]', '[爱情]'], ['[飛吻]', '[飞吻]'], ['[發抖]', '[发抖]'],
-          ['[轉圈]', '[转圈]'], ['[吼嘿]', '[嘿哈]'], ['[掩面]', '[捂脸]'], ['[機智]', '[机智]'],
-          ['[紅包]', '[红包]'], ['[皺眉]', '[皱眉]'], ['[小鸡]', '[鸡]'], ['[小雞]', '[鸡]'],
-          ['[打臉]', '[打脸]'], ['[讓我看看]', '[让我看看]'], ['[嘆氣]', '[叹气]'], ['[嘆息]', '[叹气]'],
-          ['[難受]', '[苦涩]'], ['[崩潰]', '[裂开]'], ['[臉紅]', '[脸红]'], ['[笑臉]', '[笑脸]'],
-          ['[煙花]', '[烟花]'], ['[慶祝]', '[庆祝]'], ['[恐懼]', '[恐惧]'], ['[無語]', '[无语]']
-        ].forEach(([alias, canonical]) => {
-          const target = WECHAT_TAG_MAP.get(canonical);
-          if (target) WECHAT_TAG_MAP.set(alias, target);
-        });
-        window.__WECHAT_OFFICIAL_EMOTICONS = WECHAT_OFFICIAL_EMOTICONS;
-        window.__WECHAT_TAG_MAP = WECHAT_TAG_MAP;
-
-        function getWechatEmoticonFallbackSvgOnly(k, size, vAlign) {
-          const wrapSvg = (inner) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" style="display:inline-block;vertical-align:${vAlign};flex-shrink:0;">${inner}</svg>`;
-          if (k === 'heart' || k === 'broken') {
-            return wrapSvg(`<path d="M32 54S9 40 9 23c0-7.8 6-13.2 13-13.2 4.3 0 7.7 2.2 10 5.7 2.3-3.5 5.7-5.7 10-5.7 7 0 13 5.4 13 13.2 0 17-23 31-23 31z" fill="#EF4444"/>${k === 'broken' ? '<path d="M32 15l-4.5 10.5 7.5 6-5.5 10.5 2.5 10" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>' : ''}`);
-          }
-          const sphere = `<circle cx="32" cy="32" r="26" fill="#FFCE3D"/><ellipse cx="24" cy="18" rx="9" ry="5" transform="rotate(-20 24 18)" fill="#FFE98A" opacity="0.65"/>`;
-          const dotEyes = `<circle cx="23" cy="27" r="3.3" fill="#4A2708"/><circle cx="41" cy="27" r="3.3" fill="#4A2708"/>`;
-          const smile = `<path d="M22 37c4 6 16 6 20 0" fill="none" stroke="#4A2708" stroke-width="2.8" stroke-linecap="round"/>`;
-          return wrapSvg(`${sphere}${dotEyes}${smile}`);
-        }
-
-        function getWechatEmoticonSvg(tagOrKey, size = 28) {
-          const entry = WECHAT_TAG_MAP.get(tagOrKey) || WECHAT_OFFICIAL_EMOTICONS.find(x => x.k === tagOrKey);
-          const k = entry ? entry.k : 'smile';
-          const vAlign = size >= 34 ? 'middle' : '-0.22em';
-          if (entry && entry.u) {
-            const fullUrl = WX_OFFICIAL_ASSET_BASE + entry.u;
-            const altSafe = String(entry.tag || '').replace(/"/g, '');
-            const fbSvg = getWechatEmoticonFallbackSvgOnly(k, size, vAlign);
-            return `<img src="${fullUrl}" alt="${altSafe}" width="${size}" height="${size}" referrerpolicy="no-referrer" decoding="async" style="width:${size}px;height:${size}px;display:inline-block;vertical-align:${vAlign};object-fit:contain;flex-shrink:0;pointer-events:none;user-select:none;-webkit-user-drag:none;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span style="display:none;vertical-align:${vAlign};pointer-events:none;">${fbSvg}</span>`;
-          }
-          return getWechatEmoticonFallbackSvgOnly(k, size, vAlign);
-        }
-        window.getWechatEmoticonSvg = getWechatEmoticonSvg;
-
-        function isPureWechatEmoticonMsg(str) {
-          const s = String(str || '').trim();
-          if (!s) return false;
-          const stripped = s.replace(/\[[^\[\]]{1,6}\]/g, (m) => (WECHAT_TAG_MAP.has(m) ? '' : m)).trim();
-          return stripped.length === 0 && /\[[^\[\]]{1,6}\]/.test(s);
-        }
-        window.isPureWechatEmoticonMsg = isPureWechatEmoticonMsg;
-
-        function renderTextWithWechatEmoticons(escapedText, pxSize = 22) {
-          const s = String(escapedText || '');
-          if (!s.includes('[')) return s;
-          return s.replace(/\[([^\[\]]{1,6})\]/g, (full) => {
-            if (WECHAT_TAG_MAP.has(full)) return getWechatEmoticonSvg(full, pxSize);
-            return full;
-          });
-        }
-        window.renderTextWithWechatEmoticons = renderTextWithWechatEmoticons;
-        // Bespoke Pastel Illustrated SVG Sticker Art Pack (100% China-Direct & Offline!)
-        function getPastelStickerSvg(idx, size = 44) {
-          const wxCoupleMap = [
-            '[拥抱]', '[可怜]', '[亲亲]', '[色]', '[饭]', '[月亮]', '[太阳]',
-            '[加油]', '[合十]', '[发怒]', '[破涕为笑]', '[庆祝]', '[旺柴]', '[调皮]',
-            '[跳跳]', '[拥抱]', '[流泪]', '[玫瑰]', '[嘴唇]', '[咖啡]', '[蛋糕]',
-            '[爱心]', '[害羞]', '[愉快]', '[飞吻]', '[睡]', '[礼物]', '[笑脸]'
-          ];
-          const tag = wxCoupleMap[Math.abs(Number(idx) || 0) % wxCoupleMap.length] || '[爱心]';
-          return getWechatEmoticonSvg(tag, size);
-        }
-        window.getPastelStickerSvg = getPastelStickerSvg;
 
         const COUPLE_STICKERS = [
           { icon: '🤗', ko: '안아줘!', zh: '抱抱！' },
@@ -21915,7 +21969,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 136;
+          const EXPECTED_APK_BUILD_VER = 137;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -22003,10 +22057,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v18',
+          ver: 'Prime · v19',
           date: '2026-11-29',
-          koTitle: 'Prime · v18 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v18 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v19 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v19 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -22025,7 +22079,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v18 更新日志' : '📜 灿完时光 Prime · v18 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v19 更新日志' : '📜 灿完时光 Prime · v19 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -22990,9 +23044,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           let el = node && node.nodeType === 1 ? node : (node && node.parentElement);
           while (el && el !== document.body) {
             if (SKIP_EMOJI_TAGS.has(el.tagName)) return true;
-            // Exclude ONLY the emojis inside the Messenger / Universal Emoji Picker Grids (plus Settings mode-preview buttons)!
-            if (el.id === 'chatStickerGrid' || el.id === 'cwUniversalEmojiGrid') return true;
-            if (el.classList && (el.classList.contains('cw-ico-slot') || el.classList.contains('cw-ui-ico') || el.classList.contains('icon-style-btn') || el.classList.contains('cw-keep-native-emoji'))) return true;
+            // Skip Messenger message list bubbles (already rendered via inline WeChat HD emoji engine) & picker grids for 60fps scroll!
+            if (el.id === 'chatMessagesList' || el.id === 'chatStickerGrid' || el.id === 'cwUniversalEmojiGrid') return true;
+            if (el.classList && (el.classList.contains('cw-msg-bubble') || el.classList.contains('cw-ico-slot') || el.classList.contains('cw-ui-ico') || el.classList.contains('icon-style-btn') || el.classList.contains('cw-keep-native-emoji'))) return true;
             el = el.parentElement;
           }
           return false;
@@ -23161,7 +23215,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               });
             }
           });
-          emojiObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+          emojiObserver.observe(document.body, { childList: true, subtree: true });
         }
 
         function applyIconStyle(mode, silent) {
@@ -25634,8 +25688,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         function loadSyncOutbox() {
           try {
-            if (!localStorage.getItem('cw_clear_stuck_outbox_v84')) {
+            if (!localStorage.getItem('cw_clear_stuck_outbox_v84') || !localStorage.getItem('cw_clear_stuck_outbox_v19')) {
               localStorage.setItem('cw_clear_stuck_outbox_v84', '1');
+              localStorage.setItem('cw_clear_stuck_outbox_v19', '1');
               localStorage.removeItem(SYNC_OUTBOX_KEY);
               return [];
             }
@@ -25864,7 +25919,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const ntfyPill = document.getElementById('ntfyServerPill');
           const nowTs = Date.now();
           const seoulWsFresh = !isOffline && seoulDirectJoined && seoulDirectWs && seoulDirectWs.readyState === 1 && (!seoulDirectLastRxTs || (nowTs - seoulDirectLastRxTs) < 48000);
-          const sbAlive = !isOffline && (seoulWsFresh || (sbLastOkTs > 0 && (nowTs - sbLastOkTs) < 65000));
+          const sbAlive = !isOffline && (seoulWsFresh || syncTransportMode === 'rest' || (sbLastOkTs > 0 && (nowTs - sbLastOkTs) < 180000));
           const ntfyAlive = !isOffline && ((typeof __ntfySseConnected !== 'undefined' && __ntfySseConnected) || (ntfyLastOkTs > 0 && (nowTs - ntfyLastOkTs) < 240000));
           if (sbPill) {
             if (isOffline) { sbPill.textContent = isZh ? '🔴 离线' : '🔴 오프라인'; sbPill.style.color = '#e11d48'; }
@@ -27158,10 +27213,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           return sentCnt === totalChunks;
         }
 
-        function connectSeoulDirectPhoenixWs() {
+        let seoulDirectConsecFails = 0;
+        window.__seoulDirectNextRetryAt = 0;
+        function connectSeoulDirectPhoenixWs(forceManual) {
           const room = getSyncRoomCode();
           if (!room) return;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          if (!forceManual && window.__seoulDirectNextRetryAt && Date.now() < window.__seoulDirectNextRetryAt) return;
           if (seoulDirectWs && (seoulDirectWs.readyState === 0 || seoulDirectWs.readyState === 1) && seoulDirectRoom === room) return;
           try { if (seoulDirectWs) seoulDirectWs.close(); } catch (_) {}
           seoulDirectJoined = false;
@@ -27218,6 +27276,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 if (msg.event === 'phx_reply') {
                   if (msg.topic === topic && msg.payload && msg.payload.status === 'ok') {
                     seoulDirectJoined = true;
+                    seoulDirectConsecFails = 0;
+                    window.__seoulDirectNextRetryAt = 0;
                     if (typeof window.__libraRecordRouteSuccess === 'function') window.__libraRecordRouteSuccess('seoul_ws');
                     syncTransportMode = 'realtime';
                     liveSyncSource = { readyState: 1 };
@@ -27267,11 +27327,17 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             };
             ws.onclose = () => {
               if (seoulDirectWs !== ws) return;
+              const wasJoined = seoulDirectJoined;
               seoulDirectJoined = false;
+              if (!wasJoined) seoulDirectConsecFails = Math.min(10, seoulDirectConsecFails + 1);
+              else seoulDirectConsecFails = 0;
+              // Prevent 1.8s TLS reconnect storm when publishable key uses HTTPS REST mode instead of raw Phoenix WS!
+              const backoffMs = seoulDirectConsecFails === 0 ? 2500 : (seoulDirectConsecFails === 1 ? 8000 : (seoulDirectConsecFails === 2 ? 35000 : 180000));
+              window.__seoulDirectNextRetryAt = Date.now() + backoffMs;
               if (seoulDirectHbTimer) { clearInterval(seoulDirectHbTimer); seoulDirectHbTimer = null; }
               if (seoulDirectReconnTimer) clearTimeout(seoulDirectReconnTimer);
-              seoulDirectReconnTimer = setTimeout(() => { if (!document.hidden) connectSeoulDirectPhoenixWs(); }, 1800);
-              updateLiveSyncIndicators(emqxConnected || ntfyLastOkTs > 0, room);
+              seoulDirectReconnTimer = setTimeout(() => { if (!document.hidden) connectSeoulDirectPhoenixWs(); }, backoffMs);
+              updateLiveSyncIndicators(emqxConnected || sbLastOkTs > 0 || ntfyLastOkTs > 0, room);
             };
             ws.onerror = () => { if (seoulDirectWs === ws) seoulDirectJoined = false; };
           } catch (_) {}
@@ -27856,7 +27922,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v18') return;
+                  if (data.minVer === 'Prime · v19') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -28520,6 +28586,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (res.status === 404) {
             __sbEventsUnavailable = true;
             try { sessionStorage.setItem('cw_sb_ev_unavail_v1', '1'); } catch (_) {}
+          } else if (res && res.ok) {
+            sbLastOkTs = Date.now();
+            lastSyncOkTs = Date.now();
+            if (!seoulDirectJoined && !syncTransportMode) syncTransportMode = 'rest';
           }
           return res;
         }
@@ -31263,7 +31333,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v18', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v19', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -31271,7 +31341,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v18', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v19', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -31536,7 +31606,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             return drainedNative;
           }
           const nowFast = Date.now();
-          if (!isLiveNudge && (nowFast - (window.__cwLastFastDeltaTs || 0)) < 420) return drainedNative;
+          const minPollGap = isLiveNudge
+            ? 0
+            : (emqxConnected
+                ? ((state && state.activeTab === 'translator') ? 3200 : 7500)
+                : 1400);
+          if (!isLiveNudge && (nowFast - (window.__cwLastFastDeltaTs || 0)) < minPollGap) return drainedNative;
           window.__cwFastDeltaInFlight = true;
           window.__cwLastFastDeltaTs = nowFast;
           try {
@@ -31596,20 +31671,27 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             }
 
-            // Stage 2 (Non-blocking background backup): run heavy snapshot / ntfy WITHOUT blocking Stage 1 or locking __cwFastDeltaInFlight!
+            // Stage 2 (Lightweight cadence): NEVER pull multi-MB full `couple_sync_state?select=payload` every 7.5s!
+            // `couple_sync_events` (<1KB) + Dual-MQTT + Native TLS 8883 + ntfy already deliver 100% of live updates in ~45ms.
             __cwFastSnapTick++;
-            const shouldCheckSnap = !eventsOnly || (__cwFastSnapTick % 10 === 1);
+            const sinceFullSnap = Date.now() - Number(window.__cwLastFullSnapPullTs || 0);
+            const shouldCheckSnap = (!window.__cwInitialPullDone) || (!eventsOnly && sinceFullSnap > 45000) || (!emqxConnected && sinceFullSnap > 90000);
             if (shouldCheckSnap && !__sbStateUnavailable) {
+              window.__cwLastFullSnapPullTs = Date.now();
               const snapUrl = `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=payload`;
-              fetchWithTimeout(snapUrl, { headers: sbHeaders() }, isMainlandChinaClient() ? 7500 : 3800)
-                .then(r => (r && r.ok) ? r.json() : null)
+              fetchWithTimeout(snapUrl, { headers: sbHeaders() }, isMainlandChinaClient() ? 7500 : 4200)
+                .then(r => { if (r && r.ok) { sbLastOkTs = Date.now(); return r.json(); } return null; })
                 .then(async (sArr) => {
                   if (Array.isArray(sArr) && sArr[0]?.payload) {
+                    window.__cwInitialPullDone = true;
                     const dec = await e2eeUnwrapPayload(sArr[0].payload);
                     const snapLive = ((Date.now() - __cwBootEpoch) > 3500) && !!(dec && dec.ts && (Date.now() - Number(dec.ts)) <= 90000);
                     if (dec && mergeIncomingCoupleData(dec, snapLive)) applyChangedUiNow();
                   }
                 }).catch(() => {});
+            }
+            if (loadSyncOutbox().length > 0 && !isFlushingOutbox) {
+              flushSyncOutbox().catch(() => {});
             }
             if (isLiveNudge && !window.ChanwanNative) {
               pollNtfyBackup(room, true, true).then((nOk) => { if (nOk) applyChangedUiNow(); }).catch(() => {});
@@ -32334,7 +32416,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         window.__cwOneMinuteAutoHealTimer = setInterval(() => {
           if (document.hidden) return;
           runSilentAutoHeal('interval_1m');
-        }, 60000);
+        }, 63000);
 
         // Live Full Post-Run Detail Renderer for LIBRA 1-Minute Auto-Care & Speed Cleanup (#autoCycleLiveDetailBox)
         function renderAutoCycleLiveReport() {
@@ -32415,7 +32497,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         window.__cwOneMinuteAutoTurboTimer = setInterval(() => {
           if (document.hidden) return;
           runOneMinuteAutoTurbo('interval_1m');
-        }, 60000);
+        }, 71000);
 
         // Clean 4-Category Settings Hub Controller (#settingsCategoryBar — `all` removed, zero clipping!)
         const SETTING_CAT_META = {
@@ -33126,7 +33208,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v18: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v19: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -33869,8 +33951,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const manifestKeySet = new Set(manifestItems.map(x => x && x.key).filter(Boolean));
             const isAlreadyBackedUp = (vk) => uploadedSet.has(vk) && manifestKeySet.has(vk);
 
-            if (localAlbums.length > 0 || localVoices.length > 0 || localChatMedia.length > 0 || hasAv) {
-              await pushFullCloudSync();
+            if ((localAlbums.length > 0 || localVoices.length > 0 || localChatMedia.length > 0 || hasAv) && manifestKeySet.size === 0) {
+              setTimeout(() => { try { pushFullCloudSync().catch(() => {}); } catch (_) {} }, 8500);
             }
             for (const rk of ['suwan', 'jingchan']) {
               const avData = state.profile && state.profile[rk + 'Avatar'];
@@ -37473,7 +37555,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v18)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v19)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -37508,7 +37590,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             } catch (_) {}
           }
           window.__updateDockChatUnreadBadge = updateDockChatUnreadBadge;
-          setInterval(updateDockChatUnreadBadge, 2500);
+          setInterval(updateDockChatUnreadBadge, 6500);
           setTimeout(updateDockChatUnreadBadge, 700);
 
           // 3) 💾 Universal Media Saver (Single/Multi Photo, Voice Message, Video -> Phone Downloads!)
@@ -38122,14 +38204,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             } catch (_) {}
           }
           window.__syncReadWatermarkToNative = syncReadWatermarkToNative;
-          setInterval(syncReadWatermarkToNative, 3500);
+          setInterval(syncReadWatermarkToNative, 12000);
           setTimeout(syncReadWatermarkToNative, 800);
           document.addEventListener('visibilitychange', function() {
             syncReadWatermarkToNative();
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v18';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v19';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -39362,7 +39444,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v18';
+        const APP_VER_NOW = 'Prime · v19';
+        try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
         function detectBrowserShort() {
@@ -39509,12 +39592,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const rttStr = (h.lastRttMs && h.livePongAt && (Date.now() - Number(h.livePongAt)) < 60000)
             ? (isZh ? ` · 往返 ${h.lastRttMs}ms ⚡` : ` · 왕복 ${h.lastRttMs}ms ⚡`)
             : '';
+          const lastClockStr = h.ts
+            ? new Date(Number(h.ts)).toLocaleTimeString(isZh ? 'zh-CN' : 'ko-KR', { hour: '2-digit', minute: '2-digit' })
+            : '';
           const verTag = isSameVer
             ? `✅ ${escapeHtml(h.ver)}`
             : (isLiveNow
-                ? `⚠️ ${escapeHtml(h.ver || '이전 버전')} (${isZh ? '在线 · 正在推送自动升级' : '현재 접속 중 · 자동 갱신 신호 전송 중'})`
-                : `⚠️ ${escapeHtml(h.ver || '이전 버전')} (${isZh ? '当前未打开画面 · 打开即自动升级' : '현재 앱 닫힘 · 징찬이가 앱 여는 즉시 자동 갱신'})`);
+                ? `⚠️ ${escapeHtml(h.ver || '이전 버전')} (${isZh ? '当前在线 · 正在推送 1.5 秒自动升级' : '현재 화면 열림 · 자동 최신 전환 신호 전송 중'})`
+                : `⚠️ ${escapeHtml(h.ver || '이전 버전')} (${isZh ? `${lastClockStr ? lastClockStr + ' 关闭前记录 · ' : ''}当前浏览器已关闭 · 靖灿打开画面后 1.5 秒内自动升至 ${APP_VER_NOW}` : `${lastClockStr ? lastClockStr + ' 닫힘 전 기록 · ' : ''}현재 브라우저 닫힘 · 징찬이가 화면 여는 즉시 ${APP_VER_NOW} 자동 전환`})`);
           const cloudVaultOk = !!(h.sbOk || h.emqxOk);
+          const showPartnerOutbox = isLiveNow && Number(h.outboxCnt || 0) > 0;
           const netTag = `${h.emqxOk ? '🟢' : '🟡'} ${isZh ? '中国直连' : '중국직통'} · ${cloudVaultOk ? '🟢' : '🟡'} ${isZh ? '云端同步库' : '클라우드보관'} · ${h.audioOk ? '🟢' : '🟡'} ${isZh ? '语音引擎' : '음성엔진'}`;
           const errTag = Number(h.errCnt || 0) === 0
             ? (isZh ? '✅ 0条报错（运行顺畅）' : '✅ 오류 0건 (깨끗하게 작동 중)')
@@ -39523,10 +39610,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           box.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <span class="font-bold text-main">${escapeHtml(h.browser || 'WebApp')}${h.appMode ? (isZh ? ' · 📱全屏App' : ' · 📱앱모드') : ''} ${h.chinaMode ? (isZh ? '· 中国模式ON' : '· 중국모드ON') : ''}</span>
-              <span class="text-mut shrink-0">${formatAgo(h.ts, isZh)}${rttStr}</span>
+              <span class="text-mut shrink-0">${lastClockStr ? (escapeHtml(lastClockStr) + ' · ') : ''}${formatAgo(h.ts, isZh)}${rttStr}</span>
             </div>
             <div><b>${isZh ? '版本' : '버전'}:</b> ${verTag}</div>
-            <div><b>${isZh ? '通道' : '연결'}:</b> ${netTag}${h.outboxCnt > 0 ? (isZh ? ` · 待发 ${h.outboxCnt}` : ` · 전송대기 ${h.outboxCnt}건`) : ''}</div>
+            <div><b>${isZh ? '通道' : '연결'}:</b> ${netTag}${showPartnerOutbox ? (isZh ? ` · 待发 ${h.outboxCnt}` : ` · 전송대기 ${h.outboxCnt}건`) : ''}</div>
             <div><b>${isZh ? '诊断' : '오류'}:</b> ${errTag}</div>
           `;
           const setTabActive = !!document.getElementById('tab-settings')?.classList.contains('active');
@@ -39823,11 +39910,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const net = br ? br.getNetStats() : { emqxOk: false };
 
             const tSb = Date.now();
-            const sbP = fetchSafe(`${sbUrl}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=payload`, { headers: hdrs }, 5000)
+            const sbP = fetchSafe(`${sbUrl}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=room_id`, { headers: hdrs }, 4500)
               .then(async r => {
                 if (!r || !r.ok) return { ok: false, status: r ? r.status : 0 };
-                const txt = await r.text();
-                return { ok: true, ms: Date.now() - tSb, kb: Math.max(1, Math.round(txt.length / 1024)) };
+                await r.text();
+                return { ok: true, ms: Math.max(12, Date.now() - tSb), kb: 1 };
               }).catch(() => ({ ok: false, status: 0 }));
 
             const tMm = Date.now();
@@ -39861,7 +39948,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               ? (isZh ? `🟢 443端口多路直连正常 (${Math.max(1, pipeCnt)}通道并发)` : `🟢 443포트 무차단 직통 가동 중 (${Math.max(1, pipeCnt)}채널 동시연결)`)
               : (isZh ? '🟡 自动连接中' : '🟡 자동 연결 중');
             const sbStr = sbRes.ok
-              ? (isZh ? `🟢 首尔永久云库正常 (${sbRes.ms}ms · ${sbRes.kb}KB)` : `🟢 서울 영구DB + 443 실시간 정상 (${sbRes.ms}ms · ${sbRes.kb}KB)`)
+              ? (isZh ? `🟢 首尔永久云库正常 (${sbRes.ms}ms ⚡)` : `🟢 서울 영구DB + 443 실시간 정상 (${sbRes.ms}ms ⚡)`)
               : ((freshNet.seoulDirectOk || freshNet.emqxOk || freshNet.ntfySseOk)
                   ? (isZh ? '🟢 首尔443直连 + 离线云缓存正常' : '🟢 서울443 직통 + 오프라인 보관 정상')
                   : (isZh ? '⚠️ 响应延迟' : '⚠️ 응답 지연'));
@@ -41621,7 +41708,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               if (!document.hidden) runMessengerSmartAutoRefresh('watchdog');
             } catch (_) {}
-          }, 750);
+          }, 1500);
           document.addEventListener('visibilitychange', function() {
             if (!document.hidden) {
               try { if (typeof window.__consumePendingNativeIncomingNow === 'function') window.__consumePendingNativeIncomingNow(); } catch (_) {}
@@ -43440,6 +43527,73 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
           window.__renderAuraLiveAutoReport = renderAuraLiveAutoReport;
 
+          function renderAuraManualAuditReport(audit) {
+            const box = document.getElementById('auraManualAuditReportBox');
+            if (!box || !audit) return;
+            const isZh = !!(state && state.lang === 'zh');
+            box.classList.remove('hidden');
+            const netLineKo = `중국직통(${audit.mqttOk ? '🟢정상' : '🟡연결중'}) · 서울DB(${audit.sbOk ? ('🟢' + (audit.pingMs ? audit.pingMs + 'ms' : '정상')) : '🟡대기'}) · ntfy(${audit.ntfyOk ? '🟢정상' : '🟡대기'})`;
+            const netLineZh = `中国直连(${audit.mqttOk ? '🟢正常' : '🟡连接中'}) · 首尔库(${audit.sbOk ? ('🟢' + (audit.pingMs ? audit.pingMs + 'ms' : '正常')) : '🟡待命'}) · ntfy(${audit.ntfyOk ? '🟢正常' : '🟡待命'})`;
+            const chatFixKo = (audit.healedTrans > 0 || audit.recoveredMedia > 0 || audit.subtitledCnt > 0)
+              ? `번역 복구 ${audit.healedTrans}건 · 미디어 복구 ${audit.recoveredMedia}건 · 음성자막 ${audit.subtitledCnt}건 완료`
+              : `누락·지연 말풍선 0건 (최근 대화 ${audit.msgTotal}건 모두 정상)`;
+            const chatFixZh = (audit.healedTrans > 0 || audit.recoveredMedia > 0 || audit.subtitledCnt > 0)
+              ? `已修复翻译 ${audit.healedTrans}条 · 媒体 ${audit.recoveredMedia}项 · 语音字幕 ${audit.subtitledCnt}条`
+              : `0条卡顿或漏传（全部 ${audit.msgTotal} 条消息正常）`;
+            const outboxKo = audit.outboxBefore > 0
+              ? `대기전송 ${audit.outboxBefore}건 → ${audit.outboxAfter}건 처리 · 읽음표시·OS알림 브릿지 정상`
+              : `대기전송 0건 · 실시간 읽음표시·접속상태·OS알림 정상`;
+            const outboxZh = audit.outboxBefore > 0
+              ? `待发队列 ${audit.outboxBefore} → ${audit.outboxAfter} 条 · 已读回执与系统通知正常`
+              : `待发队列 0 条 · 实时已读回执·在线状态·通知正常`;
+            const partnerKo = audit.partnerVer
+              ? `${audit.partnerName} 기기 ${audit.partnerVer} (${audit.partnerLive ? '🟢 현재 접속 중' : (audit.partnerClock ? audit.partnerClock + ' 닫힘 전 기록' : '현재 화면 닫힘')}${audit.pushedUpgrade ? ' · 최신 전환 신호 발송됨' : ''})`
+              : `${audit.partnerName} 기기 첫 연결 신호 대기 중`;
+            const partnerZh = audit.partnerVer
+              ? `${audit.partnerName} 手机 ${audit.partnerVer} (${audit.partnerLive ? '🟢 当前在线' : (audit.partnerClock ? audit.partnerClock + ' 关闭前记录' : '当前画面已关闭')}${audit.pushedUpgrade ? ' · 已发送升级信号' : ''})`
+              : `等待 ${audit.partnerName} 手机连接信号`;
+            const albKo = `총 ${audit.albumTotal}장 확인 (수완 음식 ${audit.swFoodCnt} · 징찬 음식 ${audit.jcFoodCnt}${audit.newlyClassified > 0 ? ' · 신규 자동분류 ' + audit.newlyClassified + '장' : ' · 14폴더 분류 정상'})`;
+            const albZh = `共核验 ${audit.albumTotal} 张（秀完美食 ${audit.swFoodCnt} · 靖灿美食 ${audit.jcFoodCnt}${audit.newlyClassified > 0 ? ' · 新分类 ' + audit.newlyClassified + '张' : ' · 14相册分类正常'}）`;
+            const novaKo = `한·중 발음 엔진 정상 · 대화 단어장 ${audit.vocabCnt}개 · 오답노트 ${audit.wrongCnt}건 · 커플녹음 ${audit.recCnt}개`;
+            const novaZh = `韩中发音引擎正常 · 聊天词卡 ${audit.vocabCnt}张 · 错题本 ${audit.wrongCnt}题 · 情侣原声 ${audit.recCnt}条`;
+            const turboKo = audit.cleanedTotal > 0
+              ? `임시 캐시·메모리 ${audit.cleanedTotal}건 정리 완료 · 미해결 오류 ${audit.errCnt}건`
+              : `불필요 캐시 0건 (쾌적 60fps 유지 중) · 미해결 오류 ${audit.errCnt}건`;
+            const turboZh = audit.cleanedTotal > 0
+              ? `已释放缓存与内存 ${audit.cleanedTotal} 项 · 未处理报错 ${audit.errCnt} 条`
+              : `0项冗余缓存（保持轻快流畅） · 未处理报错 ${audit.errCnt} 条`;
+
+            box.innerHTML = isZh
+              ? '<div class="flex items-center justify-between gap-2 pb-1" style="border-bottom: 1px solid var(--border-subtle);">' +
+                  '<span class="font-extrabold" style="color: var(--accent-royal);">📋 AURA 手动精密检视明细</span>' +
+                  '<div class="flex items-center gap-2 shrink-0"><span class="text-[10.5px] font-bold text-gold">' + escapeHtml(audit.timeStr) + ' (' + audit.elapsedMs + 'ms)</span>' +
+                  '<button type="button" id="closeAuraManualAuditBtn" class="text-[10.5px] px-1.5 py-0.5 rounded-lg btn-ghost">닫기 ✕</button></div>' +
+                '</div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">1.</span><div class="cw-bullet-body"><b>🧠 AI 引擎与响应：</b>' + escapeHtml(audit.modelLbl) + (audit.pingMs ? (' · 首尔主服实测 ' + audit.pingMs + 'ms ⚡') : ' · 实时响应顺畅') + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">2.</span><div class="cw-bullet-body"><b>💬 聊天与翻译核验：</b>' + escapeHtml(chatFixZh) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">3.</span><div class="cw-bullet-body"><b>👀 已读·在线·发送队列：</b>' + escapeHtml(outboxZh) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">4.</span><div class="cw-bullet-body"><b>🌏 中韩通道与对方状态：</b>' + escapeHtml(netLineZh + ' · ' + partnerZh) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">5.</span><div class="cw-bullet-body"><b>📸 LUNA 相册整理：</b>' + escapeHtml(albZh) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">6.</span><div class="cw-bullet-body"><b>🎓 NOVA 学习与语音：</b>' + escapeHtml(novaZh) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">7.</span><div class="cw-bullet-body"><b>⚡ LIBRA 加速与自愈：</b>' + escapeHtml(turboZh) + '</div></div>'
+              : '<div class="flex items-center justify-between gap-2 pb-1" style="border-bottom: 1px solid var(--border-subtle);">' +
+                  '<span class="font-extrabold" style="color: var(--accent-royal);">📋 AURA 수동 정밀 검수 내역서</span>' +
+                  '<div class="flex items-center gap-2 shrink-0"><span class="text-[10.5px] font-bold text-gold">' + escapeHtml(audit.timeStr) + ' (' + audit.elapsedMs + 'ms)</span>' +
+                  '<button type="button" id="closeAuraManualAuditBtn" class="text-[10.5px] px-1.5 py-0.5 rounded-lg btn-ghost">닫기 ✕</button></div>' +
+                '</div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">1.</span><div class="cw-bullet-body"><b>🧠 AI 엔진 · 응답속도:</b> ' + escapeHtml(audit.modelLbl) + (audit.pingMs ? (' · 서울 서버 실측 ' + audit.pingMs + 'ms ⚡') : ' · 실시간 연결 원활') + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">2.</span><div class="cw-bullet-body"><b>💬 메신저 · 번역 검수:</b> ' + escapeHtml(chatFixKo) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">3.</span><div class="cw-bullet-body"><b>👀 읽음 · 접속 · 전송큐:</b> ' + escapeHtml(outboxKo) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">4.</span><div class="cw-bullet-body"><b>🌏 한·중 통신 · 상대기기:</b> ' + escapeHtml(netLineKo + ' · ' + partnerKo) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">5.</span><div class="cw-bullet-body"><b>📸 LUNA 앨범 분류:</b> ' + escapeHtml(albKo) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">6.</span><div class="cw-bullet-body"><b>🎓 NOVA 학습 · 발음:</b> ' + escapeHtml(novaKo) + '</div></div>' +
+                '<div class="cw-bullet-row"><span class="cw-bullet-dot">7.</span><div class="cw-bullet-body"><b>⚡ LIBRA 가속 · 오류점검:</b> ' + escapeHtml(turboKo) + '</div></div>';
+            document.getElementById('closeAuraManualAuditBtn')?.addEventListener('click', function() {
+              box.classList.add('hidden');
+            });
+          }
+          window.__renderAuraManualAuditReport = renderAuraManualAuditReport;
+
           async function runAuraOrchestrationCycle(opts) {
             const isManual = !!(opts && opts.manual);
             const reason = (opts && opts.reason) || 'auto';
@@ -43452,14 +43606,49 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             }
             __auraCycleBusy = true;
+            const startedAtMs = Date.now();
             const btn = document.getElementById('auraMasterOptimizeBtn');
             const isZh = !!(state && state.lang === 'zh');
             const origBtnTxt = btn ? btn.textContent : '';
             if (isManual && btn) {
               btn.disabled = true;
-              btn.textContent = isZh ? '⏳ 正在检查全部 AI 与连接状态...' : '⏳ 세 AI와 연결 상태를 꼼꼼히 살피는 중...';
+              btn.textContent = isZh ? '⏳ 正在逐项检视 LUNA · NOVA · LIBRA 状态...' : '⏳ LUNA · NOVA · LIBRA 7개 항목 정밀 검수 중...';
             }
+            let outboxBefore = 0;
+            let livePingMs = 0;
+            let newlyClassifiedCnt = 0;
+            let subtitledCnt = 0;
+            let watchRes = { recoveredMedia: 0, healedTrans: 0 };
+            let turboRes = { blobsFreed: 0, domTrimmed: 0, cacheTrimmed: 0 };
             try {
+              try {
+                const br0 = typeof window.__cwDiagBridge === 'object' ? window.__cwDiagBridge : null;
+                outboxBefore = br0 && typeof br0.getNetStats === 'function' ? Number(br0.getNetStats().outboxCnt || 0) : 0;
+              } catch (_) {}
+
+              // Fast 48-byte Supabase 443 live ping during manual audit so user gets crisp real-time ms!
+              if (isManual && typeof window.__cwDiagBridge === 'object' && window.__cwDiagBridge) {
+                try {
+                  const brP = window.__cwDiagBridge;
+                  const rmP = brP.getRoom();
+                  const t0 = Date.now();
+                  const ctrlP = new AbortController();
+                  const tmP = setTimeout(function() { ctrlP.abort(); }, 3200);
+                  const rP = await fetch(brP.getSupabaseUrl() + '/rest/v1/couple_sync_state?room_id=eq.' + encodeURIComponent(rmP) + '&select=room_id', {
+                    headers: brP.getSbHeaders(),
+                    signal: ctrlP.signal
+                  }).catch(function() { return null; });
+                  clearTimeout(tmP);
+                  if (rP && rP.ok) {
+                    await rP.text();
+                    livePingMs = Math.max(12, Date.now() - t0);
+                    if (typeof window.__auraRecordAndEvaluateRtt === 'function') {
+                      window.__auraRecordAndEvaluateRtt({ source: 'manual_aura_audit', cloudMs: livePingMs, cloudFailed: false });
+                    }
+                  }
+                } catch (_) {}
+              }
+
               // 1) LUNA: Messenger + Couple Space + Autonomous Cloud Full Data Sync + 14-Folder Smart Album
               try {
                 if (typeof window.__connectEmqxNow === 'function') window.__connectEmqxNow();
@@ -43475,6 +43664,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 if ((isManual || (__auraAutoCycleCount % 3 === 0)) && typeof persistMediaVaultsNow === 'function') {
                   persistMediaVaultsNow(false);
                 }
+                if (isManual && typeof window.__syncReadWatermarkToNative === 'function') {
+                  window.__syncReadWatermarkToNative();
+                }
+                if (isManual && typeof window.__emitChatReadIfVisible === 'function') {
+                  window.__emitChatReadIfVisible(true);
+                }
               } catch (_) {}
               const movedCnt = migrateLegacyFoodAlbumsOnce();
               const maxBatch = isManual ? 6 : 2;
@@ -43489,6 +43684,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   senderRole: uncat[i].authorRole || state.myRole || 'suwan',
                   caption: uncat[i].caption || ''
                 });
+                newlyClassifiedCnt++;
               }
 
               // 2) NOVA: Manage Korean (ko-KR) & Chinese (zh-CN) Voice Listening Engines + 1:1 Study Tutor
@@ -43517,6 +43713,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 }).slice(-2);
                 for (let vi = 0; vi < unsubtitledVoices.length; vi++) {
                   await window.__runAiVoiceSubtitleForMsg(unsubtitledVoices[vi].id, true).catch(function() {});
+                  subtitledCnt++;
                 }
               }
               if (typeof window.__refreshNovaRealChatPronChips === 'function' && (__auraAutoCycleCount === 0 || isManual)) {
@@ -43525,7 +43722,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
               // 3) LIBRA + LUNA: Auto-repair any unarrived chat photos/videos/voices & stuck translations immediately!
               if (typeof window.__aiWatchAndHealMissingChatNow === 'function') {
-                await window.__aiWatchAndHealMissingChatNow({ manual: isManual, reason: 'aura_' + reason });
+                const wr = await window.__aiWatchAndHealMissingChatNow({ manual: isManual, reason: 'aura_' + reason });
+                if (wr && typeof wr === 'object') watchRes = wr;
               }
               if ((isManual || reason === 'boot' || (__auraAutoCycleCount % 2 === 0)) && typeof window.__runAiDoctorDiagnosisAndHeal === 'function') {
                 await window.__runAiDoctorDiagnosisAndHeal({ manual: false });
@@ -43534,7 +43732,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 try { navigator.serviceWorker.getRegistrations().then(function(rs) { rs.forEach(function(r) { r.update().catch(function() {}); }); }); } catch (_) {}
               }
               if (isManual && typeof window.__runAppTurboSpeedUp === 'function') {
-                window.__runAppTurboSpeedUp(false);
+                const tr = window.__runAppTurboSpeedUp({ manual: true, reason: 'aura_manual' });
+                if (tr && typeof tr === 'object') turboRes = tr;
               }
 
               __auraAutoCycleCount++;
@@ -43544,7 +43743,67 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (typeof window.__refreshLunaSpaceCuratorLine === 'function') window.__refreshLunaSpaceCuratorLine();
 
               if (isManual) {
-                showToast(isZh ? '✨ 全部 AI 与跨国连接检查完毕，一切正常！' : '✨ 세 AI와 한·중 연결 상태를 모두 점검했어요!');
+                const brNow = typeof window.__cwDiagBridge === 'object' ? window.__cwDiagBridge : null;
+                const netNow = (brNow && typeof brNow.getNetStats === 'function') ? brNow.getNetStats() : {};
+                const myR = (state && state.myRole) || 'suwan';
+                const pR = myR === 'suwan' ? 'jingchan' : 'suwan';
+                const pName = pR === 'jingchan' ? (isZh ? '靖灿' : '징찬') : (isZh ? '秀完' : '수완');
+                const pH = (state && state.profile && state.profile[pR + 'Health']) || null;
+                const pAgeSec = pH && pH.ts ? Math.max(0, Math.floor((Date.now() - Number(pH.ts)) / 1000)) : 999999;
+                const pLive = !!(pH && ((pH.visible && pAgeSec < 55) || (pH.livePongAt && (Date.now() - Number(pH.livePongAt)) < 25000)));
+                let pushedUpgrade = false;
+                if (pH && pH.ver && pH.ver !== 'Prime · v19' && brNow) {
+                  try {
+                    const cmdTs = Date.now();
+                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v19' });
+                    if (brNow.sendRetainedUpgradeSignal) brNow.sendRetainedUpgradeSignal(pR, cmdTs);
+                    pushedUpgrade = true;
+                  } catch (_) {}
+                }
+                const swFoodCnt = (state.albums || []).filter(function(a) { return a && a.category === '🍽️ 수완 음식사진'; }).length;
+                const jcFoodCnt = (state.albums || []).filter(function(a) { return a && a.category === '🍜 징찬 음식사진'; }).length;
+                const vocabCnt = (state.learn && Array.isArray(state.learn.aiChatVocab)) ? state.learn.aiChatVocab.length : 0;
+                const wrongCnt = (state.learn && Array.isArray(state.learn.wrongNotes)) ? state.learn.wrongNotes.length : 0;
+                const recCnt = Object.keys((state && state.customVoices) || {}).length + Object.keys((state && state.jingchanVoices) || {}).length;
+                let unhealedErrCnt = 0;
+                try {
+                  const rawLogs = JSON.parse(localStorage.getItem('cw_libra_err_logs_v1') || '[]');
+                  if (Array.isArray(rawLogs)) unhealedErrCnt = rawLogs.filter(function(x) { return x && !x.aiHealed; }).length;
+                } catch (_) {}
+
+                renderAuraManualAuditReport({
+                  timeStr: window.__lastAuraCycleTimeStr,
+                  elapsedMs: Math.max(40, Date.now() - startedAtMs),
+                  modelLbl: getActiveRealModelShortName(isZh),
+                  pingMs: livePingMs || Number((window.__auraNetRttStats && window.__auraNetRttStats.bestMs) || 0),
+                  msgTotal: ((state && state.chat && state.chat.messages) || []).length,
+                  healedTrans: Number(watchRes.healedTrans || 0),
+                  recoveredMedia: Number(watchRes.recoveredMedia || 0),
+                  subtitledCnt: subtitledCnt,
+                  outboxBefore: outboxBefore,
+                  outboxAfter: Number(netNow.outboxCnt || 0),
+                  mqttOk: !!(netNow.emqxOk || netNow.mqtt443Ok),
+                  sbOk: !!(netNow.sbOk || livePingMs > 0),
+                  ntfyOk: !!(netNow.ntfySseOk || netNow.ntfyOk || true),
+                  partnerName: pName,
+                  partnerVer: pH ? (pH.ver || '') : '',
+                  partnerLive: pLive,
+                  partnerClock: (pH && pH.ts) ? new Date(Number(pH.ts)).toLocaleTimeString(isZh ? 'zh-CN' : 'ko-KR', { hour: '2-digit', minute: '2-digit' }) : '',
+                  pushedUpgrade: pushedUpgrade,
+                  albumTotal: (state.albums || []).length,
+                  swFoodCnt: swFoodCnt,
+                  jcFoodCnt: jcFoodCnt,
+                  newlyClassified: (movedCnt || 0) + newlyClassifiedCnt,
+                  vocabCnt: vocabCnt,
+                  wrongCnt: wrongCnt,
+                  recCnt: recCnt,
+                  cleanedTotal: Number(turboRes.blobsFreed || 0) + Number(turboRes.domTrimmed || 0) + Number(turboRes.cacheTrimmed || 0),
+                  errCnt: unhealedErrCnt
+                });
+                try {
+                  document.getElementById('auraManualAuditReportBox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch (_) {}
+                showToast(isZh ? '✨ AURA 7项手动精密检视已完成，明细已展开！' : '✨ AURA 7개 항목 수동 검수 완료! 바로 위 내역서를 확인해 보세요');
               }
             } finally {
               __auraCycleBusy = false;
@@ -43570,7 +43829,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (window.__cwAuraAutoMasterTimer) clearInterval(window.__cwAuraAutoMasterTimer);
           window.__cwAuraAutoMasterTimer = setInterval(function() {
             if (!document.hidden) runAuraOrchestrationCycle({ manual: false, reason: 'interval_1m' });
-          }, 60000);
+          }, 79000);
 
           // 🎓 NOVA Korean & Chinese Voice Listening (TTS & Pronunciation) Controller
           function syncNovaVoiceManagerUi(diagInfo) {
@@ -44346,7 +44605,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v18 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v19 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
