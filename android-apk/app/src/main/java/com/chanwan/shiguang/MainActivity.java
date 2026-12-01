@@ -68,7 +68,7 @@ import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 137;
+    private static final int APK_BUILD_VER = 139;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -793,7 +793,7 @@ public class MainActivity extends Activity {
                     netVer = altVer;
                 }
             }
-            if (netBytes != null && (netVer > loadedVerNow || (forceReloadEvenIfSame && netVer > 0))) {
+            if (netBytes != null && (netVer > loadedVerNow || (forceReloadEvenIfSame && netVer >= loadedVerNow))) {
                 File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
                 File dst = new File(getFilesDir(), "ota_latest_index.html");
                 FileOutputStream fos = new FileOutputStream(tmp);

@@ -2721,7 +2721,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v19: App-Wide Couture Boutique Elevation
+       Prime · v21: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2965,7 +2965,7 @@
     }
 
     /* ============================================================
-       Prime · v19: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v21: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3108,7 +3108,7 @@
       }
     }
 
-    /* ==================== Prime · v19 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v21 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3243,7 +3243,7 @@
     }
 </style>
   <style>
-    /* Prime · v19 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v21 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5788,7 +5788,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v19</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v21</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -13173,7 +13173,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v19: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v21: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -13203,7 +13203,7 @@
         return null;
       };
 
-      // Prime · v19: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v21: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -13290,6 +13290,9 @@
           const drop = (keep === first) ? second : first;
 
           if (!keep.dataUrl && drop.dataUrl) keep.dataUrl = drop.dataUrl;
+          if ((drop.mediaType === 'video' || String(keep.dataUrl || '').indexOf('data:video/') === 0) && keep.mediaType !== 'video') {
+            keep.mediaType = 'video';
+          }
           if (!keep.authorRole && drop.authorRole) keep.authorRole = drop.authorRole;
 
           // Always preserve EARLIEST valid YYYY-MM-DD date (e.g. 2026-11-24 over 2026-11-29 backfill clone!)
@@ -13381,25 +13384,12 @@
           return 0;
         });
 
-        if (recordDeletedDuplicates && droppedIds.length > 0 && typeof state === 'object' && state) {
-          if (!Array.isArray(state.deletedAlbumIds)) state.deletedAlbumIds = [];
-          let addedDel = false;
-          for (let di = 0; di < droppedIds.length; di++) {
-            const did = droppedIds[di];
-            if (did && !byId.has(did) && state.deletedAlbumIds.indexOf(did) === -1) {
-              state.deletedAlbumIds.push(did);
-              addedDel = true;
-            }
-          }
-          if (state.deletedAlbumIds.length > 250) {
-            state.deletedAlbumIds = state.deletedAlbumIds.slice(-250);
-          }
-          if (addedDel) {
-            try {
-              idbPut('deleted_albums_vault_v1', state.deletedAlbumIds);
-              idbPut('albums_vault_v1', uniqueList);
-            } catch (_) {}
-          }
+        // CRITICAL ZERO-LOSS RULE (v20): NEVER push auto-deduplicated clone IDs into `state.deletedAlbumIds`!
+        // Pushing clone IDs into `deletedAlbumIds` poisoned cloud restore & wiped partner's album copies!
+        if (recordDeletedDuplicates && droppedIds.length > 0) {
+          try {
+            if (uniqueList.length > 0) idbPut('albums_vault_v1', uniqueList);
+          } catch (_) {}
         }
         return uniqueList;
       };
@@ -13421,12 +13411,51 @@
         return null;
       };
 
+      window.__getExplicitUserDeletedAlbumSet = function() {
+        const s = new Set();
+        try {
+          const localArr = JSON.parse(localStorage.getItem('cw_explicit_del_alb_v20') || '[]');
+          if (Array.isArray(localArr)) localArr.forEach(function(id) { if (id) s.add(id); });
+        } catch (_) {}
+        if (typeof state === 'object' && state && Array.isArray(state.explicitDeletedAlbumIdsV20)) {
+          state.explicitDeletedAlbumIdsV20.forEach(function(id) { if (id) s.add(id); });
+        }
+        return s;
+      };
+
+      window.__getExplicitUserDeletedMsgSet = function() {
+        const s = new Set();
+        try {
+          const localArr = JSON.parse(localStorage.getItem('cw_explicit_del_msg_v20') || '[]');
+          if (Array.isArray(localArr)) localArr.forEach(function(id) { if (id) s.add(id); });
+        } catch (_) {}
+        if (typeof state === 'object' && state && Array.isArray(state.explicitDeletedMsgIdsV20)) {
+          state.explicitDeletedMsgIdsV20.forEach(function(id) { if (id) s.add(id); });
+        }
+        return s;
+      };
+
+      window.__recordExplicitUserDeletedMsgId = function(mid) {
+        if (!mid) return;
+        const s = window.__getExplicitUserDeletedMsgSet();
+        s.add(String(mid));
+        const arr = Array.from(s).slice(-220);
+        try { localStorage.setItem('cw_explicit_del_msg_v20', JSON.stringify(arr)); } catch (_) {}
+        if (typeof state === 'object' && state) {
+          state.explicitDeletedMsgIdsV20 = arr.slice();
+          state.deletedMsgIds = arr.slice();
+        }
+      };
+
       window.__hydrateAndHealChatMediaMessages = function(targetList) {
-        const list = Array.isArray(targetList) ? targetList : (state && state.chat && Array.isArray(state.chat.messages) ? state.chat.messages : []);
-        if (!list.length) return false;
+        const isDefaultList = !Array.isArray(targetList);
+        const list = isDefaultList ? (state && state.chat && Array.isArray(state.chat.messages) ? state.chat.messages : []) : targetList;
         let mutated = false;
+        if (typeof state === 'object' && state && !Array.isArray(state.albums)) state.albums = [];
         const albumsArr = (state && Array.isArray(state.albums)) ? state.albums : [];
-        const delAlb = new Set((state && Array.isArray(state.deletedAlbumIds)) ? state.deletedAlbumIds : []);
+        const delAlb = window.__getExplicitUserDeletedAlbumSet();
+
+        // Pass 1: Hydrate Chat Messages from __cwChatMediaCache AND Couple Album (Photos + Videos!)
         for (let i = 0; i < list.length; i++) {
           const m = list[i];
           if (!m || !m.id) continue;
@@ -13454,55 +13483,181 @@
           const cm = (typeof __cwChatMediaCache === 'object' && __cwChatMediaCache) ? __cwChatMediaCache[m.id] : null;
           if (cm) {
             if (!m.photoUrl && cm.photoUrl) { m.photoUrl = cm.photoUrl; mutated = true; }
+            if (!m.thumbUrl && cm.thumbUrl) { m.thumbUrl = cm.thumbUrl; mutated = true; }
             if (Array.isArray(cm.photoUrls) && cm.photoUrls.length > (Array.isArray(m.photoUrls) ? m.photoUrls.length : 0)) {
               m.photoUrls = cm.photoUrls.slice();
               if (!m.photoUrl && m.photoUrls[0]) m.photoUrl = m.photoUrls[0];
               mutated = true;
             }
-            if (!m.videoUrl && cm.videoUrl) { m.videoUrl = cm.videoUrl; mutated = true; }
-            if (!m.audioUrl && cm.audioUrl) { m.audioUrl = cm.audioUrl; mutated = true; }
+            if (Array.isArray(cm.thumbUrls) && cm.thumbUrls.length > (Array.isArray(m.thumbUrls) ? m.thumbUrls.length : 0)) {
+              m.thumbUrls = cm.thumbUrls.slice();
+              mutated = true;
+            }
+            if (!m.videoUrl && cm.videoUrl) { m.videoUrl = cm.videoUrl; m.hasVideo = true; mutated = true; }
+            if (!m.audioUrl && cm.audioUrl) { m.audioUrl = cm.audioUrl; m.hasVoice = true; mutated = true; }
           }
+
+          const epMatch = String(m.id || '').match(/^msg_(\d+)_/);
+          const epPrefix = epMatch ? ('alb_' + epMatch[1]) : '';
+          const syncAlbPrefix = 'alb_sync_' + String(m.id || '');
+          const chatAlbPrefix = 'alb_chat_' + String(m.id || '');
+
+          // Hydrate missing Chat Video from Couple Album (exact ID + ±20s same-sender timestamp proximity)!
+          if (!m.videoUrl && (m.hasVideo || (sysCap && sysCap.kind === 'video')) && albumsArr.length > 0) {
+            const msgRole = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+            const msgEpoch = Number(m.ts || (epMatch ? epMatch[1] : 0) || 0);
+            let vidAlb = albumsArr.find(function(a) {
+              return a && a.id && !delAlb.has(a.id) && a.dataUrl &&
+                (a.mediaType === 'video' || String(a.dataUrl).indexOf('data:video/') === 0) &&
+                ((epPrefix && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0)) || a.id === syncAlbPrefix || a.id === chatAlbPrefix);
+            });
+            if (!vidAlb && msgEpoch > 0) {
+              vidAlb = albumsArr.find(function(a) {
+                if (!a || !a.id || delAlb.has(a.id) || !a.dataUrl) return false;
+                if (!(a.mediaType === 'video' || String(a.dataUrl).indexOf('data:video/') === 0)) return false;
+                const aRole = (a.authorRole === 'jingchan' || String(a.authorRole || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+                if (aRole !== msgRole) return false;
+                const aMatch = String(a.id).match(/(\d{12,14})/);
+                const aEpoch = aMatch ? Number(aMatch[1]) : 0;
+                return aEpoch > 0 && Math.abs(aEpoch - msgEpoch) <= 20000;
+              });
+            }
+            if (vidAlb && vidAlb.dataUrl) {
+              m.videoUrl = vidAlb.dataUrl;
+              m.hasVideo = true;
+              if (typeof __cwChatMediaCache === 'object' && __cwChatMediaCache) {
+                __cwChatMediaCache[m.id] = { ...(__cwChatMediaCache[m.id] || {}), videoUrl: vidAlb.dataUrl };
+              }
+              mutated = true;
+            }
+          }
+
+          // Hydrate missing Chat Photos from Couple Album!
           const expectedCnt = Math.max(Number(m.photoCount || 0), (sysCap && sysCap.kind === 'photo') ? sysCap.count : 0, Array.isArray(m.photoUrls) ? m.photoUrls.length : 0);
           const curCnt = Array.isArray(m.photoUrls) && m.photoUrls.length ? m.photoUrls.length : (m.photoUrl ? 1 : 0);
           if ((m.hasPhoto || (sysCap && sysCap.kind === 'photo')) && curCnt < Math.max(1, expectedCnt) && albumsArr.length > 0) {
-            const epMatch = String(m.id || '').match(/^msg_(\d+)_/);
-            const syncAlbPrefix = 'alb_sync_' + String(m.id || '');
-            if (epMatch || m.id) {
-              const epPrefix = epMatch ? ('alb_' + epMatch[1]) : '';
-              const matchedAlbs = albumsArr
-                .filter(a => a && a.id && !delAlb.has(a.id) && a.dataUrl && String(a.dataUrl).startsWith('data:image/') && ((epPrefix && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0)) || a.id === syncAlbPrefix || a.id.indexOf(syncAlbPrefix + '_') === 0))
-                .sort((a, b) => {
-                  const ia = a.id.indexOf(epPrefix + '_') === 0 ? Number(a.id.slice(epPrefix.length + 1)) || 0 : 0;
-                  const ib = b.id.indexOf(epPrefix + '_') === 0 ? Number(b.id.slice(epPrefix.length + 1)) || 0 : 0;
-                  return ia - ib;
-                });
-              if (matchedAlbs.length > 0) {
-                const mergedUrls = Array.isArray(m.photoUrls) ? m.photoUrls.filter(Boolean).slice() : (m.photoUrl ? [m.photoUrl] : []);
-                matchedAlbs.forEach(a => {
-                  if (a.dataUrl && !mergedUrls.includes(a.dataUrl)) mergedUrls.push(a.dataUrl);
-                });
-                if (mergedUrls.length > curCnt) {
-                  if (mergedUrls.length > 1 || expectedCnt > 1) m.photoUrls = mergedUrls;
-                  if (!m.photoUrl && mergedUrls[0]) m.photoUrl = mergedUrls[0];
-                  if (typeof __cwChatMediaCache === 'object' && __cwChatMediaCache) {
-                    __cwChatMediaCache[m.id] = {
-                      ...(__cwChatMediaCache[m.id] || {}),
-                      photoUrl: m.photoUrl || '',
-                      photoUrls: Array.isArray(m.photoUrls) && m.photoUrls.length ? m.photoUrls.slice() : undefined,
-                      videoUrl: m.videoUrl || '',
-                      audioUrl: m.audioUrl || ''
-                    };
-                  }
-                  mutated = true;
+            const matchedAlbs = albumsArr
+              .filter(function(a) {
+                return a && a.id && !delAlb.has(a.id) && a.dataUrl && String(a.dataUrl).indexOf('data:image/') === 0 &&
+                  ((epPrefix && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0)) || a.id === syncAlbPrefix || a.id.indexOf(syncAlbPrefix + '_') === 0);
+              })
+              .sort(function(a, b) {
+                const ia = (epPrefix && a.id.indexOf(epPrefix + '_') === 0) ? Number(a.id.slice(epPrefix.length + 1)) || 0 : 0;
+                const ib = (epPrefix && b.id.indexOf(epPrefix + '_') === 0) ? Number(b.id.slice(epPrefix.length + 1)) || 0 : 0;
+                return ia - ib;
+              });
+            if (matchedAlbs.length > 0) {
+              const mergedUrls = Array.isArray(m.photoUrls) ? m.photoUrls.filter(Boolean).slice() : (m.photoUrl ? [m.photoUrl] : []);
+              matchedAlbs.forEach(function(a) {
+                if (a.dataUrl && mergedUrls.indexOf(a.dataUrl) === -1) mergedUrls.push(a.dataUrl);
+              });
+              if (mergedUrls.length > curCnt) {
+                if (mergedUrls.length > 1 || expectedCnt > 1) m.photoUrls = mergedUrls;
+                if (!m.photoUrl && mergedUrls[0]) m.photoUrl = mergedUrls[0];
+                if (typeof __cwChatMediaCache === 'object' && __cwChatMediaCache) {
+                  __cwChatMediaCache[m.id] = {
+                    ...(__cwChatMediaCache[m.id] || {}),
+                    photoUrl: m.photoUrl || '',
+                    photoUrls: Array.isArray(m.photoUrls) && m.photoUrls.length ? m.photoUrls.slice() : undefined,
+                    videoUrl: m.videoUrl || '',
+                    audioUrl: m.audioUrl || ''
+                  };
                 }
+                mutated = true;
               }
             }
+          }
+        }
+
+        // Pass 2 (REVERSE REBUILDER: Chat / __cwChatMediaCache -> Couple Album!):
+        // Ensures ANY photo or video present in Messenger or `chat_media_vault_v1` NEVER goes missing from Couple Album!
+        if (isDefaultList && typeof state === 'object' && state && Array.isArray(state.albums)) {
+          let rebuiltAlbCount = 0;
+          const fpSet = new Set();
+          const idSet = new Set();
+          state.albums.forEach(function(a) {
+            if (!a) return;
+            if (a.id) idSet.add(a.id);
+            if (a.dataUrl) fpSet.add(window.__computeMediaDataFingerprint(a.dataUrl));
+          });
+          const tryRebuildAlbumEntry = function(candId, dataUrl, mediaType, mObj) {
+            if (!dataUrl || typeof dataUrl !== 'string' || dataUrl.indexOf('data:') !== 0) return;
+            if (candId && delAlb.has(candId)) return;
+            const fp = window.__computeMediaDataFingerprint(dataUrl);
+            if ((candId && idSet.has(candId)) || (fp && fpSet.has(fp))) return;
+            const senderRole = (mObj && (mObj.sender === 'jingchan' || String(mObj.sender || '').indexOf('靖灿') !== -1)) ? 'jingchan' : 'suwan';
+            const isV = mediaType === 'video' || dataUrl.indexOf('data:video/') === 0;
+            const origCap = (mObj && mObj.original) ? String(mObj.original) : (isV ? (senderRole === 'jingchan' ? '靖灿 보낸 영상 🎬' : '수완 보낸 영상 🎬') : (senderRole === 'jingchan' ? '靖灿 보낸 사진 📷' : '수완 보낸 사진 📷'));
+            const defCat = isV ? '🎬 우리 영상' : ((mObj && mObj.photoCat) || (typeof detectPhotoCategory === 'function' ? detectPhotoCategory(origCap, '', senderRole, 'image') : '✨ 일상 순간'));
+            const itemDate = window.__kstDateFromEpoch((mObj && (mObj.ts || mObj.id)) || candId);
+            const finalId = candId || ('alb_sync_' + ((mObj && mObj.id) || Date.now()));
+            idSet.add(finalId);
+            if (fp) fpSet.add(fp);
+            state.albums.push({
+              id: finalId,
+              authorRole: senderRole,
+              dataUrl: dataUrl,
+              mediaType: isV ? 'video' : 'image',
+              caption: origCap,
+              translated: (mObj && mObj.translated) || '',
+              date: itemDate,
+              category: defCat,
+              source: 'messenger',
+              comments: []
+            });
+            rebuiltAlbCount++;
+          };
+
+          for (let j = 0; j < list.length; j++) {
+            const m = list[j];
+            if (!m || !m.id) continue;
+            const epM = String(m.id).match(/^msg_(\d+)_/);
+            const baseAlbId = epM ? ('alb_' + epM[1]) : ('alb_sync_' + m.id);
+            if (m.videoUrl && String(m.videoUrl).indexOf('data:video/') === 0) {
+              tryRebuildAlbumEntry(baseAlbId, m.videoUrl, 'video', m);
+            }
+            if (Array.isArray(m.photoUrls) && m.photoUrls.length > 1) {
+              for (let pi = 0; pi < m.photoUrls.length; pi++) {
+                if (m.photoUrls[pi] && String(m.photoUrls[pi]).indexOf('data:image/') === 0) {
+                  tryRebuildAlbumEntry(baseAlbId + '_' + pi, m.photoUrls[pi], 'image', m);
+                }
+              }
+            } else if (m.photoUrl && String(m.photoUrl).indexOf('data:image/') === 0) {
+              tryRebuildAlbumEntry(baseAlbId, m.photoUrl, 'image', m);
+            }
+          }
+          // Also rescue any orphaned entries in __cwChatMediaCache whose message scrolled past snapshot limits!
+          if (typeof __cwChatMediaCache === 'object' && __cwChatMediaCache) {
+            const msgById = new Map(list.filter(Boolean).map(function(x) { return [x.id, x]; }));
+            Object.keys(__cwChatMediaCache).forEach(function(mid) {
+              const cm = __cwChatMediaCache[mid];
+              if (!cm || msgById.has(mid)) return;
+              const epM = String(mid).match(/^msg_(\d+)_/);
+              const baseAlbId = epM ? ('alb_' + epM[1]) : ('alb_sync_' + mid);
+              const stubM = { id: mid, ts: epM ? Number(epM[1]) : 0, sender: 'suwan' };
+              if (cm.videoUrl && String(cm.videoUrl).indexOf('data:video/') === 0) {
+                tryRebuildAlbumEntry(baseAlbId, cm.videoUrl, 'video', stubM);
+              }
+              if (Array.isArray(cm.photoUrls) && cm.photoUrls.length > 1) {
+                for (let pi = 0; pi < cm.photoUrls.length; pi++) {
+                  if (cm.photoUrls[pi] && String(cm.photoUrls[pi]).indexOf('data:image/') === 0) {
+                    tryRebuildAlbumEntry(baseAlbId + '_' + pi, cm.photoUrls[pi], 'image', stubM);
+                  }
+                }
+              } else if (cm.photoUrl && String(cm.photoUrl).indexOf('data:image/') === 0) {
+                tryRebuildAlbumEntry(baseAlbId, cm.photoUrl, 'image', stubM);
+              }
+            });
+          }
+          if (rebuiltAlbCount > 0) {
+            state.albums = window.__dedupeAndHealAlbums(state.albums, false);
+            mutated = true;
           }
         }
         return mutated;
       };
 
-      // Prime · v19: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v21: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -13612,18 +13767,7 @@
           }
         }
 
-        if (recordDeletedTwins && droppedTwinIds.length > 0 && typeof state === 'object' && state) {
-          if (!Array.isArray(state.deletedMsgIds)) state.deletedMsgIds = [];
-          for (let k = 0; k < droppedTwinIds.length; k++) {
-            const did = droppedTwinIds[k];
-            if (did && state.deletedMsgIds.indexOf(did) === -1) {
-              state.deletedMsgIds.push(did);
-            }
-          }
-          if (state.deletedMsgIds.length > 180) {
-            state.deletedMsgIds = state.deletedMsgIds.slice(-180);
-          }
-        }
+        // CRITICAL ZERO-LOSS RULE (v20): Only strip temp preview IDs locally; NEVER push real message IDs into global deletedMsgIds!
         return result;
       };
 
@@ -13809,31 +13953,45 @@
       function persistMediaVaultsNow(force) {
         if (!__cwStateLoaded) return;
         try {
-          const __aLen = Array.isArray(state.albums) ? state.albums.length : 0;
+          const __aList = Array.isArray(state.albums) ? state.albums : [];
+          const __aLen = __aList.length;
+          let __aBytes = 0;
+          for (let ai = 0; ai < __aLen; ai++) {
+            const a = __aList[ai];
+            if (a && a.dataUrl) __aBytes += String(a.dataUrl).length;
+          }
           const __vLen = Array.isArray(state.voiceLetters) ? state.voiceLetters.length : 0;
           const __mList = Array.isArray(state.chat?.messages) ? state.chat.messages : [];
           let __cmCnt = 0;
+          let __cmBytes = 0;
           for (let i = 0; i < __mList.length; i++) {
             const m = __mList[i];
-            if (m && (m.photoUrl || m.videoUrl || m.audioUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length))) __cmCnt++;
+            if (!m) continue;
+            const pArrLen = Array.isArray(m.photoUrls) ? m.photoUrls.reduce((acc, u) => acc + (u ? String(u).length : 0), 0) : 0;
+            const itemBytes = (m.photoUrl ? String(m.photoUrl).length : 0) + (m.videoUrl ? String(m.videoUrl).length : 0) + (m.audioUrl ? String(m.audioUrl).length : 0) + (m.thumbUrl ? String(m.thumbUrl).length : 0) + pArrLen;
+            if (itemBytes > 0) {
+              __cmCnt++;
+              __cmBytes += itemBytes;
+            }
           }
-          const __albCatTs = Array.isArray(state.albums) ? state.albums.reduce((acc, a) => acc + Number((a && a.categoryUpdatedAt) || 0), 0) : 0;
+          const __expDelAlbSet = (typeof window.__getExplicitUserDeletedAlbumSet === 'function') ? window.__getExplicitUserDeletedAlbumSet() : new Set();
+          const __albCatTs = __aList.reduce((acc, a) => acc + Number((a && a.categoryUpdatedAt) || 0), 0);
           const __lSig = `${Number(state.learn?.xp || 0)}:${Number(state.learn?.solved || 0)}:${(state.learn?.praiseStickers || []).length}:${Number(state.learn?.resetAt || 0)}`;
-          const __sig = `${__aLen}:${__vLen}:${__cmCnt}:${(state.deletedAlbumIds || []).length}:${(state.deletedVoiceIds || []).length}:${__albCatTs}:${__lSig}`;
+          const __sig = `${__aLen}:${__aBytes}:${__vLen}:${__cmCnt}:${__cmBytes}:${__expDelAlbSet.size}:${(state.deletedVoiceIds || []).length}:${__albCatTs}:${__lSig}`;
           if (!force && __sig === __cwLastMediaVaultSig) return;
           __cwLastMediaVaultSig = __sig;
           if (state.learn && (Number(state.learn.xp || 0) > 0 || Number(state.learn.solved || 0) > 0 || (state.learn.praiseStickers || []).length > 0 || Number(state.learn.resetAt || 0) > 0)) {
             idbPut('learn_vault_v1', state.learn);
           }
-          // Never wipe non-empty IDB vaults with accidental empty arrays unless explicit deletions exist
-          if (Array.isArray(state.albums) && (state.albums.length > 0 || (Array.isArray(state.deletedAlbumIds) && state.deletedAlbumIds.length > 0))) {
+          // Never wipe non-empty IDB vaults with accidental empty arrays unless explicit v20 user deletions exist
+          if (Array.isArray(state.albums) && (state.albums.length > 0 || __expDelAlbSet.size > 0)) {
             idbPut('albums_vault_v1', state.albums);
           }
           if (Array.isArray(state.voiceLetters) && (state.voiceLetters.length > 0 || (Array.isArray(state.deletedVoiceIds) && state.deletedVoiceIds.length > 0))) {
             idbPut('voice_letters_vault_v1', state.voiceLetters);
           }
-          if (Array.isArray(state.deletedAlbumIds) && state.deletedAlbumIds.length) {
-            idbPut('deleted_albums_vault_v1', state.deletedAlbumIds);
+          if (__expDelAlbSet.size > 0) {
+            idbPut('deleted_albums_vault_v1', Array.from(__expDelAlbSet));
           }
           if (Array.isArray(state.deletedVoiceIds) && state.deletedVoiceIds.length) {
             idbPut('deleted_voices_vault_v1', state.deletedVoiceIds);
@@ -14668,11 +14826,59 @@
           ...(idbStudyVoiceMeta && typeof idbStudyVoiceMeta === 'object' ? idbStudyVoiceMeta : {}),
           ...(state.studyVoiceMeta && typeof state.studyVoiceMeta === 'object' ? state.studyVoiceMeta : {})
         };
-        // Union-merge dedicated IDB Albums & Voice Letters vaults so photos/voice letters NEVER disappear!
-        const __delAlbSet = new Set([
-          ...(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []),
-          ...(Array.isArray(idbDelAlbumsVault) ? idbDelAlbumsVault : [])
-        ]);
+        // One-time v20 Tombstone Un-Poison: purge pre-v20 auto-dedupe tombstones so zero photos/videos/messages stay blocked!
+        if (!localStorage.getItem('cw_unpoison_false_del_albums_v20')) {
+          localStorage.setItem('cw_unpoison_false_del_albums_v20', '1');
+          state.deletedAlbumIds = [];
+          state.explicitDeletedAlbumIdsV20 = [];
+          try { idbPut('deleted_albums_vault_v1', []); } catch (_) {}
+        }
+        if (!localStorage.getItem('cw_unpoison_false_del_msgs_v20')) {
+          localStorage.setItem('cw_unpoison_false_del_msgs_v20', '1');
+          state.deletedMsgIds = [];
+          state.explicitDeletedMsgIdsV20 = [];
+        }
+        const __delMsgSetBoot = window.__getExplicitUserDeletedMsgSet();
+        state.explicitDeletedMsgIdsV20 = Array.from(__delMsgSetBoot);
+        state.deletedMsgIds = Array.from(__delMsgSetBoot);
+        // Union-merge chat messages across ALL local candidates (IDB + shadow cores + prev core) so zero messages are ever lost across crashes or APK updates!
+        if (Array.isArray(valid) && valid.length > 0) {
+          if (!state.chat) state.chat = { activeSender: 'suwan', qaIdx: 0, messages: [], qaAnswers: [] };
+          if (!Array.isArray(state.chat.messages)) state.chat.messages = [];
+          const __unionMsgMap = new Map();
+          const __pushUnionMsg = (m) => {
+            if (!m || !m.id || __delMsgSetBoot.has(m.id)) return;
+            if (m.__tempPushPreview || String(m.id).indexOf('msg_push_prev_') === 0) return;
+            const prev = __unionMsgMap.get(m.id);
+            if (!prev) {
+              __unionMsgMap.set(m.id, { ...m });
+            } else {
+              if (!prev.photoUrl && m.photoUrl) prev.photoUrl = m.photoUrl;
+              if (!prev.videoUrl && m.videoUrl) prev.videoUrl = m.videoUrl;
+              if (!prev.audioUrl && m.audioUrl) prev.audioUrl = m.audioUrl;
+              if (!prev.thumbUrl && m.thumbUrl) prev.thumbUrl = m.thumbUrl;
+              if (Array.isArray(m.photoUrls) && m.photoUrls.length > (Array.isArray(prev.photoUrls) ? prev.photoUrls.length : 0)) prev.photoUrls = m.photoUrls.slice();
+              if (m.readByPartner && !prev.readByPartner) { prev.readByPartner = true; prev.deliveryStatus = 'sent'; }
+              if ((!prev.translated || /^(⏳|\[)/.test(String(prev.translated))) && m.translated && !/^(⏳|\[)/.test(String(m.translated))) {
+                prev.translated = m.translated;
+                if (m.altTranslated) prev.altTranslated = m.altTranslated;
+                if (m.pronunciation) prev.pronunciation = m.pronunciation;
+                if (m.tone) prev.tone = m.tone;
+                if (m.nuance) prev.nuance = m.nuance;
+              }
+            }
+          };
+          state.chat.messages.forEach(__pushUnionMsg);
+          valid.forEach(cand => {
+            if (cand && cand.chat && Array.isArray(cand.chat.messages)) {
+              cand.chat.messages.forEach(__pushUnionMsg);
+            }
+          });
+          state.chat.messages = sortChatMessagesStable(Array.from(__unionMsgMap.values()));
+        }
+        // Union-merge ONLY explicit user-initiated v20 album deletions so auto-dedupe never deletes photos/videos!
+        const __delAlbSet = window.__getExplicitUserDeletedAlbumSet();
+        state.explicitDeletedAlbumIdsV20 = Array.from(__delAlbSet);
         state.deletedAlbumIds = Array.from(__delAlbSet);
         const __albMap = new Map();
         const __addAlbums = (arr) => {
@@ -15704,7 +15910,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v19';
+          __verPillEl.textContent = 'Prime · v21';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -17385,6 +17591,7 @@
       function deleteChatMessageCleanly(mid) {
         if (!mid) return;
         if (typeof window.__stopChatVoiceIfPlaying === 'function') window.__stopChatVoiceIfPlaying(mid);
+        if (typeof window.__recordExplicitUserDeletedMsgId === 'function') window.__recordExplicitUserDeletedMsgId(mid);
         if (!Array.isArray(state.deletedMsgIds)) state.deletedMsgIds = [];
         if (!state.deletedMsgIds.includes(mid)) state.deletedMsgIds.push(mid);
         if (state.deletedMsgIds.length > 180) state.deletedMsgIds = state.deletedMsgIds.slice(-180);
@@ -17754,7 +17961,7 @@
                   <!-- KakaoTalk Minimal Unified Message Bubble (Original + Translation in One Clean Card) -->
                   <div class="cw-msg-bubble rounded-2xl ${hasMedia && !showText ? 'p-1.5' : 'px-3.5 py-2.5'} space-y-1.5 border" data-msg-id="${escapeHtml(m.id)}" style="background: ${mine ? 'var(--bubble-suwan)' : 'var(--bubble-jingchan)'}; border-color: ${mine ? 'rgba(255,255,255,0.22)' : 'var(--border-subtle)'}; color: ${mine ? '#ffffff' : 'var(--text-primary)'};">
                     ${m.replyTo ? ((() => { const _rAuthRaw = String(m.replyTo.author || ''); const _rIsJc = /靖灿|징찬|jingchan/i.test(_rAuthRaw); const _rDispAuth = state.lang === 'zh' ? (_rIsJc ? '靖灿' : '秀完') : (_rIsJc ? '징찬' : '수완'); const _refM = m.replyTo.id ? (state.chat?.messages || []).find(x => x && x.id === m.replyTo.id) : null; let _rTxt = String(m.replyTo.text || ''); if (state.lang !== 'zh' && isRawCjkOnly(_rTxt) && _refM && _refM.translated && !isPendingTransStr(_refM.translated)) { _rTxt = `${_refM.translated} (${_rTxt})`; } else if (state.lang === 'zh' && /[가-힣]/.test(_rTxt) && !/[\u4e00-\u9fff]/.test(_rTxt) && _refM && _refM.translated && !isPendingTransStr(_refM.translated)) { _rTxt = `${_refM.translated} (${_rTxt})`; } return `<div class="cw-reply-jump-box cursor-pointer rounded-lg px-2 py-1 text-[11px] border-l-2 transition active:scale-[0.99]" data-jump-id="${escapeHtml(m.replyTo.id || '')}" title="${state.lang === 'zh' ? '点击跳转到原消息' : '누르면 원래 메시지로 이동해요'}" style="background: ${mine ? 'rgba(255,255,255,0.16)' : 'var(--surface-2)'}; border-color: ${mine ? '#f9e6ff' : 'var(--accent-royal)'};"><div class="font-bold opacity-90">↩️ ${escapeHtml(_rDispAuth)}</div><div class="truncate opacity-90">${escapeHtml(_rTxt)}</div></div>`; })()) : ''}
-                    ${isMissingVideoBubble ? `<button type="button" data-msg-id="${escapeHtml(m.id)}" onclick="if(typeof window.__recoverMissingVideoNow==='function')window.__recoverMissingVideoNow('${escapeHtml(m.id)}',false);" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">🎬 ${state.lang === 'zh' ? '点击加载视频' : '동영상 불러오기'}</button>` : ''}
+                    ${isMissingVideoBubble ? ((() => { if (!window.__cwAutoVideoPullIds) window.__cwAutoVideoPullIds = new Set(); if (m.id && !window.__cwAutoVideoPullIds.has(m.id)) { window.__cwAutoVideoPullIds.add(m.id); [200, 2200, 6000, 14000, 28000].forEach(ms => setTimeout(() => { const cur = (state.chat?.messages || []).find(x => x && x.id === m.id); if (cur && !cur.videoUrl && typeof window.__recoverMissingVideoNow === 'function') { window.__recoverMissingVideoNow(m.id, true); } }, ms)); } return `<button type="button" data-msg-id="${escapeHtml(m.id)}" onclick="event.stopPropagation();if(typeof window.__recoverMissingVideoNow==='function')window.__recoverMissingVideoNow('${escapeHtml(m.id)}',false);" class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">🎬 ${state.lang === 'zh' ? '点击加载视频 · AI自动恢复中' : '동영상 불러오기 · 자동 복구 중'}</button>`; })()) : ''}
                     ${isMissingPhotoBubble ? ((() => { if (!window.__cwAutoPhotoPullIds) window.__cwAutoPhotoPullIds = new Set(); if (m.id && !window.__cwAutoPhotoPullIds.has(m.id)) { window.__cwAutoPhotoPullIds.add(m.id); [250, 2000, 5500, 12000, 24000, 42000].forEach(ms => setTimeout(() => { const cur = (state.chat?.messages || []).find(x => x && x.id === m.id); if (!cur) return; const curCnt = (Array.isArray(cur.photoUrls) && cur.photoUrls.length) ? cur.photoUrls.length : (cur.photoUrl ? 1 : 0); const needCnt = Math.max(1, _expectedPhotos || Number(cur?.photoCount || 1)); if (curCnt < needCnt) { if (typeof window.__recoverMissingPhotoNow === 'function') window.__recoverMissingPhotoNow(m.id, true); else if (typeof window.__pullRecentMediaNow === 'function') window.__pullRecentMediaNow(true); } }, ms)); } const _cntBadge = _expectedPhotos > 1 ? (_loadedPhotos > 0 ? ` (${_loadedPhotos}/${_expectedPhotos})` : ` (${_expectedPhotos}${state.lang === 'zh' ? '张' : '장'})`) : ''; return `<button type="button" onclick="event.stopPropagation();if(typeof window.__recoverMissingPhotoNow==='function')window.__recoverMissingPhotoNow('${escapeHtml(m.id)}',false);else if(typeof window.__pullRecentMediaNow==='function')window.__pullRecentMediaNow(true);" class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">⚖️ ${state.lang === 'zh' ? `AI 正在自动修复接收照片${_cntBadge} · 点此加速` : `AI가 사진${_cntBadge} 자동 복구 중 · 눌러서 바로 띄우기`}</button>`; })()) : ''}
                     ${isMissingVoiceBubble ? `<button type="button" data-msg-id="${escapeHtml(m.id)}" onclick="event.stopPropagation();if(typeof window.__recoverMissingVoiceNow==='function')window.__recoverMissingVoiceNow('${escapeHtml(m.id)}',false);" class="cw-missing-voice-btn w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">🎙️ ${state.lang === 'zh' ? '语音自动恢复中 · 点此立即收听' : '음성 자동 복구 중 · 눌러서 바로 듣기'}</button>` : ''}
                     ${m.sticker ? `<div class="flex justify-center py-0.5">${(Number.isInteger(m.stickerIdx) && m.stickerIdx < 28 && typeof getPastelStickerSvg === 'function') ? getPastelStickerSvg(m.stickerIdx, 62) : `<div class="text-5xl leading-none">${m.sticker}</div>`}</div>` : ''}
@@ -19131,11 +19338,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               isZh ? '删除相册照片' : '앨범 사진 삭제',
               isZh ? '确定要删除这张相册照片吗？删除后对方相册也会同步移除。' : '이 사진을 앨범에서 삭제할까요? 상대방 앨범에서도 함께 삭제돼요.',
               () => {
-                if (!Array.isArray(state.deletedAlbumIds)) state.deletedAlbumIds = [];
-                if (delId && !state.deletedAlbumIds.includes(delId)) state.deletedAlbumIds.push(delId);
-                if (state.deletedAlbumIds.length > 250) state.deletedAlbumIds = state.deletedAlbumIds.slice(-250);
+                if (!Array.isArray(state.explicitDeletedAlbumIdsV20)) state.explicitDeletedAlbumIdsV20 = [];
+                if (delId && !state.explicitDeletedAlbumIdsV20.includes(delId)) state.explicitDeletedAlbumIdsV20.push(delId);
+                if (state.explicitDeletedAlbumIdsV20.length > 250) state.explicitDeletedAlbumIdsV20 = state.explicitDeletedAlbumIdsV20.slice(-250);
+                state.deletedAlbumIds = state.explicitDeletedAlbumIdsV20.slice();
                 try {
-                  idbPut('deleted_albums_vault_v1', state.deletedAlbumIds);
+                  localStorage.setItem('cw_explicit_del_alb_v20', JSON.stringify(state.explicitDeletedAlbumIdsV20));
+                  idbPut('deleted_albums_vault_v1', state.explicitDeletedAlbumIdsV20);
                   idbPut('albums_vault_v1', (state.albums || []).filter(x => x && x.id !== delId));
                 } catch (_) {}
                 state.albums = (state.albums || []).filter(x => x && x.id !== delId);
@@ -21969,7 +22178,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 137;
+          const EXPECTED_APK_BUILD_VER = 139;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -22057,10 +22266,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v19',
+          ver: 'Prime · v21',
           date: '2026-11-29',
-          koTitle: 'Prime · v19 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v19 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v21 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v21 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -22079,7 +22288,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v19 更新日志' : '📜 灿完时光 Prime · v19 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v21 更新日志' : '📜 灿完时光 Prime · v21 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -22136,23 +22345,48 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
           const msgs = state.chat.messages || [];
           if (tab === 'media') {
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') {
+              try { window.__hydrateAndHealChatMediaMessages(); } catch (_) {}
+            }
             const mediaItems = [];
             const seenVaultFps = new Set();
+            let pendingUnloadedCnt = 0;
             const pushVaultMediaUnique = (itemObj) => {
-              const rawU = itemObj && (itemObj.videoUrl || itemObj.photoUrl);
+              const rawU = itemObj && (itemObj.videoUrl || itemObj.photoUrl || itemObj.thumbUrl);
               if (!rawU) return;
               const fp = (typeof window.__computeMediaDataFingerprint === 'function') ? window.__computeMediaDataFingerprint(rawU) : rawU;
               if (fp && seenVaultFps.has(fp)) return;
               if (fp) seenVaultFps.add(fp);
-              mediaItems.push(itemObj);
+              mediaItems.push({ ...itemObj, photoUrl: itemObj.photoUrl || itemObj.thumbUrl || '' });
             };
             msgs.slice().reverse().forEach(m => {
-              if (Array.isArray(m.photoUrls) && m.photoUrls.length) {
-                m.photoUrls.forEach(u => pushVaultMediaUnique({ photoUrl: u, sender: m.sender, time: m.time }));
-              } else if (m.photoUrl || m.videoUrl) {
+              if (!m) return;
+              const pList = (Array.isArray(m.photoUrls) && m.photoUrls.filter(Boolean).length)
+                ? m.photoUrls.filter(Boolean)
+                : ((Array.isArray(m.thumbUrls) && m.thumbUrls.filter(Boolean).length) ? m.thumbUrls.filter(Boolean) : []);
+              if (pList.length) {
+                pList.forEach(u => pushVaultMediaUnique({ photoUrl: u, sender: m.sender, time: m.time }));
+              } else if (m.videoUrl || m.photoUrl || m.thumbUrl) {
                 pushVaultMediaUnique(m);
+              } else {
+                const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+                if (m.hasPhoto || m.hasVideo || (sc && (sc.kind === 'photo' || sc.kind === 'video'))) pendingUnloadedCnt++;
               }
             });
+            // Also include any messenger photos/videos stored in Couple Album!
+            (state.albums || []).forEach(a => {
+              if (!a || !a.dataUrl) return;
+              const isV = a.mediaType === 'video' || String(a.dataUrl).indexOf('data:video/') === 0;
+              pushVaultMediaUnique({
+                photoUrl: isV ? '' : a.dataUrl,
+                videoUrl: isV ? a.dataUrl : '',
+                sender: a.authorRole || 'suwan',
+                time: a.date || ''
+              });
+            });
+            if (pendingUnloadedCnt > 0 && typeof window.__lunaAutoCloudDataSync === 'function') {
+              window.__lunaAutoCloudDataSync({ force: true }).catch(() => {});
+            }
             if (!mediaItems.length) {
               body.innerHTML = `<div class="royal-subcard rounded-2xl p-8 text-center text-xs text-mut">${isZh ? '聊天中还没有发送过照片或视频 🖼️' : '메신저에서 주고받은 사진·영상이 아직 없어요 🖼️'}</div>`;
               return;
@@ -26041,25 +26275,27 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             return base;
           };
 
-          if (Array.isArray(inc.deletedMsgIds) && inc.deletedMsgIds.length) {
-            if (!Array.isArray(state.deletedMsgIds)) state.deletedMsgIds = [];
-            inc.deletedMsgIds.forEach(did => {
-              if (did && !state.deletedMsgIds.includes(did)) {
-                state.deletedMsgIds.push(did);
+          // ONLY accept v20+ explicit user message deletions (`inc.explicitDeletedMsgIdsV20`) — ignore pre-v20 auto-poisoned `inc.deletedMsgIds`!
+          if (Array.isArray(inc.explicitDeletedMsgIdsV20) && inc.explicitDeletedMsgIdsV20.length) {
+            inc.explicitDeletedMsgIdsV20.forEach(did => {
+              if (did && !window.__getExplicitUserDeletedMsgSet().has(did)) {
+                window.__recordExplicitUserDeletedMsgId(did);
                 changed = true;
               }
             });
-            if (state.deletedMsgIds.length > 150) state.deletedMsgIds = state.deletedMsgIds.slice(-150);
           }
-          if (Array.isArray(inc.deletedAlbumIds) && inc.deletedAlbumIds.length) {
-            if (!Array.isArray(state.deletedAlbumIds)) state.deletedAlbumIds = [];
-            inc.deletedAlbumIds.forEach(aid => {
-              if (aid && !state.deletedAlbumIds.includes(aid)) {
-                state.deletedAlbumIds.push(aid);
+          // ONLY accept v20+ explicit user deletions (`inc.explicitDeletedAlbumIdsV20`) — ignore pre-v20 auto-poisoned `inc.deletedAlbumIds`!
+          if (Array.isArray(inc.explicitDeletedAlbumIdsV20) && inc.explicitDeletedAlbumIdsV20.length) {
+            if (!Array.isArray(state.explicitDeletedAlbumIdsV20)) state.explicitDeletedAlbumIdsV20 = [];
+            inc.explicitDeletedAlbumIdsV20.forEach(aid => {
+              if (aid && !state.explicitDeletedAlbumIdsV20.includes(aid)) {
+                state.explicitDeletedAlbumIdsV20.push(aid);
                 changed = true;
               }
             });
-            if (state.deletedAlbumIds.length > 150) state.deletedAlbumIds = state.deletedAlbumIds.slice(-150);
+            if (state.explicitDeletedAlbumIdsV20.length > 150) state.explicitDeletedAlbumIdsV20 = state.explicitDeletedAlbumIdsV20.slice(-150);
+            state.deletedAlbumIds = state.explicitDeletedAlbumIdsV20.slice();
+            try { localStorage.setItem('cw_explicit_del_alb_v20', JSON.stringify(state.explicitDeletedAlbumIdsV20)); } catch (_) {}
           }
           if (Array.isArray(inc.deletedVoiceIds) && inc.deletedVoiceIds.length) {
             if (!Array.isArray(state.deletedVoiceIds)) state.deletedVoiceIds = [];
@@ -26090,13 +26326,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               try { idbPut('voice_letters_vault_v1', state.voiceLetters); idbPut('deleted_voices_vault_v1', state.deletedVoiceIds); } catch (_) {}
             }
           }
-          const delAlbSet = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+          const delAlbSet = window.__getExplicitUserDeletedAlbumSet();
           if (delAlbSet.size && Array.isArray(state.albums)) {
             const prevAlbLen = state.albums.length;
             state.albums = state.albums.filter(a => a && !delAlbSet.has(a.id));
             if (state.albums.length !== prevAlbLen) changed = true;
           }
-          const delSet = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
+          const delSet = window.__getExplicitUserDeletedMsgSet();
           if (delSet.size && Array.isArray(state.chat?.messages)) {
             const prevMsgLen = state.chat.messages.length;
             state.chat.messages = state.chat.messages.filter(m => m && !delSet.has(m.id));
@@ -27082,11 +27318,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         let __cwSbFastFailUntil = 0;
         async function fetchWithTimeout(url, options, timeoutMs) {
           const isSbUrl = typeof url === 'string' && url.indexOf(SUPABASE_URL) === 0;
-          const isHeavyVaultChunk = isSbUrl && url.indexOf('__vm__') !== -1;
+          // NEVER clamp explicit >=8000ms vault/snapshot/restore timeouts down to 4200ms — doing so aborted multi-MB media downloads mid-stream!
           let effTimeout = timeoutMs || SYNC_FETCH_TIMEOUT_MS;
-          if (isSbUrl && !isHeavyVaultChunk && Date.now() < __cwSbFastFailUntil && effTimeout > 4200) {
-            effTimeout = 4200;
-          }
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), effTimeout);
           try {
@@ -27094,15 +27327,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (isSbUrl && res && res.ok) {
               __cwSbTimeoutStreak = 0;
               __cwSbFastFailUntil = 0;
+              sbLastOkTs = Date.now();
             }
             return res;
           } catch (err) {
-            if (isSbUrl) {
-              __cwSbTimeoutStreak++;
-              if (__cwSbTimeoutStreak >= 2) {
-                __cwSbFastFailUntil = Date.now() + 75000;
-              }
-            }
+            if (isSbUrl) __cwSbTimeoutStreak++;
             throw err;
           } finally {
             clearTimeout(timer);
@@ -27414,6 +27643,86 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         const __cwRetainedVidRx = {};
         let __lastRetainedVidUploadedId = '';
+        function buildRetainedRecentMsgsRingJson() {
+          try {
+            const myR = (state && state.myRole) || 'suwan';
+            const delSet = window.__getExplicitUserDeletedMsgSet();
+            const allMsgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
+            const ring = allMsgs
+              .filter(m => m && m.id && !delSet.has(m.id) && !m.__tempPushPreview && String(m.id).indexOf('msg_push_prev_') !== 0)
+              .slice(-30)
+              .map(m => {
+                const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+                const pCnt = Math.max(Number(m.photoCount || 0), Array.isArray(m.photoUrls) ? m.photoUrls.length : 0, (sc && sc.kind === 'photo') ? sc.count : 0);
+                return {
+                  id: m.id,
+                  ts: Number(m.ts || 0),
+                  sender: m.sender || myR,
+                  time: m.time || '',
+                  original: String(m.original || '').slice(0, 600),
+                  translated: String(m.translated || '').slice(0, 600),
+                  altTranslated: String(m.altTranslated || '').slice(0, 400),
+                  pronunciation: String(m.pronunciation || '').slice(0, 220),
+                  tone: m.tone || '',
+                  nuance: String(m.nuance || '').slice(0, 180),
+                  engine: m.engine || '',
+                  tgtLang: m.tgtLang || '',
+                  accuracy: Number(m.accuracy || 0),
+                  editedAt: Number(m.editedAt || 0),
+                  readByPartner: !!m.readByPartner,
+                  reactions: Array.isArray(m.reactions) ? m.reactions.slice(0, 8) : [],
+                  replyTo: m.replyTo || null,
+                  sticker: m.sticker || '',
+                  stickerIdx: m.stickerIdx,
+                  hasVoice: !!(m.hasVoice || m.audioUrl || String(m.id).indexOf('msg_v_') === 0 || (sc && sc.kind === 'voice')),
+                  hasVideo: !!(m.hasVideo || m.videoUrl || (sc && sc.kind === 'video')),
+                  hasPhoto: !!(m.hasPhoto || m.photoUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length) || (sc && sc.kind === 'photo')),
+                  ...(pCnt > 1 ? { photoCount: pCnt } : {}),
+                  ...(m.thumbUrl && String(m.thumbUrl).length <= 12000 ? { thumbUrl: m.thumbUrl } : {})
+                };
+              });
+            let wire = JSON.stringify({
+              v: 'cw_recent_msgs_ring_v20',
+              ts: Date.now(),
+              clientId: myDeviceClientId,
+              myRole: myR,
+              totalCount: allMsgs.length,
+              explicitDeletedMsgIdsV20: Array.from(delSet).slice(-40),
+              messages: ring
+            });
+            if (wire.length > 44000) {
+              wire = JSON.stringify({
+                v: 'cw_recent_msgs_ring_v20',
+                ts: Date.now(),
+                clientId: myDeviceClientId,
+                myRole: myR,
+                totalCount: allMsgs.length,
+                explicitDeletedMsgIdsV20: Array.from(delSet).slice(-40),
+                messages: ring.map(x => { const c = { ...x }; delete c.thumbUrl; return c; })
+              });
+            }
+            return wire;
+          } catch (_) { return ''; }
+        }
+
+        function applyIncomingRecentMsgsRing(ringPkt, isLive) {
+          if (!ringPkt || ringPkt.v !== 'cw_recent_msgs_ring_v20' || !Array.isArray(ringPkt.messages)) return false;
+          if (Array.isArray(ringPkt.explicitDeletedMsgIdsV20)) {
+            ringPkt.explicitDeletedMsgIdsV20.forEach(did => {
+              if (did && !window.__getExplicitUserDeletedMsgSet().has(did)) window.__recordExplicitUserDeletedMsgId(did);
+            });
+          }
+          return mergeIncomingCoupleData({
+            v: 'pro2',
+            ts: ringPkt.ts || Date.now(),
+            clientId: ringPkt.clientId || '',
+            myRole: ringPkt.myRole || '',
+            explicitDeletedMsgIdsV20: ringPkt.explicitDeletedMsgIdsV20 || [],
+            chat: { messages: ringPkt.messages }
+          }, !!isLive);
+        }
+        window.__applyIncomingRecentMsgsRing = applyIncomingRecentMsgsRing;
+
         function rePullEmqxRetainedChatNow(room) {
           if (!room || !syncCombinedMqttFlag()) return false;
           try {
@@ -27421,11 +27730,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const partnerR = myR === 'suwan' ? 'jingchan' : 'suwan';
             const pfx = getEmqxRoomPrefix(room);
             const t1 = mqttStr(pfx + '/lastchat_' + partnerR);
-            const t2 = mqttStr(pfx + '/state_' + partnerR);
-            const t3 = mqttStr(pfx + '/read_' + partnerR);
-            const t4 = mqttStr(pfx + '/presence_' + partnerR);
-            // UNSUBSCRIBE then SUBSCRIBE forces EMQX broker to re-stream all 4 partner retained slots immediately in ~45ms!
-            sendRawFrameToActiveMqttSockets(mqttPacket(0xA2, [new Uint8Array([0, 11]), t1, t2, t3, t4]));
+            const t2 = mqttStr(pfx + '/lasttrans_' + partnerR);
+            const t3 = mqttStr(pfx + '/recentmsgs_' + partnerR);
+            const t4 = mqttStr(pfx + '/state_' + partnerR);
+            const t5 = mqttStr(pfx + '/read_' + partnerR);
+            const t6 = mqttStr(pfx + '/presence_' + partnerR);
+            // UNSUBSCRIBE then SUBSCRIBE forces EMQX/HiveMQ broker to re-stream all 6 partner retained slots in ~45ms!
+            sendRawFrameToActiveMqttSockets(mqttPacket(0xA2, [new Uint8Array([0, 11]), t1, t2, t3, t4, t5, t6]));
             setTimeout(() => {
               try {
                 sendRawFrameToActiveMqttSockets(mqttPacket(0x82, [
@@ -27433,7 +27744,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   t1, new Uint8Array([0]),
                   t2, new Uint8Array([0]),
                   t3, new Uint8Array([0]),
-                  t4, new Uint8Array([0])
+                  t4, new Uint8Array([0]),
+                  t5, new Uint8Array([0]),
+                  t6, new Uint8Array([0])
                 ]));
               } catch (_) {}
             }, 18);
@@ -27534,15 +27847,24 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         async function publishEmqxRetainedVideoVault(room, senderRole, msgId, meta, rawDataUrl) {
           if (!room || !msgId || !rawDataUrl || !String(rawDataUrl).startsWith('data:video/')) return false;
-          if (!syncCombinedMqttFlag()) return false;
+          if (!syncCombinedMqttFlag()) {
+            connectEmqxChinaDirect();
+            await new Promise(r => setTimeout(r, 450));
+            if (!syncCombinedMqttFlag()) return false;
+          }
           const str = String(rawDataUrl);
-          if (str.length > 6200000) return false; // Up to ~4.6MB binary video stored in EMQX Retained Cloud!
-          const CHUNK = 115000;
+          if (str.length > 3840000) return false; // Up to 160 * 24KB (~3.84MB base64) in broker-safe <35KB retained frames!
+          const CHUNK = 24000;
           const total = Math.max(1, Math.ceil(str.length / CHUNK));
-          if (total > 54) return false;
+          if (total > 160) return false;
           const roleSlot = senderRole === 'jingchan' ? 'jc' : 'sw';
           const nowTs = Date.now();
           for (let i = 0; i < total; i++) {
+            let bpWait = 0;
+            while (bpWait < 25 && ((emqxWs && emqxWs.readyState === 1 && emqxWs.bufferedAmount > 98304) || (mqtt443Ws && mqtt443Ws.readyState === 1 && mqtt443Ws.bufferedAmount > 98304))) {
+              await new Promise(r => setTimeout(r, 30));
+              bpWait++;
+            }
             const cJson = JSON.stringify({
               v: 'cw_rvid_chunk',
               msgId,
@@ -27554,10 +27876,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               data: str.slice(i * CHUNK, (i + 1) * CHUNK)
             });
             publishEmqxRetained(room, `vidc_${roleSlot}_${i}`, cJson);
-            if (i + 1 < total) await new Promise(r => setTimeout(r, 35));
+            if (i + 1 < total) await new Promise(r => setTimeout(r, 20));
           }
           // Clear any leftover higher-index chunks from an older larger video
-          for (let k = total; k < Math.min(total + 4, 54); k++) {
+          for (let k = total; k < Math.min(total + 4, 160); k++) {
             publishEmqxRetained(room, `vidc_${roleSlot}_${k}`, '');
           }
           publishEmqxRetained(room, `vidc_${roleSlot}_head`, JSON.stringify({
@@ -27912,6 +28234,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               handleIncomingRetainedPhotoPkt(data);
             } else if (data && (data.v === 'cw_rvid_head' || data.v === 'cw_rvid_chunk')) {
               handleIncomingRetainedVidPkt(data);
+            } else if (data && data.v === 'cw_recent_msgs_ring_v20' && typeof window.__applyIncomingRecentMsgsRing === 'function') {
+              if (data.clientId !== myDeviceClientId) window.__applyIncomingRecentMsgsRing(data, false);
             } else if (data && data.v === 'cw_recent_media_v1' && isRetainedMqtt && typeof window.__applyIncomingRecentMediaPack === 'function') {
               window.__applyIncomingRecentMediaPack(data, false);
             } else if (data && data.clientId !== myDeviceClientId) {
@@ -27922,7 +28246,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v19') return;
+                  if (data.minVer === 'Prime · v21') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -27948,6 +28272,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const myR = (state && state.myRole) || 'suwan';
               const snapBody = buildEmqxFastPacket(extractLightweightCore(state));
               if (snapBody) publishEmqxRetained(room, 'state_' + myR, snapBody);
+              const initRing = buildRetainedRecentMsgsRingJson();
+              if (initRing) publishEmqxRetained(room, 'recentmsgs_' + myR, initRing);
               const myLatestVidMsg = ((state && state.chat && state.chat.messages) || []).slice().reverse().find(m => {
                 if (!m || !m.id) return false;
                 const s = (m.sender === 'jingchan' || String(m.sender || '').includes('靖灿')) ? 'jingchan' : 'suwan';
@@ -28336,7 +28662,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             chat: {
               pinnedMsg: coreObj.chat?.pinnedMsg || null,
               messages: (() => {
-                const slice12 = (coreObj.chat?.messages || []).slice(-12);
+                const slice12 = (coreObj.chat?.messages || []).slice(-28);
                 return slice12.map((m) => ({
                   id: m.id, ts: m.ts, sender: m.sender, time: m.time,
                   original: String(m.original || '').slice(0, 500),
@@ -28357,8 +28683,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             },
             diaries: (coreObj.diaries || []).slice(0, 2),
             memos: (coreObj.memos || []).slice(0, 2),
-            deletedMsgIds: (coreObj.deletedMsgIds || []).slice(-20),
-            deletedAlbumIds: (coreObj.deletedAlbumIds || []).slice(-20),
+            deletedMsgIds: (coreObj.explicitDeletedMsgIdsV20 || []).slice(-25),
+            explicitDeletedMsgIdsV20: (coreObj.explicitDeletedMsgIdsV20 || []).slice(-25),
+            deletedAlbumIds: (coreObj.explicitDeletedAlbumIdsV20 || []).slice(-20),
+            explicitDeletedAlbumIdsV20: (coreObj.explicitDeletedAlbumIdsV20 || []).slice(-20),
             deletedVoiceIds: (coreObj.deletedVoiceIds || []).slice(-20),
             deletedItemIds: (coreObj.deletedItemIds || []).slice(-25),
             rpsGame: coreObj.rpsGame || null,
@@ -28564,8 +28892,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         function stripSbKindParam(url) {
           return String(url || '')
-            .replace(/&kind=eq\.[a-zA-Z0-9_-]+/g, '')
-            .replace(/\?kind=eq\.[a-zA-Z0-9_-]+&/g, '?');
+            .replace(/&kind=(?:eq|neq)\.[a-zA-Z0-9_-]+/g, '')
+            .replace(/&kind=in\.\([^)]*\)/g, '')
+            .replace(/\?kind=(?:eq|neq)\.[a-zA-Z0-9_-]+&/g, '?')
+            .replace(/\?kind=in\.\([^)]*\)&/g, '?');
         }
 
         let __sbEventsUnavailable = false;
@@ -28573,13 +28903,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         async function fetchSbEventsCompat(url, timeoutMs) {
           if (__sbEventsUnavailable) return { ok: false, status: 404, json: async () => null };
-          const useUrl = (__sbHasKindCol === false) ? stripSbKindParam(url) : url;
+          const hasKindFilter = /[?&]kind=/.test(String(url || ''));
+          const useUrl = (__sbHasKindCol === false && hasKindFilter) ? stripSbKindParam(url) : url;
           let res = await fetchWithTimeout(useUrl, { headers: sbHeaders() }, timeoutMs || SYNC_FETCH_TIMEOUT_MS);
-          if (res.status === 400 && useUrl.includes('kind=eq.')) {
+          if (res.status === 400 && /[?&]kind=/.test(useUrl)) {
             __sbHasKindCol = false;
             try { localStorage.setItem('cw_sb_has_kind_col_v1', '0'); } catch (_) {}
             res = await fetchWithTimeout(stripSbKindParam(url), { headers: sbHeaders() }, timeoutMs || SYNC_FETCH_TIMEOUT_MS);
-          } else if (res.ok && useUrl.includes('kind=eq.') && __sbHasKindCol === null) {
+          } else if (res.ok && /[?&]kind=/.test(useUrl) && __sbHasKindCol === null) {
             __sbHasKindCol = true;
             try { localStorage.setItem('cw_sb_has_kind_col_v1', '1'); } catch (_) {}
           }
@@ -28782,14 +29113,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         async function upsertVaultChunkWithRetry(rowRoom, payloadObj, timeoutMs) {
           const isCn = (typeof isMainlandChinaClient === 'function' && isMainlandChinaClient());
-          const maxAtt = isCn ? 2 : 3;
-          const effTimeout = isCn ? Math.min(timeoutMs || 6000, 5500) : (timeoutMs || 18000);
+          const maxAtt = 3;
+          const effTimeout = isCn ? Math.max(15000, Number(timeoutMs || 16000)) : (timeoutMs || 18000);
           for (let att = 0; att < maxAtt; att++) {
             try {
               const ok = await upsertSupabaseStateSnapshot(rowRoom, payloadObj, effTimeout);
               if (ok === true) return true;
             } catch (_) {}
-            if (att + 1 < maxAtt) await new Promise(r => setTimeout(r, isCn ? 320 : 550 * (att + 1)));
+            if (att + 1 < maxAtt) await new Promise(r => setTimeout(r, isCn ? 450 * (att + 1) : 550 * (att + 1)));
           }
           return false;
         }
@@ -28800,8 +29131,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const dataStr = (kind === 'voice_letter' || kind === 'chat_voice' || kind === 'custom_voice')
             ? normalizeAudioDataUrl(String(rawDataUrl))
             : String(rawDataUrl);
-          const CHUNK_LEN = 80000;
-          const batchStep = 2;
+          const CHUNK_LEN = 48000;
+          const batchStep = 3;
           const totalChunks = Math.max(1, Math.ceil(dataStr.length / CHUNK_LEN));
           const nowTs = Date.now();
           const roleNow = (meta && (meta.speaker || meta.sender || meta.authorRole)) || state.myRole || 'suwan';
@@ -28880,7 +29211,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (!entry || !entry.key) return false;
           const k = entry.key;
           if (!window.__cwForceDeepVaultRestore && __cwSkippedVaultKeys.has(k)) return true;
-          const delAlb = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+          const delAlb = window.__getExplicitUserDeletedAlbumSet();
           const delVl = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
           if (entry.kind === 'album_photo' || entry.kind === 'album_video') {
             const rawId = k.replace(/^alb_/, '');
@@ -28972,39 +29303,44 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         async function pushRecentMediaPack(room) {
           if (!room) return false;
           try {
-            const delAlb = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+            const delAlb = window.__getExplicitUserDeletedAlbumSet();
             const delMsg = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
             const avatars = {};
             if (state.profile?.suwanAvatar && String(state.profile.suwanAvatar).length <= 240000) avatars.suwan = state.profile.suwanAvatar;
             if (state.profile?.jingchanAvatar && String(state.profile.jingchanAvatar).length <= 240000) avatars.jingchan = state.profile.jingchanAvatar;
 
             const recentAlbums = (state.albums || [])
-              .filter(a => a && a.id && !delAlb.has(a.id) && a.dataUrl && String(a.dataUrl).startsWith('data:image/') && String(a.dataUrl).length <= 210000)
-              .slice(0, 14)
+              .filter(a => a && a.id && !delAlb.has(a.id) && a.dataUrl && (
+                (String(a.dataUrl).startsWith('data:image/') && String(a.dataUrl).length <= 480000) ||
+                (String(a.dataUrl).startsWith('data:video/') && String(a.dataUrl).length <= 1250000)
+              ))
+              .slice(0, 20)
               .map(a => ({
                 id: a.id, authorRole: a.authorRole || state.myRole || 'suwan',
-                dataUrl: a.dataUrl, mediaType: 'image',
+                dataUrl: a.dataUrl, mediaType: (a.mediaType === 'video' || String(a.dataUrl).startsWith('data:video/')) ? 'video' : 'image',
                 caption: a.caption || '', translated: a.translated || '',
                 date: a.date || '', category: a.category || '✨ 일상 순간', source: a.source || 'album'
               }));
 
             const recentChatMedia = (state.chat?.messages || [])
               .filter(m => m && m.id && !delMsg.has(m.id) && (
-                (m.photoUrl && String(m.photoUrl).length <= 210000) ||
-                (Array.isArray(m.photoUrls) && m.photoUrls.some(u => u && String(u).length <= 210000)) ||
-                (m.audioUrl && String(m.audioUrl).length <= 320000)
+                (m.photoUrl && String(m.photoUrl).length <= 480000) ||
+                (Array.isArray(m.photoUrls) && m.photoUrls.some(u => u && String(u).length <= 480000)) ||
+                (m.videoUrl && String(m.videoUrl).length <= 1250000) ||
+                (m.audioUrl && String(m.audioUrl).length <= 380000)
               ))
-              .slice(-14)
+              .slice(-18)
               .map(m => {
-                const validUrls = Array.isArray(m.photoUrls) ? m.photoUrls.filter(u => u && String(u).length <= 210000).slice(0, 6) : [];
-                const p0 = (m.photoUrl && String(m.photoUrl).length <= 210000) ? m.photoUrl : (validUrls[0] || '');
+                const validUrls = Array.isArray(m.photoUrls) ? m.photoUrls.filter(u => u && String(u).length <= 480000).slice(0, 6) : [];
+                const p0 = (m.photoUrl && String(m.photoUrl).length <= 480000) ? m.photoUrl : (validUrls[0] || '');
                 return {
                   id: m.id, ts: m.ts, sender: m.sender, time: m.time,
                   original: m.original || '', translated: m.translated || '', tgtLang: m.tgtLang || '',
                   photoCat: m.photoCat || '✨ 일상 순간',
                   photoUrl: p0,
+                  videoUrl: (m.videoUrl && String(m.videoUrl).length <= 1250000) ? m.videoUrl : '',
                   ...(validUrls.length > 1 ? { photoUrls: validUrls, photoCount: validUrls.length } : {}),
-                  audioUrl: (m.audioUrl && String(m.audioUrl).length <= 320000) ? normalizeAudioDataUrl(m.audioUrl) : ''
+                  audioUrl: (m.audioUrl && String(m.audioUrl).length <= 380000) ? normalizeAudioDataUrl(m.audioUrl) : ''
                 };
               });
 
@@ -29087,7 +29423,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try {
 
             let changed = false;
-            const delAlb = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+            const delAlb = window.__getExplicitUserDeletedAlbumSet();
             const delMsg = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
             const delVl = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
 
@@ -29118,6 +29454,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const incUrls = Array.isArray(pcm.photoUrls) ? pcm.photoUrls.filter(Boolean) : [];
                 if (exM) {
                   if (pcm.photoUrl && !exM.photoUrl) { exM.photoUrl = pcm.photoUrl; changed = true; }
+                  if (pcm.videoUrl && !exM.videoUrl) { exM.videoUrl = pcm.videoUrl; exM.hasVideo = true; changed = true; }
                   if (incUrls.length > (Array.isArray(exM.photoUrls) ? exM.photoUrls.length : 0)) {
                     exM.photoUrls = incUrls.slice();
                     if (!exM.photoUrl && incUrls[0]) exM.photoUrl = incUrls[0];
@@ -29126,15 +29463,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                     changed = true;
                   }
                   if (pcm.audioUrl && !exM.audioUrl) { exM.audioUrl = normalizeAudioDataUrl(pcm.audioUrl); changed = true; }
-                } else if (pcm.photoUrl || incUrls.length || pcm.audioUrl) {
+                } else if (pcm.photoUrl || pcm.videoUrl || incUrls.length || pcm.audioUrl) {
                   state.chat.messages.push({
                     id: pcm.id, ts: pcm.ts || Date.now(), sender: pcm.sender || 'suwan', time: pcm.time || '',
-                    original: pcm.original || ((pcm.photoUrl || incUrls.length) ? '사진을 보냈어요 📷' : '🎙️ 음성 메시지'),
+                    original: pcm.original || (pcm.videoUrl ? '동영상을 보냈어요 🎬' : ((pcm.photoUrl || incUrls.length) ? '사진을 보냈어요 📷' : '🎙️ 음성 메시지')),
                     translated: pcm.translated || '', tgtLang: pcm.tgtLang || '',
                     photoCat: pcm.photoCat || '✨ 일상 순간',
                     hasPhoto: !!(pcm.photoUrl || incUrls.length),
+                    hasVideo: !!pcm.videoUrl,
                     ...(incUrls.length > 1 ? { photoUrls: incUrls.slice(), photoCount: incUrls.length } : {}),
-                    photoUrl: pcm.photoUrl || incUrls[0] || '', audioUrl: pcm.audioUrl ? normalizeAudioDataUrl(pcm.audioUrl) : '',
+                    photoUrl: pcm.photoUrl || incUrls[0] || '', videoUrl: pcm.videoUrl || '', audioUrl: pcm.audioUrl ? normalizeAudioDataUrl(pcm.audioUrl) : '',
                     reactions: []
                   });
                   state.chat.messages = sortChatMessagesStable(state.chat.messages);
@@ -29464,9 +29802,23 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (checkAlbId) {
             const haveAlbMedia = state && Array.isArray(state.albums) && state.albums.some(a => a && a.id === checkAlbId && a.dataUrl);
             if (haveAlbMedia) {
-              delete __cwChunkBuffer[tid];
-              __cwCompletedTransferIds.add(tid);
-              return false;
+              if (checkMsgId && typeof window.__hydrateAndHealChatMediaMessages === 'function') {
+                if (window.__hydrateAndHealChatMediaMessages()) {
+                  persistMediaVaultsNow(true);
+                  saveState(false);
+                  renderChat();
+                }
+                const nowHasMsg = state && state.chat && Array.isArray(state.chat.messages) && state.chat.messages.some(m => m && m.id === checkMsgId && (m.videoUrl || m.photoUrl || m.audioUrl));
+                if (nowHasMsg) {
+                  delete __cwChunkBuffer[tid];
+                  __cwCompletedTransferIds.add(tid);
+                  return false;
+                }
+              } else if (!checkMsgId) {
+                delete __cwChunkBuffer[tid];
+                __cwCompletedTransferIds.add(tid);
+                return false;
+              }
             }
           }
           if (!__cwChunkBuffer[tid]) {
@@ -29614,7 +29966,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!queue.length) return 0;
             const now = Date.now();
             const delMsg = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
-            const delAlb = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+            const delAlb = window.__getExplicitUserDeletedAlbumSet();
             const delVl = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
             const remaining = [];
             for (let i = 0; i < queue.length; i++) {
@@ -29704,14 +30056,18 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
           setTimeout(() => { pushRecentMediaPack(room).catch(() => {}); }, 350);
 
+          let vidRetainedOk = false;
+          if (kind === 'chat_video' && meta && meta.msgId && rawStr.length <= 3840000) {
+            vidRetainedOk = await publishEmqxRetainedVideoVault(room, (meta.sender || state.myRole || 'suwan'), meta.msgId, { ...meta, origTs: nowTs }, rawStr).catch(() => false);
+          }
           const [p2pOk, vaultOk, retainedOk] = await Promise.all([liveP2pPromise, vaultPromise, retainedPromise]);
-          if (kind === 'chat_video' && meta && meta.msgId && rawStr.length <= 6200000) {
-            setTimeout(() => {
-              publishEmqxRetainedVideoVault(room, (meta.sender || state.myRole || 'suwan'), meta.msgId, meta, rawStr).catch(() => {});
-            }, 800);
+          const anyDelivered = !!(p2pOk || vaultOk || eventsOk || retainedOk || vidRetainedOk);
+          // CRITICAL: If permanent HTTPS Cloud Vault (`vaultOk`) did NOT succeed yet, ALWAYS queue in outbox so partner gets it even if asleep!
+          if (!vaultOk && !isOutboxReplay) {
+            await enqueueLunaMediaOutbox(room, vaultKey, kind, meta, rawStr, filename);
           }
           pushRecentMediaPack(room).catch(() => {});
-          if (p2pOk || vaultOk || eventsOk || retainedOk) {
+          if (anyDelivered) {
             lastSyncOkTs = Date.now();
             updateLiveSyncIndicators(true, room);
             if (kind === 'chat_video') {
@@ -29734,7 +30090,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             }
           }
-          return !!(p2pOk || vaultOk || eventsOk || retainedOk);
+          return isOutboxReplay ? !!vaultOk : anyDelivered;
         }
         window.__pushMediaSyncPacket = pushMediaSyncPacket;
 
@@ -29748,7 +30104,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const nowSigTs = Date.now();
           const sigId = 'sg_' + nowSigTs.toString(36) + '_' + Math.random().toString(36).slice(2, 7);
           const pkt = { v: 'pro2_signal', sigId, kind, ts: nowSigTs, clientId: myDeviceClientId, myRole: state.myRole || 'suwan', ...(payload || {}) };
-          let shouldPersistDb = !(kind === 'typing' || kind === 'presence' || kind === 'request_vault_sync' || kind === 'request_peer_catchup' || kind === 'ping_partner_health' || kind === 'pong_partner_health' || (kind === 'os_push_fast' && String((payload && payload.mid) || '').indexOf('msg_') === 0));
+          let shouldPersistDb = !(kind === 'typing' || kind === 'presence' || kind === 'request_vault_sync' || kind === 'request_peer_catchup' || kind === 'chat_gap_fill' || kind === 'ping_partner_health' || kind === 'pong_partner_health' || (kind === 'os_push_fast' && String((payload && payload.mid) || '').indexOf('msg_') === 0));
           // Allow active `typing` & `read` over Port-443 HTTPS `couple_sync_events` (throttled cleanly) so even if China Wi-Fi drops WebSockets, Read Receipt & Typing arrive in ~1s!
           if (kind === 'typing' && pkt.active === true && (nowSigTs - __lastTypingDbPersistTs) >= 3800) {
             __lastTypingDbPersistTs = nowSigTs;
@@ -29808,8 +30164,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try {
             const sStr = JSON.stringify(pkt);
             const sentEmqx = publishEmqxBackup(room, sStr);
-            if (kind === 'chat_msg_fast' || kind === 'ai_trans') {
-              publishEmqxRetained(room, 'lastchat_' + (state.myRole || 'suwan'), sStr);
+            if (kind === 'chat_msg_fast') {
+              const roleSlot = state.myRole || 'suwan';
+              publishEmqxRetained(room, 'lastchat_' + roleSlot, sStr);
+              const ringStr = buildRetainedRecentMsgsRingJson();
+              if (ringStr) publishEmqxRetained(room, 'recentmsgs_' + roleSlot, ringStr);
+            } else if (kind === 'ai_trans') {
+              const roleSlot = state.myRole || 'suwan';
+              publishEmqxRetained(room, 'lasttrans_' + roleSlot, sStr);
+              const ringStr = buildRetainedRecentMsgsRingJson();
+              if (ringStr) publishEmqxRetained(room, 'recentmsgs_' + roleSlot, ringStr);
             } else if (kind === 'read') {
               publishEmqxRetained(room, 'read_' + (state.myRole || 'suwan'), sStr);
             } else if (kind === 'presence') {
@@ -29894,8 +30258,27 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             RECENT_SIG_IDS.add(sig.sigId);
             if (RECENT_SIG_IDS.size > 300) RECENT_SIG_IDS.delete(RECENT_SIG_IDS.values().next().value);
           }
+          if (sig.kind === 'chat_gap_fill' && Array.isArray(sig.missingMsgs) && sig.missingMsgs.length) {
+            try {
+              const changedGap = mergeIncomingCoupleData({
+                v: 'pro2',
+                ts: sig.ts || Date.now(),
+                clientId: sig.clientId || '',
+                myRole: sig.myRole || '',
+                explicitDeletedMsgIdsV20: Array.isArray(sig.explicitDeletedMsgIdsV20) ? sig.explicitDeletedMsgIdsV20 : [],
+                chat: { messages: sig.missingMsgs }
+              }, false);
+              if (changedGap) {
+                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+                saveState(false);
+                renderChat();
+                renderHome();
+              }
+            } catch (_) {}
+            return;
+          }
           if (sig.kind === 'request_peer_catchup') {
-            if ((Date.now() - __lastPeerCatchupReplyTs) > 2500) {
+            if ((Date.now() - __lastPeerCatchupReplyTs) > 1800) {
               __lastPeerCatchupReplyTs = Date.now();
               try {
                 const rm = getSyncRoomCode();
@@ -29903,6 +30286,43 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 if (fastBody) {
                   sendSeoulDirectBroadcast('cw_delta', JSON.parse(fastBody));
                   if (rm) publishEmqxBackup(rm, fastBody);
+                }
+                const ringStr = buildRetainedRecentMsgsRingJson();
+                if (rm && ringStr) publishEmqxRetained(rm, 'recentmsgs_' + (state.myRole || 'suwan'), ringStr);
+                // Exact-Diff Gap Fill: if partner sent `haveMsgIds`, immediately transmit any messages missing from partner's last 160!
+                if (Array.isArray(sig.haveMsgIds)) {
+                  const partnerHaveSet = new Set(sig.haveMsgIds.filter(Boolean));
+                  const delMsgSet = window.__getExplicitUserDeletedMsgSet();
+                  const localTail = ((state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [])
+                    .filter(m => m && m.id && !delMsgSet.has(m.id) && !m.__tempPushPreview && String(m.id).indexOf('msg_push_prev_') !== 0)
+                    .slice(-160);
+                  const missingForPartner = localTail.filter(m => !partnerHaveSet.has(m.id)).slice(-24).map(m => {
+                    const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+                    const pCnt = Math.max(Number(m.photoCount || 0), Array.isArray(m.photoUrls) ? m.photoUrls.length : 0, (sc && sc.kind === 'photo') ? sc.count : 0);
+                    return {
+                      id: m.id, ts: Number(m.ts || 0), sender: m.sender, time: m.time || '',
+                      original: String(m.original || '').slice(0, 600),
+                      translated: String(m.translated || '').slice(0, 600),
+                      altTranslated: String(m.altTranslated || '').slice(0, 400),
+                      pronunciation: String(m.pronunciation || '').slice(0, 220),
+                      tone: m.tone || '', nuance: String(m.nuance || '').slice(0, 180),
+                      engine: m.engine || '', tgtLang: m.tgtLang || '', accuracy: Number(m.accuracy || 0),
+                      editedAt: Number(m.editedAt || 0), readByPartner: !!m.readByPartner,
+                      reactions: Array.isArray(m.reactions) ? m.reactions.slice(0, 8) : [],
+                      replyTo: m.replyTo || null, sticker: m.sticker || '', stickerIdx: m.stickerIdx,
+                      hasVoice: !!(m.hasVoice || m.audioUrl || String(m.id).indexOf('msg_v_') === 0 || (sc && sc.kind === 'voice')),
+                      hasVideo: !!(m.hasVideo || m.videoUrl || (sc && sc.kind === 'video')),
+                      hasPhoto: !!(m.hasPhoto || m.photoUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length) || (sc && sc.kind === 'photo')),
+                      ...(pCnt > 1 ? { photoCount: pCnt } : {}),
+                      ...(m.thumbUrl && String(m.thumbUrl).length <= 10000 ? { thumbUrl: m.thumbUrl } : {})
+                    };
+                  });
+                  if (missingForPartner.length > 0) {
+                    sendChatSignal('chat_gap_fill', {
+                      missingMsgs: missingForPartner,
+                      explicitDeletedMsgIdsV20: Array.from(delMsgSet).slice(-40)
+                    });
+                  }
                 }
                 if (Array.isArray(sig.wantMediaIds) && sig.wantMediaIds.length && typeof window.__sendTargetedMissingMediaOnce === 'function') {
                   window.__sendTargetedMissingMediaOnce(sig.wantMediaIds);
@@ -30177,6 +30597,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           } else if (sig.kind === 'delete' && sig.msgId) {
             if (typeof window.__stopChatVoiceIfPlaying === 'function') window.__stopChatVoiceIfPlaying(sig.msgId);
+            if (typeof window.__recordExplicitUserDeletedMsgId === 'function') window.__recordExplicitUserDeletedMsgId(sig.msgId);
             if (!Array.isArray(state.deletedMsgIds)) state.deletedMsgIds = [];
             if (!state.deletedMsgIds.includes(sig.msgId)) state.deletedMsgIds.push(sig.msgId);
             const vlId = sig.vlId || `vl_chat_${sig.msgId}`;
@@ -30213,7 +30634,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             saveState(false);
             try { renderDiaryQaMemos(); renderBucketAndAlbum(); renderAnniversary(); renderCoupleCalendar(); renderHome(); } catch (_) {}
           } else if (sig.kind === 'chat_msg_fast' && sig.msg && sig.msg.id) {
-            const delSet = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
+            const delSet = window.__getExplicitUserDeletedMsgSet();
             if (!delSet.has(sig.msg.id)) {
               if (!state.chat) state.chat = { activeSender: 'suwan', qaIdx: 0, messages: [], qaAnswers: [] };
               if (!Array.isArray(state.chat.messages)) state.chat.messages = [];
@@ -30535,8 +30956,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (isLiveEvent && ((Date.now() - __cwBootEpoch) < 4000 || !pkt.ts || (Date.now() - Number(pkt.ts)) > 90000)) {
             isLiveEvent = false;
           }
-          const delSet = new Set(Array.isArray(state.deletedMsgIds) ? state.deletedMsgIds : []);
-          const delAlbSet = new Set(Array.isArray(state.deletedAlbumIds) ? state.deletedAlbumIds : []);
+          const delSet = window.__getExplicitUserDeletedMsgSet();
+          const delAlbSet = window.__getExplicitUserDeletedAlbumSet();
           const delVlSet = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
           if (m.msgId && delSet.has(m.msgId)) return false;
           if (pkt.kind === 'voice_letter' && m.id && delVlSet.has(m.id)) return false;
@@ -30720,12 +31141,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || albId), category: m.category || '✨ 일상 순간', source: 'album', comments: []
                 });
                 if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true);
+                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
                 changed = true;
-                saveState(false); renderBucketAndAlbum(); renderHome();
+                saveState(false); renderChat(); renderBucketAndAlbum(); renderHome();
                 if (isLiveEvent) pushNotification('🎬', `${pName}이 커플앨범에 동영상을 올렸어요!`, `${pName}往情侣相册上传了新视频！`, m.caption || '지금 바로 재생해 보세요 🎬', m.translated || m.caption || '快去相册看看吧 🎬', 'diary', 'album', 'post', false, pkt.myRole);
               } else if (!exAlb.dataUrl) {
-                exAlb.dataUrl = localDataUrl; exAlb.mediaType = 'video'; changed = true;
-                saveState(false); renderBucketAndAlbum(); renderHome();
+                exAlb.dataUrl = localDataUrl; exAlb.mediaType = 'video';
+                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+                changed = true;
+                saveState(false); renderChat(); renderBucketAndAlbum(); renderHome();
               }
             }
           } else if (pkt.kind === 'album_photo') {
@@ -30973,8 +31397,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             customPhrases: (coreObj.customPhrases || []).slice(0, lim.phrase),
             transHistory: (coreObj.transHistory || []).slice(0, lim.trans),
             customGifs: (coreObj.customGifs || []).slice(0, lim.gif),
-            deletedMsgIds: (coreObj.deletedMsgIds || []).slice(-120),
-            deletedAlbumIds: (coreObj.deletedAlbumIds || []).slice(-120),
+            deletedMsgIds: (coreObj.explicitDeletedMsgIdsV20 || []).slice(-120),
+            explicitDeletedMsgIdsV20: (coreObj.explicitDeletedMsgIdsV20 || []).slice(-120),
+            deletedAlbumIds: (coreObj.explicitDeletedAlbumIdsV20 || []).slice(-120),
+            explicitDeletedAlbumIdsV20: (coreObj.explicitDeletedAlbumIdsV20 || []).slice(-120),
             deletedVoiceIds: (coreObj.deletedVoiceIds || []).slice(-120),
             deletedItemIds: (coreObj.deletedItemIds || []).slice(-150),
             drawQuizzes: (coreObj.drawQuizzes || []).slice(0, 12),
@@ -31333,7 +31759,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v19', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v21', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -31341,7 +31767,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v19', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v21', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -31382,8 +31808,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const evUrl = __needsDeepRecover
               ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.delta&order=id.desc&limit=80`
               : (lastId > 0
-                  ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&id=gt.${safeFromId}&order=id.asc&limit=60`
-                  : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&order=id.desc&limit=30`);
+                  ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&id=gt.${safeFromId}&order=id.desc&limit=85`
+                  : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&order=id.desc&limit=45`);
             const snapUrl = `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=payload`;
             const bothRealtimeHealthy = !!(emqxConnected && syncTransportMode === 'realtime' && (Date.now() - lastSyncOkTs) < 25000);
             const shouldPullSnap = !__sbStateUnavailable && (!isLivePull || manual || !bothRealtimeHealthy || (window.__sbPollTick % 5 === 1));
@@ -31405,7 +31831,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const d = await r.json();
                 try {
                   if (Array.isArray(d) && d.length) {
-                    const fastRows = (__needsDeepRecover || lastId === 0) ? d.slice().reverse() : d;
+                    const fastRows = d.slice().reverse();
                     const fastNew = fastRows.filter(x => Number(x && x.id || 0) > lastId);
                     if (fastNew.length > 0 && fastNew.length <= 8) {
                       const topId = Number(fastNew[fastNew.length - 1].id || 0);
@@ -31434,7 +31860,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             if (evPull.status === 'fulfilled' && Array.isArray(evPull.value)) {
               sbLastOkTs = Date.now(); anyServerOk = true;
-              const rows = (__needsDeepRecover || lastId === 0) ? evPull.value.slice().reverse() : evPull.value;
+              const rows = evPull.value.slice().reverse();
               if (__needsDeepRecover) window.__cwDeepDeltaRecovered = true;
               const newRows = rows.filter(r => Number(r && r.id || 0) > lastId);
               const latestNewId = newRows.length ? Number(newRows[newRows.length - 1].id || 0) : 0;
@@ -31627,9 +32053,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (!emqxConnected) connectEmqxChinaDirect();
             }
             if (!window.ChanwanNative && !__ntfySseConnected) connectNtfyLiveSse();
-            if (isLiveNudge && (nowFast - (window.__cwLastCatchupSigTs || 0)) > 4500) {
+            if (isLiveNudge && (nowFast - (window.__cwLastCatchupSigTs || 0)) > 3500) {
               window.__cwLastCatchupSigTs = nowFast;
-              try { sendChatSignal('request_peer_catchup', { latestTs: nowFast }); } catch (_) {}
+              try {
+                const haveMsgIds = ((state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [])
+                  .slice(-120)
+                  .map(m => m && m.id)
+                  .filter(Boolean);
+                sendChatSignal('request_peer_catchup', { latestTs: nowFast, haveMsgIds, totalMsgCount: (state.chat?.messages || []).length });
+              } catch (_) {}
             }
 
             const applyChangedUiNow = () => {
@@ -31645,17 +32077,18 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             };
 
             const lastId = loadLastEventId();
-            const safeFrom = Math.max(0, lastId - 12);
+            const safeFrom = Math.max(0, lastId - 15);
+            // ALWAYS query `order=id.desc` (newest events first!) so even after hours of Doze backlog, brand-new messages arrive on the VERY FIRST ~70ms request!
             const fastUrl = lastId > 0
-              ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.asc&limit=35`
-              : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=30`;
+              ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.desc&limit=55`
+              : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=45`;
 
             // Stage 1 (~70ms): Await ONLY lightweight `<1KB` `couple_sync_events` and paint immediately!
             let changed = drainedNative;
             if (!__sbEventsUnavailable) {
-              const evData = await fetchSbEventsCompat(fastUrl, 2600).then(r => (r && r.ok) ? r.json() : null).catch(() => null);
+              const evData = await fetchSbEventsCompat(fastUrl, 3200).then(r => (r && r.ok) ? r.json() : null).catch(() => null);
               if (Array.isArray(evData)) {
-                const rows = lastId > 0 ? evData : evData.slice().reverse();
+                const rows = evData.slice().reverse();
                 const newRows = rows.filter(x => Number(x && x.id || 0) > lastId);
                 const latestId = newRows.length ? Number(newRows[newRows.length - 1].id || 0) : 0;
                 let evChanged = false;
@@ -31679,7 +32112,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (shouldCheckSnap && !__sbStateUnavailable) {
               window.__cwLastFullSnapPullTs = Date.now();
               const snapUrl = `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=payload`;
-              fetchWithTimeout(snapUrl, { headers: sbHeaders() }, isMainlandChinaClient() ? 7500 : 4200)
+              fetchWithTimeout(snapUrl, { headers: sbHeaders() }, 16000)
                 .then(r => { if (r && r.ok) { sbLastOkTs = Date.now(); return r.json(); } return null; })
                 .then(async (sArr) => {
                   if (Array.isArray(sArr) && sArr[0]?.payload) {
@@ -31839,13 +32272,23 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (k.indexOf('cv_') === 0) return 'custom_voice';
             return 'chat_photo';
           };
+          const fetchDirectVmRows = async () => {
+            for (let att = 0; att < 2; att++) {
+              try {
+                const r = await fetchWithTimeout(
+                  `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=like.${encodeURIComponent(room + '__vm__')}*&select=room_id&limit=1000`,
+                  { headers: sbHeaders() },
+                  20000
+                );
+                if (r && r.ok) return await r.json();
+              } catch (_) {}
+              await new Promise(res => setTimeout(res, 600));
+            }
+            return [];
+          };
           const [manifestList, directRows] = await Promise.all([
             fetchCloudVaultManifest(room).catch(() => []),
-            fetchWithTimeout(
-              `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=like.${encodeURIComponent(room + '__vm__')}*&select=room_id&limit=600`,
-              { headers: sbHeaders() },
-              11000
-            ).then(r => r && r.ok ? r.json() : []).catch(() => [])
+            fetchDirectVmRows()
           ]);
           if (Array.isArray(manifestList)) {
             manifestList.forEach(it => { if (it && it.key) map.set(it.key, it); });
@@ -31860,6 +32303,47 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 map.set(k, { key: k, kind: inferKindFromKey(k), ts: Date.now() });
               }
             });
+          }
+          // 3rd Guarantee: Synthesize deterministic `__vm__` vault keys from ALL 735+ chat messages that need photo/video/voice!
+          // Even if `__vault_manifest_v1` or `room_id=like` missed an entry, every missing message probes its exact server vault key!
+          const allMsgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
+          for (let i = allMsgs.length - 1; i >= 0; i--) {
+            const m = allMsgs[i];
+            if (!m || !m.id) continue;
+            const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+            const needVid = !m.videoUrl && !!(m.hasVideo || (sc && sc.kind === 'video'));
+            const needPhCnt = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, (m.hasPhoto || String(m.id).indexOf('msg_img_') === 0) ? 1 : 0);
+            const havePhCnt = Array.isArray(m.photoUrls) && m.photoUrls.length ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
+            const needVoice = !m.audioUrl && !!(m.hasVoice || (sc && sc.kind === 'voice') || String(m.id).indexOf('msg_v_') === 0);
+            const epMatch = String(m.id).match(/^msg_(\d+)_/);
+            if (needVid) {
+              const vk = cwSafeVaultKey('cm_' + m.id);
+              if (!map.has(vk)) map.set(vk, { key: vk, kind: 'chat_video', ts: m.ts || Date.now() });
+              if (epMatch) {
+                const ak = cwSafeVaultKey('alb_alb_' + epMatch[1]);
+                if (!map.has(ak)) map.set(ak, { key: ak, kind: 'album_video', ts: m.ts || Date.now() });
+              }
+            } else if (needPhCnt > 0 && havePhCnt < needPhCnt) {
+              const pk0 = cwSafeVaultKey('cm_' + m.id);
+              if (!map.has(pk0)) map.set(pk0, { key: pk0, kind: 'chat_photo', ts: m.ts || Date.now() });
+              if (epMatch) {
+                const ak0 = cwSafeVaultKey('alb_alb_' + epMatch[1]);
+                if (!map.has(ak0)) map.set(ak0, { key: ak0, kind: 'album_photo', ts: m.ts || Date.now() });
+              }
+              if (needPhCnt > 1) {
+                for (let bi = 0; bi < Math.min(needPhCnt, 9); bi++) {
+                  const bKey = cwSafeVaultKey('cm_' + m.id + '_' + bi);
+                  if (!map.has(bKey)) map.set(bKey, { key: bKey, kind: 'chat_photo', ts: m.ts || Date.now() });
+                  if (epMatch) {
+                    const abKey = cwSafeVaultKey('alb_alb_' + epMatch[1] + '_' + bi);
+                    if (!map.has(abKey)) map.set(abKey, { key: abKey, kind: 'album_photo', ts: m.ts || Date.now() });
+                  }
+                }
+              }
+            } else if (needVoice) {
+              const vck = cwSafeVaultKey('cm_' + m.id);
+              if (!map.has(vck)) map.set(vck, { key: vck, kind: 'chat_voice', ts: m.ts || Date.now() });
+            }
           }
           return Array.from(map.values());
         }
@@ -31935,7 +32419,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           // Clear any transient poison or session skip flags so EVERY cloud item is inspected fresh!
           __sbStateUnavailable = false;
           __sbEventsUnavailable = false;
+          __cwSbTimeoutStreak = 0;
+          __cwSbFastFailUntil = 0;
           try { __cwSkippedVaultKeys.clear(); } catch (_) {}
+          try { processedMediaIds.clear(); } catch (_) {}
           window.__cwForceDeepVaultRestore = true;
 
           const btn = document.getElementById('cloudFullRestoreBtn');
@@ -31967,13 +32454,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (typeof window.__requestPartnerVaultSync === 'function') {
               window.__requestPartnerVaultSync('manual_restore');
             }
+            try { if (typeof rePullEmqxRetainedMediaFromServer === 'function') rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
 
-            // Phase 1: Parallel Cloud Snapshot + Recent Media Pack + Study Vault
+            // Phase 1: Parallel Cloud Snapshot (22s timeout + 1 retry) + Recent Media Pack + Study Vault
             setProg(15, isZh ? '1/4 LUNA 正在同步聊天、空间与学习记录...' : '1/4 LUNA가 대화·커플공간·학습 기록 불러오는 중...');
             let serverReachable = false;
-            await Promise.allSettled([
-              fetchWithTimeout(`${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=payload`, { headers: sbHeaders() }, 12000)
-                .then(async snapRes => {
+            const pullMainSnapshotWithRetry = async () => {
+              for (let att = 0; att < 2; att++) {
+                try {
+                  const snapRes = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=eq.${encodeURIComponent(room)}&select=payload`, { headers: sbHeaders() }, 22000);
                   if (snapRes && snapRes.ok) {
                     serverReachable = true;
                     const snapArr = await snapRes.json();
@@ -31981,8 +32470,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                       const decSnap = await e2eeUnwrapPayload(snapArr[0].payload);
                       if (decSnap) mergeIncomingCoupleData(decSnap, false, true);
                     }
+                    return;
                   }
-                }),
+                } catch (_) {}
+                await new Promise(r => setTimeout(r, 700));
+              }
+            };
+            await Promise.allSettled([
+              pullMainSnapshotWithRetry(),
               pullRecentMediaPack(room, false).then(ok => { if (ok) serverReachable = true; }),
               syncCloudLearnVault(room, false)
             ]);
@@ -32001,18 +32496,21 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 : `2/4 영구 금고 미디어 고속 복구 중 (${Math.min(missingVault.length, vi + 6)}/${missingVault.length})...`);
             }
 
-            // Phase 3: Filtered Event Scan ONLY on `delta` & `media` rows (skips thousands of typing/presence pings!)
+            // Phase 3: Schema-safe Event Scan via fetchSbEventsCompat (auto-falls back without `kind=` if column absent or empty!)
             setProg(75, isZh ? '3/4 LUNA 正在补齐历史消息与媒体事件...' : '3/4 LUNA가 누락 대화·미디어 이벤트 정밀 대조 중...');
             let orderedIds = [];
             try {
-              const idxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=in.(delta,media)&select=id&order=id.desc&limit=240`;
-              const iRes = await fetchWithTimeout(idxUrl, { headers: sbHeaders() }, 9000);
-              if (iRes && iRes.ok) {
-                serverReachable = true;
-                const iRows = await iRes.json();
-                if (Array.isArray(iRows)) {
-                  orderedIds = iRows.map(r => Number(r && r.id || 0)).filter(Boolean).reverse();
-                }
+              const idxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=in.(delta,media)&select=id&order=id.desc&limit=320`;
+              let iRes = await fetchSbEventsCompat(idxUrl, 16000).catch(() => null);
+              let iRows = (iRes && iRes.ok) ? await iRes.json().catch(() => null) : null;
+              if (!Array.isArray(iRows) || iRows.length === 0) {
+                const fbIdxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&select=id&order=id.desc&limit=260`;
+                iRes = await fetchWithTimeout(fbIdxUrl, { headers: sbHeaders() }, 16000).catch(() => null);
+                iRows = (iRes && iRes.ok) ? await iRes.json().catch(() => null) : null;
+              }
+              if (iRes && iRes.ok) serverReachable = true;
+              if (Array.isArray(iRows)) {
+                orderedIds = iRows.map(r => Number(r && r.id || 0)).filter(Boolean).reverse();
               }
             } catch (_) {}
 
@@ -33140,7 +33638,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
               try { requestPartnerVaultSync(silent ? 'auto_photo' : 'manual_restore', msgId); } catch (_) {}
               const scanRecentEventsPromise = (!__sbEventsUnavailable && room)
-                ? fetchWithTimeout(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=20`, { headers: sbHeaders() }, 6000)
+                ? fetchSbEventsCompat(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=35`, 10000)
                     .then(async r => {
                       if (!r || !r.ok) return false;
                       const rows = await r.json();
@@ -33208,7 +33706,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v19: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v21: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -33425,7 +33923,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 if (typeof renderChat === 'function') renderChat();
               }
             }
-            const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages.slice(-45) : [];
+            const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
             if (!msgs.length) return { recoveredMedia: 0, healedTrans };
 
             // Step B: Trigger LUNA stuck-translation resolver for any non-media bubble stuck on '⏳ 번역 중...' / '⏳ 正在翻译...'
@@ -33447,7 +33945,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const m = msgs[i];
               if (!m || !m.id) continue;
               const ageMs = m.ts ? Math.max(0, now - Number(m.ts)) : 300000;
-              if (!isManual && ageMs > 86400000 * 7) continue;
+              if (!isManual && ageMs > 86400000 * 90) continue;
               // Smart per-message retry interval: 14s while fresh (<10m), 75s when older — zero network spam!
               const cooldownMs = isManual ? 0 : (ageMs < 600000 ? 14000 : 75000);
               const lastTry = Number(window.__cwAiMediaTryTsMap[m.id] || 0);
@@ -33555,7 +34053,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
               try { requestPartnerVaultSync(silent ? 'auto_voice' : 'manual_restore', msgId); } catch (_) {}
               const scanRecentEventsPromise = (!__sbEventsUnavailable && room)
-                ? fetchWithTimeout(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=15`, { headers: sbHeaders() }, 5000)
+                ? fetchSbEventsCompat(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=30`, 9000)
                     .then(async r => {
                       if (!r || !r.ok) return false;
                       const rows = await r.json();
@@ -33631,11 +34129,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           window.__cwVidRecInFlight.add(msgId);
           try {
             const isZh = state.lang === 'zh';
-            if (!silent) showToast(isZh ? '🎬 正在从云端金库加载视频...' : '🎬 클라우드 서버 금고에서 동영상을 바로 불러오는 중...');
+            if (!silent) showToast(isZh ? '🎬 正在从7重云端金库与对方设备极速恢复视频...' : '🎬 7중 클라우드 금고·상대방 기기에서 동영상을 바로 불러오는 중...');
             const room = getSyncRoomCode();
             const findTarget = () => (state.chat?.messages || []).find(x => x && x.id === msgId);
             const epMatch = String(msgId).match(/^msg_(\d+)_/);
             const epAlbId = epMatch ? ('alb_' + epMatch[1]) : '';
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
             let target = findTarget();
             if (target && !target.videoUrl) {
               const cachedCm = (__cwChatMediaCache && __cwChatMediaCache[msgId]) || null;
@@ -33660,28 +34159,75 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               } catch (_) {}
               // Un-poison skipped vault keys so server vault is ALWAYS queried fresh even if partner is 100% offline!
               const directKey = cwSafeVaultKey('cm_' + msgId);
+              const syncAlbVk = cwSafeVaultKey('alb_alb_sync_' + msgId);
               __cwSkippedVaultKeys.delete(directKey);
-              const vaultJobs = [restoreVaultEntryFromCloudState(room, { key: directKey, kind: 'chat_video', ts: Date.now() })];
+              __cwSkippedVaultKeys.delete(syncAlbVk);
+              const vaultJobs = [
+                restoreVaultEntryFromCloudState(room, { key: directKey, kind: 'chat_video', ts: Date.now() }),
+                restoreVaultEntryFromCloudState(room, { key: syncAlbVk, kind: 'album_video', ts: Date.now() })
+              ];
               if (epAlbId) {
                 const albVk = cwSafeVaultKey('alb_' + epAlbId);
                 __cwSkippedVaultKeys.delete(albVk);
                 vaultJobs.push(restoreVaultEntryFromCloudState(room, { key: albVk, kind: 'album_video', ts: Date.now() }));
               }
-              // Re-pull EMQX Retained Server chunks (works in 0.2s even when partner's phone is completely off!)
+              // Trigger ALL live + server reservoirs simultaneously (including Prime·v12 `request_peer_catchup` `wantMediaIds`!)
               try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
+              try { sendChatSignal('request_peer_catchup', { wantMediaIds: [msgId], latestTs: Date.now() }); } catch (_) {}
               try { requestPartnerVaultSync(silent ? 'auto_video' : 'manual_restore', msgId); } catch (_) {}
+
+              const scanRecentEventsPromise = (!__sbEventsUnavailable && room)
+                ? fetchSbEventsCompat(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=40`, 10000)
+                    .then(async r => {
+                      if (!r || !r.ok) return false;
+                      const rows = await r.json();
+                      if (!Array.isArray(rows)) return false;
+                      for (const mr of rows) { await processSupabaseEventRow(mr, false, true); }
+                      return true;
+                    }).catch(() => false)
+                : Promise.resolve(false);
+
+              const nowDiscMs = Date.now();
+              const allowServerScan = !silent || (!window.__lastSilentVidVaultScanTs || (nowDiscMs - window.__lastSilentVidVaultScanTs) > 22000);
+              if (allowServerScan) window.__lastSilentVidVaultScanTs = nowDiscMs;
+              const serverVideoIndexPromise = (room && allowServerScan && typeof discoverAllServerVaultEntries === 'function')
+                ? discoverAllServerVaultEntries(room).then(items => {
+                    const vidEntries = (Array.isArray(items) ? items : []).filter(it => it && it.key && (it.kind === 'chat_video' || it.kind === 'album_video' || it.key.indexOf(cwSafeVaultKey(msgId)) !== -1 || (epAlbId && it.key.indexOf(cwSafeVaultKey(epAlbId)) !== -1)));
+                    vidEntries.forEach(it => __cwSkippedVaultKeys.delete(it.key));
+                    return restoreVaultBatchParallel(room, vidEntries);
+                  }).catch(() => false)
+                : Promise.resolve(false);
+
+              const waitRetainedVidStream = new Promise(resolve => {
+                let ticks = 0;
+                const iv = setInterval(() => {
+                  ticks++;
+                  const cur = findTarget();
+                  if ((cur && cur.videoUrl) || ticks >= 20) {
+                    clearInterval(iv);
+                    resolve(true);
+                  }
+                }, 160);
+              });
+
               await Promise.allSettled([
                 ...vaultJobs,
-                ...(silent ? [] : [fetchCloudVaultManifest(room).then(items => restoreVaultBatchParallel(room, items))])
+                pullRecentMediaPack(room, false),
+                scanRecentEventsPromise,
+                serverVideoIndexPromise,
+                waitRetainedVidStream
               ]);
-              target = findTarget();
-              if (target && !target.videoUrl && epAlbId) {
-                const hydratedAlb = (state.albums || []).find(a => a && a.dataUrl && a.id === epAlbId && String(a.dataUrl).indexOf('data:video/') === 0);
-                if (hydratedAlb) target.videoUrl = hydratedAlb.dataUrl;
-              }
+              if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
             }
             target = findTarget();
             if (target && target.videoUrl) {
+              try {
+                const myR = (state && state.myRole) || 'suwan';
+                const nk = myR + 'NeedMediaIds';
+                if (state.profile && Array.isArray(state.profile[nk])) {
+                  state.profile[nk] = state.profile[nk].filter(id => id !== msgId);
+                }
+              } catch (_) {}
               persistMediaVaultsNow(true);
               saveState(false);
               renderChat();
@@ -33689,16 +34235,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (!silent) showToast(isZh ? '🎬 视频加载完成 ✨' : '🎬 동영상 불러오기 완료 ✨');
               return true;
             }
-            await new Promise(r => setTimeout(r, 1800));
-            target = findTarget();
-            if (target && target.videoUrl) {
-              persistMediaVaultsNow(true);
-              saveState(false);
-              renderChat();
-              renderBucketAndAlbum();
-              return true;
-            }
-            if (!silent) showToast(isZh ? '🎬 服务器正在同步视频分片，稍后会自动显示 💜' : '🎬 서버에서 동영상 조각을 동기화 중이에요 · 완료 즉시 자동으로 열립니다 💜');
+            if (!silent) showToast(isZh ? '🎬 已向服务器金库与对方手机发出追回请求，视频一到达会自动打开 💜' : '🎬 서버 금고·상대방 기기에 자동 복구 요청 완료! 도착 즉시 동영상이 바로 열려요 💜');
             return false;
           } finally {
             window.__cwVidRecInFlight.delete(msgId);
@@ -33939,6 +34476,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             // Step 2: If our albums, voiceLetters, or Study XP are STILL empty, request real-time P2P sync from partner's phone/browser!
             if ((state.albums || []).length === 0 || (state.voiceLetters || []).length === 0 || Number(state.learn?.xp || 0) === 0) {
               requestPartnerVaultSync('boot_missing');
+              if (!localStorage.getItem('cw_auto_deep_media_heal_v20')) {
+                localStorage.setItem('cw_auto_deep_media_heal_v20', '1');
+                try { __cwSkippedVaultKeys.clear(); } catch (_) {}
+                try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
+                requestPartnerVaultSync('v20_full_media_heal');
+                await lunaAutoCloudDataSync({ force: true });
+              }
               if (localAlbums.length === 0 && localVoices.length === 0 && localChatMedia.length === 0 && !hasAv && !sessionStorage.getItem('cw_auto_deep_restore_v58')) {
                 sessionStorage.setItem('cw_auto_deep_restore_v58', '1');
                 await runFullCloudDataRestore(true);
@@ -37555,7 +38099,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v19)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v21)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -38211,7 +38755,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v19';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v21';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -38318,23 +38862,31 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           }, 120);
         });
-        if (location.protocol.startsWith('http')) {
-          setTimeout(async () => {
+        if (typeof window.ChanwanNative === 'undefined' && location.protocol.startsWith('http')) {
+          let __lastSwVerProbeTs = 0;
+          const probeAndAutoUpgradeWebSw = async () => {
+            const nowP = Date.now();
+            if ((nowP - __lastSwVerProbeTs) < 20000) return;
+            __lastSwVerProbeTs = nowP;
             try {
-              const r = await fetch('./sw.js?_cb=' + Date.now(), { cache: 'no-store' });
+              const r = await fetch('./sw.js?_cb=' + nowP, { cache: 'no-store' });
               if (r && r.ok) {
                 const txt = await r.text();
                 const m = txt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/);
                 const prevTryTs = m && m[1] ? Number(sessionStorage.getItem('cw_auto_up_' + m[1]) || 0) : 0;
-                if (m && m[1] && m[1] !== RUNNING_SW_VER && (!prevTryTs || (Date.now() - prevTryTs) > 25000)) {
-                  sessionStorage.setItem('cw_auto_up_' + m[1], String(Date.now()));
+                if (m && m[1] && m[1] !== RUNNING_SW_VER && (!prevTryTs || (nowP - prevTryTs) > 25000)) {
+                  sessionStorage.setItem('cw_auto_up_' + m[1], String(nowP));
                   const act = document.activeElement;
                   const typing = !!(act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA') && String(act.value || '').trim().length > 0);
                   if (!typing) await forcePurgeCacheAndUpdate(false);
                 }
               }
             } catch (_) {}
-          }, 1800);
+          };
+          setTimeout(probeAndAutoUpgradeWebSw, 1500);
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) setTimeout(probeAndAutoUpgradeWebSw, 300);
+          });
         }
 
         if (typeof window.ChanwanNative !== 'undefined' && 'serviceWorker' in navigator) {
@@ -39444,7 +39996,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v19';
+        const APP_VER_NOW = 'Prime · v21';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -39671,7 +40223,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               } catch (_) {}
               if (!txt) {
                 try {
-                  const r2 = await fetch('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + Date.now(), { cache: 'no-store' });
+                  const r2 = await fetch('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js?_cb=' + Date.now(), { cache: 'no-store' });
                   if (r2 && r2.ok) txt = await r2.text();
                 } catch (_) {}
               }
@@ -41654,6 +42206,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             __cwMsgSmartRefreshBusy = true;
             let pulledNew = false;
             try {
+              if (typeof window.__fastRecoverMissingMessagesNow === 'function') {
+                try { window.__fastRecoverMissingMessagesNow(reason || 'watchdog'); } catch (_) {}
+              }
               if (typeof window.__pullFastChatDeltaNow === 'function') {
                 const isPriorityOpen = (reason === 'tab_open' || reason === 'resume' || reason === 'manual_heal');
                 pulledNew = await window.__pullFastChatDeltaNow(isPriorityOpen, reason === 'watchdog');
@@ -41702,6 +42257,97 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             return pulledNew;
           }
           window.__runMessengerSmartAutoRefresh = runMessengerSmartAutoRefresh;
+
+          // Prime · v21 Fast Zero-Loss Message Auto-Recovery Engine:
+          // 1) Heals local shadow-core message gaps in 0ms,
+          // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
+          // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
+          const __cwUnackedResendTsMap = {};
+          let __cwLastGapProbeRunTs = 0;
+          async function fastRecoverMissingMessagesNow(reason) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+            const now = Date.now();
+            const isUrgent = (reason === 'boot' || reason === 'resume' || reason === 'tab_open' || reason === 'manual_heal');
+            if (!isUrgent && (now - __cwLastGapProbeRunTs) < 8500) return 0;
+            __cwLastGapProbeRunTs = now;
+            let recovered = 0;
+            try {
+              const delSet = window.__getExplicitUserDeletedMsgSet();
+              if (!state.chat) state.chat = { activeSender: 'suwan', qaIdx: 0, messages: [], qaAnswers: [] };
+              if (!Array.isArray(state.chat.messages)) state.chat.messages = [];
+              const existingIds = new Set(state.chat.messages.map(m => m && m.id).filter(Boolean));
+
+              // Step 1: 0ms Local Shadow-Slot Union Self-Heal
+              const localSlots = [STORAGE_CORE_KEY, STORAGE_PREV_CORE, 'chanwan_shadow_core_v7_a', 'chanwan_shadow_core_v7_b'];
+              for (let si = 0; si < localSlots.length; si++) {
+                try {
+                  const rawS = localStorage.getItem(localSlots[si]);
+                  if (!rawS) continue;
+                  const parsed = (localSlots[si].indexOf('shadow_core') !== -1 && typeof __unwrapVerifiedShadowCore === 'function')
+                    ? __unwrapVerifiedShadowCore(rawS)
+                    : JSON.parse(rawS);
+                  const slotMsgs = parsed && parsed.chat && Array.isArray(parsed.chat.messages) ? parsed.chat.messages : [];
+                  for (let mi = 0; mi < slotMsgs.length; mi++) {
+                    const sm = slotMsgs[mi];
+                    if (sm && sm.id && !existingIds.has(sm.id) && !delSet.has(sm.id) && !sm.__tempPushPreview && String(sm.id).indexOf('msg_push_prev_') !== 0) {
+                      state.chat.messages.push({ ...sm });
+                      existingIds.add(sm.id);
+                      recovered++;
+                    }
+                  }
+                } catch (_) {}
+              }
+              if (recovered > 0) {
+                state.chat.messages = sortChatMessagesStable(state.chat.messages);
+                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+                saveState(false);
+                renderChat();
+              }
+
+              // Step 2: Automatic Unacked Outgoing Message Resender (`deliveryStatus === 'sending'` > 3.5s)
+              const myR = state.myRole || 'suwan';
+              let resentOutgoing = 0;
+              for (let i = Math.max(0, state.chat.messages.length - 25); i < state.chat.messages.length; i++) {
+                const m = state.chat.messages[i];
+                if (!m || !m.id || m.deliveryStatus !== 'sending') continue;
+                const sRole = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+                if (sRole !== myR) continue;
+                const age = now - Number(m.ts || now);
+                if (age < 3500 || age > 86400000) continue;
+                if (__cwUnackedResendTsMap[m.id] && (now - __cwUnackedResendTsMap[m.id]) < 5500) continue;
+                __cwUnackedResendTsMap[m.id] = now;
+                if (typeof window.__sendChatSignal === 'function') {
+                  const cleanCopy = { ...m };
+                  delete cleanCopy.photoUrl; delete cleanCopy.photoUrls; delete cleanCopy.videoUrl; delete cleanCopy.audioUrl;
+                  window.__sendChatSignal('chat_msg_fast', { msg: cleanCopy });
+                  resentOutgoing++;
+                }
+              }
+              if (resentOutgoing > 0) {
+                if (typeof window.__flushSyncOutbox === 'function') window.__flushSyncOutbox();
+                saveState(true);
+              }
+
+              // Step 3: Bilateral Retained 30-Msg Ring Re-Pull + Exact-Diff Peer `haveMsgIds` Probe!
+              const room = typeof getSyncRoomCode === 'function' ? getSyncRoomCode() : '';
+              if (room) {
+                if (isUrgent && typeof rePullEmqxRetainedChatNow === 'function') {
+                  try { rePullEmqxRetainedChatNow(room); } catch (_) {}
+                }
+                if (typeof window.__sendChatSignal === 'function') {
+                  const haveMsgIds = state.chat.messages.slice(-120).map(m => m && m.id).filter(Boolean);
+                  window.__sendChatSignal('request_peer_catchup', {
+                    latestTs: now,
+                    haveMsgIds,
+                    totalMsgCount: state.chat.messages.length
+                  });
+                }
+              }
+            } catch (_) {}
+            return recovered;
+          }
+          window.__fastRecoverMissingMessagesNow = fastRecoverMissingMessagesNow;
+          setTimeout(function() { try { fastRecoverMissingMessagesNow('boot'); } catch (_) {} }, 750);
 
           // Every-1.15s ultra-light Messenger real-time window sync while CW Talk is open (0 flicker; never touches #chatInput!)
           setInterval(function() {
@@ -43752,10 +44398,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const pAgeSec = pH && pH.ts ? Math.max(0, Math.floor((Date.now() - Number(pH.ts)) / 1000)) : 999999;
                 const pLive = !!(pH && ((pH.visible && pAgeSec < 55) || (pH.livePongAt && (Date.now() - Number(pH.livePongAt)) < 25000)));
                 let pushedUpgrade = false;
-                if (pH && pH.ver && pH.ver !== 'Prime · v19' && brNow) {
+                if (pH && pH.ver && pH.ver !== 'Prime · v21' && brNow) {
                   try {
                     const cmdTs = Date.now();
-                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v19' });
+                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v21' });
                     if (brNow.sendRetainedUpgradeSignal) brNow.sendRetainedUpgradeSignal(pR, cmdTs);
                     pushedUpgrade = true;
                   } catch (_) {}
@@ -44605,7 +45251,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v19 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v21 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
