@@ -122,6 +122,7 @@ public class ChanwanPushService extends Service {
                                 }).start();
                             }
                             wakeBackgroundPollNow();
+                            MainActivity.notifyNetworkHandoverToWebView();
                         }
                     };
                     cm.registerDefaultNetworkCallback(netCallback);
@@ -1044,12 +1045,27 @@ public class ChanwanPushService extends Service {
         if (cleanR.length() > 48) cleanR = cleanR.substring(0, 48);
         if (cleanR.isEmpty()) cleanR = DEFAULT_ROOM;
         final String finalCleanRoom = cleanR;
-        if (svc.activeMqttOut == null) return false;
+        final boolean hadLiveMqtt = (svc.activeMqttOut != null);
         new Thread(() -> {
-            try { svc.publishOverActiveMqtt(finalCleanRoom, jsonStr); } catch (Throwable ignored) {}
+            svc.acquireShortDozeWakeLock(3500L);
+            boolean mqttSent = false;
+            try { mqttSent = svc.publishOverActiveMqtt(finalCleanRoom, jsonStr); } catch (Throwable ignored) {}
+            if (!mqttSent && jsonStr.contains("\"chat_msg_fast\"")) {
+                try {
+                    svc.postJsonToSupabaseSyncEvents(finalCleanRoom, "signal", new JSONObject(jsonStr));
+                } catch (Throwable ignored) {}
+            }
         }, "CwNatMqttPub").start();
-        return true;
+        return hadLiveMqtt;
     }
+
+    private static final String[] NATIVE_MQTT_BROKERS = new String[]{
+            "broker.emqx.io",
+            "broker.hivemq.com",
+            "mqtt.eclipseprojects.io"
+    };
+    private volatile int nativeMqttBrokerIdx = 0;
+    private volatile int nativeMqttPktId = 10;
 
     private boolean publishOverActiveMqtt(String cleanRoom, String jsonStr) {
         OutputStream os = activeMqttOut;
@@ -1058,10 +1074,14 @@ public class ChanwanPushService extends Service {
             byte[] topicB = encodeMqttUtf8("chanwan/v16/" + cleanRoom + "/sync");
             byte[] payloadB = jsonStr.getBytes("UTF-8");
             if (payloadB.length > 240000) return false;
-            byte[] body = new byte[topicB.length + payloadB.length];
+            int pid = (nativeMqttPktId >= 65000) ? 10 : (nativeMqttPktId + 1);
+            nativeMqttPktId = pid;
+            byte[] body = new byte[topicB.length + 2 + payloadB.length];
             System.arraycopy(topicB, 0, body, 0, topicB.length);
-            System.arraycopy(payloadB, 0, body, topicB.length, payloadB.length);
-            byte[] pkt = buildMqttPacket(0x30, body);
+            body[topicB.length] = (byte) ((pid >> 8) & 0xFF);
+            body[topicB.length + 1] = (byte) (pid & 0xFF);
+            System.arraycopy(payloadB, 0, body, topicB.length + 2, payloadB.length);
+            byte[] pkt = buildMqttPacket(0x32, body);
             synchronized (mqttWriteLock) {
                 os.write(pkt);
                 os.flush();
@@ -1090,10 +1110,11 @@ public class ChanwanPushService extends Service {
                 if (cleanRoom.isEmpty()) cleanRoom = DEFAULT_ROOM;
                 String partnerRole = "suwan".equals(role) ? "jingchan" : "suwan";
 
+                String brokerHost = NATIVE_MQTT_BROKERS[Math.abs(nativeMqttBrokerIdx) % NATIVE_MQTT_BROKERS.length];
                 SSLSocketFactory sf = (SSLSocketFactory) SSLSocketFactory.getDefault();
                 sock = (SSLSocket) sf.createSocket();
                 activeMqttSocket = sock;
-                sock.connect(new InetSocketAddress("broker.emqx.io", 8883), 6500);
+                sock.connect(new InetSocketAddress(brokerHost, 8883), 5500);
                 sock.setTcpNoDelay(true);
                 sock.setKeepAlive(true);
                 sock.setSoTimeout(25000);
@@ -1127,16 +1148,20 @@ public class ChanwanPushService extends Service {
                     throw new IOException("mqtt_connack_rc_" + caBuf[1]);
                 }
 
-                // 3) SUBSCRIBE to live sync topic + partner's retained lastchat slot
+                nativeMqttBrokerIdx = 0; // Pin to primary broker whenever reachable
+                // 3) SUBSCRIBE (QoS 1) to live sync topic + partner's retained lastchat & recentmsgs ring
                 byte[] tSync = encodeMqttUtf8("chanwan/v16/" + cleanRoom + "/sync");
                 byte[] tLast = encodeMqttUtf8("chanwan/v16/" + cleanRoom + "/lastchat_" + partnerRole);
+                byte[] tRing = encodeMqttUtf8("chanwan/v16/" + cleanRoom + "/recentmsgs_" + partnerRole);
                 ByteArrayOutputStream subBos = new ByteArrayOutputStream();
                 subBos.write(0x00);
                 subBos.write(0x01); // Packet ID 1
                 subBos.write(tSync);
-                subBos.write(0x00); // QoS 0
+                subBos.write(0x01); // QoS 1
                 subBos.write(tLast);
-                subBos.write(0x00); // QoS 0
+                subBos.write(0x01); // QoS 1
+                subBos.write(tRing);
+                subBos.write(0x01); // QoS 1
                 synchronized (mqttWriteLock) {
                     out.write(buildMqttPacket(0x82, subBos.toByteArray()));
                     out.flush();
@@ -1232,7 +1257,8 @@ public class ChanwanPushService extends Service {
                     }
                 }
             } catch (Throwable ignored) {
-                try { Thread.sleep(2200L); } catch (InterruptedException ie) { break; }
+                nativeMqttBrokerIdx = (nativeMqttBrokerIdx + 1) % NATIVE_MQTT_BROKERS.length;
+                try { Thread.sleep(1100L); } catch (InterruptedException ie) { break; }
             } finally {
                 if (activeMqttSocket == sock) {
                     activeMqttSocket = null;
@@ -1425,17 +1451,31 @@ public class ChanwanPushService extends Service {
                 HttpURLConnection evConn = null;
                 try {
                     long lastEvId = prefs.getLong("sb_bg_last_ev_id", 0L);
+                    boolean noKindCol = prefs.getBoolean("sb_no_kind_col", false);
+                    String tailParams = (lastEvId > 0L && !fgNow ? ("&id=gt." + lastEvId + "&order=id.asc&limit=20") : "&order=id.desc&limit=5") + "&select=id,payload";
                     String evUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
                             + URLEncoder.encode(room, "UTF-8")
-                            + "&kind=neq.media"
-                            + (lastEvId > 0L && !fgNow ? ("&id=gt." + lastEvId + "&order=id.asc&limit=20") : "&order=id.desc&limit=5")
-                            + "&select=id,payload";
+                            + (noKindCol ? "" : "&kind=neq.media")
+                            + tailParams;
                     evConn = (HttpURLConnection) new URL(evUrl).openConnection();
                     evConn.setConnectTimeout(3500);
                     evConn.setReadTimeout(4000);
                     evConn.setRequestProperty("apikey", SUPABASE_KEY);
                     evConn.setRequestProperty("Accept", "application/json");
-                    if (evConn.getResponseCode() == 200) {
+                    int evCode = evConn.getResponseCode();
+                    if (evCode == 400 && !noKindCol) {
+                        prefs.edit().putBoolean("sb_no_kind_col", true).apply();
+                        try { evConn.disconnect(); } catch (Exception ignored) {}
+                        String fbUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
+                                + URLEncoder.encode(room, "UTF-8") + tailParams;
+                        evConn = (HttpURLConnection) new URL(fbUrl).openConnection();
+                        evConn.setConnectTimeout(3500);
+                        evConn.setReadTimeout(4000);
+                        evConn.setRequestProperty("apikey", SUPABASE_KEY);
+                        evConn.setRequestProperty("Accept", "application/json");
+                        evCode = evConn.getResponseCode();
+                    }
+                    if (evCode == 200) {
                         BufferedReader ebr = new BufferedReader(new InputStreamReader(evConn.getInputStream(), "UTF-8"));
                         StringBuilder esb = new StringBuilder();
                         String eln;

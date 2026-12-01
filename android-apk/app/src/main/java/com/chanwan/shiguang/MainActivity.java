@@ -68,7 +68,7 @@ import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 145;
+    private static final int APK_BUILD_VER = 148;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -184,6 +184,9 @@ public class MainActivity extends Activity {
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
         ws.setTextZoom(100);
         ws.setMediaPlaybackRequiresUserGesture(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try { ws.setOffscreenPreRaster(true); } catch (Throwable ignored) {}
+        }
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
@@ -771,7 +774,7 @@ public class MainActivity extends Activity {
             String tsQ = "?_t=" + System.currentTimeMillis();
             String pagesSwUrl = APP_URL + "sw.js" + tsQ;
             String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
-            String cdnSwUrl = "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
+            String cdnSwUrl = "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
             int pagesVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 4500, 5500));
             int rawVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 4500, 5500));
             int cdnVer = extractPrimeVerStatic(fetchSmallBytesStatic(cdnSwUrl, 4500, 5500));
@@ -1318,6 +1321,22 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {}
         });
+    }
+
+    public static void notifyNetworkHandoverToWebView() {
+        final MainActivity act = activeInstance;
+        if (act != null) {
+            act.runOnUiThread(() -> {
+                try {
+                    if (act.webView != null) {
+                        act.webView.evaluateJavascript(
+                                "(function(){try{if(typeof window.__onNativeNetworkHandover==='function')window.__onNativeNetworkHandover();else if(typeof window.__healAndVerifyAllTransportsNow==='function')window.__healAndVerifyAllTransportsNow(true);}catch(e){}})();",
+                                null
+                        );
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
     }
 
     public static void nudgeForegroundWebViewSync() {
