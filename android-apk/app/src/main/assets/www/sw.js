@@ -1,14 +1,8 @@
-const SW_VER = 'chanwan-sw-prime-v31';
-const IMMUTABLE_VER_HTML = './cw-app-v31.html';
+const SW_VER = 'chanwan-sw-prime-v32';
+const IMMUTABLE_VER_HTML = './index.html';
 const CHINA_HTML_MIRRORS = [
-  './cw-app-v31.html',
   './index.html',
-  'https://swans8562-sudo.github.io/chanwan/cw-app-v31.html',
-  'https://swans8562-sudo.github.io/chanwan/index.html',
-  'https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/cw-app-v31.html',
-  'https://fastly.jsdelivr.net/gh/swans8562-sudo/chanwan@main/cw-app-v31.html',
-  'https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/cw-app-v31.html',
-  'https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html'
+  'https://swans8562-sudo.github.io/chanwan/index.html'
 ];
 const STATIC_ASSETS = [
   './manifest_clean.json?v=38',
@@ -22,10 +16,13 @@ async function fetchOneVerifiedHtml(url, ms) {
     if (ctrl) { try { ctrl.abort(); } catch (_) {} }
   }, ms);
   try {
-    const isJsDelivrImmutable = url.indexOf('jsdelivr.net/') !== -1 && url.indexOf('cw-app-v31.html') !== -1;
     const sep = url.indexOf('?') === -1 ? '?' : '&';
-    const bustUrl = isJsDelivrImmutable ? url : (url + sep + '_swcb=' + Date.now());
-    const res = await fetch(bustUrl, { cache: isJsDelivrImmutable ? 'default' : 'reload', signal: ctrl ? ctrl.signal : undefined });
+    const bustUrl = url + sep + '_swv=' + encodeURIComponent(SW_VER) + '&_swcb=' + Date.now();
+    const res = await fetch(bustUrl, {
+      cache: 'reload',
+      headers: { 'Cache-Control': 'no-cache, no-store, max-age=0', 'Pragma': 'no-cache' },
+      signal: ctrl ? ctrl.signal : undefined
+    });
     if (!res || !res.ok) throw new Error('bad_status');
     const text = await res.text();
     clearTimeout(timer);
@@ -57,7 +54,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary) {
         reject(new Error('all_verified_mirrors_failed'));
       }
     };
-    // Race China-peered Gcore/jsDelivr immutable `cw-app-v31.html` + GitHub Pages simultaneously!
+    // Race China-peered Gcore/jsDelivr immutable `index.html` + GitHub Pages simultaneously!
     for (let i = 0; i < CHINA_HTML_MIRRORS.length; i++) {
       const u = CHINA_HTML_MIRRORS[i];
       const budget = (u.indexOf('./') === 0) ? msPrimary : 14000;
@@ -100,7 +97,7 @@ self.addEventListener('activate', (e) => {
         .map((k) => caches.delete(k))
     );
 
-    // 2) Pre-warm verified Prime · v31 HTML from zero-cache `cw-app-v31.html` CDN BEFORE `clients.claim()`
+    // 2) Pre-warm verified Prime · v31 HTML from zero-cache `index.html` CDN BEFORE `clients.claim()`
     //    (capped at 4.2s race so Huawei Browser never kills activate; download continues in background if >4.2s!)
     const cache = await caches.open(SW_VER);
     const warmJob = fetchBestCurrentSwHtml(35000).then(async (freshHtml) => {
@@ -162,7 +159,7 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.endsWith('.apk')) return;
   if (url.pathname.endsWith('/sw.js')) return;
 
-  const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/cw-app-v31.html');
+  const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/index.html');
   const forcePurge = url.search.indexOf('_purge=') !== -1 || url.search.indexOf('force_ota=1') !== -1;
 
   if (isNav) {
@@ -188,7 +185,7 @@ self.addEventListener('fetch', (e) => {
         return freshRes;
       } catch (_) {
         try {
-          const directRes = await fetch('./cw-app-v31.html?_direct=' + Date.now(), { cache: 'reload' });
+          const directRes = await fetch('./index.html?_direct=' + Date.now(), { cache: 'reload' });
           if (directRes && directRes.ok) {
             const dTxt = await directRes.clone().text();
             if (dTxt && dTxt.includes('</html>') && dTxt.includes('APP_VER_NOW')) {

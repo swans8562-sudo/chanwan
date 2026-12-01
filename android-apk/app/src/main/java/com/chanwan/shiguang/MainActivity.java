@@ -68,7 +68,7 @@ import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 149;
+    private static final int APK_BUILD_VER = 150;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -771,51 +771,49 @@ public class MainActivity extends Activity {
 
     private boolean pullLatestOtaHtmlIfNewer(int loadedVerNow, boolean forceReloadEvenIfSame) {
         try {
-            String tsQ = "?_t=" + System.currentTimeMillis();
+            final long nowMs = System.currentTimeMillis();
+            String tsQ = "?_t=" + nowMs + "&_r=" + (nowMs % 9973);
             String pagesSwUrl = APP_URL + "sw.js" + tsQ;
-            String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
-            String cdnSwUrl = "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
-            int pagesVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 4500, 5500));
-            int rawVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 4500, 5500));
-            int cdnVer = extractPrimeVerStatic(fetchSmallBytesStatic(cdnSwUrl, 4500, 5500));
-            int bestRemoteVer = Math.max(pagesVer, Math.max(rawVer, cdnVer));
+            int pagesVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 4500, 6000));
+            int bestRemoteVer = pagesVer;
+            if (bestRemoteVer <= 0) {
+                String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
+                bestRemoteVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 3000, 4000));
+            }
             if (!forceReloadEvenIfSame && bestRemoteVer <= loadedVerNow) {
                 return false;
             }
-            String firstHtmlUrl = (pagesVer >= rawVer)
-                    ? (APP_URL + "index.html" + tsQ)
-                    : ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html" + tsQ);
-            String secondHtmlUrl = (pagesVer >= rawVer)
-                    ? ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html" + tsQ)
-                    : (APP_URL + "index.html" + tsQ);
-            byte[] netBytes = fetchHtmlBytesStatic(firstHtmlUrl, 8000, 28000);
+            String htmlUrl = APP_URL + "index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer;
+            byte[] netBytes = fetchHtmlBytesStatic(htmlUrl, 8000, 30000);
             int netVer = extractPrimeVerStatic(netBytes);
-            if (netBytes == null || netVer < bestRemoteVer) {
-                byte[] altBytes = fetchHtmlBytesStatic(secondHtmlUrl, 8000, 28000);
-                int altVer = extractPrimeVerStatic(altBytes);
-                if (altBytes != null && altVer > netVer) {
-                    netBytes = altBytes;
-                    netVer = altVer;
-                }
-            }
             if (netBytes != null && (netVer > loadedVerNow || (forceReloadEvenIfSame && netVer >= loadedVerNow))) {
+                final boolean isNewerVersion = netVer > loadedVerNow;
+                final int dispPrimeNum = (netVer >= 10000) ? ((netVer - 10000) / 100) : netVer;
                 File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
                 File dst = new File(getFilesDir(), "ota_latest_index.html");
                 FileOutputStream fos = new FileOutputStream(tmp);
                 fos.write(netBytes);
                 fos.flush();
                 fos.close();
+                if (dst.exists()) dst.delete();
                 tmp.renameTo(dst);
                 sCachedBestHtmlBytes = netBytes;
                 sCachedBestHtmlVer = netVer;
-                final boolean shouldReload = (netVer > loadedVerNow) || forceReloadEvenIfSame;
+                final boolean shouldReload = isNewerVersion || forceReloadEvenIfSame;
                 if (shouldReload) {
                     uiHandler.post(() -> {
-                        if (webView != null && isAppInForeground) {
-                            webView.evaluateJavascript(
-                                    "(function(){var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.reload();})();",
-                                    null);
-                        }
+                        try {
+                            if (isNewerVersion && isAppInForeground) {
+                                Toast.makeText(MainActivity.this, "✨ Prime · v" + dispPrimeNum + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                            }
+                            if (webView != null && isAppInForeground) {
+                                webView.clearCache(true);
+                                final String reloadUrl = APP_URL + "?_ota_applied=" + System.currentTimeMillis();
+                                webView.evaluateJavascript(
+                                        "(function(){var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.replace('" + reloadUrl + "');})();",
+                                        null);
+                            }
+                        } catch (Throwable ignored) {}
                     });
                 }
                 return true;
@@ -847,10 +845,10 @@ public class MainActivity extends Activity {
                 try {
                     File outApk = new File(getCacheDir(), "chanwan-update.apk");
                     if (outApk.exists()) outApk.delete();
-                    String altUrl = apkUrl.contains("raw.githubusercontent.com")
-                            ? (APP_URL + "chanwan-shiguang.apk?t=" + System.currentTimeMillis())
-                            : ("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?t=" + System.currentTimeMillis());
-                    String[] tryUrls = new String[]{apkUrl, altUrl};
+                    String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?t=" + System.currentTimeMillis();
+                    String[] tryUrls = apkUrl.startsWith(APP_URL)
+                            ? new String[]{apkUrl, pagesDirectApk}
+                            : new String[]{pagesDirectApk, apkUrl};
                     boolean connectedOk = false;
                     for (String candidateUrl : tryUrls) {
                         try {
