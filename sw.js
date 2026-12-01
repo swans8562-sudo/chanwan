@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v35';
+const SW_VER = 'chanwan-sw-prime-v36';
 const IMMUTABLE_VER_HTML = './index.html';
 const CHINA_HTML_MIRRORS = [
   './index.html'
