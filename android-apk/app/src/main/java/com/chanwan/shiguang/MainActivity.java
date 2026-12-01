@@ -68,7 +68,7 @@ import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 140;
+    private static final int APK_BUILD_VER = 141;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -165,7 +165,7 @@ public class MainActivity extends Activity {
         // One-time HTTP disk cache purge on APK version upgrade (keeps 100% of localStorage & IndexedDB intact!)
         SharedPreferences initPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         if (initPrefs.getInt("last_apk_ver", 0) != APK_BUILD_VER) {
-            try { webView.clearCache(true); } catch (Exception ignored) {}
+            try { webView.clearCache(false); } catch (Exception ignored) {}
             try {
                 File oldOta = new File(getFilesDir(), "ota_latest_index.html");
                 if (oldOta.exists()) oldOta.delete();
@@ -2165,6 +2165,155 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openAppSettings() {
             runOnUiThread(MainActivity.this::openSystemAppSettingsForMic);
+        }
+
+        private String sanitizeLibraKey(String raw) {
+            if (raw == null) return "";
+            String clean = raw.replaceAll("[^a-zA-Z0-9_-]", "_");
+            if (clean.length() > 80) clean = clean.substring(0, 80);
+            return clean;
+        }
+
+        @JavascriptInterface
+        public boolean saveLibraAutoBackupCore(final String json) {
+            if (json == null || json.length() < 10) return false;
+            new Thread(() -> {
+                synchronized (MainActivity.class) {
+                    FileOutputStream fos = null;
+                    try {
+                        File dir = new File(getFilesDir(), "libra_vault");
+                        if (!dir.exists()) dir.mkdirs();
+                        File cur = new File(dir, "libra_core.json");
+                        File prev = new File(dir, "libra_core.prev.json");
+                        File tmp = new File(dir, "libra_core.tmp");
+                        fos = new FileOutputStream(tmp);
+                        fos.write(json.getBytes("UTF-8"));
+                        fos.flush();
+                        fos.close();
+                        fos = null;
+                        if (cur.exists()) {
+                            if (prev.exists()) prev.delete();
+                            cur.renameTo(prev);
+                        }
+                        tmp.renameTo(cur);
+                    } catch (Throwable ignored) {
+                    } finally {
+                        if (fos != null) { try { fos.close(); } catch (Throwable ignored) {} }
+                    }
+                }
+            }, "LibraCoreBackup").start();
+            return true;
+        }
+
+        @JavascriptInterface
+        public String loadLibraAutoBackupCore() {
+            synchronized (MainActivity.class) {
+                File dir = new File(getFilesDir(), "libra_vault");
+                File[] cands = new File[]{ new File(dir, "libra_core.json"), new File(dir, "libra_core.prev.json") };
+                for (File f : cands) {
+                    if (f.exists() && f.length() > 10) {
+                        FileInputStream fis = null;
+                        try {
+                            fis = new FileInputStream(f);
+                            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
+                            String s = bos.toString("UTF-8");
+                            if (s != null && s.trim().startsWith("{")) return s;
+                        } catch (Throwable ignored) {
+                        } finally {
+                            if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
+                        }
+                    }
+                }
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean saveLibraMediaEntry(final String rawKey, final String dataUrl) {
+            final String safeKey = sanitizeLibraKey(rawKey);
+            if (safeKey.isEmpty() || dataUrl == null || !dataUrl.startsWith("data:") || dataUrl.length() > 16 * 1024 * 1024) {
+                return false;
+            }
+            new Thread(() -> {
+                synchronized (MainActivity.class) {
+                    FileOutputStream fos = null;
+                    try {
+                        File dir = new File(getFilesDir(), "libra_media_vault");
+                        if (!dir.exists()) dir.mkdirs();
+                        File dst = new File(dir, safeKey + ".dat");
+                        if (dst.exists() && Math.abs(dst.length() - dataUrl.length()) < 16) return;
+                        File tmp = new File(dir, safeKey + ".tmp");
+                        fos = new FileOutputStream(tmp);
+                        fos.write(dataUrl.getBytes("UTF-8"));
+                        fos.flush();
+                        fos.close();
+                        fos = null;
+                        if (dst.exists()) dst.delete();
+                        tmp.renameTo(dst);
+                        File[] all = dir.listFiles();
+                        if (all != null && all.length > 180) {
+                            java.util.Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+                            for (int i = 0; i < all.length - 160; i++) {
+                                if (all[i].getName().endsWith(".dat")) all[i].delete();
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    } finally {
+                        if (fos != null) { try { fos.close(); } catch (Throwable ignored) {} }
+                    }
+                }
+            }, "LibraMediaBackup").start();
+            return true;
+        }
+
+        @JavascriptInterface
+        public String loadLibraMediaEntry(final String rawKey) {
+            final String safeKey = sanitizeLibraKey(rawKey);
+            if (safeKey.isEmpty()) return "";
+            synchronized (MainActivity.class) {
+                File f = new File(new File(getFilesDir(), "libra_media_vault"), safeKey + ".dat");
+                if (!f.exists() || f.length() < 16) return "";
+                FileInputStream fis = null;
+                try {
+                    fis = new FileInputStream(f);
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[32768];
+                    int n;
+                    while ((n = fis.read(buf)) != -1) bos.write(buf, 0, n);
+                    return bos.toString("UTF-8");
+                } catch (Throwable ignored) {
+                    return "";
+                } finally {
+                    if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public String listLibraMediaKeys() {
+            synchronized (MainActivity.class) {
+                try {
+                    File dir = new File(getFilesDir(), "libra_media_vault");
+                    JSONArray arr = new JSONArray();
+                    if (dir.exists()) {
+                        File[] files = dir.listFiles();
+                        if (files != null) {
+                            for (File f : files) {
+                                String nm = f.getName();
+                                if (nm.endsWith(".dat") && f.length() > 16) {
+                                    arr.put(nm.substring(0, nm.length() - 4));
+                                }
+                            }
+                        }
+                    }
+                    return arr.toString();
+                } catch (Throwable t) {
+                    return "[]";
+                }
+            }
         }
     }
 }

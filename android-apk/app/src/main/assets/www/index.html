@@ -2721,7 +2721,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v22: App-Wide Couture Boutique Elevation
+       Prime · v23: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2965,7 +2965,7 @@
     }
 
     /* ============================================================
-       Prime · v22: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v23: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3108,7 +3108,7 @@
       }
     }
 
-    /* ==================== Prime · v22 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v23 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3243,7 +3243,7 @@
     }
 </style>
   <style>
-    /* Prime · v22 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v23 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5743,6 +5743,23 @@
         </div>
         <p id="lunaBackupGuardLine" class="text-xs text-sec leading-relaxed">⚖️ LIBRA가 대화·사진·음성편지 서버 영구금고를 이중 백업하고 최신 업데이트를 관리해요.</p>
         <div id="vaultSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
+        <!-- LIBRA Autonomous Rolling Dual-Vault Auto-Backup Engine -->
+        <div id="libraAutoBackupCard" class="royal-subcard rounded-2xl p-3.5 space-y-2" style="border: 1px solid var(--border-accent);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold flex items-center gap-1"><span>⚖️</span> <span id="libraAutoBackupTitle">LIBRA 무손실 자동 백업 엔진</span></span>
+                <span id="libraAutoBackupBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 상시 가동 중</span>
+              </div>
+              <div id="libraAutoBackupDesc" class="text-[11px] text-sec mt-0.5">새 대화·사진·영상·음성이 생길 때, 앱을 닫을 때, 2분 주기마다 기기 전용 금고와 서버 영구금고에 자동으로 2중 백업해요.</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="libraAutoBackupToggleBtn" type="button" class="btn-royal px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap">자동 ON</button>
+              <button id="libraRunBackupNowBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">⚡ 지금 백업</button>
+            </div>
+          </div>
+          <div id="libraAutoBackupStatusLine" class="rounded-xl px-2.5 py-2 text-[11px] text-sec leading-relaxed" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">⚖️ LIBRA가 대화·사진·영상·음성 자동 백업 상태를 준비 중이에요...</div>
+        </div>
         <!-- LUNA Autonomous Cloud Full Data & Media Sync + 1-Tap Instant Full Pull -->
         <div class="royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -5788,7 +5805,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v22</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v23</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -8422,21 +8439,32 @@
         return tryPut(false).then((res) => res === null ? tryPut(true) : res);
       }
 
-      function idbGet(key) {
+      const __cwIdbTimedOutKeys = new Set();
+      window.__cwIdbTimedOutKeys = __cwIdbTimedOutKeys;
+      function idbGet(key, customTimeoutMs) {
+        const waitMs = Number(customTimeoutMs) > 0 ? Number(customTimeoutMs) : 15000;
         const tryGet = (reopen) => new Promise((resolve) => {
           let settled = false;
-          const done = (val) => { if (!settled) { settled = true; clearTimeout(guard); resolve(val); } };
-          const guard = setTimeout(() => done(null), 1400);
+          const done = (val, timedOut) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(guard);
+              if (timedOut) __cwIdbTimedOutKeys.add(key);
+              else __cwIdbTimedOutKeys.delete(key);
+              resolve(val);
+            }
+          };
+          const guard = setTimeout(() => done(null, true), waitMs);
           openSharedIdbConnection(reopen).then((db) => {
-            if (!db) return done(null);
+            if (!db) return done(null, false);
             try {
               const tx = db.transaction(IDB_STORE, 'readonly');
               const getReq = tx.objectStore(IDB_STORE).get(key);
-              getReq.onsuccess = () => done(getReq.result || null);
-              getReq.onerror = () => done(null);
+              getReq.onsuccess = () => done(getReq.result || null, false);
+              getReq.onerror = () => done(null, false);
             } catch (_) {
               __cwSharedIdbConn = null;
-              done(reopen ? null : undefined);
+              done(reopen ? null : undefined, false);
             }
           });
         });
@@ -13207,7 +13235,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v22: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v23: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -13237,7 +13265,7 @@
         return null;
       };
 
-      // Prime · v22: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v23: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -13531,19 +13559,19 @@
             if (!m.audioUrl && cm.audioUrl) { m.audioUrl = cm.audioUrl; m.hasVoice = true; mutated = true; }
           }
 
-          const epMatch = String(m.id || '').match(/^msg_(\d+)_/);
+          const epMatch = String(m.id || '').match(/(1[6-9]\d{11})/);
           const epPrefix = epMatch ? ('alb_' + epMatch[1]) : '';
           const syncAlbPrefix = 'alb_sync_' + String(m.id || '');
           const chatAlbPrefix = 'alb_chat_' + String(m.id || '');
 
-          // Hydrate missing Chat Video from Couple Album (exact ID + ±20s same-sender timestamp proximity)!
+          // Hydrate missing Chat Video from Couple Album (exact ID + ±180s same-sender timestamp proximity)!
           if (!m.videoUrl && (m.hasVideo || (sysCap && sysCap.kind === 'video')) && albumsArr.length > 0) {
             const msgRole = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
             const msgEpoch = Number(m.ts || (epMatch ? epMatch[1] : 0) || 0);
             let vidAlb = albumsArr.find(function(a) {
               return a && a.id && !delAlb.has(a.id) && a.dataUrl &&
                 (a.mediaType === 'video' || String(a.dataUrl).indexOf('data:video/') === 0) &&
-                ((epPrefix && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0)) || a.id === syncAlbPrefix || a.id === chatAlbPrefix);
+                ((epPrefix && (a.id === epPrefix || a.id.indexOf(epPrefix + '_') === 0)) || a.id === syncAlbPrefix || a.id === chatAlbPrefix || String(a.id).indexOf(String(m.id)) !== -1);
             });
             if (!vidAlb && msgEpoch > 0) {
               vidAlb = albumsArr.find(function(a) {
@@ -13551,9 +13579,9 @@
                 if (!(a.mediaType === 'video' || String(a.dataUrl).indexOf('data:video/') === 0)) return false;
                 const aRole = (a.authorRole === 'jingchan' || String(a.authorRole || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
                 if (aRole !== msgRole) return false;
-                const aMatch = String(a.id).match(/(\d{12,14})/);
-                const aEpoch = aMatch ? Number(aMatch[1]) : 0;
-                return aEpoch > 0 && Math.abs(aEpoch - msgEpoch) <= 20000;
+                const aMatch = String(a.id).match(/(1[6-9]\d{11})/);
+                const aEpoch = aMatch ? Number(aMatch[1]) : Number(a.createdAt || 0);
+                return aEpoch > 0 && Math.abs(aEpoch - msgEpoch) <= 180000;
               });
             }
             if (vidAlb && vidAlb.dataUrl) {
@@ -13691,7 +13719,7 @@
         return mutated;
       };
 
-      // Prime · v22: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v23: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -14017,11 +14045,11 @@
           if (state.learn && (Number(state.learn.xp || 0) > 0 || Number(state.learn.solved || 0) > 0 || (state.learn.praiseStickers || []).length > 0 || Number(state.learn.resetAt || 0) > 0)) {
             idbPut('learn_vault_v1', state.learn);
           }
-          // Never wipe non-empty IDB vaults with accidental empty arrays unless explicit v20 user deletions exist
-          if (Array.isArray(state.albums) && (state.albums.length > 0 || __expDelAlbSet.size > 0)) {
+          // Never wipe non-empty IDB vaults with accidental empty arrays or timed-out initial reads!
+          if (!__cwIdbTimedOutKeys.has('albums_vault_v1') && Array.isArray(state.albums) && (state.albums.length > 0 || __expDelAlbSet.size > 0)) {
             idbPut('albums_vault_v1', state.albums);
           }
-          if (Array.isArray(state.voiceLetters) && (state.voiceLetters.length > 0 || (Array.isArray(state.deletedVoiceIds) && state.deletedVoiceIds.length > 0))) {
+          if (!__cwIdbTimedOutKeys.has('voice_letters_vault_v1') && Array.isArray(state.voiceLetters) && (state.voiceLetters.length > 0 || (Array.isArray(state.deletedVoiceIds) && state.deletedVoiceIds.length > 0))) {
             idbPut('voice_letters_vault_v1', state.voiceLetters);
           }
           if (__expDelAlbSet.size > 0) {
@@ -14030,14 +14058,15 @@
           if (Array.isArray(state.deletedVoiceIds) && state.deletedVoiceIds.length) {
             idbPut('deleted_voices_vault_v1', state.deletedVoiceIds);
           }
-          // Dedicated persistent vault for messenger photos, videos, and voice messages
-          if (Array.isArray(state.chat?.messages)) {
-            let mediaCount = 0;
+          // Dedicated persistent vault for messenger photos, videos, and voice messages (never overwrite if initial read timed out!)
+          if (!__cwIdbTimedOutKeys.has('chat_media_vault_v1') && Array.isArray(state.chat?.messages)) {
+            let fullHdMediaCount = 0;
             const nextMap = { ...(__cwChatMediaCache || {}) };
             for (const m of state.chat.messages) {
               if (!m || !m.id) continue;
-              const hasM = !!(m.photoUrl || m.thumbUrl || m.videoUrl || m.audioUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length) || (Array.isArray(m.thumbUrls) && m.thumbUrls.length));
-              if (hasM) {
+              const hasFullHd = !!(m.photoUrl || m.videoUrl || m.audioUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length));
+              const hasThumbOnly = !hasFullHd && !!(m.thumbUrl || (Array.isArray(m.thumbUrls) && m.thumbUrls.length));
+              if (hasFullHd || hasThumbOnly) {
                 const prevEntry = nextMap[m.id] || {};
                 nextMap[m.id] = {
                   photoUrl: m.photoUrl || prevEntry.photoUrl || '',
@@ -14047,10 +14076,10 @@
                   videoUrl: m.videoUrl || prevEntry.videoUrl || '',
                   audioUrl: m.audioUrl || prevEntry.audioUrl || ''
                 };
-                mediaCount++;
+                if (hasFullHd) fullHdMediaCount++;
               }
             }
-            if (mediaCount > 0 || Object.keys(nextMap).length > 0) {
+            if (fullHdMediaCount > 0 || Object.keys(__cwChatMediaCache || {}).length > 0) {
               __cwChatMediaCache = nextMap;
               idbPut('chat_media_vault_v1', nextMap);
             }
@@ -14600,6 +14629,9 @@
             } catch (_) {}
           }, 16);
         }
+        if (typeof window.__scheduleLibraAutoBackup === 'function') {
+          window.__scheduleLibraAutoBackup('state_change');
+        }
         const setPanel = document.getElementById('tab-settings');
         if (setPanel && setPanel.classList.contains('active')) setTimeout(updateVaultIndicators, 60);
       }
@@ -14790,7 +14822,7 @@
         };
       }
 
-      // Prime · v22 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v23 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -14849,6 +14881,16 @@
           } catch (_) {}
         });
         try { const r = sessionStorage.getItem(STORAGE_CORE_KEY); if (r) candidates.push(JSON.parse(r)); } catch (_) {}
+        try {
+          if (window.ChanwanNative && typeof window.ChanwanNative.loadLibraAutoBackupCore === 'function') {
+            const natCoreStr = window.ChanwanNative.loadLibraAutoBackupCore();
+            if (natCoreStr) {
+              const natParsed = JSON.parse(natCoreStr);
+              const unwrappedNat = __unwrapVerifiedShadowCore(natParsed) || natParsed;
+              if (unwrappedNat && typeof unwrappedNat === 'object') candidates.push(unwrappedNat);
+            }
+          }
+        } catch (_) {}
         try {
           if (typeof window.name === 'string' && window.name.startsWith('CHANWAN_V6:')) {
             candidates.push(JSON.parse(window.name.slice('CHANWAN_V6:'.length)));
@@ -15018,6 +15060,99 @@
             });
           }
         }
+        // Rescue any core/messages from LIBRA Rolling IDB Slots (A/B) & Native APK File Vault (`libra_media_vault`)!
+        try {
+          const [libraRollA, libraRollB] = await Promise.all([
+            idbGet('libra_rolling_backup_a', 6000),
+            idbGet('libra_rolling_backup_b', 6000)
+          ]);
+          [libraRollA, libraRollB].forEach(rb => {
+            const rCore = __unwrapVerifiedShadowCore(rb);
+            if (rCore && rCore.chat && Array.isArray(rCore.chat.messages)) {
+              const __delSetR = window.__getExplicitUserDeletedMsgSet();
+              const __haveIds = new Set((state.chat?.messages || []).map(x => x && x.id).filter(Boolean));
+              let __addedRoll = 0;
+              rCore.chat.messages.forEach(rm => {
+                if (rm && rm.id && !__haveIds.has(rm.id) && !__delSetR.has(rm.id) && !rm.__tempPushPreview && String(rm.id).indexOf('msg_push_prev_') !== 0) {
+                  state.chat.messages.push({ ...rm });
+                  __haveIds.add(rm.id);
+                  __addedRoll++;
+                }
+              });
+              if (__addedRoll > 0) {
+                state.chat.messages = sortChatMessagesStable(state.chat.messages);
+              }
+            }
+          });
+        } catch (_) {}
+        try {
+          if (window.ChanwanNative && typeof window.ChanwanNative.listLibraMediaKeys === 'function' && typeof window.ChanwanNative.loadLibraMediaEntry === 'function') {
+            const rawKeysJson = window.ChanwanNative.listLibraMediaKeys();
+            const natKeys = JSON.parse(rawKeysJson || '[]');
+            if (Array.isArray(natKeys) && natKeys.length > 0) {
+              const natKeySet = new Set(natKeys);
+              if (!state.profile) state.profile = {};
+              if (!state.profile.suwanAvatar && natKeySet.has('av_suwan')) {
+                const u = window.ChanwanNative.loadLibraMediaEntry('av_suwan');
+                if (u && u.indexOf('data:image/') === 0) state.profile.suwanAvatar = u;
+              }
+              if (!state.profile.jingchanAvatar && natKeySet.has('av_jingchan')) {
+                const u = window.ChanwanNative.loadLibraMediaEntry('av_jingchan');
+                if (u && u.indexOf('data:image/') === 0) state.profile.jingchanAvatar = u;
+              }
+              if (state.chat && Array.isArray(state.chat.messages)) {
+                for (let mi = 0; mi < state.chat.messages.length; mi++) {
+                  const m = state.chat.messages[mi];
+                  if (!m || !m.id) continue;
+                  const safeMid = ('cm_' + String(m.id).replace(/[^a-zA-Z0-9_-]/g, '_')).slice(0, 80);
+                  if (!m.photoUrl && !m.videoUrl && !m.audioUrl && natKeySet.has(safeMid)) {
+                    const dUrl = window.ChanwanNative.loadLibraMediaEntry(safeMid);
+                    if (dUrl) {
+                      if (dUrl.indexOf('data:video/') === 0) { m.videoUrl = dUrl; m.hasVideo = true; }
+                      else if (dUrl.indexOf('data:image/') === 0) { m.photoUrl = dUrl; m.hasPhoto = true; }
+                      else if (dUrl.indexOf('data:audio/') === 0) { m.audioUrl = dUrl; m.hasVoice = true; }
+                      __cwChatMediaCache[m.id] = {
+                        ...(__cwChatMediaCache[m.id] || {}),
+                        photoUrl: m.photoUrl || '',
+                        videoUrl: m.videoUrl || '',
+                        audioUrl: m.audioUrl || ''
+                      };
+                    }
+                  }
+                }
+              }
+              const delAlbBoot = window.__getExplicitUserDeletedAlbumSet();
+              const existingAlbKeys = new Set((state.albums || []).map(a => a && a.id ? ('alb_' + String(a.id).replace(/[^a-zA-Z0-9_-]/g, '_')).slice(0, 80) : ''));
+              const libraAlbMetaMap = (() => {
+                try { return JSON.parse(localStorage.getItem('cw_libra_album_meta_v1') || '{}') || {}; } catch (_) { return {}; }
+              })();
+              for (let ki = 0; ki < natKeys.length; ki++) {
+                const nk = natKeys[ki];
+                if (nk.indexOf('alb_') !== 0 || existingAlbKeys.has(nk)) continue;
+                const meta = libraAlbMetaMap[nk] || {};
+                const origId = meta.id || nk.slice(4);
+                if (delAlbBoot.has(origId)) continue;
+                const dUrl = window.ChanwanNative.loadLibraMediaEntry(nk);
+                if (dUrl && dUrl.indexOf('data:') === 0) {
+                  const isV = dUrl.indexOf('data:video/') === 0 || meta.mediaType === 'video';
+                  state.albums.push({
+                    id: origId,
+                    authorRole: meta.authorRole || 'suwan',
+                    dataUrl: dUrl,
+                    mediaType: isV ? 'video' : 'image',
+                    caption: meta.caption || (isV ? '우리의 소중한 영상 🎬' : '우리의 소중한 순간 📷'),
+                    translated: meta.translated || '',
+                    date: meta.date || window.__kstDateFromEpoch(origId),
+                    category: meta.category || (isV ? '🎬 우리 영상' : '✨ 일상 순간'),
+                    source: meta.source || 'album',
+                    comments: Array.isArray(meta.comments) ? meta.comments : []
+                  });
+                  existingAlbKeys.add(nk);
+                }
+              }
+            }
+          }
+        } catch (_) {}
         if (typeof window.__dedupeNearIdenticalChatMessages === 'function' && state.chat && Array.isArray(state.chat.messages)) {
           try { state.chat.messages = window.__dedupeNearIdenticalChatMessages(state.chat.messages, true); } catch (_) {}
         }
@@ -15994,7 +16129,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v22';
+          __verPillEl.textContent = 'Prime · v23';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -22351,10 +22486,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v22',
+          ver: 'Prime · v23',
           date: '2026-11-29',
-          koTitle: 'Prime · v22 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v22 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v23 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v23 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -22374,7 +22509,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v22 更新日志' : '📜 灿完时光 Prime · v22 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v23 更新日志' : '📜 灿完时光 Prime · v23 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -28341,7 +28476,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v22') return;
+                  if (data.minVer === 'Prime · v23') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -31856,7 +31991,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v22', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v23', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -31864,7 +31999,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v22', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v23', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -32373,7 +32508,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             for (let att = 0; att < 2; att++) {
               try {
                 const r = await fetchWithTimeout(
-                  `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=like.${encodeURIComponent(room + '__vm__')}*&select=room_id&limit=1000`,
+                  `${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=like.${encodeURIComponent(room + '__vm__')}*&room_id=not.like.*__c*&select=room_id&limit=1000`,
                   { headers: sbHeaders() },
                   20000
                 );
@@ -32412,7 +32547,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const needPhCnt = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, (m.hasPhoto || String(m.id).indexOf('msg_img_') === 0) ? 1 : 0);
             const havePhCnt = Array.isArray(m.photoUrls) && m.photoUrls.length ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
             const needVoice = !m.audioUrl && !!(m.hasVoice || (sc && sc.kind === 'voice') || String(m.id).indexOf('msg_v_') === 0);
-            const epMatch = String(m.id).match(/^msg_(\d+)_/);
+            const epMatch = String(m.id).match(/(1[6-9]\d{11})/);
             if (needVid) {
               const vk = cwSafeVaultKey('cm_' + m.id);
               if (!map.has(vk)) map.set(vk, { key: vk, kind: 'chat_video', ts: m.ts || Date.now() });
@@ -32593,22 +32728,31 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 : `2/4 영구 금고 미디어 고속 복구 중 (${Math.min(missingVault.length, vi + 6)}/${missingVault.length})...`);
             }
 
-            // Phase 3: Schema-safe Event Scan via fetchSbEventsCompat (auto-falls back without `kind=` if column absent or empty!)
-            setProg(75, isZh ? '3/4 LUNA 正在补齐历史消息与媒体事件...' : '3/4 LUNA가 누락 대화·미디어 이벤트 정밀 대조 중...');
+            // Phase 3: Dedicated Full-History `kind=eq.media` Scan (up to 500 media events, never drowned out by text deltas!) + Recent Delta Scan!
+            setProg(75, isZh ? '3/4 LUNA 正在补齐全部历史照片·视频·消息事件...' : '3/4 LUNA가 과거 전체 사진·영상·대화 이벤트 정밀 복구 중...');
             let orderedIds = [];
             try {
-              const idxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=in.(delta,media)&select=id&order=id.desc&limit=320`;
-              let iRes = await fetchSbEventsCompat(idxUrl, 16000).catch(() => null);
-              let iRows = (iRes && iRes.ok) ? await iRes.json().catch(() => null) : null;
-              if (!Array.isArray(iRows) || iRows.length === 0) {
-                const fbIdxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&select=id&order=id.desc&limit=260`;
-                iRes = await fetchWithTimeout(fbIdxUrl, { headers: sbHeaders() }, 16000).catch(() => null);
-                iRows = (iRes && iRes.ok) ? await iRes.json().catch(() => null) : null;
+              const mediaIdxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&select=id&order=id.desc&limit=500`;
+              const deltaIdxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.delta&select=id&order=id.desc&limit=220`;
+              const [mRes, dRes] = await Promise.all([
+                fetchSbEventsCompat(mediaIdxUrl, 16000).catch(() => null),
+                fetchSbEventsCompat(deltaIdxUrl, 16000).catch(() => null)
+              ]);
+              const mRows = (mRes && mRes.ok) ? await mRes.json().catch(() => null) : null;
+              const dRows = (dRes && dRes.ok) ? await dRes.json().catch(() => null) : null;
+              const idSetUnion = new Set();
+              if (Array.isArray(mRows)) mRows.forEach(r => { const n = Number(r && r.id || 0); if (n) idSetUnion.add(n); });
+              if (Array.isArray(dRows)) dRows.forEach(r => { const n = Number(r && r.id || 0); if (n) idSetUnion.add(n); });
+              if (idSetUnion.size === 0) {
+                const fbIdxUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&select=id&order=id.desc&limit=400`;
+                const fbRes = await fetchWithTimeout(fbIdxUrl, { headers: sbHeaders() }, 16000).catch(() => null);
+                const fbRows = (fbRes && fbRes.ok) ? await fbRes.json().catch(() => null) : null;
+                if (fbRes && fbRes.ok) serverReachable = true;
+                if (Array.isArray(fbRows)) fbRows.forEach(r => { const n = Number(r && r.id || 0); if (n) idSetUnion.add(n); });
+              } else {
+                serverReachable = true;
               }
-              if (iRes && iRes.ok) serverReachable = true;
-              if (Array.isArray(iRows)) {
-                orderedIds = iRows.map(r => Number(r && r.id || 0)).filter(Boolean).reverse();
-              }
+              orderedIds = Array.from(idSetUnion).sort((a, b) => a - b);
             } catch (_) {}
 
             let failedBatches = 0;
@@ -32637,6 +32781,31 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
 
             if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+            // Register any remaining missing chat photo/video IDs into NeedMediaIds & request immediate P2P stream from partner's browser!
+            try {
+              const stillMissingIds = (state.chat?.messages || []).filter(m => {
+                if (!m || !m.id) return false;
+                const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+                const needVid = !m.videoUrl && !!(m.hasVideo || (sc && sc.kind === 'video'));
+                const needPh = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, (m.hasPhoto || String(m.id).indexOf('msg_img_') === 0) ? 1 : 0);
+                const havePh = (Array.isArray(m.photoUrls) && m.photoUrls.length) ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
+                return needVid || (needPh > 0 && havePh < needPh);
+              }).map(m => m.id).slice(-30);
+              if (stillMissingIds.length > 0) {
+                const myR = (state && state.myRole) || 'suwan';
+                if (!state.profile) state.profile = {};
+                state.profile[myR + 'NeedMediaIds'] = stillMissingIds;
+                if (typeof sendChatSignal === 'function') {
+                  sendChatSignal('request_peer_catchup', { wantMediaIds: stillMissingIds.slice(-12), latestTs: Date.now() });
+                }
+                if (typeof window.__requestPartnerVaultSync === 'function') {
+                  window.__requestPartnerVaultSync('manual_restore', stillMissingIds[stillMissingIds.length - 1]);
+                }
+                setProg(96, isZh ? `正在从对方设备实时补齐剩余 ${stillMissingIds.length} 项媒体...` : `상대방 기기에서 남은 미디어 ${stillMissingIds.length}건 실시간 수신 대기 중...`);
+                await new Promise(r => setTimeout(r, 3200));
+                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+              }
+            } catch (_) {}
             if (state.chat && Array.isArray(state.chat.messages)) {
               state.chat.messages = sortChatMessagesStable(state.chat.messages);
             }
@@ -33803,7 +33972,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v22: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v23: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -34357,9 +34526,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               await pushFullCloudSync();
             } catch (_) {}
           }
-          const missingAlbums = (state.albums || []).filter(a => a && a.id && a.dataUrl && !haveAlbSet.has(a.id)).slice(0, 60);
-          const missingVoices = (state.voiceLetters || []).filter(v => v && v.id && v.audioUrl && !haveVlSet.has(v.id)).slice(0, 40);
-          const missingChatM = (state.chat?.messages || []).filter(m => m && m.id && (m.photoUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length) || m.audioUrl || m.videoUrl) && !haveCmSet.has(m.id)).slice(-35);
+          const missingAlbums = (state.albums || []).filter(a => a && a.id && a.dataUrl && !haveAlbSet.has(a.id)).slice(0, 200);
+          const missingVoices = (state.voiceLetters || []).filter(v => v && v.id && v.audioUrl && !haveVlSet.has(v.id)).slice(0, 80);
+          const missingChatM = (state.chat?.messages || []).filter(m => m && m.id && (m.photoUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length) || m.audioUrl || m.videoUrl) && !haveCmSet.has(m.id)).slice(-250);
           const missingAvs = ['suwan', 'jingchan'].filter(rk => state.profile?.[rk + 'Avatar'] && !haveAvSet.has(rk));
           const customVoiceEntries = Object.entries(state.customVoices || {}).filter(([, u]) => u && String(u).startsWith('data:'));
 
@@ -34557,32 +34726,54 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (localAlbums.length > 0 || localVoices.length > 0 || localChatMedia.length > 0 || hasAv) {
               pushRecentMediaPack(room).catch(() => {});
             }
-            // Step 1: Parallel Newest-First Vault Restore!
-            const manifestItems = await fetchCloudVaultManifest(room);
+            // Step 1: Parallel Newest-First Full Server Vault Discovery (__vault_manifest_v1 + direct __vm__ rows + deterministic chat media keys)!
+            const hasUnloadedChatMediaNow = () => (state.chat?.messages || []).some(m => {
+              if (!m || !m.id) return false;
+              const sc = typeof window.__parseSysMediaCaption === 'function' ? window.__parseSysMediaCaption(m.original) : null;
+              const needVid = !m.videoUrl && !!(m.hasVideo || (sc && sc.kind === 'video'));
+              const needPh = Math.max(Number(m.photoCount || 0), (sc && sc.kind === 'photo') ? sc.count : 0, (m.hasPhoto || String(m.id).indexOf('msg_img_') === 0) ? 1 : 0);
+              const havePh = (Array.isArray(m.photoUrls) && m.photoUrls.length) ? m.photoUrls.filter(Boolean).length : (m.photoUrl ? 1 : 0);
+              return needVid || (needPh > 0 && havePh < needPh);
+            });
+            const needsV23DeepMediaHeal = !localStorage.getItem('cw_auto_deep_media_heal_v23') || (state.albums || []).length === 0 || hasUnloadedChatMediaNow();
+            if (needsV23DeepMediaHeal) {
+              try { __cwSkippedVaultKeys.clear(); } catch (_) {}
+            }
+            const manifestItems = await discoverAllServerVaultEntries(room);
             const pulledCount = await restoreVaultBatchParallel(room, manifestItems);
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
             if (pulledCount > 0) {
               persistMediaVaultsNow(true);
               flushIdbStateNow();
               saveState(false);
               try { renderAll(); updateVaultIndicators(); } catch (_) {}
               showToast(state.lang === 'zh'
-                ? `☁️ 已自动从云端金库找回 ${pulledCount} 项相册照片/语音信 ✨`
-                : `☁️ 클라우드 영구 금고에서 사진·음성편지 ${pulledCount}건을 자동 복구했어요 ✨`);
+                ? `☁️ 已自动从云端金库找回 ${pulledCount} 项照片/视频/语音 ✨`
+                : `☁️ 클라우드 영구 금고에서 사진·영상·음성 ${pulledCount}건을 자동 복구했어요 ✨`);
             }
 
-            // Step 2: If our albums, voiceLetters, or Study XP are STILL empty, request real-time P2P sync from partner's phone/browser!
-            if ((state.albums || []).length === 0 || (state.voiceLetters || []).length === 0 || Number(state.learn?.xp || 0) === 0) {
-              requestPartnerVaultSync('boot_missing');
-              if (!localStorage.getItem('cw_auto_deep_media_heal_v20')) {
-                localStorage.setItem('cw_auto_deep_media_heal_v20', '1');
-                try { __cwSkippedVaultKeys.clear(); } catch (_) {}
-                try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
-                requestPartnerVaultSync('v20_full_media_heal');
+            // Step 2: Whenever albums or chat photos/videos are missing (even if avatars exist!), pull EMQX retained + Partner P2P + Cloud Events!
+            if (needsV23DeepMediaHeal || (state.voiceLetters || []).length === 0 || Number(state.learn?.xp || 0) === 0) {
+              localStorage.setItem('cw_auto_deep_media_heal_v23', '1');
+              try { rePullEmqxRetainedMediaFromServer(room); } catch (_) {}
+              requestPartnerVaultSync('v23_full_media_heal');
+              if ((state.albums || []).length === 0 || hasUnloadedChatMediaNow()) {
                 await lunaAutoCloudDataSync({ force: true });
-              }
-              if (localAlbums.length === 0 && localVoices.length === 0 && localChatMedia.length === 0 && !hasAv && !sessionStorage.getItem('cw_auto_deep_restore_v58')) {
-                sessionStorage.setItem('cw_auto_deep_restore_v58', '1');
-                await runFullCloudDataRestore(true);
+                if (!__sbEventsUnavailable) {
+                  try {
+                    const evRes = await fetchSbEventsCompat(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=eq.media&order=id.desc&limit=60`, 14000);
+                    if (evRes && evRes.ok) {
+                      const evRows = await evRes.json();
+                      if (Array.isArray(evRows)) {
+                        for (const mr of evRows.slice().reverse()) { await processSupabaseEventRow(mr, false, true); }
+                      }
+                    }
+                  } catch (_) {}
+                }
+                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+                persistMediaVaultsNow(true);
+                saveState(false);
+                try { renderChat(); renderBucketAndAlbum(); updateVaultIndicators(); } catch (_) {}
               }
             }
 
@@ -34683,7 +34874,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           flushSyncOutbox();
           recoverCustomVoicesFromCloud();
           autoSyncVaultAndHistoryOnBoot();
-        }, 950);
+        }, 320);
 
         window.__purgeDeletedStudyVoiceCloud = async function(phrase, spk, delTs) {
           try {
@@ -38197,7 +38388,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v22)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v23)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -38853,7 +39044,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v22';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v23';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -38967,9 +39158,20 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if ((nowP - __lastSwVerProbeTs) < 20000) return;
             __lastSwVerProbeTs = nowP;
             try {
-              const r = await fetch('./sw.js?_cb=' + nowP, { cache: 'no-store' });
-              if (r && r.ok) {
-                const txt = await r.text();
+              const fetchSwFast = async (u, ms) => {
+                const c = new AbortController();
+                const t = setTimeout(() => c.abort(), ms);
+                try {
+                  const res = await fetch(u, { cache: 'no-store', signal: c.signal });
+                  clearTimeout(t);
+                  if (res && res.ok) return await res.text();
+                } catch (_) { clearTimeout(t); }
+                return '';
+              };
+              let txt = await fetchSwFast('./sw.js?_cb=' + nowP, 2600);
+              if (!txt) txt = await fetchSwFast('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js?_cb=' + nowP, 3200);
+              if (!txt) txt = await fetchSwFast('https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js?_cb=' + nowP, 3200);
+              if (txt) {
                 const m = txt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/);
                 const prevTryTs = m && m[1] ? Number(sessionStorage.getItem('cw_auto_up_' + m[1]) || 0) : 0;
                 if (m && m[1] && m[1] !== RUNNING_SW_VER && (!prevTryTs || (nowP - prevTryTs) > 25000)) {
@@ -40094,7 +40296,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v22';
+        const APP_VER_NOW = 'Prime · v23';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -40315,16 +40517,19 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const curRunSw = window.RUNNING_SW_VER || '';
               let txt = '';
-              try {
-                const r = await fetch('./sw.js?_cb=' + Date.now(), { cache: 'no-store' });
-                if (r && r.ok) txt = await r.text();
-              } catch (_) {}
-              if (!txt) {
+              const fetchSwWithCap = async (u, ms) => {
+                const c = new AbortController();
+                const t = setTimeout(() => c.abort(), ms);
                 try {
-                  const r2 = await fetch('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js?_cb=' + Date.now(), { cache: 'no-store' });
-                  if (r2 && r2.ok) txt = await r2.text();
-                } catch (_) {}
-              }
+                  const res = await fetch(u, { cache: 'no-store', signal: c.signal });
+                  clearTimeout(t);
+                  if (res && res.ok) return await res.text();
+                } catch (_) { clearTimeout(t); }
+                return '';
+              };
+              txt = await fetchSwWithCap('./sw.js?_cb=' + Date.now(), 2500);
+              if (!txt) txt = await fetchSwWithCap('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js?_cb=' + Date.now(), 3200);
+              if (!txt) txt = await fetchSwWithCap('https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js?_cb=' + Date.now(), 3200);
               if (txt) {
                 const m = txt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/);
                 if (m && m[1] && curRunSw && m[1] !== curRunSw) {
@@ -40391,8 +40596,19 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             if (!isRecentSight) return;
             // Important: on old v89, pHealth may be missing (pVerNum === 0) or < myVerNum — ALWAYS push v89-compatible remote_force_update when partner is live!
             if (pVerNum < myVerNum) {
-              if ((Date.now() - __lastAutoSightUpgradePushTs) < 25000) return;
+              if ((Date.now() - __lastAutoSightUpgradePushTs) < 20000) return;
               __lastAutoSightUpgradePushTs = Date.now();
+              // Flush jsDelivr's 24h China CDN cache (@gh-pages & @main) from Korea BEFORE firing remote_force_update to Qingdao!
+              if (!isMainlandChinaClient()) {
+                try {
+                  [
+                    'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js',
+                    'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/index.html',
+                    'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
+                    'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html'
+                  ].forEach(pu => fetch(pu, { mode: 'no-cors', cache: 'no-store' }).catch(() => {}));
+                } catch (_) {}
+              }
               const br = getBridge();
               const cmdTs = Date.now();
               if (!state.profile) state.profile = {};
@@ -40401,10 +40617,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const fireOnce = () => {
                   try { br.sendSignal('remote_force_update', { targetRole: pRole, cmdTs, minVer: APP_VER_NOW }); } catch (_) {}
                 };
-                fireOnce();
-                setTimeout(fireOnce, 1800);
-                try { if (br.sendRetainedUpgradeSignal) br.sendRetainedUpgradeSignal(pRole, cmdTs); } catch (_) {}
-                try { br.sendEmergencyNtfyHeal(pRole, cmdTs); } catch (_) {}
+                setTimeout(fireOnce, 450);
+                setTimeout(fireOnce, 2400);
+                setTimeout(() => {
+                  try { if (br.sendRetainedUpgradeSignal) br.sendRetainedUpgradeSignal(pRole, cmdTs + 1); } catch (_) {}
+                  try { br.sendEmergencyNtfyHeal(pRole, cmdTs + 1); } catch (_) {}
+                }, 600);
               }
             }
           } catch (_) {}
@@ -42356,7 +42574,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
           window.__runMessengerSmartAutoRefresh = runMessengerSmartAutoRefresh;
 
-          // Prime · v22 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v23 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -44300,12 +44518,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const albZh = `共核验 ${audit.albumTotal} 张（秀完美食 ${audit.swFoodCnt} · 靖灿美食 ${audit.jcFoodCnt}${audit.newlyClassified > 0 ? ' · 新分类 ' + audit.newlyClassified + '张' : ' · 14相册分类正常'}）`;
             const novaKo = `한·중 발음 엔진 정상 · 대화 단어장 ${audit.vocabCnt}개 · 오답노트 ${audit.wrongCnt}건 · 커플녹음 ${audit.recCnt}개`;
             const novaZh = `韩中发音引擎正常 · 聊天词卡 ${audit.vocabCnt}张 · 错题本 ${audit.wrongCnt}题 · 情侣原声 ${audit.recCnt}条`;
-            const turboKo = audit.cleanedTotal > 0
-              ? `임시 캐시·메모리 ${audit.cleanedTotal}건 정리 완료 · 미해결 오류 ${audit.errCnt}건`
-              : `불필요 캐시 0건 (쾌적 60fps 유지 중) · 미해결 오류 ${audit.errCnt}건`;
-            const turboZh = audit.cleanedTotal > 0
-              ? `已释放缓存与内存 ${audit.cleanedTotal} 项 · 未处理报错 ${audit.errCnt} 条`
-              : `0项冗余缓存（保持轻快流畅） · 未处理报错 ${audit.errCnt} 条`;
+            const lbSt = (typeof window.__getLibraAutoBackupStats === 'function') ? window.__getLibraAutoBackupStats() : {};
+            const lbBkKo = lbSt && lbSt.cycles ? ` · LIBRA 자동백업 ${lbSt.cycles}회(${lbSt.timeStr || '방금'})` : ' · LIBRA 자동백업 가동';
+            const lbBkZh = lbSt && lbSt.cycles ? ` · LIBRA 自动备份 ${lbSt.cycles}次(${lbSt.timeStr || '刚刚'})` : ' · LIBRA 自动备份运行中';
+            const turboKo = (audit.cleanedTotal > 0
+              ? `임시 캐시·메모리 ${audit.cleanedTotal}건 정리 · 오류 ${audit.errCnt}건`
+              : `불필요 캐시 0건(60fps 유지) · 오류 ${audit.errCnt}건`) + lbBkKo;
+            const turboZh = (audit.cleanedTotal > 0
+              ? `已释放缓存 ${audit.cleanedTotal} 项 · 报错 ${audit.errCnt} 条`
+              : `0项冗余缓存 · 报错 ${audit.errCnt} 条`) + lbBkZh;
 
             box.innerHTML = isZh
               ? '<div class="flex items-center justify-between gap-2 pb-1" style="border-bottom: 1px solid var(--border-subtle);">' +
@@ -44496,10 +44717,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const pAgeSec = pH && pH.ts ? Math.max(0, Math.floor((Date.now() - Number(pH.ts)) / 1000)) : 999999;
                 const pLive = !!(pH && ((pH.visible && pAgeSec < 55) || (pH.livePongAt && (Date.now() - Number(pH.livePongAt)) < 25000)));
                 let pushedUpgrade = false;
-                if (pH && pH.ver && pH.ver !== 'Prime · v22' && brNow) {
+                if (pH && pH.ver && pH.ver !== 'Prime · v23' && brNow) {
                   try {
                     const cmdTs = Date.now();
-                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v22' });
+                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v23' });
                     if (brNow.sendRetainedUpgradeSignal) brNow.sendRetainedUpgradeSignal(pR, cmdTs);
                     pushedUpgrade = true;
                   } catch (_) {}
@@ -45349,7 +45570,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v22 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v23 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -45683,6 +45904,300 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (ci) ci.focus();
         }, 220);
       });
+
+      /* ==================== Prime · v23: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      (function initLibraAutonomousBackupEngine() {
+        const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
+        const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
+        const LIBRA_ALB_META_KEY = 'cw_libra_album_meta_v1';
+        let __libraDebounceTimer = null;
+        let __libraBackupRunning = false;
+        let __libraSlotToggle = false;
+        const __libraNativeSavedKeys = new Set();
+
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v23!
+        if (!isMainlandChinaClient()) {
+          setTimeout(() => {
+            try {
+              const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
+              if (lastPurgeVer !== 'Prime · v23') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v23');
+                [
+                  'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/sw.js',
+                  'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/index.html',
+                  'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
+                  'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html'
+                ].forEach(pu => fetch(pu, { mode: 'no-cors', cache: 'no-store' }).catch(() => {}));
+              }
+            } catch (_) {}
+          }, 1200);
+        }
+
+        function isLibraAutoBackupOn() {
+          try {
+            return localStorage.getItem(LIBRA_ENABLED_KEY) !== '0';
+          } catch (_) { return true; }
+        }
+
+        function getLibraStats() {
+          try {
+            return JSON.parse(localStorage.getItem(LIBRA_META_KEY) || '{}') || {};
+          } catch (_) { return {}; }
+        }
+
+        function saveLibraStats(stObj) {
+          try {
+            localStorage.setItem(LIBRA_META_KEY, JSON.stringify(stObj || {}));
+          } catch (_) {}
+        }
+
+        function renderLibraAutoBackupUi() {
+          const isZh = !!(state && state.lang === 'zh');
+          const on = isLibraAutoBackupOn();
+          const titleEl = document.getElementById('libraAutoBackupTitle');
+          const descEl = document.getElementById('libraAutoBackupDesc');
+          const badgeEl = document.getElementById('libraAutoBackupBadge');
+          const togBtn = document.getElementById('libraAutoBackupToggleBtn');
+          const runBtn = document.getElementById('libraRunBackupNowBtn');
+          const lineEl = document.getElementById('libraAutoBackupStatusLine');
+          const topGuardBadge = document.getElementById('lunaBackupGuardBadge');
+          if (titleEl) titleEl.textContent = isZh ? 'LIBRA 无损自动双重备份引擎' : 'LIBRA 무손실 자동 백업 엔진';
+          if (descEl) {
+            descEl.textContent = isZh
+              ? '每当产生新聊天·照片·视频·语音、切到后台或每2分钟，LIBRA 自动备份至手机本地金库与云端永久金库。'
+              : '새 대화·사진·영상·음성이 생길 때, 앱을 닫을 때, 2분 주기마다 기기 전용 금고와 서버 영구금고에 자동으로 2중 백업해요.';
+          }
+          if (badgeEl) {
+            badgeEl.textContent = on ? (isZh ? '🟢 自动守护中' : '🟢 상시 가동 중') : (isZh ? '⚪ 已暂停' : '⚪ 일시중지됨');
+            badgeEl.style.background = on ? 'rgba(16,185,129,0.14)' : 'var(--surface-2)';
+            badgeEl.style.color = on ? '#059669' : 'var(--text-muted)';
+          }
+          if (topGuardBadge) {
+            topGuardBadge.textContent = on ? (isZh ? '⚖️ LIBRA 自动备份中' : '⚖️ LIBRA 자동백업중') : (isZh ? '⚖️ LIBRA 保护中' : '⚖️ LIBRA 보호중');
+          }
+          if (togBtn) {
+            togBtn.textContent = on ? '자동 ON' : '자동 OFF';
+            if (isZh) togBtn.textContent = on ? '自动 ON' : '自动 OFF';
+            togBtn.className = `${on ? 'btn-royal' : 'btn-ghost'} px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap`;
+          }
+          if (runBtn && !runBtn.disabled) {
+            runBtn.textContent = isZh ? '⚡ 立即备份' : '⚡ 지금 백업';
+          }
+          if (lineEl) {
+            const st = getLibraStats();
+            const msgCnt = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages.length : (st.msgs || 0);
+            const chatMediaCnt = (state && state.chat && Array.isArray(state.chat.messages))
+              ? state.chat.messages.filter(m => m && (m.photoUrl || m.videoUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length))).length
+              : 0;
+            const albCnt = (state && Array.isArray(state.albums)) ? state.albums.length : (st.albums || 0);
+            const vlCnt = (state && Array.isArray(state.voiceLetters)) ? state.voiceLetters.length : (st.voices || 0);
+            const totalMedia = Math.max(albCnt, chatMediaCnt);
+            const timeStr = st.timeStr || (isZh ? '刚刚' : '방금 전');
+            const cyc = Number(st.cycles || 0);
+            const modeStr = (typeof window.ChanwanNative !== 'undefined')
+              ? (isZh ? '安卓原生独立金库 + IndexedDB A/B + 首尔云金库 3重锁定' : '앱 전용 파일금고 + 기기 A/B 금고 + 서버 영구금고 3중 보관')
+              : (isZh ? '本地 A/B 双槽金库 + 首尔云端永久金库 2重锁定' : '기기 A/B 이중금고 + 서버 영구금고 2중 보관');
+            lineEl.innerHTML = isZh
+              ? `✅ <b>最近自动备份：</b>${escapeHtml(timeStr)}${cyc ? ` (累计 ${cyc} 次)` : ''} · 聊天 <b>${msgCnt}</b> 条 · 照片/视频 <b>${totalMedia}</b> 项 · 语音 <b>${vlCnt}</b> 条<br/><span class="text-[10px] text-mut">🛡️ ${modeStr}</span>`
+              : `✅ <b>최근 자동 백업:</b> ${escapeHtml(timeStr)}${cyc ? ` (누적 ${cyc}회)` : ''} · 대화 <b>${msgCnt}건</b> · 사진·영상 <b>${totalMedia}건</b> · 음성 <b>${vlCnt}건</b><br/><span class="text-[10px] text-mut">🛡️ ${modeStr}</span>`;
+          }
+        }
+        window.__renderLibraAutoBackupUi = renderLibraAutoBackupUi;
+
+        async function runLibraAutoBackupCycle(opts) {
+          const o = opts || {};
+          const isManual = !!o.manual;
+          if (!__cwStateLoaded) return false;
+          if (!isManual && !isLibraAutoBackupOn()) return false;
+          if (__libraBackupRunning) return false;
+          if (!isManual && window.__isActivelyTyping && window.__isActivelyTyping()) {
+            scheduleLibraAutoBackup('typing_defer');
+            return false;
+          }
+          __libraBackupRunning = true;
+          const runBtn = document.getElementById('libraRunBackupNowBtn');
+          const isZh = !!(state && state.lang === 'zh');
+          if (isManual && runBtn) {
+            runBtn.disabled = true;
+            runBtn.textContent = isZh ? '⏳ 备份中...' : '⏳ 백업 중...';
+          }
+          try {
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') {
+              try { window.__hydrateAndHealChatMediaMessages(); } catch (_) {}
+            }
+            const coreObj = extractLightweightCore(state);
+            const rawStr = JSON.stringify(coreObj);
+            const envObj = {
+              v: 7,
+              csum: __cwQuickChecksum32(rawStr),
+              ts: Date.now(),
+              core: coreObj
+            };
+            const slotName = __libraSlotToggle ? 'libra_rolling_backup_b' : 'libra_rolling_backup_a';
+            __libraSlotToggle = !__libraSlotToggle;
+            await idbPut(slotName, envObj);
+            if (window.ChanwanNative && typeof window.ChanwanNative.saveLibraAutoBackupCore === 'function') {
+              try { window.ChanwanNative.saveLibraAutoBackupCore(JSON.stringify(envObj)); } catch (_) {}
+            }
+            persistMediaVaultsNow(isManual);
+
+            let nativeArchivedCnt = 0;
+            const hasNativeVault = !!(window.ChanwanNative && typeof window.ChanwanNative.saveLibraMediaEntry === 'function');
+            const albMetaMap = (() => {
+              try { return JSON.parse(localStorage.getItem(LIBRA_ALB_META_KEY) || '{}') || {}; } catch (_) { return {}; }
+            })();
+            let albMetaDirty = false;
+
+            if (hasNativeVault) {
+              ['suwan', 'jingchan'].forEach(rk => {
+                const av = state.profile && state.profile[rk + 'Avatar'];
+                const ak = 'av_' + rk;
+                if (av && String(av).indexOf('data:image/') === 0 && !__libraNativeSavedKeys.has(ak + ':' + av.length)) {
+                  if (window.ChanwanNative.saveLibraMediaEntry(ak, av)) {
+                    __libraNativeSavedKeys.add(ak + ':' + av.length);
+                    nativeArchivedCnt++;
+                  }
+                }
+              });
+              const albums = Array.isArray(state.albums) ? state.albums : [];
+              for (let i = 0; i < Math.min(albums.length, 150); i++) {
+                const a = albums[i];
+                if (!a || !a.id || !a.dataUrl || String(a.dataUrl).indexOf('data:') !== 0) continue;
+                const ak = ('alb_' + String(a.id).replace(/[^a-zA-Z0-9_-]/g, '_')).slice(0, 80);
+                if (!albMetaMap[ak] || albMetaMap[ak].category !== a.category || albMetaMap[ak].caption !== a.caption) {
+                  albMetaMap[ak] = {
+                    id: a.id,
+                    authorRole: a.authorRole || 'suwan',
+                    mediaType: (a.mediaType === 'video' || String(a.dataUrl).indexOf('data:video/') === 0) ? 'video' : 'image',
+                    caption: a.caption || '',
+                    translated: a.translated || '',
+                    date: a.date || '',
+                    category: a.category || '✨ 일상 순간',
+                    source: a.source || 'album'
+                  };
+                  albMetaDirty = true;
+                }
+                const sigK = ak + ':' + a.dataUrl.length;
+                if (!__libraNativeSavedKeys.has(sigK)) {
+                  if (window.ChanwanNative.saveLibraMediaEntry(ak, a.dataUrl)) {
+                    __libraNativeSavedKeys.add(sigK);
+                    nativeArchivedCnt++;
+                  }
+                }
+              }
+              if (albMetaDirty) {
+                try { localStorage.setItem(LIBRA_ALB_META_KEY, JSON.stringify(albMetaMap)); } catch (_) {}
+              }
+              const msgs = (state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
+              for (let mi = Math.max(0, msgs.length - 150); mi < msgs.length; mi++) {
+                const m = msgs[mi];
+                if (!m || !m.id) continue;
+                const dUrl = m.videoUrl || m.photoUrl || (Array.isArray(m.photoUrls) && m.photoUrls[0]) || m.audioUrl || '';
+                if (!dUrl || String(dUrl).indexOf('data:') !== 0) continue;
+                const mk = ('cm_' + String(m.id).replace(/[^a-zA-Z0-9_-]/g, '_')).slice(0, 80);
+                const sigK = mk + ':' + dUrl.length;
+                if (!__libraNativeSavedKeys.has(sigK)) {
+                  if (window.ChanwanNative.saveLibraMediaEntry(mk, dUrl)) {
+                    __libraNativeSavedKeys.add(sigK);
+                    nativeArchivedCnt++;
+                  }
+                }
+              }
+            }
+
+            if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+              if (isManual && typeof window.__lunaAutoCloudDataSync === 'function') {
+                await window.__lunaAutoCloudDataSync({ force: true }).catch(() => false);
+              }
+              if (typeof window.__flushSyncOutbox === 'function') {
+                window.__flushSyncOutbox().catch(() => {});
+              }
+            }
+
+            const prevSt = getLibraStats();
+            const nowT = new Date().toLocaleTimeString(isZh ? 'zh-CN' : 'ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const nextSt = {
+              cycles: Number(prevSt.cycles || 0) + 1,
+              lastTs: Date.now(),
+              timeStr: nowT,
+              msgs: (state.chat?.messages || []).length,
+              albums: (state.albums || []).length,
+              voices: (state.voiceLetters || []).length,
+              nativeSaved: nativeArchivedCnt
+            };
+            saveLibraStats(nextSt);
+            renderLibraAutoBackupUi();
+            if (isManual) {
+              showToast(isZh
+                ? `⚖️ LIBRA 无损备份完成！（聊天 ${nextSt.msgs} 条 · 照片/视频 ${nextSt.albums} 项）✨`
+                : `⚖️ LIBRA 무손실 백업 완료! (대화 ${nextSt.msgs}건 · 사진·영상 ${nextSt.albums}건) ✨`);
+            }
+            return true;
+          } catch (_) {
+            return false;
+          } finally {
+            __libraBackupRunning = false;
+            if (isManual && runBtn) {
+              runBtn.disabled = false;
+              runBtn.textContent = isZh ? '⚡ 立即备份' : '⚡ 지금 백업';
+            }
+          }
+        }
+
+        function scheduleLibraAutoBackup(reason) {
+          if (!isLibraAutoBackupOn()) return;
+          if (__libraDebounceTimer) clearTimeout(__libraDebounceTimer);
+          const delayMs = reason === 'boot' ? 2800 : 4500;
+          __libraDebounceTimer = setTimeout(() => {
+            __libraDebounceTimer = null;
+            if (typeof window.requestIdleCallback === 'function') {
+              window.requestIdleCallback(() => { runLibraAutoBackupCycle({ manual: false, reason }); }, { timeout: 2500 });
+            } else {
+              runLibraAutoBackupCycle({ manual: false, reason });
+            }
+          }, delayMs);
+        }
+
+        window.__scheduleLibraAutoBackup = scheduleLibraAutoBackup;
+        window.__runLibraAutoBackupCycle = runLibraAutoBackupCycle;
+        window.__getLibraAutoBackupStats = getLibraStats;
+
+        document.getElementById('libraAutoBackupToggleBtn')?.addEventListener('click', () => {
+          const nextOn = !isLibraAutoBackupOn();
+          try { localStorage.setItem(LIBRA_ENABLED_KEY, nextOn ? '1' : '0'); } catch (_) {}
+          renderLibraAutoBackupUi();
+          const isZh = !!(state && state.lang === 'zh');
+          if (nextOn) {
+            runLibraAutoBackupCycle({ manual: false, reason: 'toggle_on' });
+            showToast(isZh ? '⚖️ 已开启 LIBRA 自动无损双重备份 ✨' : '⚖️ LIBRA 무손실 자동 백업을 켰어요 ✨');
+          } else {
+            showToast(isZh ? '⚪ 已暂停 LIBRA 自动备份' : '⚪ LIBRA 자동 백업을 일시중지했어요');
+          }
+        });
+
+        document.getElementById('libraRunBackupNowBtn')?.addEventListener('click', () => {
+          runLibraAutoBackupCycle({ manual: true, reason: 'manual_btn' });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && isLibraAutoBackupOn()) {
+            runLibraAutoBackupCycle({ manual: false, reason: 'app_hide' });
+          } else if (!document.hidden) {
+            renderLibraAutoBackupUi();
+          }
+        });
+
+        setInterval(() => {
+          if (!document.hidden && isLibraAutoBackupOn()) {
+            runLibraAutoBackupCycle({ manual: false, reason: 'interval_2m' });
+          }
+        }, 120000);
+
+        setTimeout(() => {
+          renderLibraAutoBackupUi();
+          scheduleLibraAutoBackup('boot');
+        }, 800);
+      })();
 
       init();
     })();
