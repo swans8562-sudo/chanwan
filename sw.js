@@ -1,8 +1,7 @@
-const SW_VER = 'chanwan-sw-prime-v32';
+const SW_VER = 'chanwan-sw-prime-v33';
 const IMMUTABLE_VER_HTML = './index.html';
 const CHINA_HTML_MIRRORS = [
-  './index.html',
-  'https://swans8562-sudo.github.io/chanwan/index.html'
+  './index.html'
 ];
 const STATIC_ASSETS = [
   './manifest_clean.json?v=38',
@@ -20,13 +19,12 @@ async function fetchOneVerifiedHtml(url, ms) {
     const bustUrl = url + sep + '_swv=' + encodeURIComponent(SW_VER) + '&_swcb=' + Date.now();
     const res = await fetch(bustUrl, {
       cache: 'reload',
-      headers: { 'Cache-Control': 'no-cache, no-store, max-age=0', 'Pragma': 'no-cache' },
       signal: ctrl ? ctrl.signal : undefined
     });
     if (!res || !res.ok) throw new Error('bad_status');
     const text = await res.text();
     clearTimeout(timer);
-    // STRICT ANTI-POISON RULE: NEVER accept stale v12/older HTML from any CDN mirror — MUST contain exact SW_VER!
+    // STRICT ANTI-POISON RULE: NEVER accept stale v12/older HTML — MUST contain exact SW_VER!
     if (!text || !text.includes('</html>') || !text.includes('APP_VER_NOW') || !text.includes(SW_VER)) {
       throw new Error('stale_or_unverified_html');
     }
@@ -40,27 +38,14 @@ async function fetchOneVerifiedHtml(url, ms) {
 let sharedVerifiedHtmlPromise = null;
 function getDeduplicatedVerifiedHtmlText(msPrimary) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
-  sharedVerifiedHtmlPromise = new Promise((resolve, reject) => {
-    let settled = false;
-    let pending = CHINA_HTML_MIRRORS.length;
-    const onWin = (txt) => {
-      if (settled) return;
-      settled = true;
-      resolve(txt);
-    };
-    const onFail = () => {
-      pending--;
-      if (!settled && pending <= 0) {
-        reject(new Error('all_verified_mirrors_failed'));
-      }
-    };
-    // Race China-peered Gcore/jsDelivr immutable `index.html` + GitHub Pages simultaneously!
-    for (let i = 0; i < CHINA_HTML_MIRRORS.length; i++) {
-      const u = CHINA_HTML_MIRRORS[i];
-      const budget = (u.indexOf('./') === 0) ? msPrimary : 14000;
-      fetchOneVerifiedHtml(u, budget).then(onWin).catch(onFail);
+  sharedVerifiedHtmlPromise = (async () => {
+    try {
+      return await fetchOneVerifiedHtml('./index.html', msPrimary);
+    } catch (e1) {
+      await new Promise((r) => setTimeout(r, 600));
+      return await fetchOneVerifiedHtml('./index.html', 25000);
     }
-  }).finally(() => {
+  })().finally(() => {
     setTimeout(() => { sharedVerifiedHtmlPromise = null; }, 1500);
   });
   return sharedVerifiedHtmlPromise;
@@ -75,7 +60,7 @@ async function fetchBestCurrentSwHtml(msPrimary) {
 }
 
 self.addEventListener('install', (e) => {
-  // Activate in 0ms without blocking so even a 2-second Huawei Browser open immediately starts evicting Prime · v12!
+  // Activate in 0ms so even a brief Huawei Browser wake starts evicting Prime · v12!
   self.skipWaiting();
   e.waitUntil(
     caches.open(SW_VER).then((cache) =>
@@ -97,41 +82,43 @@ self.addEventListener('activate', (e) => {
         .map((k) => caches.delete(k))
     );
 
-    // 2) Pre-warm verified Prime · v31 HTML from zero-cache `index.html` CDN BEFORE `clients.claim()`
-    //    (capped at 4.2s race so Huawei Browser never kills activate; download continues in background if >4.2s!)
+    // 2) CRITICAL FOR `Prime · v12` ZERO-TOUCH EVICTION:
+    //    `Prime · v12` reloads ONCE at the exact instant `self.clients.claim()` fires `controllerchange`!
+    //    Pre-warm & write verified `Prime · v33` HTML into CacheStorage FIRST (up to 26s single-stream gzip)
+    //    BEFORE calling `self.clients.claim()`, so `v12`'s automatic `location.reload()` hits local cache in 2ms!
     const cache = await caches.open(SW_VER);
-    const warmJob = fetchBestCurrentSwHtml(35000).then(async (freshHtml) => {
+    try {
+      const freshHtml = await Promise.race([
+        fetchBestCurrentSwHtml(26000),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('warm_cap')), 26500))
+      ]);
       if (freshHtml) {
         await cache.put('./index.html', freshHtml.clone());
         await cache.put('./', freshHtml.clone());
-        await cache.put(IMMUTABLE_VER_HTML, freshHtml.clone());
       }
-      return true;
-    }).catch(() => false);
+    } catch (_) {}
 
-    await Promise.race([warmJob, new Promise((r) => setTimeout(r, 4200))]);
+    // 3) Now claim all open `Prime · v12` tabs -> triggers `v12` `controllerchange -> window.location.reload()` into cached `v33`!
     await self.clients.claim();
 
-    const notifyAndNavigateClients = async () => {
-      const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      winClients.forEach((c) => {
-        try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (_) {}
-      });
-      await new Promise((r) => setTimeout(r, 220));
-      const stillOpen = await self.clients.matchAll({ type: 'window' });
-      for (const c of stillOpen) {
-        try {
-          if (c && typeof c.navigate === 'function' && c.url && c.url.indexOf(self.location.origin) === 0) {
-            if (c.url.indexOf(SW_VER) === -1) {
-              const base = c.url.split('#')[0].split('?')[0];
-              await c.navigate(base + '?_swup=' + encodeURIComponent(SW_VER) + '&_t=' + Date.now());
-            }
+    const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    winClients.forEach((c) => {
+      try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (_) {}
+    });
+
+    // 4) Safety net 1.4s later (after `v12`'s 120ms reload window): navigate any tab that didn't reload on its own!
+    await new Promise((r) => setTimeout(r, 1400));
+    const stillOpen = await self.clients.matchAll({ type: 'window' });
+    for (const c of stillOpen) {
+      try {
+        if (c && typeof c.navigate === 'function' && c.url && c.url.indexOf(self.location.origin) === 0) {
+          if (c.url.indexOf(SW_VER) === -1) {
+            const base = c.url.split('#')[0].split('?')[0];
+            await c.navigate(base + '?_swup=' + encodeURIComponent(SW_VER) + '&_t=' + Date.now());
           }
-        } catch (_) {}
-      }
-    };
-    await notifyAndNavigateClients();
-    warmJob.then((ok) => { if (ok) notifyAndNavigateClients().catch(() => {}); });
+        }
+      } catch (_) {}
+    }
   })());
 });
 
@@ -159,14 +146,14 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.endsWith('.apk')) return;
   if (url.pathname.endsWith('/sw.js')) return;
 
-  const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/index.html');
+  const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   const forcePurge = url.search.indexOf('_purge=') !== -1 || url.search.indexOf('force_ota=1') !== -1;
 
   if (isNav) {
     e.respondWith((async () => {
       const cache = await caches.open(SW_VER);
       if (!forcePurge) {
-        const cached = (await cache.match('./index.html')) || (await cache.match('./')) || (await cache.match(IMMUTABLE_VER_HTML));
+        const cached = (await cache.match('./index.html')) || (await cache.match('./'));
         if (cached) {
           const cachedTxt = await cached.clone().text().catch(() => '');
           if (cachedTxt && cachedTxt.includes(SW_VER)) {
@@ -178,10 +165,9 @@ self.addEventListener('fetch', (e) => {
         }
       }
       try {
-        const freshRes = await fetchBestCurrentSwHtml(35000);
+        const freshRes = await fetchBestCurrentSwHtml(30000);
         await cache.put('./index.html', freshRes.clone()).catch(() => {});
         await cache.put('./', freshRes.clone()).catch(() => {});
-        await cache.put(IMMUTABLE_VER_HTML, freshRes.clone()).catch(() => {});
         return freshRes;
       } catch (_) {
         try {
@@ -295,10 +281,9 @@ self.addEventListener('message', (e) => {
         const keys = await caches.keys();
         await Promise.all(keys.filter((k) => k !== SW_VER && k !== 'chanwan-wx-emoji-v1').map((k) => caches.delete(k)));
         const cache = await caches.open(SW_VER);
-        const freshRes = await fetchBestCurrentSwHtml(35000);
+        const freshRes = await fetchBestCurrentSwHtml(30000);
         await cache.put('./index.html', freshRes.clone());
         await cache.put('./', freshRes.clone());
-        await cache.put(IMMUTABLE_VER_HTML, freshRes.clone());
       } catch (_) {}
     })());
   }
