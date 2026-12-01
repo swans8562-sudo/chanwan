@@ -2721,7 +2721,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v21: App-Wide Couture Boutique Elevation
+       Prime · v22: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2965,7 +2965,7 @@
     }
 
     /* ============================================================
-       Prime · v21: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v22: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3108,7 +3108,7 @@
       }
     }
 
-    /* ==================== Prime · v21 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v22 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3243,7 +3243,7 @@
     }
 </style>
   <style>
-    /* Prime · v21 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v22 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5788,7 +5788,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v21</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v22</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -6325,12 +6325,46 @@
 <script>
 (function(){
   var MINI_ICONS = {
-    bell: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    home: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
-    learn: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    chat: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
-    space: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-    settings: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0-4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+    home: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M4.5 10.5L12 4l7.5 6.5V19.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="#e9d8fd" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 11.2L12 3l9.5 8.2" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.5" y="13.5" width="5" height="7.5" rx="1.5" fill="#f9c6d9" stroke="#5b3d8a" stroke-width="1.4"/></svg>',
+    chat: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M20.5 11.5c0 4.4-3.8 8-8.5 8-1.3 0-2.6-.3-3.7-.8L3.5 20l1.3-4.1c-.8-1.2-1.3-2.7-1.3-4.4 0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8z" fill="#fce1ec" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="11.5" r="1.2" fill="#8b5cf6"/><circle cx="12" cy="11.5" r="1.2" fill="#e879a9"/><circle cx="15" cy="11.5" r="1.2" fill="#8b5cf6"/></svg>',
+    study: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5z" fill="#ddd6fe" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19v4H7.5A2.5 2.5 0 0 1 5 19.5z" fill="#fef3c7" stroke="#5b3d8a" stroke-width="1.5"/><path d="M9 7h6M9 10.5h4.5" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    space: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M12 20.5s-7-4.5-8.6-8.6C2.2 8.8 4.4 5.5 7.5 5.5c1.9 0 3.4 1 4.5 2.4 1.1-1.4 2.6-2.4 4.5-2.4 3.1 0 5.3 3.3 4.1 6.4-1.6 4.1-8.6 8.6-8.6 8.6z" fill="#f9a8d4" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.2" cy="9.4" r="1.3" fill="#fff" opacity="0.85"/></svg>',
+    settings: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" fill="#ede9fe" stroke="#5b3d8a" stroke-width="1.6" stroke-dasharray="3.2 2.2"/><circle cx="12" cy="12" r="3.6" fill="#fde68a" stroke="#5b3d8a" stroke-width="1.6"/></svg>',
+    voice: '<svg style="width:20px;height:20px;color:var(--accent-royal);" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" fill="var(--accent-royal-soft)" stroke="currentColor" stroke-width="1.65"/><path d="M7.5 10.5v3M10.5 8v8M13.5 6.8v10.4M16.5 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    mic: '<svg style="width:18px;height:18px;color:var(--accent-royal);" viewBox="0 0 24 24" fill="none"><rect x="8.2" y="2.8" width="6.6" height="10.8" rx="3.3" fill="var(--accent-royal-soft)" stroke="currentColor" stroke-width="1.75"/><path d="M5.5 10.5a6 6 0 0 0 12 0M11.5 16.8v3.7M8.5 20.5h6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M18.8 3.2l.65 1.5 1.5.65-1.5.65-.65 1.5-.65-1.5-1.5-.65 1.5-.65.65-1.5z" fill="#ec4899"/></svg>',
+    smile: '<svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fef08a" stroke="#5b3d8a" stroke-width="1.6"/><path d="M8.5 14.2s1.3 2.1 3.5 2.1 3.5-2.1 3.5-2.1" stroke="#5b3d8a" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="10" r="1.1" fill="#5b3d8a"/><circle cx="15" cy="10" r="1.1" fill="#5b3d8a"/><circle cx="7.2" cy="12.6" r="1.2" fill="#f9a8d4" opacity="0.8"/><circle cx="16.8" cy="12.6" r="1.2" fill="#f9a8d4" opacity="0.8"/></svg>',
+    plus: '<svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#ddd6fe" stroke="#5b3d8a" stroke-width="1.6"/><path d="M12 8v8M8 12h8" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"/></svg>',
+    camera: '<svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none"><path d="M22 18.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5l1.8-2.5h5.4l1.8 2.5H20a2 2 0 0 1 2 2v10z" fill="#e9d8fd" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.6" fill="#fef3c7" stroke="#5b3d8a" stroke-width="1.6"/></svg>',
+    gallery: '<svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="#fce7f3" stroke="#5b3d8a" stroke-width="1.6"/><circle cx="8.5" cy="9" r="1.8" fill="#fde047" stroke="#5b3d8a" stroke-width="1.2"/><path d="M21 15.5l-4.8-4.5-6.2 6-2.5-2.2L3 18.5" fill="#c4b5fd" stroke="#5b3d8a" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    speak: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#e9d8fd" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    slow: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fef3c7" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    record: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="10.5" rx="3" fill="#f9c6d9" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M9 20.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    bell: '<svg style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none"><path d="M18 8.5A6 6 0 0 0 6 8.5c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5z" fill="#fef08a" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0" stroke="#5b3d8a" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    headerHeart: '<svg style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none"><path d="M12 20s-6.8-4.4-8.4-8.3C2.4 8.7 4.5 5.5 7.6 5.5c1.9 0 3.4 1 4.4 2.4 1-1.4 2.5-2.4 4.4-2.4 3.1 0 5.2 3.2 4 6.2C18.8 15.6 12 20 12 20z" fill="#f9a8d4" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    dday: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M12 20s-6.8-4.4-8.4-8.3C2.4 8.7 4.5 5.5 7.6 5.5c1.9 0 3.4 1 4.4 2.4 1-1.4 2.5-2.4 4.4-2.4 3.1 0 5.2 3.2 4 6.2C18.8 15.6 12 20 12 20z" fill="#f472b6" stroke="#5b3d8a" stroke-width="1.6"/><circle cx="8.5" cy="9.2" r="1.2" fill="#fff"/></svg>',
+    heartbeat: '<svg style="width:28px;height:28px;" viewBox="0 0 24 24" fill="none"><path d="M12 20.5s-7.2-4.7-8.8-8.8C2 8.5 4.2 5 7.5 5c1.9 0 3.5 1 4.5 2.5C13 6 14.6 5 16.5 5c3.3 0 5.5 3.5 4.3 6.7-1.6 4.1-8.8 8.8-8.8 8.8z" fill="#f9a8d4" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 12h2.2l1.2-2.5 2 5 1.3-2.5h2.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    mission: '<svg style="width:28px;height:28px;" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#ddd6fe" stroke="#5b3d8a" stroke-width="1.6"/><circle cx="8.5" cy="8.5" r="1.3" fill="#7c3aed"/><circle cx="15.5" cy="8.5" r="1.3" fill="#ec4899"/><circle cx="12" cy="12" r="1.4" fill="#5b3d8a"/><circle cx="8.5" cy="15.5" r="1.3" fill="#ec4899"/><circle cx="15.5" cy="15.5" r="1.3" fill="#7c3aed"/></svg>',
+    pin: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M12 21s-6-5.2-6-10.2A6 6 0 1 1 18 10.8C18 15.8 12 21 12 21z" fill="#f9c6d9" stroke="#5b3d8a" stroke-width="1.8"/><circle cx="12" cy="10.5" r="2" fill="#fff"/></svg>',
+    edit: '<svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none"><path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5z" fill="#fef08a" stroke="#5b3d8a" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    search: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.8" fill="#ede9fe" stroke="#5b3d8a" stroke-width="1.7"/><path d="M20.5 20.5l-4.2-4.2" stroke="#5b3d8a" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    archive: '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="#fce7f3" stroke="#5b3d8a" stroke-width="1.7"/><circle cx="8.5" cy="9" r="1.5" fill="#fde047"/><path d="M21 15l-5-4.5L6 20" stroke="#5b3d8a" stroke-width="1.6"/></svg>',
+    copy: '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" fill="#e9d8fd" stroke="#5b3d8a" stroke-width="1.8"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="#5b3d8a" stroke-width="1.8"/></svg>',
+    videoCam: '<svg style="width:24px;height:24px;" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="13.5" height="12" rx="3" fill="#ddd6fe" stroke="#5b3d8a" stroke-width="1.6"/><path d="M16 10.2l5.2-3.2a.8.8 0 0 1 1.3.6v8.8a.8.8 0 0 1-1.3.6L16 13.8z" fill="#f9a8d4" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="10" r="1.3" fill="#fff"/></svg>',
+    fullscreen: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="#e9d8fd" fill-opacity="0.55"/><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="#5b3d8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fullscreenExit: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3" fill="#fce7f3" fill-opacity="0.7"/><path d="M4 14h4v4m12-4h-4v4M4 10h4V6m12 4h-4V6" stroke="#5b3d8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    palette: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.6-.9 2.6-2.2 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-4-4-7-9-7z" fill="#e9d8fd" stroke="#5b3d8a" stroke-width="1.7"/><circle cx="8" cy="10.5" r="1.3" fill="#ec4899"/><circle cx="11.5" cy="7.6" r="1.3" fill="#f59e0b"/><circle cx="15.5" cy="9" r="1.3" fill="#8b5cf6"/></svg>',
+    play: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><polygon points="7.5,5.5 19,12 7.5,18.5" fill="#fef08a" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    stop: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="6.5" width="11" height="11" rx="2.8" fill="#fecdd3" stroke="currentColor" stroke-width="1.8"/></svg>',
+    wave: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M5 10v4M9.5 7v10M14.5 5.5v13M19 9.5v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+    refresh: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5M20 4v4.5h-4.5" stroke="#5b3d8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    close: '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fecdd3" stroke="#5b3d8a" stroke-width="1.7"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6" stroke="#5b3d8a" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    send: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M21.5 2.5L11 13M21.5 2.5L14.8 21.5l-3.8-8.5-8.5-3.8 19-6.7z" fill="#fef08a" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    recDot: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fce7f3" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.6" fill="#fb7185"/></svg>',
+    reply: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M9.5 7.5L4.5 12l5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9a5 5 0 0 1 5 5v1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+    trash: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" fill="#fecdd3" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    translate: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M4 5h7M7.5 3v2M5 9c1 2.2 3 4.2 5.2 5.2M10.2 9c-1 2.2-3 4.2-5.2 5.2M13 19l4-10 4 10M14.5 16h5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    aiBot: '<svg style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none"><path d="M14.8 3.6a8.2 8.2 0 1 0 5.6 13.7 7.1 7.1 0 0 1-5.6-13.7z" fill="#e9d8fd" stroke="#6d44b8" stroke-width="1.75" stroke-linejoin="round"/><path d="M18 4.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7.7-1.6z" fill="#f472b6"/></svg>',
+    learn: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5z" fill="#ddd6fe" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19v4H7.5A2.5 2.5 0 0 1 5 19.5z" fill="#fef3c7" stroke="#5b3d8a" stroke-width="1.5"/><path d="M9 7h6M9 10.5h4.5" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round"/></svg>'
   };
   try {
     var slots = document.querySelectorAll('.cw-ico-slot[data-ico]');
@@ -13173,7 +13207,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v21: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v22: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       window.__parseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
         // Safely strip astral-plane surrogate pairs, variation selectors, ZWJ, and dingbats without ES2018 /u character-class traps
@@ -13203,7 +13237,7 @@
         return null;
       };
 
-      // Prime · v21: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v22: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -13657,7 +13691,7 @@
         return mutated;
       };
 
-      // Prime · v21: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v22: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -14756,6 +14790,52 @@
         };
       }
 
+      // Prime · v22 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      function extractMsgTimestamp(m) {
+        if (!m) return 0;
+        const direct = Number(m.ts || m.createdAt);
+        if (Number.isFinite(direct) && direct > 1000000000000) return direct;
+        const idStr = String(m.id || '');
+        const match = idStr.match(/(\d{13})/);
+        if (match) return Number(match[1]);
+        return 0;
+      }
+      window.extractMsgTimestamp = extractMsgTimestamp;
+
+      function sortChatMessagesStable(msgs) {
+        if (!Array.isArray(msgs)) return [];
+        return msgs
+          .map((m, idx) => ({ m, idx, ts: extractMsgTimestamp(m) }))
+          .sort((a, b) => {
+            if (a.ts && b.ts && a.ts !== b.ts) return a.ts - b.ts;
+            if (a.ts && !b.ts) return 1;
+            if (!a.ts && b.ts) return -1;
+            return a.idx - b.idx;
+          })
+          .map(x => x.m);
+      }
+      window.sortChatMessagesStable = sortChatMessagesStable;
+      window.__sortChatMessagesStable = sortChatMessagesStable;
+
+      function getSyncRoomCode() {
+        const defRoom = (typeof DEFAULT_COUPLE_ROOM === 'string' && DEFAULT_COUPLE_ROOM) ? DEFAULT_COUPLE_ROOM : 'chanwan-suwan-jingchan-live2026';
+        if (typeof window.__getE2eePrivateRoom === 'function') {
+          const priv = window.__getE2eePrivateRoom();
+          if (priv) return priv;
+        }
+        if (!state || typeof state !== 'object') return defRoom;
+        if (!state.settings) state.settings = {};
+        if (!state.settings.cloudSyncRoom) state.settings.cloudSyncRoom = defRoom;
+        const rCode = String(state.settings.cloudSyncRoom).trim().replace(/[^a-zA-Z0-9_-]/g, '') || defRoom;
+        if (window.ChanwanNative && typeof window.ChanwanNative.setRoom === 'function' && window.__lastSyncedNatRoom !== rCode) {
+          window.__lastSyncedNatRoom = rCode;
+          try { window.ChanwanNative.setRoom(rCode); } catch (_) {}
+        }
+        return rCode;
+      }
+      window.getSyncRoomCode = getSyncRoomCode;
+      window.__getSyncRoomCode = getSyncRoomCode;
+
       async function loadState() {
         const candidates = [];
         [STORAGE_CORE_KEY, STORAGE_PREV_CORE, STORAGE_LEGACY_KEY].forEach(k => {
@@ -14874,7 +14954,11 @@
               cand.chat.messages.forEach(__pushUnionMsg);
             }
           });
-          state.chat.messages = sortChatMessagesStable(Array.from(__unionMsgMap.values()));
+          try {
+            state.chat.messages = sortChatMessagesStable(Array.from(__unionMsgMap.values()));
+          } catch (_) {
+            state.chat.messages = Array.from(__unionMsgMap.values()).sort((a, b) => (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0));
+          }
         }
         // Union-merge ONLY explicit user-initiated v20 album deletions so auto-dedupe never deletes photos/videos!
         const __delAlbSet = window.__getExplicitUserDeletedAlbumSet();
@@ -15910,7 +15994,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v21';
+          __verPillEl.textContent = 'Prime · v22';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -21289,6 +21373,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         renderChatStickers();
         const chatPlusBtn = document.getElementById('chatPlusBtn');
         const chatPlusDrawer = document.getElementById('chatPlusDrawer');
+        window.renderChatPinnedBanner = renderChatPinnedBanner;
         function renderChatPinnedBanner() {
           const bar = document.getElementById('chatPinnedBanner');
           const au = document.getElementById('chatPinnedAuthor');
@@ -22266,10 +22351,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v21',
+          ver: 'Prime · v22',
           date: '2026-11-29',
-          koTitle: 'Prime · v21 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v21 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v22 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v22 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -22284,11 +22369,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           ]
         }
         ];
+        window.renderPatchNotes = renderPatchNotes;
         function renderPatchNotes() {
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v21 更新日志' : '📜 灿完时光 Prime · v21 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v22 更新日志' : '📜 灿完时光 Prime · v22 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -25606,6 +25692,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
 
         const chinaLbl = document.getElementById('chinaModeStateLabel');
+        window.syncChinaModeUi = syncChinaModeUi;
         function syncChinaModeUi() {
           if (chinaLbl) chinaLbl.textContent = state.lang === 'zh' ? '🌏 常驻自动直连' : '🌏 상시 자동 직통';
         }
@@ -25627,6 +25714,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         syncChinaModeUi();
 
         const autoFixLogs = [];
+        window.runAutoBugFixer = runAutoBugFixer;
         function runAutoBugFixer(manual) {
           let fixedCount = 0;
           const notes = [];
@@ -25696,6 +25784,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // ==================== v8.0 NEW FEATURES: REUNION BOARDING PASS & LOVE COUPONS ====================
         if (!Array.isArray(state.coupons)) state.coupons = [];
 
+        window.renderCoupons = renderCoupons;
         function renderCoupons() {
           const list = document.getElementById('couponListContainer');
           const badge = document.getElementById('couponCountBadge');
@@ -25783,6 +25872,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             state.myRole = /Asia\/(Shanghai|Chongqing|Harbin|Urumqi|Beijing)/i.test(tz) ? 'jingchan' : 'suwan';
           } catch (_) { state.myRole = 'suwan'; }
         }
+        window.applyMyRole = applyMyRole;
         function applyMyRole(role, silent) {
           state.myRole = role === 'jingchan' ? 'jingchan' : 'suwan';
           if (!silent) { try { localStorage.setItem('cw_my_role', state.myRole); } catch (_) {} }
@@ -26093,6 +26183,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         window.__e2eeWrapPayload = e2eeWrapPayload;
         window.__e2eeUnwrapPayload = e2eeUnwrapPayload;
 
+        window.__getE2eePrivateRoom = () => cwE2eePrivateRoom || '';
+        window.getSyncRoomCode = getSyncRoomCode;
+        window.__getSyncRoomCode = getSyncRoomCode;
         function getSyncRoomCode() {
           if (!state.settings) state.settings = {};
           if (!state.settings.cloudSyncRoom) state.settings.cloudSyncRoom = DEFAULT_COUPLE_ROOM;
@@ -27723,6 +27816,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__applyIncomingRecentMsgsRing = applyIncomingRecentMsgsRing;
 
+        window.rePullEmqxRetainedChatNow = rePullEmqxRetainedChatNow;
         function rePullEmqxRetainedChatNow(room) {
           if (!room || !syncCombinedMqttFlag()) return false;
           try {
@@ -27830,6 +27924,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (typeof window.__refreshLiveSyncUi === 'function') window.__refreshLiveSyncUi();
         }
         window.__healAndVerifyAllTransportsNow = healAndVerifyAllTransportsNow;
+        window.rePullEmqxRetainedMediaFromServer = rePullEmqxRetainedMediaFromServer;
         function rePullEmqxRetainedMediaFromServer(room) {
           if (!room || !syncCombinedMqttFlag()) return false;
           try {
@@ -28246,7 +28341,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v21') return;
+                  if (data.minVer === 'Prime · v22') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -30222,8 +30317,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             });
             if (!latestPartnerTs) return;
             try {
-              if (window.ChanwanNative && typeof window.ChanwanNative.syncReadWatermark === 'function') {
-                window.ChanwanNative.syncReadWatermark(latestPartnerTs);
+              if (typeof window.__syncReadWatermarkToNative === 'function') {
+                window.__syncReadWatermarkToNative();
+              } else if (window.ChanwanNative && typeof window.ChanwanNative.syncReadStateToNative === 'function') {
+                window.ChanwanNative.syncReadStateToNative(latestPartnerTs, '');
               }
             } catch (_) {}
             const now = Date.now();
@@ -31759,7 +31856,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v21', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v22', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -31767,7 +31864,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v21', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v22', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -33706,7 +33803,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v21: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v22: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -34967,6 +35064,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         // ==================== Plus 1.4: AUTO BUG-FIX & SYNC RECOVERY WATCHDOG ====================
         let autoHealFixCount = 0;
+        window.repairStateIntegrity = repairStateIntegrity;
         function repairStateIntegrity() {
           try {
             if (state && state.startDate && state.startDate !== '2026-01-01' && !state.startDateUpdatedAt) state.startDateUpdatedAt = Date.now();
@@ -38099,7 +38197,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v21)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v22)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -38755,7 +38853,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v21';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v22';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -39996,7 +40094,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v21';
+        const APP_VER_NOW = 'Prime · v22';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -42258,7 +42356,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
           window.__runMessengerSmartAutoRefresh = runMessengerSmartAutoRefresh;
 
-          // Prime · v21 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v22 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -44398,10 +44496,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const pAgeSec = pH && pH.ts ? Math.max(0, Math.floor((Date.now() - Number(pH.ts)) / 1000)) : 999999;
                 const pLive = !!(pH && ((pH.visible && pAgeSec < 55) || (pH.livePongAt && (Date.now() - Number(pH.livePongAt)) < 25000)));
                 let pushedUpgrade = false;
-                if (pH && pH.ver && pH.ver !== 'Prime · v21' && brNow) {
+                if (pH && pH.ver && pH.ver !== 'Prime · v22' && brNow) {
                   try {
                     const cmdTs = Date.now();
-                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v21' });
+                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v22' });
                     if (brNow.sendRetainedUpgradeSignal) brNow.sendRetainedUpgradeSignal(pR, cmdTs);
                     pushedUpgrade = true;
                   } catch (_) {}
@@ -45251,7 +45349,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v21 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v22 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
