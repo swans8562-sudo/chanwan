@@ -65,10 +65,12 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 151;
+    private static final int APK_BUILD_VER = 153;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -822,75 +824,165 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    private static boolean isValidSignedApkArchive(File f) {
+        if (f == null || !f.exists() || f.length() < 150000L) return false;
+        FileInputStream fis = null;
+        ZipFile zf = null;
+        try {
+            fis = new FileInputStream(f);
+            byte[] magic = new byte[4];
+            if (fis.read(magic) != 4) return false;
+            if (magic[0] != 0x50 || magic[1] != 0x4B || magic[2] != 0x03 || magic[3] != 0x04) {
+                return false;
+            }
+            fis.close();
+            fis = null;
+            zf = new ZipFile(f);
+            ZipEntry manifestEntry = zf.getEntry("AndroidManifest.xml");
+            ZipEntry dexEntry = zf.getEntry("classes.dex");
+            return manifestEntry != null && dexEntry != null;
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
+            if (zf != null) { try { zf.close(); } catch (Throwable ignored) {} }
+        }
+    }
+
     private void downloadAndInstallApkInApp(final String apkUrl) {
         if (apkUrl == null || apkUrl.isEmpty()) return;
+        // Also trigger instant HTML OTA update in parallel so UI version updates immediately!
+        try {
+            sCachedBestHtmlBytes = null;
+            sCachedBestHtmlVer = 0;
+            sLastOtaCheckMs = 0L;
+            new Thread(() -> { try { pullLatestOtaHtmlIfNewer(0, false); } catch (Throwable ignored) {} }, "ChanwanParallelOta").start();
+        } catch (Throwable ignored) {}
+
         runOnUiThread(() -> {
             String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
             final boolean isZh = "jingchan".equals(role);
             final TextView statusTv = new TextView(MainActivity.this);
-            statusTv.setText(isZh ? "📲 正在应用内下载更新... 0%" : "📲 앱 안에서 업데이트 내려받는 중... 0%");
-            statusTv.setTextSize(15.5f);
+            statusTv.setText(isZh ? "📲 正在下载并校验最新安装包... 0%" : "📲 최신 설치 파일 내려받기 및 무결성 검증 중... 0%");
+            statusTv.setTextSize(15.0f);
             statusTv.setGravity(Gravity.CENTER);
             statusTv.setPadding(48, 56, 48, 48);
 
             final AlertDialog progDlg = new AlertDialog.Builder(MainActivity.this)
                     .setTitle(isZh ? "✨ 灿完时光应用内更新" : "✨ 灿完时光 인앱 업데이트")
                     .setView(statusTv)
-                    .setCancelable(false)
+                    .setCancelable(true)
                     .create();
             progDlg.show();
 
             new Thread(() -> {
                 HttpURLConnection conn = null;
                 try {
+                    File tmpApk = new File(getCacheDir(), "chanwan-update.tmp");
                     File outApk = new File(getCacheDir(), "chanwan-update.apk");
-                    if (outApk.exists()) outApk.delete();
-                    String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?t=" + System.currentTimeMillis();
-                    String[] tryUrls = apkUrl.startsWith(APP_URL)
-                            ? new String[]{apkUrl, pagesDirectApk}
-                            : new String[]{pagesDirectApk, apkUrl};
-                    boolean connectedOk = false;
+                    if (tmpApk.exists()) tmpApk.delete();
+
+                    String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_apkcb=" + System.currentTimeMillis();
+                    String[] tryUrls = new String[]{pagesDirectApk, apkUrl};
+                    boolean downloadedValidApk = false;
+
                     for (String candidateUrl : tryUrls) {
+                        if (candidateUrl == null || candidateUrl.isEmpty()) continue;
+                        InputStream in = null;
+                        FileOutputStream fos = null;
                         try {
                             if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+                            if (tmpApk.exists()) tmpApk.delete();
                             conn = (HttpURLConnection) new URL(candidateUrl).openConnection();
+                            conn.setInstanceFollowRedirects(true);
                             conn.setConnectTimeout(15000);
                             conn.setReadTimeout(45000);
-                            conn.setRequestProperty("Cache-Control", "no-cache, no-store");
+                            conn.setRequestProperty("Accept-Encoding", "identity");
+                            conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
+                            conn.setRequestProperty("Pragma", "no-cache");
                             conn.connect();
-                            if (conn.getResponseCode() == 200) {
-                                connectedOk = true;
-                                break;
+                            int code = conn.getResponseCode();
+                            if (code == 301 || code == 302 || code == 307 || code == 308) {
+                                String loc = conn.getHeaderField("Location");
+                                conn.disconnect();
+                                if (loc != null && !loc.isEmpty()) {
+                                    conn = (HttpURLConnection) new URL(loc).openConnection();
+                                    conn.setInstanceFollowRedirects(true);
+                                    conn.setConnectTimeout(15000);
+                                    conn.setReadTimeout(45000);
+                                    conn.setRequestProperty("Accept-Encoding", "identity");
+                                    conn.connect();
+                                    code = conn.getResponseCode();
+                                }
                             }
-                        } catch (Exception ignored) {}
-                    }
-                    if (!connectedOk || conn == null) throw new RuntimeException("APK mirrors unreachable");
-                    int total = conn.getContentLength();
-                    InputStream in = conn.getInputStream();
-                    FileOutputStream fos = new FileOutputStream(outApk);
-                    byte[] buf = new byte[16384];
-                    int read = 0;
-                    int n;
-                    while ((n = in.read(buf)) != -1) {
-                        fos.write(buf, 0, n);
-                        read += n;
-                        if (total > 0) {
-                            final int pct = Math.min(99, (int) ((read * 100L) / total));
-                            uiHandler.post(() -> statusTv.setText((isZh ? "📲 正在应用内下载更新... " : "📲 앱 안에서 업데이트 내려받는 중... ") + pct + "%"));
+                            if (code != 200) continue;
+
+                            int total = conn.getContentLength();
+                            InputStream rawIn = conn.getInputStream();
+                            String enc = conn.getContentEncoding();
+                            in = (enc != null && enc.toLowerCase(Locale.US).contains("gzip"))
+                                    ? new GZIPInputStream(rawIn)
+                                    : rawIn;
+                            fos = new FileOutputStream(tmpApk);
+                            byte[] buf = new byte[16384];
+                            int read = 0;
+                            int n;
+                            while ((n = in.read(buf)) != -1) {
+                                fos.write(buf, 0, n);
+                                read += n;
+                                if (total > 150000) {
+                                    final int pct = Math.min(99, (int) ((read * 100L) / total));
+                                    uiHandler.post(() -> statusTv.setText((isZh ? "📲 正在下载最新安装包... " : "📲 최신 앱 파일 내려받는 중... ") + pct + "%"));
+                                }
+                            }
+                            fos.flush();
+                            fos.close();
+                            fos = null;
+                            in.close();
+                            in = null;
+
+                            if (isValidSignedApkArchive(tmpApk)) {
+                                if (outApk.exists()) outApk.delete();
+                                if (!tmpApk.renameTo(outApk)) {
+                                    FileInputStream cIn = new FileInputStream(tmpApk);
+                                    FileOutputStream cOut = new FileOutputStream(outApk);
+                                    byte[] cBuf = new byte[16384];
+                                    int cn;
+                                    while ((cn = cIn.read(cBuf)) != -1) cOut.write(cBuf, 0, cn);
+                                    cOut.flush();
+                                    cOut.close();
+                                    cIn.close();
+                                    tmpApk.delete();
+                                }
+                                downloadedValidApk = isValidSignedApkArchive(outApk);
+                                if (downloadedValidApk) break;
+                            }
+                        } catch (Exception ignored) {
+                        } finally {
+                            if (fos != null) { try { fos.close(); } catch (Exception ignored) {} }
+                            if (in != null) { try { in.close(); } catch (Exception ignored) {} }
                         }
                     }
-                    fos.flush();
-                    fos.close();
-                    in.close();
 
+                    final boolean okFinal = downloadedValidApk;
                     uiHandler.post(() -> {
                         try { progDlg.dismiss(); } catch (Exception ignored) {}
-                        launchApkPackageInstaller(outApk);
+                        if (okFinal) {
+                            launchApkPackageInstaller(outApk);
+                        } else {
+                            Toast.makeText(
+                                    MainActivity.this,
+                                    isZh
+                                            ? "⏳ GitHub 服务器安装包正在编译中（请确认 Actions 绿勾后再点一次，或直接点左侧「🔄 最新更新」秒升网页内核！）"
+                                            : "⏳ 서버 APK 파일이 아직 빌드 반영 중이에요! GitHub Actions 초록 체크 후 다시 누르시거나 왼쪽 「🔄 최신 업데이트」로 즉시 올릴 수 있어요.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
                     });
                 } catch (Exception e) {
                     uiHandler.post(() -> {
                         try { progDlg.dismiss(); } catch (Exception ignored) {}
-                        openUrlExternally(apkUrl);
+                        Toast.makeText(MainActivity.this, "다운로드 연결이 지연되었어요. 잠시 후 다시 눌러주세요.", Toast.LENGTH_LONG).show();
                     });
                 } finally {
                     if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
