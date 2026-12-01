@@ -1,4 +1,4 @@
-const SW_VER = 'chanwan-sw-prime-v25';
+const SW_VER = 'chanwan-sw-prime-v27';
 const CHINA_HTML_MIRRORS = [
   './index.html',
   'https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
