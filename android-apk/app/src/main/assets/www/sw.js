@@ -1,10 +1,9 @@
-const SW_VER = 'chanwan-sw-prime-v23';
+const SW_VER = 'chanwan-sw-prime-v25';
 const CHINA_HTML_MIRRORS = [
   './index.html',
-  'https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/index.html',
-  'https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@gh-pages/index.html',
   'https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
-  'https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html'
+  'https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
+  'https://fastly.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html'
 ];
 const STATIC_ASSETS = [
   './manifest_clean.json?v=38',
