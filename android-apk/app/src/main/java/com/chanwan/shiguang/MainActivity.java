@@ -454,7 +454,7 @@ public class MainActivity extends Activity {
                         final boolean immediatePull = forcePurgeReq;
                         new Thread(() -> {
                             try {
-                                if (!immediatePull) Thread.sleep(2200L);
+                                if (!immediatePull) Thread.sleep(12000L);
                                 pullLatestOtaHtmlIfNewer(loadedVerNow, immediatePull);
                             } catch (Exception ignored) {}
                         }, "ChanwanBgOta").start();

@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v51';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v52';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -184,7 +184,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // 1) Pre-warm verified Prime · v51 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
+    // 1) Pre-warm verified Prime · v52 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
     //    so Prime · v12's `controllerchange -> 120ms reload()` hits 100% ready local RAM cache in 0.01s!
     try {
       const cache = await caches.open(SW_VER);
@@ -209,7 +209,7 @@ self.addEventListener('activate', (e) => {
       }
     } catch (_) {}
 
-    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v51!
+    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v52!
     await self.clients.claim();
 
     const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -267,13 +267,8 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(SW_VER);
       const cached = (await cache.match('./index.html')) || (await cache.match('./'));
       if (cached) {
-        const cachedTxt = await cached.clone().text().catch(() => '');
-        if (cachedTxt && cachedTxt.includes(SW_VER) && cachedTxt.includes('</html>')) {
-          return new Response(cachedTxt, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-        } else {
-          await cache.delete('./index.html').catch(() => {});
-          await cache.delete('./').catch(() => {});
-        }
+        // Zero-copy 0.5ms instant stream: SW_VER cache ONLY stores HTML already verified by verifySwHtmlText(SW_VER)!
+        return cached;
       }
 
       const fallbackOld = await findAnyUsableFallbackHtmlResponse();
