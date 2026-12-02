@@ -1969,18 +1969,22 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     if (webView != null) {
-                        webView.clearCache(clearDisk);
-                        webView.clearHistory();
-                        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+                        if (clearDisk) {
+                            webView.clearCache(true);
+                            webView.clearHistory();
+                        }
+                        webView.setLayerType(View.LAYER_TYPE_NONE, null);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
                         }
                     }
                 } catch (Throwable ignored) {}
             });
-            new Thread(() -> {
-                try { System.gc(); } catch (Throwable ignored) {}
-            }, "ChanwanTurboGc").start();
+            if (clearDisk) {
+                new Thread(() -> {
+                    try { System.gc(); } catch (Throwable ignored) {}
+                }, "ChanwanTurboGc").start();
+            }
             return true;
         }
 

@@ -285,7 +285,7 @@
     [data-dockfont="hand"] { --dock-font: 'Gaegu', 'Ma Shan Zheng', 'Kaiti SC', cursive; }
     [data-dockfont="system"] { --dock-font: system-ui, -apple-system, 'SecRoboto', 'SamsungOne', sans-serif; }
 
-    /* Prime · v50 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
+    /* Prime · v51 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
     html body,
     html body main,
     html body .font-sans,
@@ -2762,7 +2762,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v50: App-Wide Couture Boutique Elevation
+       Prime · v51: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -3006,7 +3006,7 @@
     }
 
     /* ============================================================
-       Prime · v50: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v51: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3149,7 +3149,7 @@
       }
     }
 
-    /* ==================== Prime · v50 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v51 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3283,7 +3283,7 @@
       will-change: transform;
     }
 
-    /* ==================== Prime · v50 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
+    /* ==================== Prime · v51 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
     #chatInput {
       field-sizing: content;
       max-height: 84px;
@@ -3307,9 +3307,11 @@
       -webkit-backdrop-filter: none !important;
     }
 
-  </style>
+  
+      #tab-settings h2, #tab-settings h3, #tab-settings p, #tab-settings [data-i18n], .cw-horiz-card { word-break: keep-all; overflow-wrap: break-word; }
+</style>
   <style>
-    /* Prime · v50 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v51 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -3640,8 +3642,9 @@
           <span id="engineBadgeHome" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">🌙 LUNA · 실시간</span>
         </div>
         <div class="hidden" id="lunaHomeToneBar" aria-hidden="true" style="display: none !important;"></div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <input id="homeTransInput" type="text" data-i18n-placeholder="phHomeTrans" class="royal-input flex-1 min-w-0 w-full rounded-2xl px-3.5 py-2.5 text-sm" placeholder="LUNA에게 번역할 한국어·중국어 문장 입력..." />
+          <button id="homeSpeakOrigBtn" type="button" class="btn-ghost w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" title="입력한 원문 발음 듣기" aria-label="원문 듣기"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="speak"></span></button>
           <button id="homeMicBtn" type="button" class="btn-ghost w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" title="음성으로 바로 번역하기" aria-label="음성 입력"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="mic"></span></button>
         </div>
         <div id="homeTransResult" class="hidden royal-subcard rounded-2xl p-3.5 space-y-2"></div>
@@ -4314,6 +4317,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] text-mut" id="studioTransDetected">⚡ 입력하면 바로 실시간 자동 번역돼요</span>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button id="studioSpeakOrigBtn" type="button" class="btn-royal px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">🔊 원문 듣기</button>
               <button id="studioMicKoBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap" data-i18n="micKoBtn">🎤 한국어 말하기</button>
               <button id="studioMicZhBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap" data-i18n="micZhBtn">🎤 중국어 말하기</button>
               <button id="studioTransClearBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-full text-xs whitespace-nowrap" data-i18n="clearBtn">지우기</button>
@@ -5255,17 +5259,17 @@
           <span id="partnerOnlyStateLabel">ON</span>
         </div>
       </div>
-      <div data-setting-card="font" data-setting-cat="design" class="royal-card-gold rounded-3xl p-5 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
+      <div data-setting-card="font" data-setting-cat="design" class="cw-horiz-card royal-card-gold rounded-3xl p-5 space-y-3.5">
+        <div class="space-y-2.5 w-full">
+          <div class="w-full">
             <h2 class="text-base font-bold flex items-center gap-2"><span>🔤</span> <span data-i18n="fontStudioTitle">다양한 글꼴 & 글자 크기 설정</span></h2>
-            <p class="text-xs text-sec mt-0.5" data-i18n="fontStudioDesc">원하는 감성의 서체와 글자 크기를 선택하면 앱 전체에 즉시 적용되고 저장됩니다.</p>
+            <p class="w-full text-xs text-sec mt-0.5 leading-relaxed" data-i18n="fontStudioDesc">원하는 감성의 서체와 글자 크기를 선택하면 앱 전체에 즉시 적용되고 저장됩니다.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1 royal-subcard p-1 rounded-full shrink-0">
-            <button type="button" class="fontsize-btn px-2.5 py-1 rounded-full text-[11px] font-semibold btn-ghost" data-size="sm" data-i18n="fsSm">작게</button>
-            <button type="button" class="fontsize-btn px-2.5 py-1 rounded-full text-[11px] font-semibold btn-royal" data-size="md" data-i18n="fsMd">보통</button>
-            <button type="button" class="fontsize-btn px-2.5 py-1 rounded-full text-[11px] font-semibold btn-ghost" data-size="lg" data-i18n="fsLg">크게</button>
-            <button type="button" class="fontsize-btn px-2.5 py-1 rounded-full text-[11px] font-semibold btn-ghost" data-size="xl" data-i18n="fsXl">아주 크게</button>
+          <div class="grid grid-cols-4 gap-1 royal-subcard p-1 rounded-2xl w-full">
+            <button type="button" class="fontsize-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold btn-ghost whitespace-nowrap" data-size="sm" data-i18n="fsSm">작게</button>
+            <button type="button" class="fontsize-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold btn-royal whitespace-nowrap" data-size="md" data-i18n="fsMd">보통</button>
+            <button type="button" class="fontsize-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold btn-ghost whitespace-nowrap" data-size="lg" data-i18n="fsLg">크게</button>
+            <button type="button" class="fontsize-btn py-1.5 px-2 rounded-xl text-[11px] font-semibold btn-ghost whitespace-nowrap" data-size="xl" data-i18n="fsXl">아주 크게</button>
           </div>
         </div>
 
@@ -5662,18 +5666,16 @@
           <div id="e2eeRoomHint" class="hidden text-[10px] font-medium px-2.5 py-1.5 rounded-xl" style="background: rgba(16,185,129,0.10); color: #059669;"></div>
         </div>
 
-        <!-- 4-Digit PIN App Lock (Per-Device) -->
-        <div class="royal-subcard rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold flex items-center gap-1.5">
-              <span data-i18n="pinLockTitle">🔒 4자리 PIN 앱 잠금 (내 기기 전용)</span>
-              <span id="pinLockStatusBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--surface-2); color: var(--text-muted);">OFF</span>
-            </div>
-            <div class="text-[11px] text-mut mt-0.5 leading-snug" data-i18n="pinLockDesc">둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.</div>
+        <!-- 4-Digit PIN App Lock (Per-Device, Clean Horizontal Stack) -->
+        <div class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-xs font-bold truncate" data-i18n="pinLockTitle">🔒 4자리 PIN 앱 잠금 (내 기기 전용)</span>
+            <span id="pinLockStatusBadge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--surface-2); color: var(--text-muted);">OFF</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="setupPinBtn" type="button" class="btn-royal px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap" data-i18n="pinSetBtn">PIN 설정</button>
-            <button id="disablePinBtn" type="button" class="hidden btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-rose-500" data-i18n="pinOffBtn">잠금 해제</button>
+          <div class="w-full text-[11px] text-mut leading-relaxed" data-i18n="pinLockDesc">둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.</div>
+          <div class="flex items-center gap-2 w-full">
+            <button id="setupPinBtn" type="button" class="btn-royal flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap" data-i18n="pinSetBtn">PIN 설정</button>
+            <button id="disablePinBtn" type="button" class="hidden btn-ghost flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap text-rose-500" data-i18n="pinOffBtn">잠금 해제</button>
           </div>
         </div>
 
@@ -5814,34 +5816,33 @@
         </div>
         <p id="lunaBackupGuardLine" class="text-xs text-sec leading-relaxed">⚖️ LIBRA가 대화·사진·음성편지 서버 영구금고를 이중 백업하고 최신 업데이트를 관리해요.</p>
         <div id="vaultSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
-        <!-- LIBRA Autonomous Rolling Dual-Vault Auto-Backup Engine -->
-        <div id="libraAutoBackupCard" class="royal-subcard rounded-2xl p-3.5 space-y-2" style="border: 1px solid var(--border-accent);">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold flex items-center gap-1"><span>⚖️</span> <span id="libraAutoBackupTitle">LIBRA 무손실 자동 백업 엔진</span></span>
-                <span id="libraAutoBackupBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 상시 가동 중</span>
-              </div>
-              <div id="libraAutoBackupDesc" class="text-[11px] text-sec mt-0.5">새 대화·사진·영상·음성이 생길 때, 앱을 닫을 때, 2분 주기마다 기기 전용 금고와 서버 영구금고에 자동으로 2중 백업해요.</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="libraAutoBackupToggleBtn" type="button" class="btn-royal px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap">자동 ON</button>
-              <button id="libraRunBackupNowBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">⚡ 지금 백업</button>
-            </div>
+        <!-- LIBRA Autonomous Rolling Dual-Vault Auto-Backup Engine (Clean Full-Width Horizontal Stack) -->
+        <div id="libraAutoBackupCard" class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[13px] font-extrabold flex items-center gap-1.5 min-w-0"><span>⚖️</span> <span id="libraAutoBackupTitle" class="truncate">LIBRA 무손실 자동 백업 엔진</span></span>
+            <span id="libraAutoBackupBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 상시 가동 중</span>
+          </div>
+          <div id="libraAutoBackupDesc" class="w-full text-[11.5px] text-sec leading-relaxed">새 대화·사진·영상·음성이 생길 때와 앱을 닫을 때 기기 전용 금고와 서버 영구금고에 자동으로 2중 백업해요.</div>
+          <div class="grid grid-cols-2 gap-2 w-full pt-0.5">
+            <button id="libraAutoBackupToggleBtn" type="button" class="btn-royal w-full py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">자동 ON</button>
+            <button id="libraRunBackupNowBtn" type="button" class="btn-ghost w-full py-2 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚡ 지금 백업</button>
           </div>
           <div id="libraAutoBackupStatusLine" class="rounded-xl px-2.5 py-2 text-[11px] text-sec leading-relaxed" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">⚖️ LIBRA가 대화·사진·영상·음성 자동 백업 상태를 준비 중이에요...</div>
         </div>
-        <!-- LUNA Autonomous Cloud Full Data & Media Sync + 1-Tap Instant Full Pull -->
-        <div class="royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-bold flex items-center gap-1"><span>🌙</span> <span data-i18n="cloudFullRestoreTitle">LUNA 클라우드 전체 데이터 자동 동기화</span></span>
-                <span id="lunaAutoCloudBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 자동 관리 중</span>
-              </div>
-              <div class="text-[11px] text-sec mt-0.5" data-i18n="cloudFullRestoreDesc">LUNA가 앱 실행·복귀·1분 주기마다 서버의 대화·사진·동영상·커플공간·음성편지를 자동으로 맞춰주며, 버튼으로 즉시 전체 스캔도 가능해요.</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0"><button id="pullCouplePhotosSetBtn" type="button" class="btn-gold px-3 py-2 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap" data-i18n="pullCouplePhotosBtn">📸 커플사진 땡겨오기</button><button id="cloudFullRestoreBtn" type="button" class="btn-royal px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap" data-i18n="cloudFullRestoreBtn">☁️ 전체 가져오기</button></div>
+        <!-- LUNA Autonomous Cloud Full Data & Media Sync (Full-Width Horizontal Text + Moved-Down Toggle & Action Row!) -->
+        <div id="lunaAutoCloudSyncCard" class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[13px] font-extrabold flex items-center gap-1.5 min-w-0"><span>🌙</span> <span data-i18n="cloudFullRestoreTitle" class="truncate">LUNA 클라우드 전체 데이터 자동 동기화</span></span>
+            <span id="lunaAutoCloudBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 자동 관리 중</span>
+          </div>
+          <div class="w-full text-[11.5px] text-sec leading-relaxed" data-i18n="cloudFullRestoreDesc">우리가 주고받은 대화·사진·동영상·앨범·음성편지를 기존 기록 그대로 안전하게 다시 불러와요.</div>
+          <div class="rounded-xl px-3 py-2 flex items-center justify-between gap-2 w-full" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
+            <span id="lunaAutoSyncToggleLabel" class="text-[11.5px] font-bold text-main truncate">🔄 클라우드 데이터 실시간 자동 동기화</span>
+            <button id="lunaAutoSyncToggleBtn" type="button" class="btn-royal px-3.5 py-1 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap">자동 ON</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 w-full">
+            <button id="pullCouplePhotosSetBtn" type="button" class="btn-gold w-full py-2.5 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap" data-i18n="pullCouplePhotosBtn">📸 커플사진 땡겨오기</button>
+            <button id="cloudFullRestoreBtn" type="button" class="btn-royal w-full py-2.5 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap" data-i18n="cloudFullRestoreBtn">☁️ 전체 가져오기</button>
           </div>
           <div id="cloudFullRestoreProgressWrap" class="hidden space-y-1.5">
             <div class="flex items-center justify-between text-[11px] font-semibold">
@@ -5862,13 +5863,13 @@
           </label>
           <button id="openPatchNotesBtn2" type="button" class="btn-ghost py-2.5 px-4 rounded-xl text-xs font-semibold" data-i18n="patchNotes">📜 업데이트 소식 보기</button>
         </div>
-        <!-- Suwan-Only Korean Learning Reset Control -->
-        <div id="suwanOnlyLearnResetWrap" class="rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5" style="background: rgba(244,63,94,0.06); border: 1px solid rgba(244,63,94,0.2);">
-          <div class="min-w-0 flex-1">
+        <!-- Suwan-Only Korean Learning Reset Control (Clean Horizontal Stack) -->
+        <div id="suwanOnlyLearnResetWrap" class="cw-horiz-card rounded-2xl p-3.5 space-y-2.5" style="background: rgba(244,63,94,0.06); border: 1px solid rgba(244,63,94,0.2);">
+          <div class="w-full space-y-1">
             <div id="suwanLearnResetTitle" class="text-xs font-bold text-rose-600">👑 수완 전용 · 한국어 학습 진행도 관리</div>
-            <div id="suwanLearnResetDesc" class="text-[11px] text-sec mt-0.5">징찬이의 누적 XP, 레벨, 연속 정답, 오답 노트를 초기화할 수 있어요. (수완 모드에서만 표시됨)</div>
+            <div id="suwanLearnResetDesc" class="w-full text-[11px] text-sec leading-relaxed">징찬이의 누적 XP, 레벨, 연속 정답, 오답 노트를 초기화할 수 있어요. (수완 모드에서만 표시됨)</div>
           </div>
-          <button id="resetLearnProgressBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 shrink-0 whitespace-nowrap" style="border-color: rgba(244,63,94,0.35);">🔄 한국어 학습 리셋</button>
+          <button id="resetLearnProgressBtn" type="button" class="btn-ghost w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 inline-flex items-center justify-center whitespace-nowrap" style="border-color: rgba(244,63,94,0.35);">🔄 한국어 학습 리셋</button>
         </div>
         <div class="space-y-2 pt-2.5 border-t text-[11px]" style="border-color: var(--border-subtle);">
           <div class="flex items-center justify-between gap-2 text-[10.5px] text-mut px-0.5">
@@ -5876,7 +5877,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v50</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v51</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -9327,10 +9328,40 @@
               { text: '잘 자고 내일 또 연락해', pron: 'jal ja-go nae-il tto yeol-la-kae', meaning: isZh ? '晚安，明天再联系哦' : '잘 자고 내일 또 연락해' }
             ];
           } else {
-            const cleanKo = String(translated || '').replace(/[.!?~]+$/, '');
+            const cleanKo = String(translated || '').replace(/[.!?~～]+$/, '').trim().replace(/요요+$/, '요');
+            let altIntimate = `${cleanKo}~`;
+            let altPolite = cleanKo;
+            if (/했어요$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -1)}~`;
+              altPolite = `${cleanKo.slice(0, -2)}네요~`;
+            } else if (/(았|었|였)어요$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -1)}~`;
+              altPolite = `${cleanKo.slice(0, -2)}네요~`;
+            } else if (/이에요$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -3)}이야~`;
+              altPolite = `${cleanKo.slice(0, -2)}네요~`;
+            } else if (/예요$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -2)}야~`;
+              altPolite = `${cleanKo.slice(0, -2)}네요~`;
+            } else if (/네요$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -1)}~`;
+              altPolite = `${cleanKo}~`;
+            } else if (/요$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -1)}~`;
+              altPolite = `${cleanKo}~`;
+            } else if (/(았|었|였|했)어$/.test(cleanKo) || /[해돼와봐줘가나네지]$/.test(cleanKo)) {
+              altIntimate = `${cleanKo}~`;
+              altPolite = `${cleanKo}요`;
+            } else if (/다$/.test(cleanKo)) {
+              altIntimate = `${cleanKo.slice(0, -1)}네~`;
+              altPolite = `${cleanKo.slice(0, -1)}네요`;
+            } else {
+              altIntimate = `${cleanKo}~`;
+              altPolite = `${cleanKo} 💜`;
+            }
             alts = [
-              { text: `${cleanKo}~`, pron: typeof romanizeKoreanBasic === 'function' ? romanizeKoreanBasic(cleanKo) : '', meaning: isZh ? '自然亲密的恋人语气' : '부드럽고 다정한 연인 말투' },
-              { text: `${cleanKo}요`, pron: typeof romanizeKoreanBasic === 'function' ? romanizeKoreanBasic(`${cleanKo}요`) : '', meaning: isZh ? '温柔礼貌的敬语表达' : '부드러운 존댓말 표현' }
+              { text: altIntimate, pron: typeof romanizeKoreanBasic === 'function' ? romanizeKoreanBasic(altIntimate.split('~').join('').split('💜').join('').trim()) : '', meaning: isZh ? '自然亲密的恋人半语' : '부드럽고 다정한 연인 반말' },
+              { text: altPolite, pron: typeof romanizeKoreanBasic === 'function' ? romanizeKoreanBasic(altPolite.split('~').join('').split('💜').join('').trim()) : '', meaning: isZh ? '温柔礼貌的敬语表达' : '다정하고 부드러운 존댓말' }
             ];
           }
         }
@@ -12185,37 +12216,58 @@
               </div>
             `).join('')}</div></div>`
           : '';
+        const rawOrigText = String(res.original || '').trim();
+        const safeOrig = escapeHtml(rawOrigText);
+        const origTtsLang = (res.srcLang === 'zh' || (/[一-鿿]/.test(rawOrigText) && !/[가-힣]/.test(rawOrigText))) ? 'zh-CN' : 'ko-KR';
+        const origLangTag = origTtsLang === 'zh-CN'
+          ? (isZh ? '🇨🇳 原文朗读 (中文)' : '🇨🇳 원문 듣기 (중국어)')
+          : (isZh ? '🇰🇷 原文朗读 (韩语)' : '🇰🇷 원문 듣기 (한국어)');
+        const transLangTag = ttsLang === 'zh-CN'
+          ? (isZh ? '🇨🇳 译文朗读 (中文)' : '🇨🇳 번역문 듣기 (중국어)')
+          : (isZh ? '🇰🇷 译文朗读 (韩语)' : '🇰🇷 번역문 듣기 (한국어)');
+        const origPronHint = (() => {
+          if (!rawOrigText) return '';
+          if (ALT_DICT[rawOrigText] && ALT_DICT[rawOrigText].pron) return ALT_DICT[rawOrigText].pron;
+          if (origTtsLang === 'ko-KR' && typeof romanizeKoreanBasic === 'function') return romanizeKoreanBasic(rawOrigText);
+          return '';
+        })();
         const authorRole = res.author || state.myRole || 'suwan';
         const authorPill = authorRole === 'jingchan'
           ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1" style="background: rgba(168,85,247,0.14); color: #7c3aed;">${heartIco} 靖灿(灿)</span>`
           : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1" style="background: rgba(244,63,94,0.12); color: #e11d48;">${heartIco} 수완(完)</span>`;
         return `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-1.5">${authorPill}<span class="text-[10px] text-mut">${isZh ? '正在翻译' : '번역 작성자'}</span></div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-royal-soft); color: var(--accent-royal);">${escapeHtml(engineLabel)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: ${(res.accuracy || 92) >= 90 ? 'rgba(16,185,129,0.14)' : ((res.accuracy || 92) >= 82 ? 'rgba(245,158,11,0.16)' : 'rgba(244,63,94,0.16)')}; color: ${(res.accuracy || 92) >= 90 ? '#059669' : ((res.accuracy || 92) >= 82 ? '#d97706' : '#e11d48')};">${accLabel} ${res.accuracy || 92}%${res.autoRetried ? (isZh ? ' · 自动优化' : ' · 자동재번역') : ''}</span>
+                <button type="button" class="nuance-retrans-btn text-[10px] font-semibold px-2 py-0.5 rounded-full btn-ghost" data-orig="${safeOrig}" data-engine="${escapeHtml(res.engine || '')}">${isZh ? '🔄 重译' : '🔄 다시 번역'}</button>
+              </div>
             </div>
-            <div class="flex items-start justify-between gap-2">
+            ${rawOrigText ? `
+            <div class="cw-orig-listen-row rounded-xl px-3 py-2 flex items-center justify-between gap-2" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: var(--accent-royal-soft); color: var(--accent-royal);">${escapeHtml(engineLabel)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: ${(res.accuracy || 92) >= 90 ? 'rgba(16,185,129,0.14)' : ((res.accuracy || 92) >= 82 ? 'rgba(245,158,11,0.16)' : 'rgba(244,63,94,0.16)')}; color: ${(res.accuracy || 92) >= 90 ? '#059669' : ((res.accuracy || 92) >= 82 ? '#d97706' : '#e11d48')};">${accLabel} ${res.accuracy || 92}%${res.autoRetried ? (isZh ? ' · 自动优化' : ' · 자동재번역') : ''}</span>
-                  ${(!hideToneUi && res.tone) ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">${escapeHtml(res.tone)}</span>` : ''}
-                  <button type="button" class="nuance-retrans-btn text-[10px] font-semibold px-2 py-0.5 rounded-full btn-ghost" data-orig="${escapeHtml(res.original || '')}" data-engine="${escapeHtml(res.engine || '')}">${isZh ? '🔄 重译' : '🔄 다시 번역'}</button>
-                </div>
-                <div class="mt-1.5 flex items-center gap-2">
-                  <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background: var(--surface-input);">
-                    <div class="h-full rounded-full" style="width: ${Math.max(50, Math.min(100, res.accuracy || 92))}%; background: linear-gradient(90deg, #583894, #c8a56e);"></div>
-                  </div>
-                  <span class="text-[10px] font-semibold text-champagne shrink-0">${accLabel} ${res.accuracy || 92}%</span>
-                </div>
-                <div class="text-base font-bold mt-1.5 leading-snug break-words">${safeTrans}</div>
-                ${cleanPron ? `<div class="text-[11px] text-mut mt-0.5 break-words">${pronLabel} ${escapeHtml(cleanPron)}</div>` : ''}
+                <div class="text-[10px] font-bold text-gold">${origLangTag}</div>
+                <div class="text-[13.5px] font-semibold mt-0.5 leading-snug break-words">${safeOrig}</div>
+                ${origPronHint ? `<div class="text-[10.5px] text-mut mt-0.5 break-words">${pronLabel} ${escapeHtml(origPronHint)}</div>` : ''}
               </div>
-              <div class="flex gap-1 shrink-0">
-                <button type="button" class="speak-btn btn-royal w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeTrans}" data-lang="${ttsLang}" title="${isZh ? '原声朗读' : '원어민 발음 듣기'}">${speakIco}</button>
-                <button type="button" class="speak-btn btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeTrans}" data-lang="${ttsLang}" data-slow="1" title="${isZh ? '慢速跟读' : '천천히 듣기'}">${slowIco}</button>
-                <button type="button" class="copy-btn btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeTrans}" title="${isZh ? '复制' : '복사'}">${copyIco}</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="speak-btn cw-speak-orig-btn btn-royal px-2.5 h-8 rounded-full inline-flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap" data-text="${safeOrig}" data-lang="${origTtsLang}" title="${isZh ? '朗读原文' : '원문 발음 듣기'}">${speakIco}<span>${isZh ? '原文' : '원문'}</span></button>
+                <button type="button" class="speak-btn cw-speak-orig-slow-btn btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeOrig}" data-lang="${origTtsLang}" data-slow="1" title="${isZh ? '慢速朗读原文 (0.7x)' : '원문 천천히 듣기 (0.7x)'}">${slowIco}</button>
               </div>
+            </div>` : ''}
+            <div class="rounded-xl px-3 py-2.5 space-y-1.5" style="background: var(--surface-1); border: 1px solid var(--border-accent);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold" style="color: var(--accent-royal);">${transLangTag}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" class="speak-btn cw-speak-trans-btn btn-royal px-2.5 h-8 rounded-full inline-flex items-center justify-center gap-1 text-[11px] font-bold whitespace-nowrap" data-text="${safeTrans}" data-lang="${ttsLang}" title="${isZh ? '原声朗读译文' : '번역문 발음 듣기'}">${speakIco}<span>${isZh ? '译文' : '번역'}</span></button>
+                  <button type="button" class="speak-btn btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeTrans}" data-lang="${ttsLang}" data-slow="1" title="${isZh ? '慢速跟读' : '천천히 듣기'}">${slowIco}</button>
+                  <button type="button" class="copy-btn btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-text="${safeTrans}" title="${isZh ? '复制' : '복사'}">${copyIco}</button>
+                </div>
+              </div>
+              <div class="text-base font-bold leading-snug break-words">${safeTrans}</div>
+              ${cleanPron ? `<div class="text-[11px] text-mut break-words">${pronLabel} ${escapeHtml(cleanPron)}</div>` : ''}
             </div>
             ${(showNuance && (res.nuance || playableAlts.length || (!hideToneUi && res.tone))) ? `
               <div class="nuance-box rounded-xl p-3 text-xs space-y-1.5">
@@ -13263,7 +13315,7 @@
         compressImageToDataUrl: (f, maxW) => (typeof compressImageToDataUrl === 'function' ? compressImageToDataUrl(f, maxW) : Promise.reject(new Error('no_comp'))),
         mediaUrl: (u, mime) => { try { return typeof __cwMediaUrl === 'function' ? __cwMediaUrl(u, mime) : u; } catch (_) { return u; } }
       };
-        // Prime · v50: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
+        // Prime · v51: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
         function patchChatMsgTranslationInDom(msgObj) {
           if (!msgObj || !msgObj.id || !msgObj.translated) return false;
           try {
@@ -13320,7 +13372,7 @@
         }
         window.__patchChatMsgTranslationInDom = patchChatMsgTranslationInDom;
 
-        // Prime · v50: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
+        // Prime · v51: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
         const __cwTranslatingIds = new Set();
         const __cwRepairedV64Ids = new Set();
         let __cwRelayUpgradeInFlight = 0;
@@ -13543,7 +13595,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v50: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v51: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       const __cwSysCapMemo = new Map();
       const __rawParseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
@@ -13585,7 +13637,7 @@
         return res;
       };
 
-      // Prime · v50: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v51: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -14113,7 +14165,7 @@
         return mutated;
       };
 
-      // Prime · v50: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v51: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -15100,7 +15152,7 @@
         if (setPanel && setPanel.classList.contains('active')) setTimeout(updateVaultIndicators, 60);
       }
 
-      // Prime · v50: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
+      // Prime · v51: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
       window.__cwBridge = {
         getState: function() { return state; },
         showToast: function(m) { if (typeof showToast === 'function') showToast(m); },
@@ -15108,7 +15160,7 @@
         speakText: function(t, l, sl) { if (typeof speakText === 'function') speakText(t, l, sl); }
       };
 
-      // Prime · v50: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
+      // Prime · v51: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
       function syncReadWatermarkToMessagesInPlace() {
         try {
           if (!state || !state.chat || !Array.isArray(state.chat.messages)) return false;
@@ -15327,7 +15379,7 @@
         };
       }
 
-      // Prime · v50 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v51 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -16770,7 +16822,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v50';
+          __verPillEl.textContent = 'Prime · v51';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -16839,6 +16891,11 @@
         __setI18nId('lunaDraftCapsuleBtn', '🌙 LUNA 비밀편지 초안', '🌙 LUNA 写胶囊信');
         __setI18nId('lunaSuggestBucketBtn', '🌙 LUNA 위시 추천', '🌙 LUNA 心愿推荐');
         __setI18nId('spacePlayHubSubBtn', '💌 미니퀴즈', '💌 小测验');
+        const __stSpkOrigI18n = document.getElementById('studioSpeakOrigBtn');
+        if (__stSpkOrigI18n) __stSpkOrigI18n.textContent = __zh ? '🔊 朗读原文' : '🔊 원문 듣기';
+        const __hmSpkOrigI18n = document.getElementById('homeSpeakOrigBtn');
+        if (__hmSpkOrigI18n) __hmSpkOrigI18n.setAttribute('title', __zh ? '朗读输入的原文' : '입력한 원문 발음 듣기');
+        if (typeof window.__syncLunaAutoSyncToggleUi === 'function') window.__syncLunaAutoSyncToggleUi();
         const __aiDiagBtnI18n = document.getElementById('aiDoctorDiagnoseBtn');
         if (__aiDiagBtnI18n && !__aiDiagBtnI18n.disabled) {
           __aiDiagBtnI18n.textContent = __zh ? '⚖️ LIBRA 全面检查' : '⚖️ LIBRA 전체 점검';
@@ -17518,7 +17575,8 @@
                 <div class="text-sm font-bold text-gold mt-0.5 break-words">${escapeHtml(h.translated)}</div>
               </div>
               <div class="flex gap-1 shrink-0">
-                <button type="button" class="speak-btn btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-[11px]" data-text="${escapeHtml(h.translated)}" data-lang="${h.tgtLang === 'zh' ? 'zh-CN' : 'ko-KR'}">🔊</button>
+                <button type="button" class="speak-btn btn-ghost px-2 h-7 rounded-full inline-flex items-center justify-center text-[10.5px] font-bold whitespace-nowrap" data-text="${escapeHtml(h.original || '')}" data-lang="${(/[一-鿿]/.test(h.original || '') && !/[가-힣]/.test(h.original || '')) ? 'zh-CN' : 'ko-KR'}" title="원문 듣기">🔊원문</button>
+                <button type="button" class="speak-btn btn-royal px-2 h-7 rounded-full inline-flex items-center justify-center text-[10.5px] font-bold whitespace-nowrap" data-text="${escapeHtml(h.translated)}" data-lang="${h.tgtLang === 'zh' ? 'zh-CN' : 'ko-KR'}" title="번역 듣기">🔊번역</button>
                 <button type="button" class="copy-btn btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-[11px]" data-text="${escapeHtml(h.translated)}">📋</button>
               </div>
             </div>
@@ -20839,7 +20897,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.querySelectorAll('.theme-choice-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), false)));
 
 
-        /* Prime · v50: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
+        /* Prime · v51: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
         document.querySelectorAll('.fontsize-btn').forEach(btn => btn.addEventListener('click', () => applyFontSize(btn.getAttribute('data-size'), false)));
 
         // City Modal
@@ -21279,6 +21337,26 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const recLang = (state.myRole === 'jingchan' || state.lang === 'zh') ? 'zh-CN' : 'ko-KR';
             startVoiceInput('chatMicBtn', recLang, 'chatInput');
           });
+        }
+        const speakInputOriginalHelper = (inputId) => {
+          const inp = document.getElementById(inputId);
+          const raw = String(inp ? inp.value : '').trim();
+          const isZhUi = state.lang === 'zh';
+          if (!raw) {
+            showToast(isZhUi ? '请先输入要朗读的原文句子 🔊' : '먼저 원문 문장을 입력해 주세요 🔊');
+            if (inp) inp.focus();
+            return;
+          }
+          const detLang = (/[一-鿿]/.test(raw) && !/[가-힣]/.test(raw)) ? 'zh-CN' : 'ko-KR';
+          speakText(raw, detLang, false);
+        };
+        const homeSpeakOrigBtnEl = document.getElementById('homeSpeakOrigBtn');
+        if (homeSpeakOrigBtnEl) {
+          homeSpeakOrigBtnEl.addEventListener('click', () => speakInputOriginalHelper('homeTransInput'));
+        }
+        const studioSpeakOrigBtnEl = document.getElementById('studioSpeakOrigBtn');
+        if (studioSpeakOrigBtnEl) {
+          studioSpeakOrigBtnEl.addEventListener('click', () => speakInputOriginalHelper('studioTransInput'));
         }
         const homeMicBtnEl = document.getElementById('homeMicBtn');
         if (homeMicBtnEl) {
@@ -22658,7 +22736,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.addEventListener('fullscreenchange', onFsViewportReset);
         document.addEventListener('webkitfullscreenchange', onFsViewportReset);
 
-        // Prime · v50 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
+        // Prime · v51 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
         let lastTypingSigTs = 0;
         const __nativeCssFieldSizing = (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'));
         const syncChatInputHeight = () => {
@@ -23209,7 +23287,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 168;
+          const EXPECTED_APK_BUILD_VER = 169;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -23304,10 +23382,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v50',
+          ver: 'Prime · v51',
           date: '2026-11-29',
-          koTitle: 'Prime · v50 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v50 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v51 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v51 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -23327,7 +23405,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v50 更新日志' : '📜 灿完时光 Prime · v50 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v51 更新日志' : '📜 灿完时光 Prime · v51 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -27488,7 +27566,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             });
           }
-          // Prime · v50: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
+          // Prime · v51: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
           const __curAlbUnpTs = Math.max(Number(state.albumUnpoisonTsV47 || 0), Number(localStorage.getItem('cw_album_unpoison_ts_v47') || 0));
           const __incAlbUnpTs = Number(inc.albumUnpoisonTsV47 || (inc.profile && inc.profile.albumUnpoisonTsV47) || 0);
           if (__incAlbUnpTs > __curAlbUnpTs && typeof window.__unpoisonAllBlockedCouplePhotosV47 === 'function') {
@@ -27987,7 +28065,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 try { window.__sendTargetedMissingMediaOnce(__pNeedIds); } catch (_) {}
               }, 450);
             }
-            // Prime · v50: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
+            // Prime · v51: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
             const __pullCmdKey = __pRoleNeed + 'PullAllPhotosCmdTs';
             const __incPullAllTs = Number(inc.profile[__pullCmdKey] || 0);
             if (__incPullAllTs > 0) {
@@ -29568,7 +29646,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v50') return;
+                  if (data.minVer === 'Prime · v51') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -30694,7 +30772,6 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         async function restoreVaultBatchParallel(room, manifestList) {
           if (!room || !Array.isArray(manifestList) || !manifestList.length) return 0;
-          // Prioritize avatars + newest items FIRST so recent chat/album photos appear in <0.8s!
           const ordered = manifestList.slice().reverse().sort((a, b) => {
             const aAv = (a && a.kind === 'avatar') ? 1 : 0;
             const bAv = (b && b.kind === 'avatar') ? 1 : 0;
@@ -30702,14 +30779,18 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             return Number(b?.ts || 0) - Number(a?.ts || 0);
           });
           const missing = ordered.filter(it => it && it.key && !isVaultEntryAlreadyLocal(it));
+          if (!missing.length) return 0;
           let count = 0;
-          for (let i = 0; i < missing.length; i += 4) {
-            const batch = missing.slice(i, i + 4);
-            const res = await Promise.all(batch.map(it => restoreVaultEntryFromCloudState(room, it).catch(() => false)));
-            res.forEach(ok => { if (ok) count++; });
-            if (count > 0 && i === 0) {
-              try { renderHome(); renderChat(); renderBucketAndAlbum(); if (typeof renderVoiceLetters === 'function') renderVoiceLetters(); } catch (_) {}
+          window.__cwEnterMediaBatchIngest();
+          try {
+            for (let i = 0; i < missing.length; i += 4) {
+              const batch = missing.slice(i, i + 4);
+              const res = await Promise.all(batch.map(it => restoreVaultEntryFromCloudState(room, it).catch(() => false)));
+              res.forEach(ok => { if (ok) count++; });
+              await new Promise(r => setTimeout(r, 8));
             }
+          } finally {
+            window.__cwExitMediaBatchIngest();
           }
           return count;
         }
@@ -32013,7 +32094,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const prevInfo = window.__cwPartnerPresence[sig.myRole] || { online: false, inChatNow: false, lastSeen: 0 };
             const rawSigTs = Number(sig.ts || 0);
             const sigAgeMs = rawSigTs > 0 ? Math.abs(Date.now() - rawSigTs) : 0;
-            // Prime · v50 Clock-Skew-Immune Live Presence: live WebSocket/MQTT/Broadcast arrivals tolerate carrier clock drift; retained/DB checks 55s!
+            // Prime · v51 Clock-Skew-Immune Live Presence: live WebSocket/MQTT/Broadcast arrivals tolerate carrier clock drift; retained/DB checks 55s!
             const isFreshOnline = !!sig.online && (isLiveArrival !== false ? sigAgeMs <= 900000 : sigAgeMs <= 55000);
             const boundedSigTs = rawSigTs > 0 ? Math.min(Date.now(), rawSigTs) : 0;
             const nextLastSeen = isFreshOnline
@@ -32058,7 +32139,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             return;
           }
-          /* Prime · v50: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
+          /* Prime · v51: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
 
           if (sig.kind === 'typing') {
             const myRoleNow = state.myRole || 'suwan';
@@ -32640,6 +32721,81 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try { localStorage.setItem(MEDIA_SEEN_KEY, JSON.stringify(Array.from(processedMediaIds).slice(-120))); } catch (_) {}
         }
 
+        window.__cwBatchMediaIngestDepth = 0;
+        window.__cwBatchMediaDirty = false;
+        let __cwPostMediaCommitTimer = null;
+        function __cwRenderActiveMediaTabsOnly(needChat, needAlbum, needHome, needLearn) {
+          const actTab = (state && state.activeTab) || 'home';
+          if (!window.__cwDirtyTabs) window.__cwDirtyTabs = {};
+          try {
+            if (needChat) {
+              window.__cwLastChatRenderSig = '';
+              if (actTab === 'translator') renderChat();
+              else window.__cwDirtyTabs.translator = true;
+            }
+            if (needAlbum) {
+              window.__cwLastRbaSig = '';
+              if (actTab === 'diary') renderBucketAndAlbum();
+              else window.__cwDirtyTabs.diary = true;
+            }
+            if (needHome) {
+              if (actTab === 'home') renderHome();
+              else window.__cwDirtyTabs.home = true;
+            }
+            if (needLearn) {
+              if (actTab === 'learn') renderLearn();
+              else window.__cwDirtyTabs.learn = true;
+            }
+            if (actTab === 'settings' && typeof updateVaultIndicators === 'function') {
+              updateVaultIndicators();
+            }
+          } catch (_) {}
+        }
+        window.__cwFlushBatchedMediaIngest = function(forcePersist) {
+          if (!window.__cwBatchMediaDirty && !forcePersist) return;
+          window.__cwBatchMediaDirty = false;
+          try {
+            if (typeof window.__dedupeAndHealAlbums === 'function' && Array.isArray(state.albums)) {
+              state.albums = window.__dedupeAndHealAlbums(state.albums, false);
+            }
+            if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache();
+            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true);
+            if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false);
+            saveState(false);
+            __cwRenderActiveMediaTabsOnly(true, true, true, false);
+          } catch (_) {}
+        };
+        window.__cwEnterMediaBatchIngest = function() {
+          window.__cwBatchMediaIngestDepth = Math.max(0, Number(window.__cwBatchMediaIngestDepth || 0)) + 1;
+        };
+        window.__cwExitMediaBatchIngest = function() {
+          window.__cwBatchMediaIngestDepth = Math.max(0, Number(window.__cwBatchMediaIngestDepth || 0) - 1);
+          if (window.__cwBatchMediaIngestDepth === 0 && window.__cwBatchMediaDirty) {
+            window.__cwFlushBatchedMediaIngest(false);
+          }
+        };
+        function __cwScheduleSingleMediaCommit(needChat, needAlbum, needHome, needLearn) {
+          if (Number(window.__cwBatchMediaIngestDepth || 0) > 0) {
+            window.__cwBatchMediaDirty = true;
+            return;
+          }
+          window.__cwBatchMediaDirty = true;
+          clearTimeout(__cwPostMediaCommitTimer);
+          __cwPostMediaCommitTimer = setTimeout(() => {
+            window.__cwBatchMediaDirty = false;
+            try {
+              if (typeof window.__dedupeAndHealAlbums === 'function' && Array.isArray(state.albums)) {
+                state.albums = window.__dedupeAndHealAlbums(state.albums, false);
+              }
+              if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache();
+              if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true);
+              if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false);
+              saveState(false);
+              __cwRenderActiveMediaTabsOnly(needChat, needAlbum, needHome, needLearn);
+            } catch (_) {}
+          }, 65);
+        }
+
         async function handleIncomingMediaPacket(pkt, isLiveEvent, allowSelfRecovery) {
           if (!pkt || pkt.v !== 'pro2_media') return false;
           const isSelfPkt = !!(pkt.clientId && pkt.clientId === myDeviceClientId);
@@ -32741,7 +32897,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               state.chat.messages = sortChatMessagesStable(state.chat.messages);
               changed = true;
             }
-            if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+            
             if (!Array.isArray(state.albums)) state.albums = [];
             const albId = m.albumId || `alb_sync_${m.msgId || Date.now()}`;
             const recvSenderRole = (m.sender === 'suwan' || pkt.myRole === 'suwan') ? 'suwan' : 'jingchan';
@@ -32759,7 +32915,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   caption: m.original || (recvSenderRole === 'jingchan' ? '靖灿 보낸 사진 📷' : '수완 보낸 사진 📷'), translated: m.translated || '',
                   date: resolvedPhotoDate, category: initRecvCat, source: 'messenger', comments: []
                 });
-                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true); if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache(); if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true); window.__cwLastRbaSig = '';
+                window.__cwLastRbaSig = '';
                 changed = true;
               } else if (exChatAlb && !exChatAlb.dataUrl) {
                 exChatAlb.dataUrl = localDataUrl;
@@ -32785,12 +32941,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             }
             if (changed) {
-              if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache();
-              if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true);
-              if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true);
-              window.__cwLastChatRenderSig = '';
-              window.__cwLastRbaSig = '';
-              saveState(false); renderChat(); renderBucketAndAlbum(); renderHome();
+              __cwScheduleSingleMediaCommit(true, true, true, false);
               if (isLiveEvent) {
                 const _o = String(m.original || '').trim();
                 const _t = String(m.translated || '').trim();
@@ -32854,7 +33005,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   caption: m.original || (recvVidRole === 'jingchan' ? '靖灿 보낸 영상 🎬' : '수완 보낸 영상 🎬'), translated: m.translated || '',
                   date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || m.msgId || albIdV), category: initVidCat, source: 'messenger', comments: []
                 });
-                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true); if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache(); if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true); window.__cwLastRbaSig = '';
+                window.__cwLastRbaSig = '';
                 changed = true;
               } else if (!exAlbV.dataUrl) {
                 exAlbV.dataUrl = localDataUrl; exAlbV.mediaType = 'video';
@@ -32871,12 +33022,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             }
             if (changed) {
-              if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache();
-              if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true);
-              if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true);
-              window.__cwLastChatRenderSig = '';
-              window.__cwLastRbaSig = '';
-              saveState(false); renderChat(); renderBucketAndAlbum(); renderHome();
+              __cwScheduleSingleMediaCommit(true, true, true, false);
               if (isLiveEvent) {
                 const _pKoVid = pkt.myRole === 'suwan' ? '수완' : '징찬';
                 pushNotification('🎬', `${_pKoVid}의 새 동영상 도착!`, `${pName}发来新视频！`, m.original || '동영상이 커플앨범에도 저장됐어요 🎬', m.translated || m.original || '视频已同步存入情侣相册 🎬', 'translator', 'messenger', 'post', false, pkt.myRole, m.msgId || '');
@@ -32895,16 +33041,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   caption: m.caption || '우리의 소중한 영상 🎬', translated: m.translated || '',
                   date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || albId), category: m.category || '✨ 일상 순간', source: 'album', comments: []
                 });
-                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true); if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache(); if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true); window.__cwLastRbaSig = '';
-                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+                window.__cwLastRbaSig = '';
+                
                 changed = true;
-                saveState(false); renderChat(); renderBucketAndAlbum(); renderHome();
+                __cwScheduleSingleMediaCommit(true, true, true, false);
                 if (isLiveEvent) pushNotification('🎬', `${pName}이 커플앨범에 동영상을 올렸어요!`, `${pName}往情侣相册上传了新视频！`, m.caption || '지금 바로 재생해 보세요 🎬', m.translated || m.caption || '快去相册看看吧 🎬', 'diary', 'album', 'post', false, pkt.myRole);
               } else if (!exAlb.dataUrl) {
                 exAlb.dataUrl = localDataUrl; exAlb.mediaType = 'video';
-                if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages();
+                
                 changed = true;
-                saveState(false); renderChat(); renderBucketAndAlbum(); renderHome();
+                __cwScheduleSingleMediaCommit(true, true, true, false);
               }
             }
           } else if (pkt.kind === 'album_photo') {
@@ -32920,9 +33066,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   caption: m.caption || '우리의 소중한 순간', translated: m.translated || '',
                   date: m.date || window.__kstDateFromEpoch(m.origTs || pkt.ts || albId), category: m.category || '✨ 일상 순간', source: 'album', comments: []
                 });
-                if (typeof window.__dedupeAndHealAlbums === 'function') state.albums = window.__dedupeAndHealAlbums(state.albums, true); if (typeof window.__invalidateChatHydrateCache === 'function') window.__invalidateChatHydrateCache(); if (typeof window.__hydrateAndHealChatMediaMessages === 'function') window.__hydrateAndHealChatMediaMessages(null, true); window.__cwLastRbaSig = '';
+                window.__cwLastRbaSig = '';
                 changed = true;
-                saveState(false); renderBucketAndAlbum(); renderHome();
+                __cwScheduleSingleMediaCommit(false, true, true, false);
                 if (isLiveEvent) {
                   const _o = String(m.caption || '').trim();
                   const _t = String(m.translated || '').trim();
@@ -32934,7 +33080,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               } else if (exAlb && !exAlb.dataUrl) {
                 exAlb.dataUrl = localDataUrl;
                 changed = true;
-                saveState(false); renderBucketAndAlbum(); renderHome();
+                __cwScheduleSingleMediaCommit(false, true, true, false);
               }
             }
           } else if (pkt.kind === 'avatar' && (m.target === 'suwan' || m.target === 'jingchan')) {
@@ -32944,7 +33090,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (m.target === 'suwan') state.profile.suwanAvatar = localDataUrl;
               else state.profile.jingchanAvatar = localDataUrl;
               changed = true;
-              saveState(false); renderHome(); renderChat();
+              __cwScheduleSingleMediaCommit(true, false, true, false);
             }
           } else if (pkt.kind === 'custom_voice' && m.phrase) {
             const isJcKey = String(pkt.mediaId || '').indexOf('cv_jc_') === 0;
@@ -32977,7 +33123,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             };
             saveSuwanVoicesNow();
             changed = true;
-            saveState(false); renderLearn(); renderHome();
+            __cwScheduleSingleMediaCommit(false, false, true, true);
             const spNameKo = spk === 'jingchan' ? '징찬(灿)' : '수완(完)';
             const spNameZh = spk === 'jingchan' ? '靖灿(灿)' : '秀完(完)';
             if (isLiveEvent) pushNotification('🎙️', `${spNameKo}의 새 학습 보이스 도착!`, `${spNameZh}录制了新的学习原声！`, `"${m.phrase}" — [우리 녹음 모음]에서 바로 들어보세요 💜`, `「${m.phrase}」— 快去「双人原声题库」听听看吧 💜`, 'learn', 'voices', 'post', false, spk);
@@ -32994,16 +33140,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 audioUrl: localDataUrl
               });
               changed = true;
-              saveState(false);
-              if (typeof renderVoiceLetters === 'function') renderVoiceLetters();
-              renderHome();
+              __cwScheduleSingleMediaCommit(false, true, true, false);
+              if ((state && state.activeTab) === 'diary' && typeof renderVoiceLetters === 'function') renderVoiceLetters();
               if (isLiveEvent) pushNotification('🎙️', `${pName}의 음성 편지가 도착했어요!`, `${pName}发来一封语音信！`, `${m.tag || '🎙️'} ${m.note || '지금 바로 들어보세요 💜'}`, `${m.tag || '🎙️'} ${m.translated || m.note || '快点听听吧 💜'}`, 'diary', 'voice', 'post', false, pkt.myRole);
             } else if (!exVl.audioUrl) {
               exVl.audioUrl = localDataUrl;
               changed = true;
-              saveState(false);
-              if (typeof renderVoiceLetters === 'function') renderVoiceLetters();
-              renderHome();
+              __cwScheduleSingleMediaCommit(false, true, true, false);
+              if ((state && state.activeTab) === 'diary' && typeof renderVoiceLetters === 'function') renderVoiceLetters();
             }
           } else if (pkt.kind === 'chat_voice') {
             if (!Array.isArray(state.chat.messages)) state.chat.messages = [];
@@ -33046,8 +33190,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               try { preparePlayableAudioAsset(localDataUrl); } catch (_) {}
             }
             if (changed) {
-              saveState(false); renderChat(); renderHome();
-              if (typeof renderVoiceLetters === 'function') renderVoiceLetters();
+              __cwScheduleSingleMediaCommit(true, true, true, false);
+              if ((state && state.activeTab) === 'diary' && typeof renderVoiceLetters === 'function') renderVoiceLetters();
               if (window.__cwAutoPlayVoiceWhenReady && window.__cwAutoPlayVoiceWhenReady === m.msgId) {
                 const wantPlayId = window.__cwAutoPlayVoiceWhenReady;
                 window.__cwAutoPlayVoiceWhenReady = '';
@@ -33584,7 +33728,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v50', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v51', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -33592,7 +33736,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v50', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v51', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -33916,7 +34060,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
             const lastId = loadLastEventId();
             const safeFrom = Math.max(0, lastId - 15);
-            // Prime · v50 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
+            // Prime · v51 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
             const fastUrl = lastId > 0
               ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.desc&limit=160`
               : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=120`;
@@ -34372,8 +34516,51 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__scanAllHistoricalEventMedia = scanAllHistoricalEventMedia;
 
+        function isLunaAutoCloudSyncOn() {
+          try { return localStorage.getItem('cw_luna_auto_cloud_sync_on') !== '0'; } catch (_) { return true; }
+        }
+        function syncLunaAutoSyncToggleUi() {
+          const isOn = isLunaAutoCloudSyncOn();
+          const isZh = !!(state && state.lang === 'zh');
+          const lbl = document.getElementById('lunaAutoSyncToggleLabel');
+          const btn = document.getElementById('lunaAutoSyncToggleBtn');
+          const badge = document.getElementById('lunaAutoCloudBadge');
+          if (lbl) lbl.textContent = isZh ? '🔄 云端全量数据实时自动同步' : '🔄 클라우드 데이터 실시간 자동 동기화';
+          if (btn) {
+            btn.textContent = isOn ? (isZh ? '自动 ON' : '자동 ON') : (isZh ? '手动模式' : '자동 OFF');
+            btn.classList.toggle('btn-royal', isOn);
+            btn.classList.toggle('btn-ghost', !isOn);
+          }
+          if (badge && (!badge.textContent || badge.textContent.indexOf('(') === -1)) {
+            badge.textContent = isOn ? (isZh ? '🟢 自动管理中' : '🟢 자동 관리 중') : (isZh ? '⏸️ 手动同步模式' : '⏸️ 수동 동기화');
+            badge.style.background = isOn ? 'rgba(16,185,129,0.14)' : 'var(--surface-2)';
+            badge.style.color = isOn ? '#059669' : 'var(--text-muted)';
+          }
+        }
+        window.__syncLunaAutoSyncToggleUi = syncLunaAutoSyncToggleUi;
+        setTimeout(() => {
+          syncLunaAutoSyncToggleUi();
+          const tBtn = document.getElementById('lunaAutoSyncToggleBtn');
+          if (tBtn && !tBtn.dataset.boundV51) {
+            tBtn.dataset.boundV51 = '1';
+            tBtn.addEventListener('click', () => {
+              const nextOn = !isLunaAutoCloudSyncOn();
+              try { localStorage.setItem('cw_luna_auto_cloud_sync_on', nextOn ? '1' : '0'); } catch (_) {}
+              const badge = document.getElementById('lunaAutoCloudBadge');
+              if (badge) badge.textContent = '';
+              syncLunaAutoSyncToggleUi();
+              const isZh = !!(state && state.lang === 'zh');
+              showToast(nextOn
+                ? (isZh ? '🟢 已开启 LUNA 云端数据自动同步' : '🟢 LUNA 클라우드 데이터 자동 동기화가 켜졌어요')
+                : (isZh ? '⏸️ 已切换为手动同步模式' : '⏸️ 수동 동기화 모드로 전환했어요'));
+              if (nextOn) lunaAutoCloudDataSync({ force: false }).catch(() => {});
+            });
+          }
+        }, 120);
+
         async function lunaAutoCloudDataSync(opts) {
           const isForce = !!(opts && opts.force);
+          if (!isForce && !isLunaAutoCloudSyncOn()) return false;
           if (isRunningFullCloudRestore) return false;
           if (isRunningSilentLunaCloudSync && !isForce) return false;
           const room = getSyncRoomCode();
@@ -34434,9 +34621,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             if (afterCnt > beforeCnt) {
               saveSuwanVoicesNow();
-              persistMediaVaultsNow(true);
+              persistMediaVaultsNow(false);
               saveState(false);
-              try { renderAll(); updateVaultIndicators(); } catch (_) {}
+              try {
+                __cwRenderActiveMediaTabsOnly(true, true, true, true);
+                updateVaultIndicators();
+              } catch (_) {}
               return true;
             }
             return false;
@@ -34550,13 +34740,19 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const vaultItems = await discoverAllServerVaultEntries(room);
             if (vaultItems.length > 0) serverReachable = true;
             const missingVault = vaultItems.filter(it => it && it.key && !isVaultEntryAlreadyLocal(it));
-            for (let vi = 0; vi < missingVault.length; vi += 6) {
-              const batch = missingVault.slice(vi, vi + 6);
-              await Promise.allSettled(batch.map(it => restoreVaultEntryFromCloudState(room, it)));
-              const vPct = 35 + ((Math.min(missingVault.length, vi + 6)) / Math.max(1, missingVault.length)) * 35;
-              setProg(vPct, isZh
-                ? `2/4 金库媒体高速恢复中 (${Math.min(missingVault.length, vi + 6)}/${missingVault.length})...`
-                : `2/4 영구 금고 미디어 고속 복구 중 (${Math.min(missingVault.length, vi + 6)}/${missingVault.length})...`);
+            window.__cwEnterMediaBatchIngest();
+            try {
+              for (let vi = 0; vi < missingVault.length; vi += 6) {
+                const batch = missingVault.slice(vi, vi + 6);
+                await Promise.allSettled(batch.map(it => restoreVaultEntryFromCloudState(room, it)));
+                const vPct = 35 + ((Math.min(missingVault.length, vi + 6)) / Math.max(1, missingVault.length)) * 35;
+                setProg(vPct, isZh
+                  ? `2/4 金库媒体高速恢复中 (${Math.min(missingVault.length, vi + 6)}/${missingVault.length})...`
+                  : `2/4 영구 금고 미디어 고속 복구 중 (${Math.min(missingVault.length, vi + 6)}/${missingVault.length})...`);
+                await new Promise(r => setTimeout(r, 8));
+              }
+            } finally {
+              window.__cwExitMediaBatchIngest();
             }
 
             // Phase 3: Full Paginated Oldest-to-Newest `kind=eq.media` Historical Scan (recovers ALL pre-v60 photos/videos/study voices!) + Recent Delta Scan!
@@ -34663,10 +34859,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               state.chat.messages = sortChatMessagesStable(state.chat.messages);
             }
             setProg(98, isZh ? '4/4 正在锁定到本地永久金库...' : '4/4 기기 영구 금고에 안전 저장 중...');
-            persistMediaVaultsNow(true);
+            persistMediaVaultsNow(false);
             flushIdbStateNow();
             saveState(false);
-            try { renderAll(); updateVaultIndicators(); } catch (_) {}
+            try { __cwRenderActiveMediaTabsOnly(true, true, true, true); updateVaultIndicators(); } catch (_) {}
 
             if (typeof window.__sanitizeStudyVoicesV99 === 'function') window.__sanitizeStudyVoicesV99();
             saveSuwanVoicesNow();
@@ -34765,20 +34961,30 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const natKeys = JSON.parse(window.ChanwanNative.listLibraMediaKeys() || '[]');
               const albMetaMap = (() => { try { return JSON.parse(localStorage.getItem('cw_libra_album_meta_v1') || '{}') || {}; } catch (_) { return {}; } })();
               if (Array.isArray(natKeys)) {
+                let jniReadCnt = 0;
                 for (let ni = 0; ni < natKeys.length; ni++) {
                   const nk = String(natKeys[ni] || '');
                   if (nk.indexOf('alb_') === 0) {
                     const m = albMetaMap[nk] || {};
+                    const candId = m.id || nk.slice(4);
+                    if (haveIdSet.has(candId)) continue;
                     const dUrl = window.ChanwanNative.loadLibraMediaEntry(nk);
+                    jniReadCnt++;
                     if (dUrl && (dUrl.indexOf('data:image/') === 0 || dUrl.indexOf('data:video/') === 0)) {
-                      addRescuedAlb({ id: m.id || nk.slice(4), authorRole: m.authorRole || 'suwan', dataUrl: dUrl, mediaType: m.mediaType, caption: m.caption, translated: m.translated, date: m.date, category: m.category, source: 'album' });
+                      addRescuedAlb({ id: candId, authorRole: m.authorRole || 'suwan', dataUrl: dUrl, mediaType: m.mediaType, caption: m.caption, translated: m.translated, date: m.date, category: m.category, source: 'album' });
                     }
                   } else if (nk.indexOf('cm_') === 0) {
+                    const rawMid = nk.slice(3);
+                    const candSyncId = 'alb_sync_' + rawMid;
+                    if (haveIdSet.has(candSyncId)) continue;
                     const dUrl = window.ChanwanNative.loadLibraMediaEntry(nk);
+                    jniReadCnt++;
                     if (dUrl && (dUrl.indexOf('data:image/') === 0 || dUrl.indexOf('data:video/') === 0)) {
-                      const rawMid = nk.slice(3);
-                      addRescuedAlb({ id: 'alb_sync_' + rawMid, authorRole: 'jingchan', dataUrl: dUrl, caption: '우리 대화 사진 📷', source: 'messenger' });
+                      addRescuedAlb({ id: candSyncId, authorRole: 'jingchan', dataUrl: dUrl, caption: '우리 대화 사진 📷', source: 'messenger' });
                     }
+                  }
+                  if (jniReadCnt > 0 && jniReadCnt % 2 === 0) {
+                    await new Promise(r => setTimeout(r, 8));
                   }
                 }
               }
@@ -34969,10 +35175,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             window.__cwFastDeltaInFlight = false;
 
-            // 5) Trigger Native Android APK WebView Hardware & Cache Boost!
-            if (window.ChanwanNative && typeof window.ChanwanNative.boostWebViewPerformance === 'function') {
+            // 5) Trigger Native Android APK WebView Cache Cleanup ONLY on explicit manual tap (never wipe image/font cache during background ticks!)
+            if (isManual && window.ChanwanNative && typeof window.ChanwanNative.boostWebViewPerformance === 'function') {
               try {
-                window.ChanwanNative.boostWebViewPerformance(isManual);
+                window.ChanwanNative.boostWebViewPerformance(true);
                 nativeBoosted = true;
               } catch (_) {}
             }
@@ -35175,7 +35381,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         window.__cwOneMinuteAutoHealTimer = setInterval(() => {
           if (document.hidden) return;
           runSilentAutoHeal('interval_1m');
-        }, 63000);
+        }, 180000);
 
         // Live Full Post-Run Detail Renderer for LIBRA 1-Minute Auto-Care & Speed Cleanup (#autoCycleLiveDetailBox)
         function renderAutoCycleLiveReport() {
@@ -35256,7 +35462,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         window.__cwOneMinuteAutoTurboTimer = setInterval(() => {
           if (document.hidden) return;
           runOneMinuteAutoTurbo('interval_1m');
-        }, 71000);
+        }, 240000);
 
         // Clean 4-Category Settings Hub Controller (#settingsCategoryBar — `all` removed, zero clipping!)
         const SETTING_CAT_META = {
@@ -35879,7 +36085,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__requestPartnerVaultSync = requestPartnerVaultSync;
 
-        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v50+!)
+        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v51+!)
         let __cwHarvesterCursor = 0;
         let __cwHarvesterWaveCnt = 0;
         function collectAllUnloadedChatMediaIds() {
@@ -35922,11 +36128,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             const pRoleH = myR === 'suwan' ? 'jingchan' : 'suwan';
             const partnerOnlineNow = !!(window.__cwPartnerPresence && window.__cwPartnerPresence[pRoleH] && window.__cwPartnerPresence[pRoleH].online);
-            if (forceNow || (partnerOnlineNow && (__cwHarvesterWaveCnt % 2 === 1))) {
+            if (forceNow || (partnerOnlineNow && (__cwHarvesterWaveCnt % 3 === 1))) {
               requestPartnerVaultSync('manual_restore', batch8[0] || '');
-              const rm = getSyncRoomCode();
-              const fastBody = buildEmqxFastPacket(extractLightweightCore(state));
-              if (fastBody && rm) publishEmqxBackup(rm, fastBody);
             }
             return missingAll.length;
           } catch (_) {
@@ -35937,7 +36140,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         if (window.__cwHarvesterInterval) clearInterval(window.__cwHarvesterInterval);
         window.__cwHarvesterInterval = setInterval(() => {
           if (!document.hidden) runPartnerHistoricalMediaHarvester(false);
-        }, 18000);
+        }, 48000);
         setTimeout(() => runPartnerHistoricalMediaHarvester(false), 5500);
 
 
@@ -36082,7 +36285,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v50: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v51: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -40550,7 +40753,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v50)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v51)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -41216,7 +41419,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v50';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v51';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -41270,7 +41473,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         async function seedSeoulCloudOtaMirror(forceSeed) {
           if (typeof CompressionStream === 'undefined') return false;
           if (!forceSeed && isMainlandChinaClient()) return false;
-          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v50';
+          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v51';
           if (!forceSeed) {
             try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
           }
@@ -42672,7 +42875,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__broadcastPresenceNow = broadcastPresence;
 
-        // Prime · v50 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
+        // Prime · v51 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
         let __lastInstantZeroGapTs = 0;
         window.__runInstantZeroGapMessengerSyncV50 = function(reason) {
           const nowZ = Date.now();
@@ -42861,10 +43064,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
-      window.APP_VER_NOW = 'Prime · v50';
-      window.RUNNING_SW_VER = 'chanwan-sw-prime-v50';
+      window.APP_VER_NOW = 'Prime · v51';
+      window.RUNNING_SW_VER = 'chanwan-sw-prime-v51';
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v50';
+        const APP_VER_NOW = 'Prime · v51';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -43192,7 +43395,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             btn.disabled = true;
             btn.textContent = isZh ? `⚡ 正在上传首尔直连加速包并向${pName}发送升级指令...` : `⚡ 서울 클라우드 고속 패키지 준비 후 ${pName} 폰에 전송 중...`;
           }
-          // Ensure compressed 932KB Prime · v50 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
+          // Ensure compressed 932KB Prime · v51 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
           if (typeof window.__seedSeoulCloudOtaMirror === 'function') {
             try { await Promise.race([window.__seedSeoulCloudOtaMirror(false), new Promise(r => setTimeout(r, 5500))]); } catch (_) {}
           }
@@ -43979,7 +44182,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       /* ==================== SELF-HEAL & AUTO ERROR MEMO CONTROLLER (PRIME 3) ==================== */
       (function initSelfHealAndErrorMemo() {
-        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v50';
+        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v51';
         const ERR_KEY = 'cw_auto_error_memo_v1';
         const pillEl = document.getElementById('selfHealStatusPill');
         const listEl = document.getElementById('autoErrorMemoList');
@@ -45382,7 +45585,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           window.__onEnterMessengerInstantFullSync = onEnterMessengerInstantFullSync;
 
 
-          // Prime · v50 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v51 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -47633,7 +47836,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (window.__cwAuraAutoMasterTimer) clearInterval(window.__cwAuraAutoMasterTimer);
           window.__cwAuraAutoMasterTimer = setInterval(function() {
             if (!document.hidden) runAuraOrchestrationCycle({ manual: false, reason: 'interval_1m' });
-          }, 79000);
+          }, 240000);
 
           // 🎓 NOVA Korean & Chinese Voice Listening (TTS & Pronunciation) Controller
           function syncNovaVoiceManagerUi(diagInfo) {
@@ -48418,7 +48621,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v50 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v51 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -48771,7 +48974,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }, 220);
       });
 
-      /* ==================== Prime · v50: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      /* ==================== Prime · v51: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
       (function initLibraAutonomousBackupEngine() {
         const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
         const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
@@ -48784,13 +48987,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         })());
         let __libraNatDiskSeeded = false;
 
-        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v50!
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v51!
         if (false && !isMainlandChinaClient()) {
           setTimeout(() => {
             try {
               const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-              if (lastPurgeVer !== 'Prime · v50') {
-                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v50');
+              if (lastPurgeVer !== 'Prime · v51') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v51');
                 [
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
@@ -48873,6 +49076,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__renderLibraAutoBackupUi = renderLibraAutoBackupUi;
 
+        let __lastLibraAutoSigV51 = '';
         async function runLibraAutoBackupCycle(opts) {
           const o = (opts && typeof opts === 'object') ? opts : {};
           const isManual = opts === true || !!o.manual;
@@ -48880,6 +49084,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (!__cwStateLoaded) return false;
           if (!isManual && !isLibraAutoBackupOn()) return false;
           if (__libraBackupRunning) return false;
+          const quickSig = `${Number(state.updatedAt || 0)}|${(state.chat?.messages || []).length}|${(state.albums || []).length}|${(state.voiceLetters || []).length}|${(state.diaries || []).length}`;
+          if (!isManual && o.reason !== 'pagehide' && quickSig === __lastLibraAutoSigV51) {
+            return false;
+          }
           if (!isManual && window.__isActivelyTyping && window.__isActivelyTyping()) {
             scheduleLibraAutoBackup('typing_defer');
             return false;
@@ -48903,6 +49111,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               ts: Date.now(),
               core: coreObj
             };
+            __lastLibraAutoSigV51 = quickSig;
             const slotName = __libraSlotToggle ? 'libra_rolling_backup_b' : 'libra_rolling_backup_a';
             __libraSlotToggle = !__libraSlotToggle;
             await idbPut(slotName, envObj);
@@ -49119,7 +49328,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (!document.hidden && isLibraAutoBackupOn()) {
             runLibraAutoBackupCycle({ manual: false, reason: 'interval_2m' });
           }
-        }, 120000);
+        }, 240000);
 
         setTimeout(() => {
           renderLibraAutoBackupUi();
@@ -49401,7 +49610,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           }
 
-          // Prime · v50 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
+          // Prime · v51 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
           const __discList = Array.isArray(window.__cwDiscoveredModelsCache) ? window.__cwDiscoveredModelsCache : [];
           const __realFirst = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
           __discList.forEach(dm => {
@@ -49481,7 +49690,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         } catch (_) {}
       }
 
-      // 2. Prime · v50 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
+      // 2. Prime · v51 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
       try {
         if (isPhysicalChina && c.msgId && !c.isRelayPass && typeof window.__sendChatSignal === 'function') {
           window.__sendChatSignal('ai_media_req', { msgId: c.msgId, subKind: 'msg_polish', targetLang: readerIsZh ? 'zh' : 'ko' });
