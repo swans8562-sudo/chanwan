@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v46';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v49';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -112,13 +112,19 @@ function getDeduplicatedVerifiedHtmlText(msPrimary) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 22000);
   sharedVerifiedHtmlPromise = (async () => {
-    const runRaceWave = (waveMs) => {
+    const runRaceWave = async (waveMs) => {
+      const isDirectFastHost = !!(self.location && self.location.hostname && self.location.hostname.indexOf('github.io') === -1);
+      if (isDirectFastHost) {
+        // On chanwan.onrender.com: fetch directly from own CDN in 1 clean request (zero 5-way 16MB bandwidth saturation in Qingdao!)
+        try {
+          return await fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 9000), 0);
+        } catch (_) {}
+      }
       const tasks = [
+        fetchOneVerifiedHtml('./index.html', waveMs, 0),
         fetchSeoulSupabaseGzipOtaHtml(Math.min(waveMs, 14000)),
-        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 20000), 0),
-        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 20000), 80),
-        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[2], Math.min(waveMs, 22000), 160),
-        fetchOneVerifiedHtml('./index.html', waveMs, (self.location && self.location.hostname && self.location.hostname.indexOf('github.io') === -1) ? 0 : 240)
+        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 20000), 180),
+        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 20000), 320)
       ];
       return racePromisesAny(tasks);
     };
@@ -178,7 +184,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // 1) Pre-warm verified Prime · v46 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
+    // 1) Pre-warm verified Prime · v49 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
     //    so Prime · v12's `controllerchange -> 120ms reload()` hits 100% ready local RAM cache in 0.01s!
     try {
       const cache = await caches.open(SW_VER);
@@ -203,7 +209,7 @@ self.addEventListener('activate', (e) => {
       }
     } catch (_) {}
 
-    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v46!
+    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v49!
     await self.clients.claim();
 
     const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -211,18 +217,18 @@ self.addEventListener('activate', (e) => {
       try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (_) {}
     });
 
-    // 3) Also force-navigate any uncontrolled/standalone v12 tab after 320ms!
-    await new Promise((r) => setTimeout(r, 320));
-    const stillOpen = await self.clients.matchAll({ type: 'window' });
-    for (const c of stillOpen) {
-      try {
-        if (c && typeof c.navigate === 'function' && c.url && c.url.indexOf(self.location.origin) === 0) {
-          if (c.url.indexOf(SW_VER) === -1) {
+    // 3) Only auto-navigate legacy github.io v12 clients — NEVER interrupt Jingchan mid-chat on chanwan.onrender.com!
+    if (self.location && self.location.hostname && self.location.hostname.indexOf('github.io') !== -1) {
+      await new Promise((r) => setTimeout(r, 320));
+      const stillOpen = await self.clients.matchAll({ type: 'window' });
+      for (const c of stillOpen) {
+        try {
+          if (c && typeof c.navigate === 'function' && c.url && c.url.indexOf(self.location.origin) === 0 && c.url.indexOf(SW_VER) === -1) {
             const base = c.url.split('#')[0].split('?')[0];
             await c.navigate(base + '?_swup=' + encodeURIComponent(SW_VER) + '&_t=' + Date.now());
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
     }
 
     // 4) Cache lightweight icons in background after app upgrade is already done

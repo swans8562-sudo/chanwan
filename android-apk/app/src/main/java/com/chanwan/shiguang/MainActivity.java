@@ -70,7 +70,7 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 164;
+    private static final int APK_BUILD_VER = 167;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -124,7 +124,8 @@ public class MainActivity extends Activity {
         FrameLayout root = rootLayout;
         nativeFullscreenEnabled = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("native_fullscreen", false);
         webView = new WebView(this);
-        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
+        webView.setLayerType(View.LAYER_TYPE_NONE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -187,7 +188,7 @@ public class MainActivity extends Activity {
         ws.setTextZoom(100);
         ws.setMediaPlaybackRequiresUserGesture(false);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try { ws.setOffscreenPreRaster(true); } catch (Throwable ignored) {}
+            try { ws.setOffscreenPreRaster(false); } catch (Throwable ignored) {}
         }
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
