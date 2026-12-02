@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v42';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v44';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -10,7 +10,7 @@ const CHINA_HTML_MIRRORS = [
   './index.html'
 ];
 const STATIC_ASSETS = [
-  './manifest_clean.json?v=42',
+  './manifest_clean.json?v=44',
   './icon-192.png?v=21',
   './badge-96.png?v=23'
 ];
@@ -118,7 +118,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary) {
         fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 20000), 0),
         fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 20000), 80),
         fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[2], Math.min(waveMs, 22000), 160),
-        fetchOneVerifiedHtml('./index.html', waveMs, 240)
+        fetchOneVerifiedHtml('./index.html', waveMs, (self.location && self.location.hostname && self.location.hostname.indexOf('github.io') === -1) ? 0 : 240)
       ];
       return racePromisesAny(tasks);
     };
@@ -178,7 +178,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // 1) Pre-warm verified Prime · v42 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
+    // 1) Pre-warm verified Prime · v44 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
     //    so Prime · v12's `controllerchange -> 120ms reload()` hits 100% ready local RAM cache in 0.01s!
     try {
       const cache = await caches.open(SW_VER);
@@ -203,7 +203,7 @@ self.addEventListener('activate', (e) => {
       }
     } catch (_) {}
 
-    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v42!
+    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v44!
     await self.clients.claim();
 
     const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
