@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v43';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v42';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -10,7 +10,7 @@ const CHINA_HTML_MIRRORS = [
   './index.html'
 ];
 const STATIC_ASSETS = [
-  './manifest_clean.json?v=43',
+  './manifest_clean.json?v=42',
   './icon-192.png?v=21',
   './badge-96.png?v=23'
 ];
@@ -178,7 +178,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // 1) Pre-warm verified Prime · v43 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
+    // 1) Pre-warm verified Prime · v42 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
     //    so Prime · v12's `controllerchange -> 120ms reload()` hits 100% ready local RAM cache in 0.01s!
     try {
       const cache = await caches.open(SW_VER);
@@ -203,7 +203,7 @@ self.addEventListener('activate', (e) => {
       }
     } catch (_) {}
 
-    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v43!
+    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v42!
     await self.clients.claim();
 
     const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
