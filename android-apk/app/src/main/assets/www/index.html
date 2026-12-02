@@ -2737,7 +2737,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v39: App-Wide Couture Boutique Elevation
+       Prime · v41: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -2981,7 +2981,7 @@
     }
 
     /* ============================================================
-       Prime · v39: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v41: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3124,7 +3124,7 @@
       }
     }
 
-    /* ==================== Prime · v39 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v41 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3258,7 +3258,7 @@
       will-change: transform;
     }
 
-    /* ==================== Prime · v39 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
+    /* ==================== Prime · v41 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
     #chatInput {
       field-sizing: content;
       max-height: 84px;
@@ -3284,7 +3284,7 @@
 
   </style>
   <style>
-    /* Prime · v39 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v41 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5850,7 +5850,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v39</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v41</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -13235,7 +13235,7 @@
         compressImageToDataUrl: (f, maxW) => (typeof compressImageToDataUrl === 'function' ? compressImageToDataUrl(f, maxW) : Promise.reject(new Error('no_comp'))),
         mediaUrl: (u, mime) => { try { return typeof __cwMediaUrl === 'function' ? __cwMediaUrl(u, mime) : u; } catch (_) { return u; } }
       };
-        // Prime · v39: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
+        // Prime · v41: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
         function patchChatMsgTranslationInDom(msgObj) {
           if (!msgObj || !msgObj.id || !msgObj.translated) return false;
           try {
@@ -13292,7 +13292,7 @@
         }
         window.__patchChatMsgTranslationInDom = patchChatMsgTranslationInDom;
 
-        // Prime · v39: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
+        // Prime · v41: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
         const __cwTranslatingIds = new Set();
         const __cwRepairedV64Ids = new Set();
         let __cwRelayUpgradeInFlight = 0;
@@ -13515,7 +13515,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v39: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v41: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       const __cwSysCapMemo = new Map();
       const __rawParseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
@@ -13557,7 +13557,7 @@
         return res;
       };
 
-      // Prime · v39: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v41: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -14085,7 +14085,7 @@
         return mutated;
       };
 
-      // Prime · v39: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v41: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -15227,7 +15227,7 @@
         };
       }
 
-      // Prime · v39 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v41 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -16565,7 +16565,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v39';
+          __verPillEl.textContent = 'Prime · v41';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -22404,7 +22404,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.addEventListener('fullscreenchange', onFsViewportReset);
         document.addEventListener('webkitfullscreenchange', onFsViewportReset);
 
-        // Prime · v39 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
+        // Prime · v41 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
         let lastTypingSigTs = 0;
         const __nativeCssFieldSizing = (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'));
         const syncChatInputHeight = () => {
@@ -22955,7 +22955,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 157;
+          const EXPECTED_APK_BUILD_VER = 159;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -23050,10 +23050,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v39',
+          ver: 'Prime · v41',
           date: '2026-11-29',
-          koTitle: 'Prime · v39 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
-          zhTitle: 'Prime · v39 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
+          koTitle: 'Prime · v41 · AURA 최상위 총괄 · LUNA 메신저/번역/커플공간·14폴더 앨범 · LIBRA 서버/백업/보안 · 다중 사진 직통 복구',
+          zhTitle: 'Prime · v41 · AURA 最高总控 · LUNA 聊天/翻译/情侣空间14相册 · LIBRA 实时连接/备份/安全 · 多图直传秒加载',
           koItems: [
             '⚡ 초고속 Gemini 3.5 Flash-Lite 번역: 추론 최소화·즉시 번역 중 표시·캐시 0ms 응답, 수완·징찬(俊灿 포함)·자기·오빠 커플 호칭 완벽 교정',
             '🎬 무제한 병렬 동영상 & 사진첩 폴더 영구 저장: 10MB·30MB 제한 해제, 3배속 병렬 분할 전송, 말풍선 동영상 불러오기, 사진첩 폴더 이동 리셋 버그 완전 해결',
@@ -23073,7 +23073,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v39 更新日志' : '📜 灿完时光 Prime · v39 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v41 更新日志' : '📜 灿完时光 Prime · v41 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -29226,7 +29226,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v39') return;
+                  if (data.minVer === 'Prime · v41') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -31771,7 +31771,15 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const myR = state.myRole || 'suwan';
             if (!sig.targetRole || sig.targetRole === myR) {
               const cTs = Number(sig.cmdTs || sig.ts || Date.now());
-              if (typeof window.__executeRemoteConnectionHeal === 'function') {
+              if (sig.minVer && sig.minVer === APP_VER_NOW) {
+                try { localStorage.setItem('cw_applied_heal_ts_v1', String(cTs)); } catch (_) {}
+                try {
+                  const brOk = typeof getBridge === 'function' ? getBridge() : null;
+                  if (brOk && typeof collectMyDeviceHealth === 'function') {
+                    brOk.sendSignal('pong_partner_health', { pingId: 'heal_' + cTs, reqTs: cTs, healed: true, health: collectMyDeviceHealth() });
+                  }
+                } catch (_) {}
+              } else if (typeof window.__executeRemoteConnectionHeal === 'function') {
                 window.__executeRemoteConnectionHeal(cTs);
               } else if (!document.hidden && typeof window.__forcePurgeCacheAndUpdate === 'function') {
                 window.__forcePurgeCacheAndUpdate(false);
@@ -33144,7 +33152,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v39', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v41', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -33152,7 +33160,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v39', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v41', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -35248,7 +35256,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__requestPartnerVaultSync = requestPartnerVaultSync;
 
-        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v39+!)
+        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v41+!)
         let __cwHarvesterCursor = 0;
         let __cwHarvesterWaveCnt = 0;
         function collectAllUnloadedChatMediaIds() {
@@ -35451,7 +35459,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v39: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v41: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -39906,7 +39914,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v39)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v41)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -40562,7 +40570,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v39';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v41';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -40588,84 +40596,322 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             });
           }
         } catch (_) {}
-        async function forcePurgeCacheAndUpdate(manualClick) {
-          const isZh = !!(state && state.lang === 'zh');
-          const pagesBase = 'https://swans8562-sudo.github.io/chanwan/';
-          const fastText = async (u, ms) => {
-            const c = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            const t = setTimeout(() => { if (c) { try { c.abort(); } catch (_) {} } }, ms);
+        const __OTA_SB_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
+        const __OTA_SB_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
+        function __otaRaceAny(list) {
+          return new Promise((resolve, reject) => {
+            let left = list.length;
+            if (!left) return reject(new Error('empty'));
+            let lastE = null;
+            list.forEach(p => Promise.resolve(p).then(resolve, e => { lastE = e; if (--left === 0) reject(lastE); }));
+          });
+        }
+        function __otaBytesToB64(u8) {
+          let bin = '';
+          const step = 0x8000;
+          for (let i = 0; i < u8.length; i += step) {
+            bin += String.fromCharCode.apply(null, u8.subarray(i, i + step));
+          }
+          return btoa(bin);
+        }
+        function __otaB64ToBytes(b64) {
+          const bin = atob(b64);
+          const out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          return out;
+        }
+        let __seedingOtaPromise = null;
+        async function seedSeoulCloudOtaMirror(forceSeed) {
+          if (typeof CompressionStream === 'undefined') return false;
+          if (!forceSeed && isMainlandChinaClient()) return false;
+          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v41';
+          if (!forceSeed) {
+            try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
+          }
+          if (__seedingOtaPromise) return __seedingOtaPromise;
+          __seedingOtaPromise = (async () => {
             try {
-              const r = await fetch(u, {
-                cache: 'reload',
-                headers: { 'Cache-Control': 'no-cache, no-store, max-age=0', 'Pragma': 'no-cache' },
-                signal: c ? c.signal : undefined
+              const grabHtml = async (u, ms) => {
+                const c = new AbortController();
+                const t = setTimeout(() => c.abort(), ms);
+                try {
+                  const r = await fetch(u, { cache: 'no-store', signal: c.signal });
+                  clearTimeout(t);
+                  if (!r || !r.ok) throw new Error('bad');
+                  const txt = await r.text();
+                  if (!txt || txt.indexOf('</html>') === -1 || txt.indexOf(curSw) === -1 || txt.indexOf('APP_VER_NOW') === -1) throw new Error('mismatch');
+                  return txt;
+                } catch (e) { clearTimeout(t); throw e; }
+              };
+              const cb = Date.now();
+              let rawHtml = '';
+              try {
+                rawHtml = await __otaRaceAny([
+                  grabHtml('./index.html?_seed=' + cb, 6500),
+                  grabHtml('https://swans8562-sudo.github.io/chanwan/index.html?_seed=' + cb, 9000),
+                  grabHtml('https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_seed=' + cb, 9000)
+                ]);
+              } catch (_) { return false; }
+              const gzStream = new Blob([rawHtml], { type: 'text/plain;charset=utf-8' }).stream().pipeThrough(new CompressionStream('gzip'));
+              const gzBytes = new Uint8Array(await new Response(gzStream).arrayBuffer());
+              const fullB64 = __otaBytesToB64(gzBytes);
+              const partLen = Math.ceil(fullB64.length / 3);
+              const parts = [
+                fullB64.slice(0, partLen),
+                fullB64.slice(partLen, partLen * 2),
+                fullB64.slice(partLen * 2)
+              ];
+              const upsertOne = async (roomKey, payloadObj) => {
+                const c = new AbortController();
+                const t = setTimeout(() => c.abort(), 14000);
+                try {
+                  const r = await fetch(__OTA_SB_URL + '/rest/v1/couple_sync_state?on_conflict=room_id', {
+                    method: 'POST',
+                    headers: {
+                      'apikey': __OTA_SB_KEY,
+                      'Content-Type': 'application/json',
+                      'Prefer': 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify({ room_id: roomKey, payload: payloadObj }),
+                    signal: c.signal
+                  });
+                  clearTimeout(t);
+                  return !!(r && r.ok);
+                } catch (_) { clearTimeout(t); return false; }
+              };
+              const okArr = await Promise.all([
+                upsertOne('cw_ota_gz_' + curSw + '_0', { v: 'cw_ota_gz_v1', swVer: curSw, idx: 0, total: 3, data: parts[0], ts: cb }),
+                upsertOne('cw_ota_gz_' + curSw + '_1', { v: 'cw_ota_gz_v1', swVer: curSw, idx: 1, total: 3, data: parts[1], ts: cb }),
+                upsertOne('cw_ota_gz_' + curSw + '_2', { v: 'cw_ota_gz_v1', swVer: curSw, idx: 2, total: 3, data: parts[2], ts: cb })
+              ]);
+              if (okArr.every(Boolean)) {
+                await upsertOne('cw_ota_gz_latest', { v: 'cw_ota_gz_meta_v1', swVer: curSw, appVer: APP_VER_NOW, chunks: 3, bytes: gzBytes.length, ts: cb });
+                try { localStorage.setItem('cw_ota_gz_seeded_ver', curSw); } catch (_) {}
+                try {
+                  [
+                    'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
+                    'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html'
+                  ].forEach(pu => fetch(pu, { mode: 'no-cors', cache: 'no-store' }).catch(() => {}));
+                } catch (_) {}
+                return true;
+              }
+            } catch (_) {}
+            return false;
+          })().finally(() => { __seedingOtaPromise = null; });
+          return __seedingOtaPromise;
+        }
+        window.__seedSeoulCloudOtaMirror = seedSeoulCloudOtaMirror;
+        if (!isMainlandChinaClient()) {
+          setTimeout(() => { seedSeoulCloudOtaMirror(false).catch(() => {}); }, 3500);
+        }
+
+        async function fetchFastRemoteSwVer(maxMs) {
+          const cap = Number(maxMs) || 3200;
+          const cb = Date.now();
+          const probeSbMeta = async () => {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), Math.min(cap, 2400));
+            try {
+              const r = await fetch(__OTA_SB_URL + '/rest/v1/couple_sync_state?room_id=eq.cw_ota_gz_latest&select=payload', {
+                cache: 'no-store',
+                headers: { 'apikey': __OTA_SB_KEY },
+                signal: c.signal
               });
               clearTimeout(t);
-              if (r && r.ok) return await r.text();
-            } catch (_) { clearTimeout(t); }
-            return '';
+              if (!r || !r.ok) throw new Error('no_meta');
+              const arr = await r.json();
+              const swV = arr && arr[0] && arr[0].payload && arr[0].payload.swVer;
+              if (swV && /^chanwan-sw-/.test(swV)) return String(swV);
+              throw new Error('empty_meta');
+            } catch (e) { clearTimeout(t); throw e; }
+          };
+          const probeSwUrl = async (u, ms) => {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), ms);
+            try {
+              const r = await fetch(u, { cache: 'no-store', signal: c.signal });
+              clearTimeout(t);
+              if (!r || !r.ok) throw new Error('bad');
+              const txt = await r.text();
+              const m = txt && txt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/);
+              if (m && m[1]) return m[1];
+              throw new Error('no_ver');
+            } catch (e) { clearTimeout(t); throw e; }
+          };
+          const parseVerNum = (sv) => {
+            const m = String(sv || '').match(/v(\d+)/i);
+            return m ? parseInt(m[1], 10) : 0;
+          };
+          const settled = await Promise.allSettled([
+            probeSbMeta(),
+            probeSwUrl('./sw.js?_cb=' + cb, cap),
+            probeSwUrl('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + cb, cap),
+            probeSwUrl('https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + cb, cap),
+            probeSwUrl('https://swans8562-sudo.github.io/chanwan/sw.js?_cb=' + cb, cap)
+          ]);
+          let bestVer = '';
+          let bestNum = -1;
+          for (const s of settled) {
+            if (s.status === 'fulfilled' && s.value) {
+              const n = parseVerNum(s.value);
+              if (n > bestNum) {
+                bestNum = n;
+                bestVer = s.value;
+              }
+            }
+          }
+          return bestVer;
+        }
+        window.__fetchFastRemoteSwVer = fetchFastRemoteSwVer;
+
+        async function fetchFastVerifiedOtaHtml(targetSwVer, maxMs) {
+          const cap = Number(maxMs) || 22000;
+          const cb = Date.now();
+          const fromSbGzip = async () => {
+            if (typeof DecompressionStream === 'undefined') throw new Error('no_ds');
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), Math.min(cap, 12000));
+            try {
+              const keys = [0, 1, 2].map(i => 'cw_ota_gz_' + targetSwVer + '_' + i);
+              const qUrl = __OTA_SB_URL + '/rest/v1/couple_sync_state?room_id=in.(' + keys.map(encodeURIComponent).join(',') + ')&select=room_id,payload';
+              const r = await fetch(qUrl, { cache: 'no-store', headers: { 'apikey': __OTA_SB_KEY }, signal: c.signal });
+              if (!r || !r.ok) throw new Error('sb_http');
+              const rows = await r.json();
+              if (!Array.isArray(rows) || rows.length < 3) throw new Error('sb_len');
+              const map = {};
+              rows.forEach(row => {
+                const p = row && row.payload;
+                if (p && p.v === 'cw_ota_gz_v1' && p.swVer === targetSwVer && typeof p.idx === 'number' && typeof p.data === 'string') {
+                  map[p.idx] = p.data;
+                }
+              });
+              if (!map[0] || !map[1] || !map[2]) throw new Error('sb_parts');
+              const bytes = __otaB64ToBytes(map[0] + map[1] + map[2]);
+              const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+              const txt = await new Response(stream).text();
+              clearTimeout(t);
+              if (!txt || txt.indexOf('</html>') === -1 || txt.indexOf(targetSwVer) === -1) throw new Error('sb_verify');
+              return txt;
+            } catch (e) { clearTimeout(t); throw e; }
+          };
+          const fromMirror = async (u, delayMs) => {
+            if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs));
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), cap);
+            try {
+              const sep = u.indexOf('?') === -1 ? '?' : '&';
+              const r = await fetch(u + sep + '_swv=' + encodeURIComponent(targetSwVer) + '&_cb=' + cb, {
+                cache: 'reload',
+                headers: { 'Cache-Control': 'no-cache, no-store, max-age=0', 'Pragma': 'no-cache' },
+                signal: c.signal
+              });
+              clearTimeout(t);
+              if (!r || !r.ok) throw new Error('http');
+              const txt = await r.text();
+              if (!txt || txt.indexOf('</html>') === -1 || txt.indexOf(targetSwVer) === -1) throw new Error('verify');
+              return txt;
+            } catch (e) { clearTimeout(t); throw e; }
           };
           try {
-            if (manualClick) {
-              showToast(isZh ? '🔄 正在检查服务器最新版本...' : '🔄 GitHub 서버의 최신 버전을 확인 중...');
-            }
-            const cbNow = Date.now();
-            const swTxt = (await fastText(pagesBase + 'sw.js?_cb=' + cbNow, 3800))
-              || (await fastText('./sw.js?_cb=' + cbNow, 2800));
-            const mSw = swTxt ? swTxt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/) : null;
-            const targetSwVer = (mSw && mSw[1]) ? mSw[1] : '';
-            const remoteNumMatch = targetSwVer.match(/v(\d+)/i);
-            const remoteLabel = remoteNumMatch ? ('Prime · v' + remoteNumMatch[1]) : targetSwVer;
+            return await __otaRaceAny([
+              fromSbGzip(),
+              fromMirror('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html', 0),
+              fromMirror('https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html', 80),
+              fromMirror('https://fastly.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html', 160),
+              fromMirror('./index.html', 220),
+              fromMirror('https://swans8562-sudo.github.io/chanwan/index.html', 320)
+            ]);
+          } catch (_) {
+            return '';
+          }
+        }
+        window.__fetchFastVerifiedOtaHtml = fetchFastVerifiedOtaHtml;
 
-            if (typeof caches !== 'undefined' && caches.keys) {
-              const keys = await caches.keys();
-              await Promise.all(keys.map(k => ((k === 'chanwan-wx-emoji-v1' || (targetSwVer && k === targetSwVer)) ? Promise.resolve() : caches.delete(k).catch(() => {}))));
+        let __cwForceUpdateInFlight = false;
+        async function forcePurgeCacheAndUpdate(manualClick) {
+          if (__cwForceUpdateInFlight) return;
+          __cwForceUpdateInFlight = true;
+          const isZh = !!(state && state.lang === 'zh');
+          const pagesBase = 'https://swans8562-sudo.github.io/chanwan/';
+          try {
+            if (manualClick) {
+              showToast(isZh ? '🔄 正在通过首尔直连云极速检查最新版本...' : '🔄 서울 직통 클라우드에서 최신 버전을 확인 중...');
             }
+            const targetSwVer = await fetchFastRemoteSwVer(manualClick ? 3800 : 2800);
+            const remoteNumMatch = targetSwVer ? targetSwVer.match(/v(\d+)/i) : null;
+            const remoteLabel = remoteNumMatch ? ('Prime · v' + remoteNumMatch[1]) : (targetSwVer || APP_VER_NOW);
 
             if (window.ChanwanNative && typeof window.ChanwanNative.forceImmediateOtaUpdate === 'function') {
               if (manualClick) {
                 if (targetSwVer && targetSwVer !== RUNNING_SW_VER) {
                   showToast(isZh ? ('✨ 发现新版本 ' + remoteLabel + '！正在立即应用...') : ('✨ 새 버전(' + remoteLabel + ') 발견! 지금 바로 적용합니다...'));
-                } else if (targetSwVer === RUNNING_SW_VER) {
+                } else {
                   showToast(isZh ? ('✅ 当前已是服务器最新 ' + remoteLabel + '（若刚上传ZIP请等约2分钟编译完成）') : ('✅ 현재 서버 최신(' + remoteLabel + ') 상태예요 (방금 ZIP 올렸다면 약 2분 뒤 반영돼요)'));
                 }
               }
               window.ChanwanNative.forceImmediateOtaUpdate();
               if (targetSwVer && targetSwVer !== RUNNING_SW_VER) {
+                if (typeof caches !== 'undefined' && caches.keys) {
+                  const keys = await caches.keys();
+                  await Promise.all(keys.map(k => (k === 'chanwan-wx-emoji-v1' ? Promise.resolve() : caches.delete(k).catch(() => {}))));
+                }
                 setTimeout(() => {
                   try { location.replace(pagesBase + '?_purge=' + Date.now() + '&force_ota=1'); } catch (_) {}
-                }, 3800);
+                }, 3200);
+              } else {
+                __cwForceUpdateInFlight = false;
               }
               return;
             }
 
-            if (targetSwVer && typeof caches !== 'undefined' && caches.open) {
-              const htmlUrls = [
-                './index.html?_swv=' + encodeURIComponent(targetSwVer) + '&_cb=' + Date.now(),
-                pagesBase + 'index.html?_swv=' + encodeURIComponent(targetSwVer) + '&_cb=' + Date.now()
-              ];
-              let winnerHtml = '';
-              for (let hi = 0; hi < htmlUrls.length; hi++) {
-                const hTxt = await fastText(htmlUrls[hi], 22000);
-                if (hTxt && hTxt.indexOf('</html>') !== -1 && hTxt.indexOf(targetSwVer) !== -1) {
-                  winnerHtml = hTxt;
-                  break;
-                }
+            // Web / Huawei Browser Zero-Downtime Atomic Upgrade:
+            // If triggered automatically in background and already on latest version, NEVER wipe cache or reload!
+            if (!manualClick && (!targetSwVer || targetSwVer === RUNNING_SW_VER)) {
+              __cwForceUpdateInFlight = false;
+              return;
+            }
+            if (manualClick && (!targetSwVer || targetSwVer === RUNNING_SW_VER)) {
+              showToast(isZh ? ('✅ 当前已是最新版本 ' + APP_VER_NOW + ' ✨') : ('✅ 이미 최신 버전(' + APP_VER_NOW + ')을 사용 중이에요 ✨'));
+              __cwForceUpdateInFlight = false;
+              return;
+            }
+
+            // Download & verify new HTML via 0.45s Seoul Cloud Gzip + China CDNs BEFORE touching old caches!
+            let winnerHtml = '';
+            if (targetSwVer) {
+              winnerHtml = await fetchFastVerifiedOtaHtml(targetSwVer, manualClick ? 20000 : 16000);
+            }
+            if (!winnerHtml) {
+              if (manualClick) {
+                showToast(isZh ? '⚡ 网络稍慢，正在后台继续静默加速下载，不影响当前聊天使用 💜' : '⚡ 네트워크가 잠시 느려 백그라운드에서 계속 받으며 현재 화면은 그대로 유지해요 💜');
               }
-              if (winnerHtml) {
-                const c = await caches.open(targetSwVer);
-                const resp = new Response(winnerHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-                await c.put('./index.html', resp.clone());
-                await c.put('./', resp.clone());
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.update().catch(() => {}))).catch(() => {});
+              }
+              __cwForceUpdateInFlight = false;
+              return;
+            }
+
+            if (typeof caches !== 'undefined' && caches.open) {
+              const c = await caches.open(targetSwVer);
+              const resp = new Response(winnerHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+              await c.put('./index.html', resp.clone());
+              await c.put('./', resp.clone());
+              if (caches.keys) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map(k => ((k === 'chanwan-wx-emoji-v1' || k === targetSwVer) ? Promise.resolve() : caches.delete(k).catch(() => {}))));
               }
             }
             if ('serviceWorker' in navigator) {
               const regs = await navigator.serviceWorker.getRegistrations();
               await Promise.all(regs.map(r => r.update().catch(() => {})));
             }
-          } catch (_) {}
-          const base = location.origin + location.pathname;
-          location.replace(base + '?_purge=' + Date.now() + '&force_ota=1&_r=' + Math.random().toString(36).slice(2, 6));
+            const base = location.origin + location.pathname;
+            location.replace(base + '?_swv=' + encodeURIComponent(targetSwVer) + '&_r=' + Math.random().toString(36).slice(2, 6));
+            return;
+          } catch (_) {
+            __cwForceUpdateInFlight = false;
+          }
         }
         window.__forcePurgeCacheAndUpdate = forcePurgeCacheAndUpdate;
         document.getElementById('forceAppUpdateBtn')?.addEventListener('click', () => forcePurgeCacheAndUpdate(true));
@@ -40738,14 +40984,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 } catch (_) { clearTimeout(t); }
                 return '';
               };
-              let txt = await fetchSwFast('./sw.js?_cb=' + nowP, 2600);
-              if (!txt) txt = await fetchSwFast('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + nowP, 3200);
-              if (!txt) txt = await fetchSwFast('https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + nowP, 3200);
-              if (txt) {
-                const m = txt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/);
-                const prevTryTs = m && m[1] ? Number(sessionStorage.getItem('cw_auto_up_' + m[1]) || 0) : 0;
-                if (m && m[1] && m[1] !== RUNNING_SW_VER && (!prevTryTs || (nowP - prevTryTs) > 25000)) {
-                  sessionStorage.setItem('cw_auto_up_' + m[1], String(nowP));
+              const remoteSwV = (typeof fetchFastRemoteSwVer === 'function')
+                ? await fetchFastRemoteSwVer(2600)
+                : '';
+              if (remoteSwV && remoteSwV !== RUNNING_SW_VER) {
+                const prevTryTs = Number(sessionStorage.getItem('cw_auto_up_' + remoteSwV) || 0);
+                if (!prevTryTs || (nowP - prevTryTs) > 45000) {
+                  sessionStorage.setItem('cw_auto_up_' + remoteSwV, String(nowP));
                   const act = document.activeElement;
                   const typing = !!(act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA') && String(act.value || '').trim().length > 0);
                   if (!typing) await forcePurgeCacheAndUpdate(false);
@@ -41870,10 +42115,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
-      window.APP_VER_NOW = 'Prime · v39';
-      window.RUNNING_SW_VER = 'chanwan-sw-prime-v39';
+      window.APP_VER_NOW = 'Prime · v41';
+      window.RUNNING_SW_VER = 'chanwan-sw-prime-v41';
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v39';
+        const APP_VER_NOW = 'Prime · v41';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -42108,12 +42353,28 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         }
 
+        let __forceUpgradeWaveCount = 0;
+        function getStableForceCmdTsForVer(mintNew) {
+          const k = 'cw_force_cmd_ts_' + APP_VER_NOW;
+          try {
+            if (!mintNew) {
+              const ex = Number(localStorage.getItem(k) || 0);
+              if (ex > 0) return ex;
+            }
+            const fresh = Date.now();
+            localStorage.setItem(k, String(fresh));
+            return fresh;
+          } catch (_) {
+            return Date.now();
+          }
+        }
         function startForceUpgradeWatchLoop() {
           if (__forceUpgradePartnerWatchTimer) clearInterval(__forceUpgradePartnerWatchTimer);
+          __forceUpgradeWaveCount = 0;
           __forceUpgradePartnerWatchTimer = setInterval(() => {
             try {
               const locked = localStorage.getItem('cw_force_partner_ver_lock') || '';
-              if (locked !== APP_VER_NOW) {
+              if (locked !== APP_VER_NOW || __forceUpgradeWaveCount >= 3) {
                 clearInterval(__forceUpgradePartnerWatchTimer);
                 __forceUpgradePartnerWatchTimer = null;
                 return;
@@ -42126,11 +42387,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 return;
               }
               if (!document.hidden) {
-                fireOneRemotePartnerUpgradeWave(pR, Date.now());
+                __forceUpgradeWaveCount += 1;
+                // CRITICAL: Reuse stable cmdTs so Jingchan's browser NEVER gets interrupted mid-download by a new timestamp!
+                fireOneRemotePartnerUpgradeWave(pR, getStableForceCmdTsForVer(false));
                 updateSuwanForceUpgradeUi();
               }
             } catch (_) {}
-          }, 15000);
+          }, 45000);
         }
 
         window.__forceUpgradePartnerFromSuwanNow = async function(manualClick) {
@@ -42142,14 +42405,18 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try { localStorage.setItem('cw_force_partner_ver_lock', APP_VER_NOW); } catch (_) {}
           if (btn && manualClick) {
             btn.disabled = true;
-            btn.textContent = isZh ? `⚡ 正在向${pName}手机发送4通道强制升级指令...` : `⚡ ${pName} 휴대폰에 4중 원격 강제 버전업 발송 중...`;
+            btn.textContent = isZh ? `⚡ 正在上传首尔直连加速包并向${pName}发送升级指令...` : `⚡ 서울 클라우드 고속 패키지 준비 후 ${pName} 폰에 전송 중...`;
+          }
+          // Ensure compressed 932KB Prime · v41 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
+          if (typeof window.__seedSeoulCloudOtaMirror === 'function') {
+            try { await Promise.race([window.__seedSeoulCloudOtaMirror(false), new Promise(r => setTimeout(r, 5500))]); } catch (_) {}
           }
           if (manualClick) {
             showToast(isZh
-              ? `⚡ 已向${pName}手机锁定发送强制升级指令（${APP_VER_NOW}）！对方在线或打开网页即刻自动刷新升级 ✨`
-              : `⚡ ${pName} 휴대폰에 ${APP_VER_NOW} 원격 강제 버전업 명령을 잠금 발송했어요! 접속 중이거나 화면을 여는 즉시 자동 전환됩니다 ✨`);
+              ? `⚡ 已将极速升级包同步至首尔云并向${pName}发送指令（${APP_VER_NOW}）！无需更换网址即刻秒升 ✨`
+              : `⚡ 서울 클라우드 고속 패키지와 ${APP_VER_NOW} 전환 신호를 보냈어요! 새 주소 없이 기존 주소 그대로 1초 만에 전환됩니다 ✨`);
           }
-          const t0 = Date.now();
+          const t0 = getStableForceCmdTsForVer(!!manualClick);
           await fireOneRemotePartnerUpgradeWave(pR, t0);
           [2200, 5500, 10000].forEach((dMs, idx) => {
             setTimeout(() => {
@@ -42196,11 +42463,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         };
 
         let healWaitTimer = null;
+        let __lastRemoteHealExecWallTs = 0;
         window.__executeRemoteConnectionHeal = async function(cmdTs) {
           const tsNum = Number(cmdTs || Date.now());
           const prevTs = Number(localStorage.getItem('cw_applied_heal_ts_v1') || 0);
           if (tsNum <= prevTs) return;
           try { localStorage.setItem('cw_applied_heal_ts_v1', String(tsNum)); } catch (_) {}
+          if ((Date.now() - __lastRemoteHealExecWallTs) < 35000) return;
+          __lastRemoteHealExecWallTs = Date.now();
 
           const isZh = state && state.lang === 'zh';
           const br = getBridge();
@@ -42211,35 +42481,21 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           } catch (_) {}
 
-          if (!document.hidden) {
-            showToast(isZh ? '🛠️ 正在执行远程连接修复与同步优化...' : '🛠️ 상대방이 보낸 원격 연결 복구를 실행하고 있어요...');
-          }
-
-          // 1) Check if a newer app version is deployed on server (racing github.io + China jsdelivr mirror) — if so, purge cache & upgrade!
+          // 1) Check if a newer app version is deployed on Seoul Cloud / China CDN (2.8s fast race, zero 12s stall!)
           if (location.protocol.startsWith('http') && typeof window.__forcePurgeCacheAndUpdate === 'function') {
             try {
               const curRunSw = window.RUNNING_SW_VER || '';
-              let txt = '';
-              const fetchSwWithCap = async (u, ms) => {
-                const c = new AbortController();
-                const t = setTimeout(() => c.abort(), ms);
-                try {
-                  const res = await fetch(u, { cache: 'no-store', signal: c.signal });
-                  clearTimeout(t);
-                  if (res && res.ok) return await res.text();
-                } catch (_) { clearTimeout(t); }
-                return '';
-              };
-              txt = await fetchSwWithCap('./sw.js?_cb=' + Date.now(), 12000);
-              if (txt) {
-                const m = txt.match(/SW_VER\s*=\s*['"]([^'"]+)['"]/);
-                if (m && m[1] && curRunSw && m[1] !== curRunSw) {
-                  if (!document.hidden) {
-                    setTimeout(() => window.__forcePurgeCacheAndUpdate(false), 350);
-                    return;
-                  } else {
-                    window.__cwPendingVisibilityUpgrade = true;
-                  }
+              const remoteSw = (typeof window.__fetchFastRemoteSwVer === 'function')
+                ? await window.__fetchFastRemoteSwVer(2800)
+                : '';
+              if (remoteSw && curRunSw && remoteSw !== curRunSw) {
+                if (!document.hidden) {
+                  showToast(isZh ? '✨ 正在通过首尔直连云静默升级至最新版本...' : '✨ 서울 직통 클라우드를 통해 최신 버전으로 즉시 전환 중...');
+                  setTimeout(() => window.__forcePurgeCacheAndUpdate(false), 200);
+                  return;
+                } else {
+                  window.__cwPendingVisibilityUpgrade = true;
+                  return;
                 }
               }
             } catch (_) {}
@@ -42966,7 +43222,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       /* ==================== SELF-HEAL & AUTO ERROR MEMO CONTROLLER (PRIME 3) ==================== */
       (function initSelfHealAndErrorMemo() {
-        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v39';
+        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v41';
         const ERR_KEY = 'cw_auto_error_memo_v1';
         const pillEl = document.getElementById('selfHealStatusPill');
         const listEl = document.getElementById('autoErrorMemoList');
@@ -44374,7 +44630,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           window.__onEnterMessengerInstantFullSync = onEnterMessengerInstantFullSync;
 
 
-          // Prime · v39 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v41 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -46555,10 +46811,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 const pAgeSec = pH && pH.ts ? Math.max(0, Math.floor((Date.now() - Number(pH.ts)) / 1000)) : 999999;
                 const pLive = !!(pH && ((pH.visible && pAgeSec < 55) || (pH.livePongAt && (Date.now() - Number(pH.livePongAt)) < 25000)));
                 let pushedUpgrade = false;
-                if (pH && pH.ver && pH.ver !== 'Prime · v39' && brNow) {
+                if (pH && pH.ver && pH.ver !== 'Prime · v41' && brNow) {
                   try {
                     const cmdTs = Date.now();
-                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v39' });
+                    brNow.sendSignal('remote_force_update', { targetRole: pR, cmdTs: cmdTs, minVer: 'Prime · v41' });
                     if (brNow.sendRetainedUpgradeSignal) brNow.sendRetainedUpgradeSignal(pR, cmdTs);
                     pushedUpgrade = true;
                   } catch (_) {}
@@ -47417,7 +47673,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v39 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v41 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -47770,7 +48026,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }, 220);
       });
 
-      /* ==================== Prime · v39: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      /* ==================== Prime · v41: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
       (function initLibraAutonomousBackupEngine() {
         const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
         const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
@@ -47780,13 +48036,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         let __libraSlotToggle = false;
         const __libraNativeSavedKeys = new Set();
 
-        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v39!
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v41!
         if (false && !isMainlandChinaClient()) {
           setTimeout(() => {
             try {
               const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-              if (lastPurgeVer !== 'Prime · v39') {
-                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v39');
+              if (lastPurgeVer !== 'Prime · v41') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v41');
                 [
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',

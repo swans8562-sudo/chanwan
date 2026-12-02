@@ -70,7 +70,7 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 157;
+    private static final int APK_BUILD_VER = 159;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -788,6 +788,11 @@ public class MainActivity extends Activity {
             String htmlUrl = APP_URL + "index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer;
             byte[] netBytes = fetchHtmlBytesStatic(htmlUrl, 8000, 30000);
             int netVer = extractPrimeVerStatic(netBytes);
+            if (netVer <= loadedVerNow) {
+                byte[] rawBytes = fetchHtmlBytesStatic("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs, 8000, 30000);
+                int rawVer = extractPrimeVerStatic(rawBytes);
+                if (rawBytes != null && rawVer > netVer) { netBytes = rawBytes; netVer = rawVer; }
+            }
             if (netBytes != null && (netVer > loadedVerNow || (forceReloadEvenIfSame && netVer >= loadedVerNow))) {
                 final boolean isNewerVersion = netVer > loadedVerNow;
                 final int dispPrimeNum = (netVer >= 10000) ? ((netVer - 10000) / 100) : netVer;
