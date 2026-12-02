@@ -70,7 +70,7 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 167;
+    private static final int APK_BUILD_VER = 168;
     private static final String APK_VER_NAME = "";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -1442,7 +1442,7 @@ public class MainActivity extends Activity {
                 try {
                     if (act.webView != null) {
                         act.webView.evaluateJavascript(
-                                "(function(){try{if(typeof window.__healAndVerifyAllTransportsNow==='function')window.__healAndVerifyAllTransportsNow(true);if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);if(typeof window.__emitChatReadIfVisible==='function')window.__emitChatReadIfVisible(true);}catch(e){}})();",
+                                "(function(){try{if(typeof window.__runInstantZeroGapMessengerSyncV50==='function'){window.__runInstantZeroGapMessengerSyncV50('native_resume');}else{if(typeof window.__healAndVerifyAllTransportsNow==='function')window.__healAndVerifyAllTransportsNow(true);if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);if(typeof window.__emitChatReadIfVisible==='function')window.__emitChatReadIfVisible(true);}}catch(e){}})();",
                                 null
                         );
                     }
