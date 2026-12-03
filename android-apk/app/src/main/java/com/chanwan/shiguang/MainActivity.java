@@ -70,8 +70,8 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 168;
-    private static final String APK_VER_NAME = "";
+    private static final int APK_BUILD_VER = 173;
+    private static final String APK_VER_NAME = "Prime · v55";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -123,6 +123,8 @@ public class MainActivity extends Activity {
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
         nativeFullscreenEnabled = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("native_fullscreen", false);
+        root.setBackgroundColor(Color.parseColor("#120d1f"));
+        root.setFitsSystemWindows(!nativeFullscreenEnabled);
         webView = new WebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
         webView.setLayerType(View.LAYER_TYPE_NONE, null);
@@ -1701,6 +1703,11 @@ public class MainActivity extends Activity {
 
     private void applyImmersiveSystemUi(boolean enable) {
         try {
+            if (rootLayout != null) {
+                rootLayout.setFitsSystemWindows(!enable);
+                if (enable) rootLayout.setPadding(0, 0, 0, 0);
+                rootLayout.requestApplyInsets();
+            }
             View decor = getWindow().getDecorView();
             if (Build.VERSION.SDK_INT >= 30) {
                 WindowInsetsController ctrl = decor.getWindowInsetsController();
