@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v57';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v58';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -184,7 +184,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // 1) Pre-warm verified Prime · v57 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
+    // 1) Pre-warm verified Prime · v58 HTML from 0.45s Seoul Supabase Gzip + China CDNs BEFORE claiming clients,
     //    so Prime · v12's `controllerchange -> 120ms reload()` hits 100% ready local RAM cache in 0.01s!
     try {
       const cache = await caches.open(SW_VER);
@@ -209,7 +209,7 @@ self.addEventListener('activate', (e) => {
       }
     } catch (_) {}
 
-    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v57!
+    // 2) Claim Prime · v12 clients now -> triggers v12 `controllerchange` -> instant 0.01s reload into Prime · v58!
     await self.clients.claim();
 
     const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
