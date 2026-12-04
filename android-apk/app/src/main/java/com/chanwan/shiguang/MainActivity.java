@@ -70,8 +70,8 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 179;
-    private static final String APK_VER_NAME = "Prime · v61";
+    private static final int APK_BUILD_VER = 180;
+    private static final String APK_VER_NAME = "Prime · v62";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
