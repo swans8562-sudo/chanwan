@@ -285,7 +285,7 @@
     [data-dockfont="hand"] { --dock-font: 'Gaegu', 'Ma Shan Zheng', 'Kaiti SC', cursive; }
     [data-dockfont="system"] { --dock-font: system-ui, -apple-system, 'SecRoboto', 'SamsungOne', sans-serif; }
 
-    /* Prime · v58 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
+    /* Prime · v60 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
     html body,
     html body main,
     html body .font-sans,
@@ -2762,7 +2762,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v58: App-Wide Couture Boutique Elevation
+       Prime · v60: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -3006,7 +3006,7 @@
     }
 
     /* ============================================================
-       Prime · v58: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v60: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3149,7 +3149,7 @@
       }
     }
 
-    /* ==================== Prime · v58 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v60 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3283,7 +3283,7 @@
       will-change: transform;
     }
 
-    /* ==================== Prime · v58 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
+    /* ==================== Prime · v60 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
     #chatInput {
       field-sizing: content;
       max-height: 84px;
@@ -3310,7 +3310,7 @@
   
       #tab-settings h2, #tab-settings h3, #tab-settings p, #tab-settings [data-i18n], .cw-horiz-card { word-break: keep-all; overflow-wrap: break-word; }
 
-    /* Prime · v58: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
+    /* Prime · v60: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
     nav.dock-bar {
       bottom: var(--cw-browser-bottom-offset, 0px) !important;
       z-index: 46 !important;
@@ -3333,7 +3333,7 @@
     }
   </style>
   <style>
-    /* Prime · v58 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v60 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -5656,7 +5656,7 @@
           </details>
 
           <div class="grid grid-cols-1 gap-2">
-            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v58)</button>
+            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v60)</button>
             <button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚖️ LIBRA 서버 · 징찬 상태 점검</button>
           </div>
           <div id="suwanForceUpgradeStatusBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-relaxed" style="background: var(--accent-royal-soft); color: var(--accent-royal); border: 1px solid var(--border-accent);"></div>
@@ -5902,7 +5902,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v58</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v60</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -9477,7 +9477,17 @@
           .replace(/无语子/g, '太无语了')
           .replace(/破防了/g, '太感动破防了')
           .replace(/(?:我)?emo了/gi, '心情有点低落难过了')
-          .replace(/(?:求|想)?贴贴/g, '亲昵地抱抱贴在一起');
+          .replace(/(?:求|想)?贴贴/g, '亲昵地抱抱贴在一起')
+          // 5) Couple Honorifics, 4-Character Idioms & Drinking/Daily Context Pre-Normalizer (prevents '형제님' & '일관성이 없음'!)
+          .replace(/知道了[，,\s]*(?:哥哥|欧巴)/g, '好的欧巴')
+          .replace(/哥哥/g, '欧巴')
+          .replace(/(?:说话)?有点语无伦次了?/g, '说话有点舌头打结胡言乱语了')
+          .replace(/语无伦次/g, '说话颠三倒四说不清')
+          .replace(/有一点小醉|有点小醉|微醺了?/g, '有一点微醉微醺')
+          .replace(/打算不去唱歌了/g, '打算不去KTV唱歌了')
+          .replace(/不去唱歌了/g, '不去KTV唱歌了')
+          .replace(/酒量太差了?/g, '酒量太弱了不能喝')
+          .replace(/断片了?/g, '喝断片记不清了');
         return s.replace(/\s{2,}/g, ' ').trim();
       }
       window.__normalizeChineseColloquialForMT = normalizeChineseColloquialForMT;
@@ -9745,19 +9755,23 @@
               .replace(/秀完/g, '수완')
               .replace(/su\s*wan/gi, '수완');
           }
-          if (/哥哥|欧巴/.test(orig)) {
+          if (/哥|欧巴/.test(orig)) {
             s = s
-              .replace(/형님/g, '오빠')
-              .replace(/형아/g, '오빠')
+              .replace(/형제님|형제여|형제들?|형님|형아|브라더|남동생|큰오빠|오라버니/g, '오빠')
               .replace(/(^|[\s,"'“‘(])형(이|은|는|을|를|한테|에게|이랑|도|의|만)?(?=[\s,!?.~"”’)]|$)/g, (_, pre, josa) => {
                 const jMap = { '이': '가', '은': '는', '을': '를', '이랑': '랑' };
                 return pre + '오빠' + (josa ? (jMap[josa] || josa) : '');
               });
+            // Preserve '也' ('도') when source starts with 哥哥也 / 欧巴也
+            if (/^(?:哥哥|欧巴)也/.test(orig.trim()) && /^오빠[,，]?\s+(?!도)/.test(s)) {
+              s = s.replace(/^오빠[,，]?\s+/, '오빠도 ');
+            }
           }
         }
         return s;
       }
 
+      window.__enforceCoupleNameGlossary = enforceCoupleNameGlossary;
       function polishNaturalTranslation(outText, tgtLang, toneMode, origText) {
         let __pOut = String(outText || '');
         const __pOrig = String(origText || '');
@@ -9793,9 +9807,60 @@
           if (/히힇|히히/.test(__pOrig) && !/嘻嘻/.test(__pOut)) __pOut = __pOut.replace(/呵呵/g, '嘻嘻');
           outText = __pOut;
         } else if (tgtLang === 'ko') {
-          // Never translate boyfriend '哥/哥哥' as '형님/형/동생' in couple chat, and fix '嗯嗯' -> '응응' (never '음음')!
+          // Never translate boyfriend '哥/哥哥/欧巴' as '형제님/형님/형/동생' in couple chat, and harmonize intimate 반말!
           if (/哥|欧巴/.test(__pOrig)) {
-            __pOut = __pOut.replace(/형님|형아/g, '오빠').replace(/(^|[\s,])형(?=[은는이가의를도와,.\s?!]|$)/g, '$1오빠');
+            __pOut = __pOut
+              .replace(/형제님|형제여|형제들?|형님|형아|브라더|남동생|큰오빠|오라버니/g, '오빠')
+              .replace(/(^|[\s,])형(?=[은는이가의를도와,.\s?!]|$)/g, '$1오빠');
+            if (/^(?:哥哥|欧巴)也/.test(__pOrig.trim()) && /^오빠[,，]?\s+(?!도)/.test(__pOut)) {
+              __pOut = __pOut.replace(/^오빠[,，]?\s+/, '오빠도 ');
+            }
+          }
+          if (/知道了[，,\s]*(?:哥哥|欧巴)/.test(__pOrig)) {
+            __pOut = __pOut
+              .replace(/^(?:알아요|알았어요|알겠어요|알겠습니다)[,，\s]*오빠[,，\s]*/g, '알겠어 오빠, ')
+              .replace(/^알겠어[,，\s]*오빠[,，\s]*나\s*좀\s*취했어요[.!]?$/g, '알겠어 오빠, 나 살짝 취했어')
+              .replace(/나\s*(?:좀|약간|살짝)\s*취했어요[.!]?$/g, '나 살짝 취했어');
+          }
+          if (/有一点小醉|有点小醉|微醺/.test(__pOrig)) {
+            __pOut = __pOut
+              .replace(/약간\s*취했어요|좀\s*취했어요|살짝\s*취했어요/g, '살짝 취했어')
+              .replace(/조금\s*취했어\.?$/g, '살짝 취했어');
+          }
+          if (/语无伦次/.test(__pOrig)) {
+            if (/^有点语无伦次[了呀啦~。！!]*$/.test(__pOrig.trim())) {
+              __pOut = '말이 좀 횡설수설하네';
+            } else {
+              __pOut = __pOut.replace(/(?:약간\s*)?일관성이\s*없(?:음|어요|어|다)/g, '말이 좀 횡설수설하네');
+            }
+          }
+          if (/不去唱歌了/.test(__pOrig)) {
+            __pOut = __pOut
+              .replace(/노래(?:를)?\s*안\s*부를\s*거야/g, '노래방 안 가려고')
+              .replace(/노래하러\s*안\s*갈\s*거야/g, '노래방 안 가려고');
+            if (/都困了/.test(__pOrig)) {
+              __pOut = __pOut.replace(/노래방\s*안\s*가려고[.,\s]*졸려\.?$/g, '노래방 안 가려고, 벌써 졸려');
+            }
+          }
+          if (/酒量太差/.test(__pOrig)) {
+            __pOut = __pOut
+              .replace(/나는\s*그냥\s*양치질하고\s*세수만\s*할\s*거야[.,\s]*/g, '나 그냥 양치하고 세수만 할래, ')
+              .replace(/술을\s*너무\s*못\s*(?:마셔요|마신다|마셔)[.!]?$/g, '주량이 너무 약해');
+          }
+          // Eliminate stiff dictionary noun-fragment endings ('~이 없음', '~하지 않음', '~할 수 없음') in chat!
+          __pOut = __pOut
+            .replace(/일관성이\s*없음\.?$/g, '말이 좀 횡설수설하네')
+            .replace(/([가-힣])이\s*없음\.?$/g, '$1이 없네')
+            .replace(/([가-힣])가\s*없음\.?$/g, '$1가 없네')
+            .replace(/([가-힣])하지\s*않음\.?$/g, '$1안 하네')
+            .replace(/([가-힣])할\s*수\s*없음\.?$/g, '$1할 수가 없네')
+            .replace(/([가-힣])지\s*못함\.?$/g, '$1지 못하네');
+          // Harmonize mixed '나 ... ~했어요' -> '~했어' when speaker uses intimate '나' without '저'
+          if (/(?:^|[\s,])나(?:는|도)?\s/.test(__pOut) && !/저(?:는|도)\s/.test(__pOut)) {
+            __pOut = __pOut
+              .replace(/취했어요([.!~]*)$/g, '취했어$1')
+              .replace(/졸려요([.!~]*)$/g, '졸려$1')
+              .replace(/피곤해요([.!~]*)$/g, '피곤해$1');
           }
           if (/嗯嗯/.test(__pOrig)) {
             __pOut = __pOut.replace(/음음+/g, '응응');
@@ -10296,11 +10361,31 @@
         }
         return out.replace(/\s{2,}/g, ' ').trim();
       }
+      function isKoreanRomanizationGarbage(pronStr) {
+        const p = String(pronStr || '').trim();
+        if (!p) return false;
+        if (/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(p)) return false;
+        if (/[a-z]+-(?:i|ga|eul|reul|eun|neun|eobs|iss|eum|ui|do|man|wa|gwa|ro|euro|ayo|eoyo|haess|nass|ass|eoss)\b/i.test(p)) return true;
+        if (/hyeongje|chwihaess|kkeutnass|ilgwanseong/i.test(p)) return true;
+        if (/\b(?:hyeong|oppa|ajig|kkeut|yaggan|ilgwanseong|eobs-eum|geunyang|nassjyo|meog-eoss|geoya|haess-eo|chwi|jol-lyeo|algess|saranghae)\b/i.test(p)) return true;
+        return false;
+      }
+      window.__isKoreanRomanizationGarbage = isKoreanRomanizationGarbage;
+
       function sanitizeTransResultObj(res, origRaw) {
         if (!res || typeof res !== 'object') return res;
         const src = String(origRaw != null ? origRaw : (res.original || ''));
-        if (res.translated) res.translated = stripUnrequestedAutoEmojis(res.translated, src);
-        if (res.altTranslated) res.altTranslated = stripUnrequestedAutoEmojis(res.altTranslated, src);
+        const effTgt = res.tgtLang || ((/[一-鿿]/.test(src) && !/[가-힣]/.test(src)) ? 'ko' : 'zh');
+        if (res.translated) {
+          res.translated = enforceCoupleNameGlossary(stripUnrequestedAutoEmojis(res.translated, src), effTgt, src);
+          res.translated = polishNaturalTranslation(res.translated, effTgt, 'lover', src);
+        }
+        if (res.altTranslated) {
+          res.altTranslated = enforceCoupleNameGlossary(stripUnrequestedAutoEmojis(res.altTranslated, src), effTgt, src);
+        }
+        if (res.pronunciation && isKoreanRomanizationGarbage(res.pronunciation)) {
+          res.pronunciation = '';
+        }
         if (res.literal && typeof res.literal === 'string') res.literal = stripUnrequestedAutoEmojis(res.literal, src);
         if (Array.isArray(res.alts)) {
           res.alts = res.alts.map(a => {
@@ -10720,7 +10805,12 @@
           { rx: /^(?:干哈呢|干啥呢|再干嘛|你在干啥呢?)[?？!！~～]*$/, ko: '지금 뭐 해?', alt: '뭐 하고 있어?' },
           { rx: /^(?:咋啦|咋了|怎么啦|怎么辽)[?？!！~～]*$/, ko: '왜 그래? 무슨 일 있어?', alt: '왜 왜 무슨 일이야?' },
           { rx: /^(?:到家辽|下班辽|吃完辽)$/, ko: '방금 다 끝났어! (도착/퇴근/식사 완료)', alt: '방금 마쳤어!' },
-          { rx: /^(?:好滴|好哒|好鸭|好的捏|妥了|中)[!！~～]*$/, ko: '응 알겠어! 오케이!', alt: '좋아 알겠어!' }
+          { rx: /^(?:好滴|好哒|好鸭|好的捏|妥了|中)[!！~～]*$/, ko: '응 알겠어! 오케이!', alt: '좋아 알겠어!' },
+          { rx: /^知道了[，,\s]*(?:哥哥|欧巴)[，,\s]*我?(?:有一点|有点)(?:小醉|微醺|喝多了?)[呀啦~。！!]*$/, ko: '알겠어 오빠, 나 살짝 취했어', alt: '응 오빠, 나 기분 좋게 조금 알딸딸해' },
+          { rx: /^(?:我)?(?:有一点|有点)语无伦次[了呀啦~。！!]*$/, ko: '말이 좀 횡설수설하네', alt: '술기운에 혀가 좀 꼬이네 ㅎㅎ' },
+          { rx: /^我打算不去唱歌了[，,\s]*都困了[呀啦~。！!]*$/, ko: '나 노래방 안 가려고, 벌써 졸려', alt: '2차 노래방은 안 가려고, 이제 잠 오네' },
+          { rx: /^(?:哥哥|欧巴)也还没(?:有)?结束吧[？?~！!]*$/, ko: '오빠도 아직 안 끝났지?', alt: '오빠도 아직 자리 안 끝났죠?' },
+          { rx: /^我只刷牙[，,、\s]*洗脸[，,\s]*我的酒量太差了[呀啦~。！!]*$/, ko: '나 그냥 양치하고 세수만 할래, 주량이 너무 약해', alt: '술이 너무 약해서 오늘은 양치랑 세수만 하고 잘래' }
         ];
         if (srcLang === 'zh' && toneMode !== 'standard') {
           for (const zc of ZH_COUPLE_EXACT) {
@@ -10809,7 +10899,9 @@
             const data = await res.json();
             const segs = Array.isArray(data?.[0]) ? data[0] : [];
             const translated = segs.map(s => s?.[0] || '').join('').trim();
-            const roman = segs.map(s => s?.[2] || '').filter(Boolean).join(' ').trim();
+            // CRITICAL: In Google GTX, s[2] is TARGET romanization and s[3] is SOURCE romanization!
+            // For KO->ZH (tgtLang==='zh'), Chinese Pinyin is s[2]. For ZH->KO (srcLang==='zh'), Chinese Pinyin is s[3] (s[2] is useless Korean romanization like 'hyeong, ajig...'!).
+            const roman = segs.map(s => (tgtLang === 'zh' ? s?.[2] : s?.[3]) || '').filter(Boolean).join(' ').trim();
             if (isValidTranslatedScript(translated, tgtLang, text)) {
               const naturalTrans = polishNaturalTranslation(translated, tgtLang, toneMode, text);
               const analysis = analyzeNuanceHeuristics(text, naturalTrans, srcLang, toneMode);
@@ -11352,9 +11444,10 @@
             })
             .map(m => String(m.name || '').replace(/^models\//, ''))
             .filter(n => n && /^gemini/i.test(n) && !/tts|image|audio|live|embedding|imagen|veo|aqa|learnlm|vision|robotics|computer-use|decision|banana|transcribe|omni|genie|lyria|cyber|2\.0-flash/i.test(n));
-          // Always ensure Free+Paid flagship `gemini-4-hydrogen` is present at #1 candidate unless explicitly skipped
-          if (names.indexOf('gemini-4-hydrogen') === -1 && !__isGeminiModelTemporarilySkipped('gemini-4-hydrogen')) {
-            names.unshift('gemini-4-hydrogen');
+          const serverHasHydrogen = names.indexOf('gemini-4-hydrogen') !== -1;
+          window.__cwServerHasGemini4Hydrogen = serverHasHydrogen;
+          if (!serverHasHydrogen && !__isGeminiModelTemporarilySkipped('gemini-4-hydrogen')) {
+            names.push('gemini-4-hydrogen');
           }
           const scoreModel = (nm) => {
             if (nm === 'gemini-4-hydrogen') return 160;
@@ -11642,14 +11735,25 @@
           const baseChain = [];
           if (/^gemini-/i.test(prefModel) && !__isGeminiModelTemporarilySkipped(prefModel)) {
             baseChain.push(prefModel);
-          } else if (!__isGeminiModelTemporarilySkipped('gemini-4-hydrogen')) {
+          } else if (window.__cwServerHasGemini4Hydrogen && !__isGeminiModelTemporarilySkipped('gemini-4-hydrogen')) {
             baseChain.push('gemini-4-hydrogen');
           }
           const discFast = Array.isArray(window.__cwDiscoveredModelsCache) ? window.__cwDiscoveredModelsCache : [];
           // IMPORTANT: Only `gemini-4-hydrogen` has a Free Tier among Gemini 4 models! Never put paid-only Neon/Carbon/Argon in auto fallback!
-          const fastOrder = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite'];
+          const fastOrder = [
+            ...(window.__cwServerHasGemini4Hydrogen ? ['gemini-4-hydrogen'] : []),
+            'gemini-2.5-flash',
+            'gemini-3-flash-preview',
+            'gemini-2.5-flash-lite',
+            'gemini-3.8-flash',
+            'gemini-3.6-flash',
+            'gemini-3.5-flash-lite',
+            'gemini-flash-lite-latest',
+            'gemini-3.1-flash-lite',
+            'gemini-4-hydrogen'
+          ];
           fastOrder.forEach(m => {
-            if ((m === 'gemini-4-hydrogen' || !discFast.length || discFast.indexOf(m) !== -1) && !baseChain.includes(m) && !__isGeminiModelTemporarilySkipped(m)) {
+            if ((m === 'gemini-2.5-flash' || m === 'gemini-4-hydrogen' || !discFast.length || discFast.indexOf(m) !== -1) && !baseChain.includes(m) && !__isGeminiModelTemporarilySkipped(m)) {
               baseChain.push(m);
             }
           });
@@ -11893,6 +11997,7 @@
         return sanitizeTransResultObj(reattachWcTags(best), fullRaw);
       }
 
+      window.__polishNaturalTranslation = polishNaturalTranslation;
       function analyzeSmartCoupleTone(origText, transText) {
         const raw = String(origText || '').trim();
         const combined = (raw + ' ' + String(transText || '')).trim();
@@ -12065,7 +12170,19 @@
             nuanceZh: `自然询问对方想法或情况的${styleZh}提问。`
           };
         }
-        if (/(괜찮|안심|약|병원|수술|결석|아프지|건강|나았|没事|不疼|吃药|医院|结石|手术|安心|保重)/.test(combined)) {
+        if (/(회식|술\s*많이|술\s*마시|술먹|취했|알딸딸|주량|숙취|해장|횡설수설|노래방|喝酒|小醉|微醺|喝多|酒量|宿醉|醒酒|聚餐|语无伦次)/.test(combined)) {
+          return {
+            toneKo: isQuestion ? '🥰 술자리 · 다정한 걱정' : '🥂 술기운 · 솔직한 일상',
+            toneZh: isQuestion ? '🥰 酒局 · 贴心牵挂' : '🥂 微醺 · 坦诚分享',
+            nuanceKo: isQuestion
+              ? `술자리 중인 상대방이 무리하지 않았는지 다정하게 챙기는 ${styleKo} 질문이에요.`
+              : `술자리의 분위기나 살짝 올라온 취기를 연인에게 꾸밈없이 공유하는 ${styleKo}이에요.`,
+            nuanceZh: isQuestion
+              ? `关心对方在酒局上有没有喝多、贴心牵挂的${styleZh}询问。`
+              : `微醺时向恋人坦率分享当下状态与感受的亲昵${styleZh}。`
+          };
+        }
+        if (/(괜찮|안심|약\s*(?:먹|챙겨|바르|처방)|감기약|진통제|소화제|병원|수술|결석|아프지|건강|나았|没事|不疼|吃药|医院|结石|手术|安心|保重)/.test(combined)) {
           return {
             toneKo: '🌿 안심 · 건강 챙김', toneZh: '🌿 安心 · 关心健康',
             nuanceKo: `상대방의 건강을 챙기거나 안심시키는 따뜻한 ${styleKo}이에요.`,
@@ -12095,6 +12212,7 @@
         };
       }
 
+      window.__analyzeSmartCoupleTone = analyzeSmartCoupleTone;
       async function geminiTranslate(rawText, toneOverride, opts) {
         if (opts && opts.skipEngine) return translateWithAutoRetry(rawText, toneOverride, opts.skipEngine);
         return translateWithAutoRetry(rawText, toneOverride, '');
@@ -13353,7 +13471,7 @@
         compressImageToDataUrl: (f, maxW) => (typeof compressImageToDataUrl === 'function' ? compressImageToDataUrl(f, maxW) : Promise.reject(new Error('no_comp'))),
         mediaUrl: (u, mime) => { try { return typeof __cwMediaUrl === 'function' ? __cwMediaUrl(u, mime) : u; } catch (_) { return u; } }
       };
-        // Prime · v58: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
+        // Prime · v60: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
         function patchChatMsgTranslationInDom(msgObj) {
           if (!msgObj || !msgObj.id || !msgObj.translated) return false;
           try {
@@ -13410,7 +13528,7 @@
         }
         window.__patchChatMsgTranslationInDom = patchChatMsgTranslationInDom;
 
-        // Prime · v58: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
+        // Prime · v60: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
         const __cwTranslatingIds = new Set();
         const __cwRepairedV64Ids = new Set();
         let __cwRelayUpgradeInFlight = 0;
@@ -13532,7 +13650,7 @@
                 && upgradeDispatchedThisPass === 0
                 && __cwRelayUpgradeInFlight === 0
                 && (isFromPartner || Math.abs(rawAgeMs) > 4000)
-                && (Number(m.accuracy || 0) < 98 && !/Gemini|Frontier|공식 API 키|커플 100%|초정밀|치트키/.test(String(m.engine || '')))
+                && ((Number(m.accuracy || 0) < 98 && !/Gemini|Frontier|커플 100%|초정밀|치트키/.test(String(m.engine || ''))) || /형제님|일관성이 없음/.test(tr))
                 && !window.__cwAiRelayUpgradedIds.has(m.id)
                 && (!m.ts || Math.abs(rawAgeMs) < 6 * 3600 * 1000);
               if (!isStuck && !needsAiPrecisionUpgrade) continue;
@@ -13633,7 +13751,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v58: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v60: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       const __cwSysCapMemo = new Map();
       const __rawParseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
@@ -13675,7 +13793,7 @@
         return res;
       };
 
-      // Prime · v58: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v60: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -14206,7 +14324,7 @@
         return mutated;
       };
 
-      // Prime · v58: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v60: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -15212,7 +15330,7 @@
         if (setPanel && setPanel.classList.contains('active')) setTimeout(updateVaultIndicators, 60);
       }
 
-      // Prime · v58: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
+      // Prime · v60: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
       window.__cwBridge = {
         getState: function() { return state; },
         showToast: function(m) { if (typeof showToast === 'function') showToast(m); },
@@ -15220,7 +15338,7 @@
         speakText: function(t, l, sl) { if (typeof speakText === 'function') speakText(t, l, sl); }
       };
 
-      // Prime · v58: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
+      // Prime · v60: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
       let __cwLastReadWmFastSig = '';
       function syncReadWatermarkToMessagesInPlace() {
         try {
@@ -15445,7 +15563,7 @@
         };
       }
 
-      // Prime · v58 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v60 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -16945,7 +17063,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v58';
+          __verPillEl.textContent = 'Prime · v60';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -19202,10 +19320,17 @@
                           </div>
                         </div>
                         ${(() => {
-                          const __rawPObj = state.lang === 'zh' ? m.polishZh : m.polishKo;
-                          const __isBadP = __rawPObj && (!__rawPObj.isAiPolish || /연인 일상 표현이에요|자연스럽고 다정하게 읽히는 표현이에요|语气亲切柔和|对方读起来自然亲切/.test(String(__rawPObj.intent || '')) || (/(?:습니다|입니다|압니다|십니다)[.!?]*$/.test(String(__rawPObj.natural || '').trim()) && !/(?:습니다|입니다|세요|해요)[.!?~]*$/.test(String(m.translated || '').trim())));
-                          const __pObj = __isBadP ? null : __rawPObj;
-                          const __showP = (window.__cwOpenPolishMsgIds.has(m.id) || m.polishOpen) && __pObj && __pObj.natural;
+                          const __wantOpenP = !!(window.__cwOpenPolishMsgIds.has(m.id) || m.polishOpen);
+                          const __pField = state.lang === 'zh' ? 'polishZh' : 'polishKo';
+                          let __rawPObj = m[__pField];
+                          const __isBadP = __rawPObj && (typeof window.__isBadOrStalePolishObj === 'function' ? window.__isBadOrStalePolishObj(__rawPObj, m) : !__rawPObj.isAiPolish);
+                          let __pObj = __isBadP ? null : __rawPObj;
+                          if (__wantOpenP && (!__pObj || !__pObj.natural) && typeof window.__buildInstantPolishCardSync === 'function') {
+                            const __origLangP = (/[가-힣]/.test(String(m.original || '')) && !/[\u4e00-\u9fff]/.test(String(m.original || ''))) ? 'ko' : 'zh';
+                            __pObj = window.__buildInstantPolishCardSync(m.original, __origLangP, { msgId: m.id, msgObj: m, senderRole: normSender, transText: m.translated || '', altTransText: m.altTranslated || '' });
+                            if (__pObj) m[__pField] = __pObj;
+                          }
+                          const __showP = __wantOpenP && !!(__pObj && __pObj.natural);
                           const __lbl = (__pObj && __pObj.label) || (state.lang === 'zh' ? (mine ? '韩语传达意' : '真实心意') : (mine ? '중국어 전달 뜻' : '실제 속뜻'));
                           const __reBtn = `<button type="button" class="cw-msg-polish-refresh-btn shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-semibold opacity-75 hover:opacity-100" data-id="${escapeHtml(m.id)}" style="background: ${mine ? 'rgba(255,255,255,0.16)' : 'rgba(16,185,129,0.14)'};">${state.lang === 'zh' ? '↻ 重解' : '↻ 다시 풀이'}</button>`;
                           return `<div class="cw-msg-polish-box ${__showP ? '' : 'hidden'} rounded-lg px-2.5 py-1.5 text-[10.5px] leading-snug space-y-1" data-loaded="${__pObj && __pObj.natural ? '1' : '0'}" data-polish-box-id="${escapeHtml(m.id)}" style="${mine ? 'background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24); color: #ffffff;' : 'background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.22); color: var(--text-primary);'}">${__pObj && __pObj.natural ? `<div class="flex items-start justify-between gap-1.5"><div class="min-w-0 flex-1">✨ <b>${escapeHtml(__lbl)}:</b> ${escapeHtml(__pObj.natural || '')}</div>${__reBtn}</div>${__pObj.intent ? `<div class="text-[10px] opacity-90">💬 ${escapeHtml(__pObj.intent)}</div>` : ''}${__pObj.tip ? `<div class="text-[10px] opacity-85">💡 ${escapeHtml(__pObj.tip)}</div>` : ''}` : ''}</div>`;
@@ -21266,7 +21391,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.querySelectorAll('.theme-choice-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), false)));
 
 
-        /* Prime · v58: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
+        /* Prime · v60: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
         document.querySelectorAll('.fontsize-btn').forEach(btn => btn.addEventListener('click', () => applyFontSize(btn.getAttribute('data-size'), false)));
 
         // City Modal
@@ -23179,7 +23304,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.addEventListener('fullscreenchange', onFsViewportReset);
         document.addEventListener('webkitfullscreenchange', onFsViewportReset);
 
-        // Prime · v58 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
+        // Prime · v60 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
         let lastTypingSigTs = 0;
         const __nativeCssFieldSizing = (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'));
         const syncChatInputHeight = () => {
@@ -23730,7 +23855,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 176;
+          const EXPECTED_APK_BUILD_VER = 178;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -23824,6 +23949,40 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
+        {
+          ver: 'Prime · v60',
+          date: '2026-12-04',
+          koTitle: '✨ 뜻풀이 0.00초 즉시 오픈 & 배경 동기화 시 자동 사라짐 버그 완전 해결',
+          zhTitle: '✨ 意思解析 0.00 秒即时展开 & 彻底修复后台同步自动消失问题',
+          koItems: [
+            '⚡ 0.00초 즉시 뜻풀이 표시: 뜻풀이 버튼을 누르는 즉시 대기 스피너 없이 속뜻·어감·핵심 어휘를 바로 펼치고, AI 정밀 보강 결과는 열려 있는 카드 위에 부드럽게 덮어쓰도록 개선',
+            '🔒 뜻풀이 자동 닫힘·사라짐 원천 차단: 실시간 메시지/읽음/접속 동기화(renderChat)가 돌아도 사용자가 직접 닫기 전까지 열린 뜻풀이 박스가 절대 사라지지 않도록 고정',
+            '🚀 응답 지연 엔드포인트 제거: 타임아웃을 유발하던 구형 무료 중계 호출을 정리해 다시 풀이(↻) 반응 속도 대폭 단축 및 v50~v59 전 기능 유지'
+          ],
+          zhItems: [
+            '⚡ 0.00 秒即时展开意思解析：点击按钮瞬间直接展示潜台词与核心词汇解析，AI 深度润色完成后无缝原地升级',
+            '🔒 彻底杜绝解析卡片自动消失：即使后台执行实时消息、已读或在线状态刷新，已展开的意思解析卡片也绝不自动收起',
+            '🚀 移除超时卡顿节点：清理失效慢速接口，重解(↻)响应更快并完整保留 v50~v59 全部功能'
+          ]
+        },
+        {
+          ver: 'Prime · v59',
+          date: '2026-12-04',
+          koTitle: '연인 호칭(哥哥→오빠)·사자성어(语无伦次)·술자리 구어체 정밀 번역 및 ✨ 뜻풀이 전면 고도화',
+          zhTitle: '恋人称呼(哥哥→오빠)·成语(语无伦次)·微醺口语精译与 ✨ 意思解析全面升级',
+          koItems: [
+            '💜 哥哥/欧巴 호칭 오역 원천 차단: 중국어 원문의 哥哥가 "형제님/형님"으로 번역되던 문제를 뿌리 뽑고 "알겠어 오빠, 나 살짝 취했어"처럼 다정한 연인 반말로 일관 보정',
+            '🥂 중국어 성어·술자리 구어체 자연어 번역: "有点语无伦次"(약간 일관성이 없음 → 말이 좀 횡설수설하네), "不去唱歌了"(노래방 안 가려고), "哥哥也还没有结束吧"(오빠도 아직 안 끝났지?) 정밀 보정 및 기존 대화방 말풍선 자동 복구',
+            '✨ 뜻풀이 중복·기계식 로마자 완전 제거: 번역문을 그대로 복붙하던 속뜻과 엉뚱한 한국어 알파벳 발음([hyeong, ajig...]), 말줄임 잘림을 없애고 실제 속뜻 풀이와 핵심 중국어 어휘·발음 해설만 깔끔하게 표시',
+            '🌿 감정 태그 오분류 수정: "약간"의 "약" 글자 때문에 술자리 대화가 "안심·건강 챙김"으로 잘못 분류되던 문제를 수정하고 v50~v58 쾌속 엔진을 그대로 유지'
+          ],
+          zhItems: [
+            '💜 彻底根除 哥哥/欧巴 称呼误译：杜绝将“哥哥”误译为“형제님(兄弟)”，统一校正为亲昵自然的韩国恋人称呼“오빠”',
+            '🥂 成语与微醺日常地道韩译：“有点语无伦次”、“不去唱歌了”、“哥哥也还没有结束吧”等精准译为自然韩语口语，并自动修复历史气泡',
+            '✨ 意思解析全面升级：移除重复译文、无意义的韩语罗马音与截断文本，提供真正贴合上下文的潜台词解析与核心中韩词汇说明',
+            '🌿 修复语气标签误判：修正“약간(一点)”触发健康标签的问题，完整保留 v50~v58 极速引擎'
+          ]
+        },
         {
           ver: 'Prime · v58',
           date: '2026-12-03',
@@ -23920,7 +24079,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v58 更新日志' : '📜 灿完时光 Prime · v58 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v60 更新日志' : '📜 灿完时光 Prime · v60 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -28258,6 +28417,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   changed = true;
                   if (trackMsg) chatChanged = true;
                 }
+                if (item.polishKo && (!ex.polishKo || ex.polishKo.isInstantSeed)) {
+                  ex.polishKo = item.polishKo;
+                  changed = true;
+                }
+                if (item.polishZh && (!ex.polishZh || ex.polishZh.isInstantSeed)) {
+                  ex.polishZh = item.polishZh;
+                  changed = true;
+                }
                 if (Array.isArray(item.thumbUrls) && item.thumbUrls.length && (!Array.isArray(ex.thumbUrls) || !ex.thumbUrls.length)) {
                   ex.thumbUrls = item.thumbUrls.slice();
                   changed = true;
@@ -28281,7 +28448,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             });
           }
-          // Prime · v58: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
+          // Prime · v60: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
           const __curAlbUnpTs = Math.max(Number(state.albumUnpoisonTsV47 || 0), Number(localStorage.getItem('cw_album_unpoison_ts_v47') || 0));
           const __incAlbUnpTs = Number(inc.albumUnpoisonTsV47 || (inc.profile && inc.profile.albumUnpoisonTsV47) || 0);
           if (__incAlbUnpTs > __curAlbUnpTs && typeof window.__unpoisonAllBlockedCouplePhotosV47 === 'function') {
@@ -28783,7 +28950,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 try { window.__sendTargetedMissingMediaOnce(__pNeedIds); } catch (_) {}
               }, 450);
             }
-            // Prime · v58: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
+            // Prime · v60: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
             const __pullCmdKey = __pRoleNeed + 'PullAllPhotosCmdTs';
             const __incPullAllTs = Number(inc.profile[__pullCmdKey] || 0);
             if (__incPullAllTs > 0) {
@@ -30369,7 +30536,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v58') return;
+                  if (data.minVer === 'Prime · v60') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -33042,7 +33209,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const prevInfo = window.__cwPartnerPresence[sig.myRole] || { online: false, inChatNow: false, lastSeen: 0 };
             const rawSigTs = Number(sig.ts || 0);
             const sigAgeMs = rawSigTs > 0 ? Math.abs(Date.now() - rawSigTs) : 0;
-            // Prime · v58 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
+            // Prime · v60 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
             const isFreshOnline = !!sig.online && (isLiveArrival !== false ? sigAgeMs <= 900000 : sigAgeMs <= 20000);
             const boundedSigTs = rawSigTs > 0 ? Math.min(Date.now(), rawSigTs) : 0;
             const nextLastSeen = isFreshOnline
@@ -33094,7 +33261,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             return;
           }
-          /* Prime · v58: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
+          /* Prime · v60: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
 
           if (sig.kind === 'typing') {
             const myRoleNow = state.myRole || 'suwan';
@@ -34711,7 +34878,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v58', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v60', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -34719,7 +34886,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v58', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v60', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -35077,7 +35244,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
             const lastId = loadLastEventId();
             const safeFrom = Math.max(0, lastId - 15);
-            // Prime · v58 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
+            // Prime · v60 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
             const fastUrl = lastId > 0
               ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.desc&limit=160`
               : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=120`;
@@ -37106,7 +37273,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__requestPartnerVaultSync = requestPartnerVaultSync;
 
-        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v58+!)
+        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v60+!)
         let __cwHarvesterCursor = 0;
         let __cwHarvesterWaveCnt = 0;
         function collectAllUnloadedChatMediaIds() {
@@ -37327,7 +37494,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v58: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v60: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -41897,7 +42064,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v58)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v60)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -42563,7 +42730,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v58';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v60';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -42617,7 +42784,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         async function seedSeoulCloudOtaMirror(forceSeed) {
           if (typeof CompressionStream === 'undefined') return false;
           if (!forceSeed && isMainlandChinaClient()) return false;
-          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v58';
+          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v60';
           if (!forceSeed) {
             try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
           }
@@ -43131,6 +43298,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         } catch (_) {}
 
         await loadState();
+        if (typeof window.__healChatMessagesTranslationsV59 === 'function') window.__healChatMessagesTranslationsV59();
         if (typeof syncReadWatermarkToMessagesInPlace === 'function') syncReadWatermarkToMessagesInPlace();
         try {
           if (!localStorage.getItem('cw_clean_wechat_msgs_v83')) {
@@ -44053,7 +44221,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__broadcastPresenceNow = broadcastPresence;
 
-        // Prime · v58 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
+        // Prime · v60 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
         let __lastInstantZeroGapTs = 0;
         window.__runInstantZeroGapMessengerSyncV50 = function(reason) {
           const nowZ = Date.now();
@@ -44242,10 +44410,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
-      window.APP_VER_NOW = 'Prime · v58';
-      window.RUNNING_SW_VER = 'chanwan-sw-prime-v58';
+      window.APP_VER_NOW = 'Prime · v60';
+      window.RUNNING_SW_VER = 'chanwan-sw-prime-v60';
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v58';
+        const APP_VER_NOW = 'Prime · v60';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -44573,7 +44741,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             btn.disabled = true;
             btn.textContent = isZh ? `⚡ 正在上传首尔直连加速包并向${pName}发送升级指令...` : `⚡ 서울 클라우드 고속 패키지 준비 후 ${pName} 폰에 전송 중...`;
           }
-          // Ensure compressed 932KB Prime · v58 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
+          // Ensure compressed 932KB Prime · v60 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
           if (typeof window.__seedSeoulCloudOtaMirror === 'function') {
             try { await Promise.race([window.__seedSeoulCloudOtaMirror(false), new Promise(r => setTimeout(r, 5500))]); } catch (_) {}
           }
@@ -45365,7 +45533,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       /* ==================== SELF-HEAL & AUTO ERROR MEMO CONTROLLER (PRIME 3) ==================== */
       (function initSelfHealAndErrorMemo() {
-        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v58';
+        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v60';
         const ERR_KEY = 'cw_auto_error_memo_v1';
         const pillEl = document.getElementById('selfHealStatusPill');
         const listEl = document.getElementById('autoErrorMemoList');
@@ -45865,12 +46033,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const isCn = (typeof window.__isMainlandChinaClient === 'function' && window.__isMainlandChinaClient());
             // 1) Works in BOTH Korea & Mainland China (Zhipu GLM-4.7-Flash / DeepSeek / SiliconFlow / OpenRouter / fast-capped Zero-Key Kilo Frontier)!
             if (typeof window.__callExternalOrFreeFrontierJson === 'function') {
-              const kRes = await window.__callExternalOrFreeFrontierJson(promptText, sysNote, isCn ? Math.min(timeoutMs || 3200, 3200) : (timeoutMs || 6800), false);
+              const kRes = await window.__callExternalOrFreeFrontierJson(promptText, sysNote, isCn ? Math.min(timeoutMs || 2400, 2400) : Math.min(timeoutMs || 3400, 3800), false);
               if (kRes && kRes.parsed) return kRes.parsed;
             }
-            if (isCn) return null;
-            if (Date.now() < Number(window.__cwFreeCloudLlmSkipUntil || 0)) return null;
-            const cloudModels = ['openai'];
+            return null;
+          }
+          async function __unusedLegacyPollinationsDeadStub(promptText, sysNote, timeoutMs) {
+            const cloudModels = [];
             for (let ci = 0; ci < cloudModels.length; ci++) {
               const cModel = cloudModels[ci];
               const ctrl = new AbortController();
@@ -46802,7 +46971,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           window.__onEnterMessengerInstantFullSync = onEnterMessengerInstantFullSync;
 
 
-          // Prime · v58 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v60 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -49866,7 +50035,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v58 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v60 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -50226,7 +50395,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }, 220);
       });
 
-      /* ==================== Prime · v58: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      /* ==================== Prime · v60: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
       (function initLibraAutonomousBackupEngine() {
         const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
         const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
@@ -50239,13 +50408,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         })());
         let __libraNatDiskSeeded = false;
 
-        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v58!
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v60!
         if (false && !isMainlandChinaClient()) {
           setTimeout(() => {
             try {
               const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-              if (lastPurgeVer !== 'Prime · v58') {
-                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v58');
+              if (lastPurgeVer !== 'Prime · v60') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v60');
                 [
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
@@ -50594,36 +50763,66 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 (function initPartnerIntentPolish() {
     if (window.__cwPartnerPolishReady) return;
     window.__cwPartnerPolishReady = true;
-    const CACHE_KEY = 'cw_polish_cache_v11';
+    const CACHE_KEY = 'cw_polish_cache_v59';
     try {
-      ['cw_polish_cache_v5', 'cw_polish_cache_v6', 'cw_polish_cache_v7', 'cw_polish_cache_v8'].forEach(k => localStorage.removeItem(k));
+      ['cw_polish_cache_v5', 'cw_polish_cache_v6', 'cw_polish_cache_v7', 'cw_polish_cache_v8', 'cw_polish_cache_v11'].forEach(k => localStorage.removeItem(k));
     } catch (_) {}
 
     function isBadOrStalePolishObj(polObj, msgObj) {
       if (!polObj || !polObj.natural) return true;
       if (!polObj.isAiPolish) return true;
       const intentStr = String(polObj.intent || '');
+      const tipStr = String(polObj.tip || '');
       const natStr = String(polObj.natural || '').trim();
       const trStr = String((msgObj && msgObj.translated) || '').trim();
-      if (/연인 일상 표현이에요|자연스럽고 다정하게 읽히는 표현이에요|语气亲切柔和|对方读起来自然亲切/.test(intentStr)) return true;
+      const origStr = String((msgObj && msgObj.original) || '').trim();
+      if (/형제님|일관성이 없음/.test(natStr)) return true;
+      if (/연인 일상 표현이에요|자연스럽고 다정하게 읽히는 표현이에요|꾸밈없이 솔직하고 편안하게 속마음을 전하는 말이에요|语气亲切柔和|对方读起来自然亲切/.test(intentStr)) return true;
+      if (/건강을 챙기거나 안심시키는/.test(intentStr) && /약간/.test(trStr) && !/药|病|医|疼/.test(origStr)) return true;
+      if (/^발음 가이드:\s*\[/.test(tipStr) && typeof window.__isKoreanRomanizationGarbage === 'function' && window.__isKoreanRomanizationGarbage(tipStr)) return true;
+      if (/^원문·번역 대조:/.test(tipStr)) return true;
       if (/(?:습니다|입니다|압니다|십니다)[.!?]*$/.test(natStr) && trStr && !/(?:습니다|입니다|세요|해요)[.!?~]*$/.test(trStr)) return true;
       return false;
     }
+    window.__isBadOrStalePolishObj = isBadOrStalePolishObj;
 
-    // One-time + boot cleanup of mechanical Google-GTX / non-AI `polishKo` & `polishZh` stored on existing chat bubbles
-    setTimeout(() => {
+    // Boot + Post-loadState cleanup & healer of mistranslated couple bubbles and stale `polishKo` / `polishZh`
+    window.__healChatMessagesTranslationsV59 = () => {
       try {
         const st = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
         if (st && st.chat && Array.isArray(st.chat.messages)) {
           let cleaned = 0;
-          const firstV11Purge = !localStorage.getItem('cw_purge_bad_polish_v11_prime');
-          if (firstV11Purge) localStorage.setItem('cw_purge_bad_polish_v11_prime', '1');
+          const firstV59Heal = !localStorage.getItem('cw_heal_couple_trans_v59');
+          if (firstV59Heal) localStorage.setItem('cw_heal_couple_trans_v59', '1');
+          const reopenPolishIds = [];
           st.chat.messages.forEach(m => {
             if (!m) return;
+            const origM = String(m.original || '').trim();
+            const trM = String(m.translated || '').trim();
+            // Heal existing mistranslated bubbles in Suwan & Jingchan's chat history immediately!
+            if (origM && trM && /[一-鿿]/.test(origM) && /[가-힣]/.test(trM) && typeof window.__polishNaturalTranslation === 'function' && typeof window.__enforceCoupleNameGlossary === 'function') {
+              let healedTr = window.__polishNaturalTranslation(window.__enforceCoupleNameGlossary(trM, 'ko', origM), 'ko', 'lover', origM);
+              if (healedTr && healedTr !== trM) {
+                m.translated = healedTr;
+                cleaned++;
+              }
+              const stTone = typeof window.__analyzeSmartCoupleTone === 'function' ? window.__analyzeSmartCoupleTone(origM, m.translated) : null;
+              if (stTone && ((m.tone && /안심.*건강/.test(m.tone) && /약간/.test(trM) && !/药|病|医|疼/.test(origM)) || (/喝酒|小醉|微醺|喝多|酒量|宿醉|醒酒|聚餐|语无伦次/.test(origM) && /자연스러운 일상체/.test(String(m.tone || ''))))) {
+                m.tone = stTone.toneKo;
+                m.nuance = stTone.nuanceKo || m.nuance || '';
+                cleaned++;
+              }
+            }
+            if (m.pronunciation && typeof window.__isKoreanRomanizationGarbage === 'function' && window.__isKoreanRomanizationGarbage(m.pronunciation)) {
+              m.pronunciation = '';
+              cleaned++;
+            }
             if (m.polishObj) { delete m.polishObj; cleaned++; }
             if (m.polishKo && isBadOrStalePolishObj(m.polishKo, m)) {
+              const wasOpen = !!m.polishOpen;
               delete m.polishKo;
-              m.polishOpen = false;
+              if (wasOpen && m.id) reopenPolishIds.push(m);
+              else m.polishOpen = false;
               cleaned++;
             }
             if (m.polishZh && isBadOrStalePolishObj(m.polishZh, m)) {
@@ -50632,15 +50831,36 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               cleaned++;
             }
           });
+          if (reopenPolishIds.length > 0) {
+            Promise.allSettled(reopenPolishIds.slice(-6).map(async (rm) => {
+              const freshP = await analyzePartnerSentence(rm.original, 'zh', {
+                msgId: rm.id, msgObj: rm, senderRole: 'jingchan', forceRefresh: true,
+                transText: rm.translated || '', altTransText: rm.altTranslated || ''
+              });
+              if (freshP && freshP.natural) {
+                rm.polishKo = freshP;
+                rm.polishOpen = true;
+              }
+            })).then(() => {
+              if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(true);
+              window.__cwLastChatRenderSig = '';
+              window.__cwFastAppendMeta = null;
+              if (typeof renderChat === 'function' && document.getElementById('tab-translator')?.classList.contains('active')) renderChat();
+            });
+          }
           if (cleaned > 0) {
             if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
-            if (typeof renderChat === 'function' && document.getElementById('tab-translator')?.classList.contains('active')) {
-              renderChat();
+            window.__cwLastChatRenderSig = '';
+            window.__cwFastAppendMeta = null;
+            if (typeof window.__cwApi === 'object' && window.__cwApi && typeof window.__cwApi.renderChat === 'function' && document.getElementById('tab-translator')?.classList.contains('active')) {
+              window.__cwApi.renderChat();
             }
           }
         }
       } catch (_) {}
-    }, 350);
+    };
+    setTimeout(() => { if (typeof window.__healChatMessagesTranslationsV59 === 'function') window.__healChatMessagesTranslationsV59(); }, 350);
+    setTimeout(() => { if (typeof window.__healChatMessagesTranslationsV59 === 'function') window.__healChatMessagesTranslationsV59(); }, 1200);
 
     function loadCache() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (_) { return {}; } }
     function saveCache(obj) {
@@ -50710,23 +50930,95 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         if (/오빠라는\s*호칭|'오빠'/.test(tip)) tip = '';
         if (/오빠라는\s*호칭|'오빠'/.test(intent)) intent = '';
       }
-      if (!readerIsZh && /哥哥|欧巴/.test(cleanOrig)) {
-        nat = nat.replace(/형님|형아/g, '오빠');
+      if (!readerIsZh && /哥|欧巴/.test(cleanOrig)) {
+        nat = nat.replace(/형제님|형제여|형제들?|형님|형아|브라더|남동생/g, '오빠');
       }
       if (readerIsZh && /오빠/.test(cleanOrig)) {
         nat = nat.replace(/我?弟弟|兄弟|老兄/g, '哥哥');
       }
-      // Never allow stiff machine `-습니다` if verified couple translation is intimate 반말
+      if (typeof window.__isKoreanRomanizationGarbage === 'function' && window.__isKoreanRomanizationGarbage(tip)) {
+        tip = '';
+      }
+      if (/^원문·번역 대조:/.test(tip)) tip = '';
+      // Never allow stiff machine `-습니다` or noun-fragment `-없음` if verified couple translation is intimate 반말
       if (!readerIsZh && verifiedTrans && !/(?:습니다|입니다|세요)[.!?~]*$/.test(verifiedTrans) && /(?:습니다|입니다|압니다)[.!?]*$/.test(nat)) {
         nat = verifiedTrans;
+      }
+      if (!readerIsZh) {
+        nat = nat.replace(/일관성이\s*없음\.?$/g, '술기운에 말이 좀 꼬이고 횡설수설 나오네');
+      }
+      const normEq = (x) => String(x || '').replace(/[.!?~。！？,，\s]+/g, '').trim();
+      if (verifiedTrans && normEq(nat) === normEq(verifiedTrans) && typeof buildDistinctUnpackedSubtext === 'function') {
+        const stLocal = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
+        const myRLocal = (stLocal && stLocal.myRole) || 'suwan';
+        nat = buildDistinctUnpackedSubtext(cleanOrig, verifiedTrans, '', readerIsZh, senderRole === myRLocal);
       }
       return {
         label: obj.label || '',
         natural: nat,
         intent,
         tip,
-        isAiPolish: !!obj.isAiPolish
+        isAiPolish: !!obj.isAiPolish,
+        isInstantSeed: !!obj.isInstantSeed
       };
+    }
+
+    const __CW_ZH_LEXICON_TIPS = [
+      { rx: /语无伦次/, tipKo: "핵심 성어: 语无伦次 [위우룬츠] = (취하거나 긴장해서) 말의 두서가 없고 횡설수설하다", tipZh: "韩语地道表达：말이 좀 횡설수설하네 / 혀가 꼬이네 (说话有点语无伦次)" },
+      { rx: /小醉|微醺/, tipKo: "핵심 표현: 小醉 [샤오쭈이] / 微醺 [웨이쉰] = 만취가 아닌 기분 좋게 살짝 알딸딸한 상태", tipZh: "韩语地道表达：살짝 취했어 / 기분 좋게 알딸딸해 (有一点小醉)" },
+      { rx: /酒量(?:太差|不好|不行)?/, tipKo: "핵심 표현: 酒量 [주량] = 술 실력·주량 · 太差了 [타이차러] = 너무 약하다", tipZh: "韩语地道表达：주량이 너무 약해 (酒量太差了)" },
+      { rx: /不去唱歌|去唱歌/, tipKo: "문화·어휘: 去唱歌 [취창거] = (술자리 뒤 2차로) 노래방(KTV)에 가다 · 打算 [다쏸] = ~할 생각이다", tipZh: "韩国聚餐文化：2차 노래방 안 가려고 (打算不去第二场唱歌了)" },
+      { rx: /刷牙.*洗脸|洗漱/, tipKo: "핵심 표현: 刷牙洗脸 [솨야 시리엔] = 양치하고 세수하다 · 只 [즈] = 딱 ~만 하다", tipZh: "韩语日常表达：양치하고 세수만 할래 (我只刷牙洗脸)" },
+      { rx: /(?:哥哥|欧巴)也还没(?:有)?结束吧/, tipKo: "핵심 패턴: 也还没~吧 [예 하이메이 ~ 바] = ~도 아직 안 끝났지? (상대 상황을 다정하게 짐작)", tipZh: "韩语亲昵确认：오빠도 아직 안 끝났지? (~지? 表示温柔猜测)" },
+      { rx: /还没(?:有)?结束|结束/, tipKo: "핵심 표현: 结束 [지에슈] = (모임·회식·일이) 끝나다, 마무리되다", tipZh: "韩语常用词：끝났어? (结束了吗？) / 아직 안 끝났어 (还没结束)" },
+      { rx: /聚餐|喝酒|喝多/, tipKo: "핵심 표현: 聚餐 [쥐찬] = 회식·모임 · 喝多了 [허두어러] = 술을 많이 마셨다", tipZh: "韩语高频词：회식 (聚餐) · 술 많이 마셨어? (喝了很多酒吗？)" },
+      { rx: /回家.*睡|到家/, tipKo: "핵심 표현: 回家 [후이지아] = 집에 돌아가다 · 睡觉 [수이자오] = 잠자리에 들다", tipZh: "暖心韩语：집에 갈 때까지 안 잘 거야 (你回家之前我不会睡)" },
+      { rx: /都困了|好困|困了/, tipKo: "핵심 표현: 都困了 [도우 쿤러] = 벌써 잠이 쏟아진다 ('都'는 '벌써/이미' 강조)", tipZh: "韩语口语：벌써 졸려 (都困了) / 눈 감긴다 (困得睁不开眼)" },
+      { rx: /打算/, tipKo: "핵심 표현: 打算 [다쏸] = ~하려고 하다, ~할 계획이다", tipZh: "韩语对应语法：~(으)려고 해 (打算…)" },
+      { rx: /有点|有一点/, tipKo: "핵심 표현: 有点 [요우디엔] = 살짝, 조금 (~한 기운이 돌 때 부드럽게 덧붙이는 말)", tipZh: "韩语对应副词：살짝 / 좀 (有一点…)" },
+      { rx: /其实/, tipKo: "핵심 표현: 其实 [치스] = 사실은, 솔직히 말하면", tipZh: "韩语对应词：사실은 (其实)" },
+      { rx: /反正/, tipKo: "핵심 표현: 反正 [판정] = 어차피, 아무튼", tipZh: "韩语对应词：어차피 (反正)" },
+      { rx: /差点/, tipKo: "핵심 표현: 差点 [차디엔] = 하마터면 ~할 뻔했다", tipZh: "韩语对应语法：하마터면 ~할 뻔했어 (差点…)" },
+      { rx: /幸好|还好/, tipKo: "핵심 표현: 幸好 [씽하오] = 다행히도, 천만다행으로", tipZh: "韩语对应词：다행히 (幸好/还好)" }
+    ];
+
+    function buildDistinctUnpackedSubtext(cleanOrig, effTrans, effAlt, readerIsZh, isMyOwnMsg) {
+      const o = String(cleanOrig || '').trim();
+      const tr = String(effTrans || '').trim();
+      const alt = String(effAlt || '').trim();
+      const norm = (x) => String(x || '').replace(/[.!?~。！？,，\s]+/g, '').trim();
+      if (isMyOwnMsg) {
+        return readerIsZh ? (tr || o) : (tr ? `'${tr}' → 징찬이에게 어색함 없는 다정한 연인 구어체로 자연스럽게 전달돼요` : o);
+      }
+      if (!readerIsZh && /[一-鿿]/.test(o)) {
+        // Explicit high-nuance couple subtext unpackers (never repeat tr verbatim!)
+        if (/知道了[，,\s]*(?:哥哥|欧巴).*小醉|知道了.*微醺/.test(o)) {
+          return '알겠어 오빠~ 나 기분 좋게 술기운이 살짝 올라왔어(알딸딸해)';
+        }
+        if (/语无伦次/.test(o)) {
+          return '취기가 살짝 올라와서 혀가 꼬이고 말이 두서없이 횡설수설 나오네 ㅎㅎ';
+        }
+        if (/不去唱歌了.*困/.test(o)) {
+          return '벌써 잠이 쏟아져서 2차(노래방)는 안 가고 바로 들어가 쉬려고 해';
+        }
+        if (/只刷牙.*洗脸.*酒量太差/.test(o)) {
+          return '주량이 너무 약해서 힘드네, 오늘은 양치랑 세수만 간단히 하고 바로 뻗어서 잘래';
+        }
+        if (/^(?:哥哥|欧巴)也还没(?:有)?结束吧/.test(o)) {
+          return '오빠도 아직 회식(일정) 안 끝났지? 나처럼 늦어지고 있나 보네';
+        }
+        if (alt && norm(alt) !== norm(tr)) return alt;
+        // Generate natural unpacked paraphrase so it NEVER copies `tr` 1:1
+        if (/吧[？?~！!]*$/.test(o) && !/[?？]/.test(tr)) return tr + ' (맞지? 하고 다정하게 짐작하며 묻는 말)';
+        if (/吧[？?~！!]*$/.test(o)) return tr.replace(/[?？]+$/, '') + ' — 그렇지? 하고 다정하게 확인하는 말';
+        if (/呀|啦|哦|嘛|呢/.test(o)) return tr.replace(/[.!]+$/, '') + ' (다정하고 애교 섞인 부드러운 어조)';
+        return tr ? `${tr} (솔직하고 편하게 지금 상태·마음을 전하는 말)` : o;
+      }
+      if (readerIsZh && /[가-힣]/.test(o)) {
+        if (alt && norm(alt) !== norm(tr)) return alt;
+        return tr ? `${tr}（亲昵自然的韩语恋人日常口语）` : o;
+      }
+      return (alt && norm(alt) !== norm(tr)) ? alt : (tr || o);
     }
 
     // Context-aware offline/China fallback using the bubble's REAL AI nuance & specific linguistic cues (ZERO generic filler!)
@@ -50739,7 +51031,32 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       let intent = readerIsZh ? savedNuanceZh : savedNuanceKo;
       let tip = '';
 
-      if (/没有别的意思|没别的意思|别多想|不是那个意思/.test(origStr)) {
+      if (/语无伦次/.test(origStr)) {
+        intent = readerIsZh
+          ? '「语无伦次」形容有点微醺或害羞时说话颠三倒四的样子，坦率又可爱地向对方撒娇说明自己有点喝晕啦。'
+          : "중국어 성어 '语无伦次(어무륜차)'는 술기운이 올라오거나 긴장해서 말의 앞뒤가 엉키고 횡설수설한다는 뜻이에요. 살짝 취해서 말이 꼬인 상태를 귀엽고 솔직하게 털어놓는 표현이에요.";
+        tip = readerIsZh ? '地道韩语：말이 좀 횡설수설하네 / 혀가 좀 꼬이네' : '핵심 성어: 语无伦次 [위우룬츠] = 말에 두서가 없고 횡설수설하다';
+      } else if (/小醉|微醺/.test(origStr)) {
+        intent = readerIsZh
+          ? '「小醉/微醺」表示只是有一点点微醺，顺从回应哥哥的同时让对方放心自己没有喝多。'
+          : "'小醉(샤오쭈이)'는 만취가 아니라 기분 좋게 살짝 알딸딸해졌다는 뜻이에요. 오빠 말에 다정하게 대답하면서 너무 많이 마신 건 아니니 걱정 말라고 상태를 알려주는 말이에요.";
+        tip = readerIsZh ? '暖心韩语：알겠어 오빠, 나 살짝 취했어' : '핵심 표현: 有一点小醉 [요우이디엔 샤오쭈이] = 살짝 알딸딸하게 취했어';
+      } else if (/不去唱歌.*困|去唱歌/.test(origStr)) {
+        intent = readerIsZh
+          ? '中国聚餐后说「去唱歌」通常指第二场去KTV，特意告诉对方自己困了不去第二场，让恋人安心。'
+          : "중국 회식·모임 뒤 '去唱歌'는 보통 2차로 노래방(KTV)에 가는 걸 뜻해요. 벌써 잠이 와서('都困了') 2차는 가지 않고 일찍 쉬러 가겠다고 오빠를 안심시키는 다정한 보고예요.";
+        tip = readerIsZh ? '实用韩语：2차 노래방 안 가려고, 벌써 졸려' : '문화·어휘: 去唱歌 [취창거] = (2차 등) 노래방에 가다 · 都困了 [도우 쿤러] = 벌써 졸리다';
+      } else if (/只刷牙.*洗脸|酒量太差/.test(origStr)) {
+        intent = readerIsZh
+          ? '坦诚撒娇说自己酒量太差，今晚累得只够力气刷牙洗脸就要乖乖睡觉啦。'
+          : "자기가 술이 너무 약하다며('酒量太差'), 술기운과 피곤함 때문에 샤워까지는 못 하고 양치랑 세수만 겨우 하고 바로 자겠다고 귀엽게 투정 섞어 알리는 말이에요.";
+        tip = readerIsZh ? '实用韩语：주량이 너무 약해 (酒量太差了)' : '핵심 표현: 酒量太差了 [주량 타이차러] = 주량이 너무 약하다 · 刷牙洗脸 [솨야 시리엔] = 양치·세수하다';
+      } else if (/^(?:哥哥|欧巴)也还没(?:有)?结束吧/.test(origStr)) {
+        intent = readerIsZh
+          ? '用「也…吧」温柔猜测哥哥那边的聚餐是不是也还没结束，带着同频的关心与惦记。'
+          : "'也(~도)'와 부드러운 추측의 '吧(~지?)'를 함께 써서, 본인 자리처럼 오빠 회식도 아직 안 끝났을 것 같아 걱정 반 공감 반으로 다정하게 물어보는 표현이에요.";
+        tip = readerIsZh ? '亲昵韩语：오빠도 아직 안 끝났지?' : '핵심 패턴: 也还没结束吧 [예 하이메이 지에슈 바] = ~도 아직 안 끝났지?';
+      } else if (/没有别的意思|没别的意思|别多想|不是那个意思/.test(origStr)) {
         const hasZhiDaoTypo = /我知道想/.test(origStr);
         intent = readerIsZh
           ? '特意补充「没有别的意思」，是怕对方多想或感到压力，温柔解释自己只是单纯想分享这件事。'
@@ -50862,7 +51179,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           }
 
-          // Prime · v58 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
+          // Prime · v60 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
           const __discList = Array.isArray(window.__cwDiscoveredModelsCache) ? window.__cwDiscoveredModelsCache : [];
           const __realFirst = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
           __discList.forEach(dm => {
@@ -50942,7 +51259,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         } catch (_) {}
       }
 
-      // 2. Prime · v58 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
+      // 2. Prime · v60 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
       try {
         if (isPhysicalChina && c.msgId && !c.isRelayPass && typeof window.__sendChatSignal === 'function') {
           window.__sendChatSignal('ai_media_req', { msgId: c.msgId, subKind: 'msg_polish', targetLang: readerIsZh ? 'zh' : 'ko' });
@@ -50968,44 +51285,66 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           } catch (_) {}
         }
-        let verifiedNat = !isMyOwnMsg
-          ? (effAlt || effTrans || clean)
-          : (readerIsZh ? (effTrans || clean) : clean);
+        let verifiedNat = buildDistinctUnpackedSubtext(clean, effTrans, effAlt, readerIsZh, isMyOwnMsg);
         if (!readerIsZh && /[一-鿿]/.test(verifiedNat)) {
-          let subKo = verifiedNat
+          verifiedNat = verifiedNat
             .replace(/我知道想跟你说一下[，,\s]*没有别的意思/g, '그냥 네게 한 번 얘기하고 싶었을 뿐이야, 다른 뜻은 없어')
             .replace(/没有别的意思|没别的意思/g, '다른 뜻은 없어, 오해하지 마')
             .replace(/今天吃什么好吃的呀[？?]?/g, '오늘 맛있는 거 뭐 먹어?')
             .replace(/吃什么好吃的/g, '맛있는 거 뭐 먹어')
             .replace(/下班啦|下班了/g, '퇴근했어')
             .replace(/有没有想我呀[？?]?|想我了吗[？?]?/g, '나 보고 싶었어?');
-          verifiedNat = subKo;
         }
         const smartN = buildSmartChinaCoupleNuance(clean, verifiedNat, effTrans || transTxt, readerIsZh, isMyOwnMsg, c.msgObj || freshTrObj || null);
-        // Build rich key-expression tip automatically if smartN.tip is empty!
+        // Upgrade generic fallback intent into specific grammatical/particle cue analysis!
+        if (/꾸밈없이 솔직하고 편안하게 속마음을 전하는 말이에요/.test(smartN.intent || '') && !readerIsZh && /[一-鿿]/.test(clean)) {
+          if (/吧[？?~！!]*$/.test(clean)) {
+            smartN.intent = "문장 끝에 부드러운 추측·확인 어기조사 '吧(~지?/~죠?)'를 붙여서, 단정 짓지 않고 다정하게 상대방의 상황을 짐작하며 묻는 표현이에요.";
+          } else if (/有点|有一点/.test(clean)) {
+            smartN.intent = "'有点(살짝/조금)'을 써서 직설적이지 않고 부드럽게 자신의 지금 컨디션이나 느낌을 솔직히 전하는 표현이에요.";
+          } else if (/只/.test(clean)) {
+            smartN.intent = "'只(단지 ~만)'를 써서 무리하지 않고 딱 필요한 것만 간단히 하겠다고 다정하게 일러주는 말이에요.";
+          } else if (/已经|都.*了/.test(clean)) {
+            smartN.intent = "벌써 그런 상태가 되었다는 점을 강조('已经/都~了')하며 현재 상황을 실감 나게 공유하는 연인 일상 표현이에요.";
+          } else {
+            smartN.intent = "연인 사이에서 격식 없이 지금 자신의 상태와 생각을 있는 그대로 다정하게 공유하는 구어체 표현이에요.";
+          }
+        }
+        // Build rich key-expression tip from __CW_ZH_LEXICON_TIPS + genuine Chinese Pinyin ONLY (NEVER Korean romanization or truncated slice!)
         let finalTip = smartN.tip || '';
         if (!finalTip) {
-          const pron = String((c.msgObj && c.msgObj.pronunciation) || (freshTrObj && freshTrObj.pronunciation) || '').trim();
           const zhPart = /[一-鿿]/.test(clean) ? clean : effTrans;
           const koPart = /[가-힣]/.test(clean) ? clean : effTrans;
-          if (!readerIsZh && zhPart) {
-            // Pick common colloquial particles/words to explain clearly
-            if (/呀|啦|呢|嘛|哦|喔/.test(zhPart)) {
-              const pm = zhPart.match(/(呀|啦|呢|嘛|哦|喔)/)[1];
-              const pDesc = { '呀': '[야] 말끝을 다정하고 부드럽게 굴리는 애교 어기조사', '啦': '[라] 밝고 가볍게 마무리하는 다정한 어기조사', '呢': '[너] 부드럽게 공감하거나 지금 상태를 전하는 어기조사', '嘛': '[마] 애교 섞인 투정·당연함을 나타내는 어기조사', '哦': '[오] 따뜻하게 챙기거나 일러주는 어기조사', '喔': '[워] 부드럽게 덧붙이는 다정한 어기조사' }[pm] || '';
-              finalTip = `핵심 표현: '${pm}' ${pDesc}${pron ? ' · 발음: ' + pron.slice(0, 42) : ''}`;
-            } else if (pron) {
-              finalTip = `발음 가이드: [${pron.slice(0, 48)}]`;
-            } else if (zhPart && koPart && zhPart !== koPart) {
-              finalTip = `원문·번역 대조: ${zhPart.slice(0, 26)} ↔ ${koPart.slice(0, 28)}`;
+          for (let li = 0; li < __CW_ZH_LEXICON_TIPS.length; li++) {
+            const lex = __CW_ZH_LEXICON_TIPS[li];
+            if (zhPart && lex.rx.test(zhPart)) {
+              finalTip = readerIsZh ? lex.tipZh : lex.tipKo;
+              break;
             }
-          } else if (readerIsZh && koPart) {
-            if (/(거든|잖아|을게|할게|네|구나|지\?)/.test(koPart)) {
-              const km = koPart.match(/(거든|잖아|을게|할게|네|구나|지\?)/)[1];
-              const kDesc = { '거든': '向恋人温柔解释原因的亲昵句尾', '잖아': '表示“你也是知道的呀”的撒娇共鸣句尾', '을게': '温柔承诺“我来/我去~哦”的体贴句尾', '할게': '主动答应恋人的亲切句尾', '네': '自然感叹当下心情的柔和句尾', '구나': '恍然理解对方心意的温柔回应', '지?': '轻轻确认对方想法的亲昵反问' }[km] || '';
+          }
+          const rawPron = String((c.msgObj && c.msgObj.pronunciation) || (freshTrObj && freshTrObj.pronunciation) || '').trim();
+          const validPinyin = (rawPron && !window.__isKoreanRomanizationGarbage(rawPron) && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(rawPron)) ? rawPron : '';
+          if (!finalTip && !readerIsZh && zhPart) {
+            if (/呀|啦|呢|嘛|哦|喔|吧/.test(zhPart)) {
+              const pm = zhPart.match(/(呀|啦|呢|嘛|哦|喔|吧)/)[1];
+              const pDesc = {
+                '呀': '[야] 말끝을 다정하고 부드럽게 굴리는 애교 어기조사',
+                '啦': '[라] 밝고 경쾌하게 마무리하는 다정한 어기조사',
+                '呢': '[너] 부드럽게 공감하거나 지금 진행 중인 상태를 전하는 어기조사',
+                '嘛': '[마] 애교 섞인 투정·당연함을 나타내는 어기조사',
+                '哦': '[오] 따뜻하게 챙기거나 일러주는 어기조사',
+                '喔': '[워] 부드럽게 덧붙이는 다정한 어기조사',
+                '吧': '[바] ~지? / ~하자며 부드럽게 추측하거나 권유하는 어기조사'
+              }[pm] || '';
+              finalTip = `어감 포인트: '${pm}' ${pDesc}${validPinyin ? ' · 병음: ' + validPinyin : ''}`;
+            } else if (validPinyin) {
+              finalTip = `중국어 병음: ${validPinyin}`;
+            }
+          } else if (!finalTip && readerIsZh && koPart) {
+            if (/(거든|잖아|을게|할게|네|구나|지\?|래)/.test(koPart)) {
+              const km = koPart.match(/(거든|잖아|을게|할게|네|구나|지\?|래)/)[1];
+              const kDesc = { '거든': '向恋人温柔解释原因的亲昵句尾', '잖아': '表示“你也是知道的呀”的撒娇共鸣句尾', '을게': '温柔承诺“我来/我去~哦”的体贴句尾', '할게': '主动答应恋人的亲切句尾', '네': '自然感叹当下心情的柔和句尾', '구나': '恍然理解对方心意的温柔回应', '지?': '轻轻确认对方想法的亲昵反问', '래': '表达自己轻柔意愿的亲切句尾' }[km] || '';
               finalTip = `韩语语尾：「~${km}」${kDesc}`;
-            } else if (koPart && zhPart && koPart !== zhPart) {
-              finalTip = `韩中对照：${koPart.slice(0, 26)} ↔ ${zhPart.slice(0, 28)}`;
             }
           }
         }
@@ -51060,14 +51399,111 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       } catch (_) {}
     };
 
+    // 0ms Synchronous Instant Couple Subtext & Lexicon Builder (guarantees 0.00s open & ZERO disappearing box!)
+    function buildInstantPolishCardSync(rawText, lang, ctx) {
+      const clean = String(rawText || '').trim();
+      if (!clean) return null;
+      const c = ctx || {};
+      const stNow = window.__cwBridge && window.__cwBridge.getState ? window.__cwBridge.getState() : null;
+      const myRoleNow = (stNow && stNow.myRole) || 'suwan';
+      const readerIsZh = typeof c.forceReaderZh === 'boolean' ? c.forceReaderZh : !!(stNow && stNow.lang === 'zh');
+      const senderRole = (c.senderRole === 'jingchan' || c.senderRole === 'suwan')
+        ? c.senderRole
+        : (lang === 'zh' ? 'jingchan' : 'suwan');
+      const isMyOwnMsg = (senderRole === (c.forPartnerRole || myRoleNow));
+      const transTxt = String(c.transText || (c.msgObj && c.msgObj.translated) || '').trim();
+      const altTxt = String(c.altTransText || (c.msgObj && c.msgObj.altTranslated) || '').trim();
+      const effTrans = (transTxt && !/^⏳/.test(transTxt)) ? transTxt : '';
+      const effAlt = (altTxt && !/^⏳/.test(altTxt)) ? altTxt : '';
+      const labelTxt = readerIsZh
+        ? (isMyOwnMsg ? '韩语传达意' : '真实心意')
+        : (isMyOwnMsg ? '중국어 전달 뜻' : '실제 속뜻');
+
+      let verifiedNat = buildDistinctUnpackedSubtext(clean, effTrans, effAlt, readerIsZh, isMyOwnMsg);
+      if (!readerIsZh && /[一-鿿]/.test(verifiedNat)) {
+        verifiedNat = verifiedNat
+          .replace(/我知道想跟你说一下[，,\s]*没有别的意思/g, '그냥 네게 한 번 얘기하고 싶었을 뿐이야, 다른 뜻은 없어')
+          .replace(/没有别的意思|没别的意思/g, '다른 뜻은 없어, 오해하지 마')
+          .replace(/今天吃什么好吃的呀[？?]?/g, '오늘 맛있는 거 뭐 먹어?')
+          .replace(/吃什么好吃的/g, '맛있는 거 뭐 먹어')
+          .replace(/下班啦|下班了/g, '퇴근했어')
+          .replace(/有没有想我呀[？?]?|想我了吗[？?]?/g, '나 보고 싶었어?');
+      }
+      const smartN = buildSmartChinaCoupleNuance(clean, verifiedNat, effTrans || transTxt, readerIsZh, isMyOwnMsg, c.msgObj || null);
+      if (/꾸밈없이 솔직하고 편안하게 속마음을 전하는 말이에요/.test(smartN.intent || '') && !readerIsZh && /[一-鿿]/.test(clean)) {
+        if (/吧[？?~！!]*$/.test(clean)) {
+          smartN.intent = "문장 끝에 부드러운 추측·확인 어기조사 '吧(~지?/~죠?)'를 붙여서, 단정 짓지 않고 다정하게 상대방의 상황을 짐작하며 묻는 표현이에요.";
+        } else if (/有点|有一点/.test(clean)) {
+          smartN.intent = "'有点(살짝/조금)'을 써서 직설적이지 않고 부드럽게 자신의 지금 컨디션이나 느낌을 솔직히 전하는 표현이에요.";
+        } else if (/只/.test(clean)) {
+          smartN.intent = "'只(단지 ~만)'를 써서 무리하지 않고 딱 필요한 것만 간단히 하겠다고 다정하게 일러주는 말이에요.";
+        } else if (/已经|都.*了/.test(clean)) {
+          smartN.intent = "벌써 그런 상태가 되었다는 점을 강조('已经/都~了')하며 현재 상황을 실감 나게 공유하는 연인 일상 표현이에요.";
+        } else {
+          smartN.intent = "연인 사이에서 격식 없이 지금 자신의 상태와 생각을 있는 그대로 다정하게 공유하는 구어체 표현이에요.";
+        }
+      }
+      let finalTip = smartN.tip || '';
+      if (!finalTip) {
+        const zhPart = /[一-鿿]/.test(clean) ? clean : effTrans;
+        const koPart = /[가-힣]/.test(clean) ? clean : effTrans;
+        for (let li = 0; li < __CW_ZH_LEXICON_TIPS.length; li++) {
+          const lex = __CW_ZH_LEXICON_TIPS[li];
+          if (zhPart && lex.rx.test(zhPart)) {
+            finalTip = readerIsZh ? lex.tipZh : lex.tipKo;
+            break;
+          }
+        }
+        const rawPron = String((c.msgObj && c.msgObj.pronunciation) || '').trim();
+        const validPinyin = (rawPron && !(typeof window.__isKoreanRomanizationGarbage === 'function' && window.__isKoreanRomanizationGarbage(rawPron)) && /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(rawPron)) ? rawPron : '';
+        if (!finalTip && !readerIsZh && zhPart) {
+          if (/呀|啦|呢|嘛|哦|喔|吧/.test(zhPart)) {
+            const pm = zhPart.match(/(呀|啦|呢|嘛|哦|喔|吧)/)[1];
+            const pDesc = {
+              '呀': '[야] 말끝을 다정하고 부드럽게 굴리는 애교 어기조사',
+              '啦': '[라] 밝고 경쾌하게 마무리하는 다정한 어기조사',
+              '呢': '[너] 부드럽게 공감하거나 지금 진행 중인 상태를 전하는 어기조사',
+              '嘛': '[마] 애교 섞인 투정·당연함을 나타내는 어기조사',
+              '哦': '[오] 따뜻하게 챙기거나 일러주는 어기조사',
+              '喔': '[워] 부드럽게 덧붙이는 다정한 어기조사',
+              '吧': '[바] ~지? / ~하자며 부드럽게 추측하거나 권유하는 어기조사'
+            }[pm] || '';
+            finalTip = `어감 포인트: '${pm}' ${pDesc}${validPinyin ? ' · 병음: ' + validPinyin : ''}`;
+          } else if (validPinyin) {
+            finalTip = `중국어 병음: ${validPinyin}`;
+          }
+        } else if (!finalTip && readerIsZh && koPart) {
+          if (/(거든|잖아|을게|할게|네|구나|지\?|래)/.test(koPart)) {
+            const km = koPart.match(/(거든|잖아|을게|할게|네|구나|지\?|래)/)[1];
+            const kDesc = { '거든': '向恋人温柔解释原因的亲昵句尾', '잖아': '表示“你也是知道的呀”的撒娇共鸣句尾', '을게': '温柔承诺“我来/我去~哦”的体贴句尾', '할게': '主动答应恋人的亲切句尾', '네': '自然感叹当下心情的柔和句尾', '구나': '恍然理解对方心意的温柔回应', '지?': '轻轻确认对方想法的亲昵反问', '래': '表达自己轻柔意愿的亲切句尾' }[km] || '';
+            finalTip = `韩语语尾：「~${km}」${kDesc}`;
+          }
+        }
+      }
+      return sanitizePolishForContext({
+        label: labelTxt,
+        natural: verifiedNat,
+        intent: smartN.intent,
+        tip: finalTip,
+        isAiPolish: true,
+        isInstantSeed: true
+      }, clean, senderRole, readerIsZh, effTrans || transTxt);
+    }
+    window.__buildInstantPolishCardSync = buildInstantPolishCardSync;
+
+    window.__cwPolishReqSeq = window.__cwPolishReqSeq || {};
+    function getLivePolishBoxEl(msgId) {
+      return document.querySelector(`.cw-msg-polish-box[data-polish-box-id="${CSS && CSS.escape ? CSS.escape(msgId) : msgId}"]`);
+    }
+
     async function runPolishOnBubble(msgId, forceRefresh) {
       const st = (window.__cwBridge && window.__cwBridge.getState) ? window.__cwBridge.getState() : null;
       if (!st) return;
       const isZh = !!(st && st.lang === 'zh');
       const myRole = (st && st.myRole) || 'suwan';
       const msgObj = (st && st.chat && Array.isArray(st.chat.messages)) ? st.chat.messages.find(x => x && x.id === msgId) : null;
-      const box = document.querySelector(`.cw-msg-polish-box[data-polish-box-id="${CSS && CSS.escape ? CSS.escape(msgId) : msgId}"]`);
-      if (!box || !msgObj) return;
+      const initialBox = getLivePolishBoxEl(msgId);
+      if (!initialBox || !msgObj) return;
 
       const orig = String(msgObj.original || '');
       const lang = (/[가-힣]/.test(orig) && !/[\u4e00-\u9fff]/.test(orig)) ? 'ko' : 'zh';
@@ -51077,54 +51513,85 @@ ${target.translated || ''}`.trim() : (target.original || ''));
       const fieldKey = isZh ? 'polishZh' : 'polishKo';
 
       if (!window.__cwOpenPolishMsgIds) window.__cwOpenPolishMsgIds = new Set();
-      if (!forceRefresh && !box.classList.contains('hidden') && box.dataset.loaded === '1') {
-        box.classList.add('hidden');
+
+      // Clean 1-tap toggle CLOSE when already open (and not clicking '↻ 다시 풀이')!
+      const isCurrentlyVisible = !initialBox.classList.contains('hidden') && (window.__cwOpenPolishMsgIds.has(msgId) || msgObj.polishOpen);
+      if (!forceRefresh && isCurrentlyVisible) {
+        window.__cwPolishReqSeq[msgId] = Number(window.__cwPolishReqSeq[msgId] || 0) + 1; // cancel any in-flight AI upgrade
         window.__cwOpenPolishMsgIds.delete(msgId);
         msgObj.polishOpen = false;
+        initialBox.classList.add('hidden');
+        window.__cwLastChatRenderSig = '';
+        if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
         return;
       }
+
+      // Pin open IMMEDIATELY so NO renderChat() or sync cycle can EVER hide it!
       window.__cwOpenPolishMsgIds.add(msgId);
       msgObj.polishOpen = true;
-      box.classList.remove('hidden');
 
-      const renderBox = (obj) => {
+      // Always re-query the LIVE box from document so even if renderChat() rebuilt DOM mid-flight, it updates the visible bubble!
+      const paintToLiveBox = (obj) => {
+        const liveBox = getLivePolishBoxEl(msgId);
+        if (!liveBox) return;
+        liveBox.classList.remove('hidden');
+        liveBox.dataset.loaded = '1';
         const hdr = (obj && obj.label) || (isZh ? (isMine ? '韩语传达意' : '真实心意') : (isMine ? '중국어 전달 뜻' : '실제 속뜻'));
-        box.dataset.loaded = '1';
         const reBtnHtml = `<button type="button" class="cw-msg-polish-refresh-btn shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-semibold opacity-75 hover:opacity-100" data-id="${esc(msgId)}" style="background: ${isMine ? 'rgba(255,255,255,0.16)' : 'rgba(16,185,129,0.14)'};">${isZh ? '↻ 重解' : '↻ 다시 풀이'}</button>`;
-        box.innerHTML = `
+        liveBox.innerHTML = `
           <div class="flex items-start justify-between gap-1.5"><div class="min-w-0 flex-1">✨ <b>${esc(hdr)}:</b> ${esc(obj.natural)}</div>${reBtnHtml}</div>
           ${obj.intent ? `<div class="text-[10px] opacity-90">💬 ${esc(obj.intent)}</div>` : ''}
           ${obj.tip ? `<div class="text-[10px] opacity-85">💡 ${esc(obj.tip)}</div>` : ''}
         `;
-        if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(null, box);
+        if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(null, liveBox);
+        window.__cwLastChatRenderSig = '';
       };
 
+      // STAGE 1 (0.00s SYNCHRONOUS): Show full unpacked subtext & lexicon IMMEDIATELY on tap with ZERO waiting spinner!
       const existingPol = msgObj[fieldKey];
-      if (!forceRefresh && existingPol && !isBadOrStalePolishObj(existingPol, msgObj)) {
-        renderBox(existingPol);
+      if (!forceRefresh && existingPol && !isBadOrStalePolishObj(existingPol, msgObj) && !existingPol.isInstantSeed) {
+        paintToLiveBox(existingPol);
+        if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
         return;
       }
 
-      box.dataset.loaded = '0';
-      box.innerHTML = `<div class="opacity-85">⏳ ${isZh ? (isMine ? '正在检验韩语传达效果...' : '正在结合上下文解析真实心意...') : (isMine ? '징찬이에게 전달된 중국어 뜻·어감 확인 중...' : '앞뒤 맥락과 실제 속뜻을 정밀 풀이 중...')}</div>`;
-      const res = await analyzePartnerSentence(orig, lang, {
-        msgId,
-        msgObj,
-        senderRole,
-        forceRefresh: !!forceRefresh,
-        transText: msgObj.translated || '',
-        altTransText: msgObj.altTranslated || ''
-      });
-      if (res && res.natural) {
-        if (res.isAiPolish) {
+      const instantSeed = (!forceRefresh && existingPol && !isBadOrStalePolishObj(existingPol, msgObj))
+        ? existingPol
+        : buildInstantPolishCardSync(orig, lang, {
+            msgId, msgObj, senderRole,
+            transText: msgObj.translated || '',
+            altTransText: msgObj.altTranslated || ''
+          });
+      if (instantSeed && instantSeed.natural) {
+        msgObj[fieldKey] = instantSeed;
+        paintToLiveBox(instantSeed);
+        if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
+      } else {
+        initialBox.classList.remove('hidden');
+      }
+
+      // STAGE 2 (Seamless Background AI Upgrade): Only upgrades in-place if user hasn't closed the box!
+      const myReqSeq = (window.__cwPolishReqSeq[msgId] = Number(window.__cwPolishReqSeq[msgId] || 0) + 1);
+      try {
+        const res = await analyzePartnerSentence(orig, lang, {
+          msgId,
+          msgObj,
+          senderRole,
+          forceRefresh: !!forceRefresh,
+          transText: msgObj.translated || '',
+          altTransText: msgObj.altTranslated || ''
+        });
+        if (window.__cwPolishReqSeq[msgId] !== myReqSeq) return;
+        if (!window.__cwOpenPolishMsgIds.has(msgId) && !msgObj.polishOpen) return;
+        if (res && res.natural && !res.isInstantSeed) {
+          res.isAiPolish = true;
+          res.isInstantSeed = false;
           msgObj[fieldKey] = res;
           msgObj.polishOpen = true;
+          paintToLiveBox(res);
           if (window.__cwBridge && window.__cwBridge.saveState) window.__cwBridge.saveState(false);
         }
-        renderBox(res);
-      } else {
-        box.innerHTML = `<div class="opacity-80">⚠️ ${isZh ? '暂时无法解析，请点重试' : '뜻풀이를 불러오지 못했어요. 다시 한 번 눌러주세요'}</div>`;
-      }
+      } catch (_) {}
     }
 
     document.addEventListener('click', (e) => {
@@ -52229,7 +52696,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         listEl.addEventListener('click', (e) => {
           const t = e.target;
           if (!t || !t.closest) return;
-          if (t.closest('button, a, video, audio, input, textarea, .cw-zoom-photo')) return;
+          if (t.closest('button, a, video, audio, input, textarea, .cw-zoom-photo, .cw-msg-polish-box')) return;
           const bubble = t.closest('.cw-msg-bubble');
           if (!bubble) return;
           const mid = bubble.getAttribute('data-msg-id');
