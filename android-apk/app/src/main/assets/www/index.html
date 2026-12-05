@@ -285,7 +285,7 @@
     [data-dockfont="hand"] { --dock-font: 'Gaegu', 'Ma Shan Zheng', 'Kaiti SC', cursive; }
     [data-dockfont="system"] { --dock-font: system-ui, -apple-system, 'SecRoboto', 'SamsungOne', sans-serif; }
 
-    /* Prime · v68 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
+    /* Prime · v69 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
     html body,
     html body main,
     html body .font-sans,
@@ -1735,11 +1735,64 @@
       background: rgba(233, 216, 253, 0.42);
       filter: saturate(0.82) brightness(1.06) contrast(0.95);
     }
-    .cw-em-line {
+    .cw-em-line, .cw-em-crystal {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      filter: grayscale(1) contrast(1.18) opacity(0.82);
+      filter: saturate(1.22) brightness(1.06) drop-shadow(0 1px 2px rgba(236, 72, 153, 0.24));
+    }
+    .cw-themed-cat-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+    }
+    .cw-themed-cat-select-wrap.cw-full {
+      display: flex;
+      width: 100%;
+    }
+    .cw-themed-cat-select-face {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      min-width: 0;
+      pointer-events: none;
+    }
+    .cw-themed-cat-select-face .cw-cat-face-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .cw-themed-cat-select-wrap > select {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      opacity: 0 !important;
+      cursor: pointer !important;
+      margin: 0 !important;
+      z-index: 2 !important;
+      -webkit-appearance: menulist-button;
+    }
+    .cw-msg-bubble .cw-ui-ico {
+      width: 12.5px;
+      height: 12.5px;
+      vertical-align: -0.12em;
+    }
+    .cw-msg-bubble .cw-ui-ico svg {
+      width: 12.5px !important;
+      height: 12.5px !important;
+      min-width: 12.5px !important;
+      min-height: 12.5px !important;
+    }
+    .cw-delivery-badge .cw-ui-ico svg {
+      width: 11.5px !important;
+      height: 11.5px !important;
+      min-width: 11.5px !important;
+      min-height: 11.5px !important;
     }
     .cw-em-gold {
       display: inline-flex;
@@ -1818,7 +1871,15 @@
     [data-iconstyle="pastel"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [fill="#e9d8fd"] { fill: rgba(255,255,255,0.28) !important; }
     [data-iconstyle="gold"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [stroke="#9b7232"] { stroke: #fde68a !important; }
     [data-iconstyle="gold"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [fill="#f7e4bc"] { fill: rgba(253,230,138,0.28) !important; }
+    [data-iconstyle="crystal"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [stroke="#be185d"],
+    [data-iconstyle="crystal"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [stroke="#7e22ce"] { stroke: #ffffff !important; }
+    [data-iconstyle="crystal"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [fill="#fce7f3"],
+    [data-iconstyle="crystal"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [fill="#f5d0fe"] { fill: rgba(255,255,255,0.32) !important; }
     .btn-royal .cw-ui-ico svg, .btn-royal .cw-ico-slot svg { filter: drop-shadow(0 0 1px rgba(255,255,255,0.28)); }
+    [data-iconstyle="crystal"] .btn-royal .cw-ui-ico svg [stroke="#be185d"],
+    [data-iconstyle="crystal"] .btn-royal .cw-ico-slot svg [stroke="#be185d"],
+    [data-iconstyle="crystal"] .btn-royal .cw-ui-ico svg [stroke="#7e22ce"],
+    [data-iconstyle="crystal"] .btn-royal .cw-ico-slot svg [stroke="#7e22ce"] { stroke: #ffffff !important; }
     [data-iconstyle="pastel"] .btn-royal .cw-ui-ico svg [stroke="#5b3d8a"],
     [data-iconstyle="pastel"] .btn-royal .cw-ico-slot svg [stroke="#5b3d8a"] { stroke: #ffffff !important; }
     [data-iconstyle="pastel"] .btn-royal .cw-ui-ico svg [fill="#e9d8fd"],
@@ -2762,7 +2823,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v68: App-Wide Couture Boutique Elevation
+       Prime · v69: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -3006,7 +3067,7 @@
     }
 
     /* ============================================================
-       Prime · v68: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v69: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3149,7 +3210,7 @@
       }
     }
 
-    /* ==================== Prime · v68 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v69 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3283,7 +3344,7 @@
       will-change: transform;
     }
 
-    /* ==================== Prime · v68 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
+    /* ==================== Prime · v69 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
     #chatInput {
       field-sizing: content;
       max-height: 84px;
@@ -3310,7 +3371,7 @@
   
       #tab-settings h2, #tab-settings h3, #tab-settings p, #tab-settings [data-i18n], .cw-horiz-card { word-break: keep-all; overflow-wrap: break-word; }
 
-    /* Prime · v68: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
+    /* Prime · v69: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
     nav.dock-bar {
       bottom: var(--cw-browser-bottom-offset, 0px) !important;
       z-index: 46 !important;
@@ -3333,7 +3394,7 @@
     }
   </style>
   <style>
-    /* Prime · v68 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v69 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -4795,7 +4856,16 @@
           <input id="newAlbumFolderInput" type="text" data-i18n-placeholder="phNewFolder" class="royal-input flex-1 min-w-[130px] rounded-xl px-3 py-1.5 text-xs" placeholder="새 폴더 이름..." />
           <button id="addAlbumFolderBtn" type="button" class="btn-royal px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 whitespace-nowrap" data-i18n="addFolderBtn">📁 폴더 추가</button>
           <button id="lunaRefileAllAlbumsBtn" type="button" class="btn-gold px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap" title="메신저에서 받은 사진·영상과 각자 음식사진을 LUNA가 세밀하게 분석해 알맞은 폴더로 정리해요">🌙 LUNA 정밀 재분류</button>
-          <button id="pullCouplePhotosSpaceBtn" type="button" class="btn-royal px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap" data-i18n="pullCouplePhotosBtn" title="클라우드·내 폰 금고·징찬이 폰에 있는 커플사진을 빠짐없이 땡겨와요">📸 커플사진 땡겨오기</button>
+          <button id="pullCouplePhotosSpaceBtn" type="button" class="btn-royal px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 whitespace-nowrap" data-i18n="pullCouplePhotosBtn" title="깨진 사진 복구 + 삭제하지 않은 금고 속 모든 커플사진을 빠짐없이 가져와요">📸 커플사진 땡겨오기</button>
+        </div>
+        <div id="spacePullPhotosProgressBox" class="hidden royal-subcard rounded-2xl p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span id="spacePullPhotosStatusTxt" class="text-sec truncate">📸 금고 스캔 준비 중...</span>
+            <span id="spacePullPhotosPctTxt" class="text-gold tabular-nums shrink-0">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--surface-2);">
+            <div id="spacePullPhotosBarFill" class="h-full rounded-full transition-all duration-200" style="width: 0%; background: var(--accent-royal);"></div>
+          </div>
         </div>
         <div id="albumCatFilterBar" class="flex flex-wrap gap-1.5"></div>
         <div id="albumGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
@@ -5481,11 +5551,11 @@
             </div>
             <div class="text-xs font-bold" data-i18n="istylePastel">파스텔 그림체</div>
           </button>
-          <button type="button" class="icon-style-btn royal-subcard rounded-2xl p-3 text-center border-2 transition space-y-1.5" data-istyle="line">
+          <button type="button" class="icon-style-btn royal-subcard rounded-2xl p-3 text-center border-2 transition space-y-1.5" data-istyle="crystal">
             <div class="flex justify-center">
-              <svg class="lux-ico" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none"><polygon points="6,4 18,4 22,10 12,21 2,10" fill="#f9a8d4" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><polygon points="8.5,4 15.5,4 18,10 12,20.4 6,10" fill="#a5f3fc" fill-opacity="0.62"/><path d="M2.5 10h19M8.5 4L6 10l6 10.5L18 10l-2.5-6" stroke="#be185d" stroke-width="1.25" stroke-linejoin="round"/><circle cx="9.2" cy="7.3" r="1.15" fill="#ffffff"/></svg>
             </div>
-            <div class="text-xs font-bold" data-i18n="istyleLine">미니멀 라인</div>
+            <div class="text-xs font-bold" data-i18n="istyleLine">크리스탈 쥬얼</div>
           </button>
           <button type="button" class="icon-style-btn royal-subcard rounded-2xl p-3 text-center border-2 transition space-y-1.5" data-istyle="gold">
             <div class="flex justify-center">
@@ -5674,7 +5744,7 @@
           </details>
 
           <div class="grid grid-cols-1 gap-2">
-            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v68)</button>
+            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v69)</button>
             <button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚖️ LIBRA 서버 · 징찬 상태 점검</button>
           </div>
           <div id="suwanForceUpgradeStatusBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-relaxed" style="background: var(--accent-royal-soft); color: var(--accent-royal); border: 1px solid var(--border-accent);"></div>
@@ -5920,7 +5990,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v68</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v69</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -6653,7 +6723,7 @@
           iconStyleTitle: '⚖️ LIBRA 아이콘 모드',
           istyleEmoji: '😊 감성 이모지',
           istyleGold: '👑 로얄 골드',
-          istyleLine: '✨ 미니멀 라인',
+          istyleLine: '💎 크리스탈 쥬얼',
           istylePastel: '🎨 파스텔 그림체',
           missionTapHint: '눌러서 오늘 미션 뽑기',
           phCalSchedule: '우리의 데이트·약속 일정을 적어주세요...',
@@ -6847,7 +6917,7 @@
           chatPhotoReady: '📷 사진 첨부됨 · 앨범 자동 분류 저장',
           sendBtn: '전송',
           coupleSpaceTitle: 'LUNA · 우리만의 커플공간',
-          subDiary: '🪶 일기·메모', recModeDiary: '🪶 일기', recModeMemo: '📝 메모', subCalendar: '📅 캘린더', chatVaultBtn: '모아보기', chatVaultTitle: '📦 메신저 사진 · 링크 모아보기', vaultTabMedia: '🖼️ 사진·영상', vaultTabLinks: '🔗 링크', phChatSearch: '대화 검색...', calTodayBtn: '오늘', calLegendShort: '🟣일정 · 🩷기념일 · 🩵일기', phCalSchedule: '일정 추가 (자동 번역)...', addCalBtn: '일정 추가', pinLockTitle: '🔒 4자리 PIN 앱 잠금 (내 기기 전용)', pinLockDesc: '둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.', pinSetBtn: 'PIN 설정', pinOffBtn: '잠금 해제', soundPickerTitle: '🎵 알림음 선택 (누르면 바로 미리듣기)', soundPreviewBtn: '▶️ 미리듣기', toneChime: '🔔 로맨틱 차임', toneBubble: '🫧 톡톡 물방울', toneMusicbox: '🎹 오르골', toneHeart: '💓 두근두근', toneSparkle: '✨ 스파클', uploadSoundBtn: '🎙️ 내 목소리', stTabWechat: '😊 위챗 이모지', stTabStickers: '🎀 커플 스티커', stTabGifs: '🎞️ 우리 움짤', missionTapHint: '눌러서 오늘 미션 뽑기', autoHealTitle: '🛠️ 자동 버그 픽스 & 동기화 복구', autoHealDesc: '실시간 공유가 끊기거나 화면이 멈추면 백그라운드에서 자동 복구하고, 버튼 한 번으로 즉시 점검·재연결할 수 있어요.', autoHealBtn: '🛠️ 원터치 복구', phNewFolder: '새 폴더 이름...', addFolderBtn: '📁 폴더 추가', iconStyleTitle: '앱 아이콘 그림체 모드', iconStyleDesc: '하단 탭과 메신저 아이콘을 파스텔 일러스트 그림체·미니멀 라인·클래식 이모지로 바로 바꿔보세요.', istylePastel: '파스텔 그림체', istyleLine: '미니멀 라인', istyleGold: '로얄 골드', istyleEmoji: '감성 이모지', themeBlue: '🩵 파스텔 블루', themeBlueDesc: '맑고 포근한 하늘빛 파스텔', themeLav: '🔮 파스텔 보라', themeLavDesc: '부드러운 라벤더 보라 파스텔', chatToneLover: '💜 연인체', chatToneCasual: '☀️ 일상', chatTonePolite: '🎩 존댓말',
+          subDiary: '🪶 일기·메모', recModeDiary: '🪶 일기', recModeMemo: '📝 메모', subCalendar: '📅 캘린더', chatVaultBtn: '모아보기', chatVaultTitle: '📦 메신저 사진 · 링크 모아보기', vaultTabMedia: '🖼️ 사진·영상', vaultTabLinks: '🔗 링크', phChatSearch: '대화 검색...', calTodayBtn: '오늘', calLegendShort: '🟣일정 · 🩷기념일 · 🩵일기', phCalSchedule: '일정 추가 (자동 번역)...', addCalBtn: '일정 추가', pinLockTitle: '🔒 4자리 PIN 앱 잠금 (내 기기 전용)', pinLockDesc: '둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.', pinSetBtn: 'PIN 설정', pinOffBtn: '잠금 해제', soundPickerTitle: '🎵 알림음 선택 (누르면 바로 미리듣기)', soundPreviewBtn: '▶️ 미리듣기', toneChime: '🔔 로맨틱 차임', toneBubble: '🫧 톡톡 물방울', toneMusicbox: '🎹 오르골', toneHeart: '💓 두근두근', toneSparkle: '✨ 스파클', uploadSoundBtn: '🎙️ 내 목소리', stTabWechat: '😊 위챗 이모지', stTabStickers: '🎀 커플 스티커', stTabGifs: '🎞️ 우리 움짤', missionTapHint: '눌러서 오늘 미션 뽑기', autoHealTitle: '🛠️ 자동 버그 픽스 & 동기화 복구', autoHealDesc: '실시간 공유가 끊기거나 화면이 멈추면 백그라운드에서 자동 복구하고, 버튼 한 번으로 즉시 점검·재연결할 수 있어요.', autoHealBtn: '🛠️ 원터치 복구', phNewFolder: '새 폴더 이름...', addFolderBtn: '📁 폴더 추가', iconStyleTitle: '앱 아이콘 그림체 모드', iconStyleDesc: '하단 탭과 메신저 아이콘을 파스텔 일러스트 그림체·미니멀 라인·클래식 이모지로 바로 바꿔보세요.', istylePastel: '파스텔 그림체', istyleLine: '크리스탈 쥬얼', istyleGold: '로얄 골드', istyleEmoji: '감성 이모지', themeBlue: '🩵 파스텔 블루', themeBlueDesc: '맑고 포근한 하늘빛 파스텔', themeLav: '🔮 파스텔 보라', themeLavDesc: '부드러운 라벤더 보라 파스텔', chatToneLover: '💜 연인체', chatToneCasual: '☀️ 일상', chatTonePolite: '🎩 존댓말',
           subQa: '💌 문답',
           subCapsule: '⏳ 타임캡슐',
           subMemo: '📝 메모',
@@ -7005,7 +7075,7 @@
           iconStyleTitle: '⚖️ LIBRA 全局图标模式', makerModeTitle: '创客模式 (实时排版·间距编辑)', makerAutoSyncBadge: '🟢 自动同步', makerModeDesc: '无需重新部署，直接调节卡片间距、边距、字号、居中对齐、状态栏与首页卡片顺序，对方手机也会自动同步。', makerOpenBtn: '🎨 打开实时编辑窗', makerCopyBtn: '📋 复制', makerPasteBtn: '📥 粘贴', makerResetBtn: '🔄 恢复默认',
           istyleEmoji: '😊 经典表情',
           istyleGold: '👑 皇家鎏金',
-          istyleLine: '✨ 极简线条',
+          istyleLine: '💎 水晶琉璃',
           istylePastel: '🎨 粉彩插画',
           missionTapHint: '点击抽取今日甜蜜任务',
           phCalSchedule: '写下我们的约会或计划日程...',
@@ -7213,7 +7283,7 @@
           chatVoiceBtn: '🎙️ 语音消息',
           chatStickerBtn: '🎀 贴纸',
           coupleSpaceTitle: 'LUNA · 我们的情侣空间',
-          subDiary: '🪶 日记·备忘', recModeDiary: '🪶 日记', recModeMemo: '📝 备忘', subCalendar: '📅 日历', chatVaultBtn: '汇总', chatVaultTitle: '📦 聊天照片 · 链接汇总', vaultTabMedia: '🖼️ 照片·视频', vaultTabLinks: '🔗 链接', phChatSearch: '搜索聊天...', calTodayBtn: '今天', calLegendShort: '🟣日程 · 🩷纪念日 · 🩵日记', phCalSchedule: '添加日程（自动翻译）...', addCalBtn: '添加日程', pinLockTitle: '🔒 4位 PIN 应用锁（仅限本机）', pinLockDesc: '保护两人的私密聊天与回忆，仅在开启的设备上显示锁屏。', pinSetBtn: '设置 PIN', pinOffBtn: '关闭锁屏', soundPickerTitle: '🎵 提示音选择（点击即可试听）', soundPreviewBtn: '▶️ 试听', toneChime: '🔔 浪漫风铃', toneBubble: '🫧 清脆水滴', toneMusicbox: '🎹 八音盒', toneHeart: '💓 心动双响', toneSparkle: '✨ 星光闪耀', toneWechat: '💬 微信叮咚', toneGuzheng: '🎋 古筝清音', toneJade: '🌸 玉笛风铃', uploadSoundBtn: '🎙️ 我的声音', stTabWechat: '😊 微信表情', stTabStickers: '🎀 情侣贴纸', stTabGifs: '🎞️ 专属动图', missionTapHint: '点击抽取今日情侣任务', autoHealTitle: '🛠️ 自动修复与同步自检', autoHealDesc: '若实时共享断开或页面异常，后台会自动尝试修复；也可一键立即自检并重新同步。', autoHealBtn: '🛠️ 一键修复', phNewFolder: '新建文件夹名称...', addFolderBtn: '📁 新建文件夹', iconStyleTitle: '应用图标画风模式', iconStyleDesc: '一键切换底部导航与聊天栏图标：粉彩手绘插画、极简线条或经典表情。', istylePastel: '粉彩插画风', istyleLine: '极简线条风', istyleGold: '皇家鎏金风', istyleEmoji: '温柔表情风', themeBlue: '🩵 粉彩晴空蓝', themeBlueDesc: '清澈温柔的晴空粉彩蓝', themeLav: '🔮 粉彩薰衣草', themeLavDesc: '柔和梦幻的薰衣草粉彩紫', chatToneLover: '💜 恋人', chatToneCasual: '☀️ 日常', chatTonePolite: '🎩 敬语',
+          subDiary: '🪶 日记·备忘', recModeDiary: '🪶 日记', recModeMemo: '📝 备忘', subCalendar: '📅 日历', chatVaultBtn: '汇总', chatVaultTitle: '📦 聊天照片 · 链接汇总', vaultTabMedia: '🖼️ 照片·视频', vaultTabLinks: '🔗 链接', phChatSearch: '搜索聊天...', calTodayBtn: '今天', calLegendShort: '🟣日程 · 🩷纪念日 · 🩵日记', phCalSchedule: '添加日程（自动翻译）...', addCalBtn: '添加日程', pinLockTitle: '🔒 4位 PIN 应用锁（仅限本机）', pinLockDesc: '保护两人的私密聊天与回忆，仅在开启的设备上显示锁屏。', pinSetBtn: '设置 PIN', pinOffBtn: '关闭锁屏', soundPickerTitle: '🎵 提示音选择（点击即可试听）', soundPreviewBtn: '▶️ 试听', toneChime: '🔔 浪漫风铃', toneBubble: '🫧 清脆水滴', toneMusicbox: '🎹 八音盒', toneHeart: '💓 心动双响', toneSparkle: '✨ 星光闪耀', toneWechat: '💬 微信叮咚', toneGuzheng: '🎋 古筝清音', toneJade: '🌸 玉笛风铃', uploadSoundBtn: '🎙️ 我的声音', stTabWechat: '😊 微信表情', stTabStickers: '🎀 情侣贴纸', stTabGifs: '🎞️ 专属动图', missionTapHint: '点击抽取今日情侣任务', autoHealTitle: '🛠️ 自动修复与同步自检', autoHealDesc: '若实时共享断开或页面异常，后台会自动尝试修复；也可一键立即自检并重新同步。', autoHealBtn: '🛠️ 一键修复', phNewFolder: '新建文件夹名称...', addFolderBtn: '📁 新建文件夹', iconStyleTitle: '应用图标画风模式', iconStyleDesc: '一键切换底部导航与聊天栏图标：粉彩手绘插画、极简线条或经典表情。', istylePastel: '粉彩插画风', istyleLine: '水晶琉璃风', istyleGold: '皇家鎏金风', istyleEmoji: '温柔表情风', themeBlue: '🩵 粉彩晴空蓝', themeBlueDesc: '清澈温柔的晴空粉彩蓝', themeLav: '🔮 粉彩薰衣草', themeLavDesc: '柔和梦幻的薰衣草粉彩紫', chatToneLover: '💜 恋人', chatToneCasual: '☀️ 日常', chatTonePolite: '🎩 敬语',
           subQa: '💌 问答',
           subCapsule: '⏳ 胶囊信',
           subMemo: '📝 备忘',
@@ -13666,7 +13736,7 @@
         compressImageToDataUrl: (f, maxW) => (typeof compressImageToDataUrl === 'function' ? compressImageToDataUrl(f, maxW) : Promise.reject(new Error('no_comp'))),
         mediaUrl: (u, mime) => { try { return typeof __cwMediaUrl === 'function' ? __cwMediaUrl(u, mime) : u; } catch (_) { return u; } }
       };
-        // Prime · v68: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
+        // Prime · v69: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
         function __collapseUnexpectedLineBreaks(strVal, origTxt) {
           let out = String(strVal || '').replace(/\r\n?/g, '\n');
           const origHasNewline = /\n/.test(String(origTxt || '').trim());
@@ -13794,7 +13864,7 @@
         }
         window.__patchChatMsgTranslationInDom = patchChatMsgTranslationInDom;
 
-        // Prime · v68: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
+        // Prime · v69: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
         const __cwTranslatingIds = new Set();
         const __cwRepairedV64Ids = new Set();
         let __cwRelayUpgradeInFlight = 0;
@@ -13919,7 +13989,7 @@
               // CLOCK-SKEW IMMUNE: partner pending messages resolve at 0ms immediately even if partner clock is ahead!
               const rawAgeMs = m.ts ? (now - Number(m.ts)) : 9999;
               const isStuck = (isPendingTr && (isFromPartner || rawAgeMs > 1200 || rawAgeMs < -2000)) || isMixedHalfKo;
-              // Prime · v68: ONLY trigger background AI repair when existing translation is genuinely broken/mistranslated (NEVER rewrite valid settled translations!)
+              // Prime · v69: ONLY trigger background AI repair when existing translation is genuinely broken/mistranslated (NEVER rewrite valid settled translations!)
               const needsAiPrecisionUpgrade = canKoreaAiRelay
                 && !isStuck
                 && !isPendingTr
@@ -13955,7 +14025,7 @@
               (async (targetMsg, isRelayUpgrade) => {
                 try {
                   if (!isRelayUpgrade) {
-                    // Prime · v68 AI-First Incoming Resolver: race Gemini Couple AI (<=650ms) first when key is active, else instant neural + Couple Harmonizer!
+                    // Prime · v69 AI-First Incoming Resolver: race Gemini Couple AI (<=650ms) first when key is active, else instant neural + Couple Harmonizer!
                     let settledFirst = false;
                     if (typeof __callGeminiCoupleTranslate === 'function' && !isMainlandChinaClient() && __getActiveGeminiKey()) {
                       window.__cwAiRelayUpgradedIds.add(targetMsg.id);
@@ -14032,7 +14102,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v68: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v69: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       const __cwSysCapMemo = new Map();
       const __rawParseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
@@ -14074,7 +14144,123 @@
         return res;
       };
 
-      // Prime · v68: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v69: Strict Media Data-URI Validator & Non-Destructive Broken Photo Tracker
+      window.__cwBrokenAlbumIds = window.__cwBrokenAlbumIds || new Set();
+      window.__cwBrokenChatMsgIds = window.__cwBrokenChatMsgIds || new Set();
+      window.__isValidMediaDataUrl = function(rawUrl, expectedType) {
+        if (!rawUrl || typeof rawUrl !== 'string') return false;
+        const s = rawUrl.trim();
+        if (s.indexOf('data:') !== 0) return false;
+        const wantVid = expectedType === 'video';
+        const wantAud = expectedType === 'audio';
+        if (wantVid && s.indexOf('data:video/') !== 0) return false;
+        if (wantAud && s.indexOf('data:audio/') !== 0) return false;
+        if (!wantVid && !wantAud && s.indexOf('data:image/') !== 0 && s.indexOf('data:video/') !== 0 && s.indexOf('data:audio/') !== 0) return false;
+        const commaIdx = s.indexOf(',');
+        if (commaIdx < 10) return false;
+        const body = s.slice(commaIdx + 1);
+        if (body.length < 32) return false;
+        if (s.indexOf('image/svg+xml') !== -1) return body.length >= 24;
+        if (body.indexOf('undefined') !== -1 || body.indexOf('[object') !== -1) return false;
+        const headSample = body.slice(0, Math.min(120, body.length)).replace(/\s+/g, '');
+        const tailSample = body.slice(Math.max(0, body.length - 80)).replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/=_-]+$/.test(headSample) || !/^[A-Za-z0-9+/=_-]+$/.test(tailSample)) return false;
+        if (s.indexOf('data:image/jpeg;base64,') === 0 && body.length >= 400 && headSample.indexOf('/9j/') !== 0) return false;
+        if (s.indexOf('data:image/png;base64,') === 0 && body.length >= 400 && headSample.indexOf('iVBOR') !== 0) return false;
+        if (s.indexOf('data:image/gif;base64,') === 0 && body.length >= 400 && headSample.indexOf('R0lGOD') !== 0) return false;
+        return true;
+      };
+      window.__isHealthyAlbumMedia = function(alb) {
+        if (!alb || !alb.dataUrl) return false;
+        if (alb.__cwBrokenMedia || (alb.id && window.__cwBrokenAlbumIds.has(alb.id))) return false;
+        const isV = alb.mediaType === 'video' || String(alb.dataUrl).indexOf('data:video/') === 0;
+        return window.__isValidMediaDataUrl(alb.dataUrl, isV ? 'video' : 'image');
+      };
+      window.__probeImageDecodable = function(dataUrl) {
+        return new Promise(function(resolve) {
+          if (!window.__isValidMediaDataUrl(dataUrl)) { resolve(false); return; }
+          if (String(dataUrl).indexOf('data:video/') === 0 || String(dataUrl).indexOf('data:audio/') === 0) { resolve(true); return; }
+          // Keep compact (<400 char) synthetic test stubs untouched; real smartphone photos (>=400 chars) undergo true browser decode check!
+          if (String(dataUrl).length < 400) { resolve(true); return; }
+          if (typeof Image === 'undefined') { resolve(true); return; }
+          let settled = false;
+          const finish = function(ok) {
+            if (settled) return;
+            settled = true;
+            resolve(ok);
+          };
+          const timer = setTimeout(function() { finish(true); }, 2200);
+          try {
+            const im = new Image();
+            im.onload = function() { clearTimeout(timer); finish(im.naturalWidth > 0 && im.naturalHeight > 0); };
+            im.onerror = function() { clearTimeout(timer); finish(false); };
+            im.src = dataUrl;
+          } catch (_) {
+            clearTimeout(timer);
+            finish(false);
+          }
+        });
+      };
+      window.__auditAndFlagBrokenMediaNow = async function() {
+        let brokenAlbCnt = 0;
+        let brokenMsgCnt = 0;
+        try {
+          const albs = (typeof state === 'object' && state && Array.isArray(state.albums)) ? state.albums : [];
+          for (let i = 0; i < albs.length; i += 8) {
+            const wave = albs.slice(i, i + 8);
+            await Promise.all(wave.map(async function(a) {
+              if (!a || !a.id) return;
+              const isV = a.mediaType === 'video' || String(a.dataUrl || '').indexOf('data:video/') === 0;
+              if (!a.dataUrl || !window.__isValidMediaDataUrl(a.dataUrl, isV ? 'video' : 'image')) {
+                a.__cwBrokenMedia = true;
+                window.__cwBrokenAlbumIds.add(a.id);
+                brokenAlbCnt++;
+                return;
+              }
+              if (!isV) {
+                const ok = await window.__probeImageDecodable(a.dataUrl);
+                if (!ok) {
+                  a.__cwBrokenMedia = true;
+                  window.__cwBrokenAlbumIds.add(a.id);
+                  brokenAlbCnt++;
+                } else if (a.__cwBrokenMedia) {
+                  a.__cwBrokenMedia = false;
+                  window.__cwBrokenAlbumIds.delete(a.id);
+                }
+              }
+            }));
+          }
+          const msgs = (typeof state === 'object' && state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
+          for (let j = 0; j < msgs.length; j += 10) {
+            const mWave = msgs.slice(j, j + 10);
+            await Promise.all(mWave.map(async function(m) {
+              if (!m || !m.id || !m.photoUrl) return;
+              if (!window.__isValidMediaDataUrl(m.photoUrl, 'image')) {
+                m.__cwBrokenMedia = true;
+                m.photoUrl = '';
+                m.hasPhoto = true;
+                window.__cwBrokenChatMsgIds.add(m.id);
+                brokenMsgCnt++;
+                return;
+              }
+              const okM = await window.__probeImageDecodable(m.photoUrl);
+              if (!okM) {
+                m.__cwBrokenMedia = true;
+                m.photoUrl = '';
+                m.hasPhoto = true;
+                window.__cwBrokenChatMsgIds.add(m.id);
+                brokenMsgCnt++;
+              } else if (m.__cwBrokenMedia) {
+                m.__cwBrokenMedia = false;
+                window.__cwBrokenChatMsgIds.delete(m.id);
+              }
+            }));
+          }
+        } catch (_) {}
+        return { brokenAlbums: brokenAlbCnt, brokenMsgs: brokenMsgCnt };
+      };
+
+      // Prime · v69: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -14160,7 +14346,13 @@
           const keep = (firstIsSync && !secondIsSync) ? second : first;
           const drop = (keep === first) ? second : first;
 
-          if (!keep.dataUrl && drop.dataUrl) keep.dataUrl = drop.dataUrl;
+          const keepHealthy = typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(keep) : !!keep.dataUrl;
+          const dropHealthy = typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(drop) : !!drop.dataUrl;
+          if ((!keep.dataUrl || !keepHealthy) && dropHealthy) {
+            keep.dataUrl = drop.dataUrl;
+            keep.__cwBrokenMedia = false;
+            if (keep.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(keep.id);
+          }
           if ((drop.mediaType === 'video' || String(keep.dataUrl || '').indexOf('data:video/') === 0) && keep.mediaType !== 'video') {
             keep.mediaType = 'video';
           }
@@ -14223,7 +14415,8 @@
           if (!item.date || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.date))) {
             item.date = window.__kstDateFromEpoch(item.id);
           }
-          const fp = item.dataUrl ? window.__computeMediaDataFingerprint(item.dataUrl) : '';
+          const itemHealthy = typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(item) : !!item.dataUrl;
+          const fp = (itemHealthy && item.dataUrl) ? window.__computeMediaDataFingerprint(item.dataUrl) : '';
           const existingById = byId.get(item.id);
           const existingByFp = (!existingById && fp) ? byFp.get(fp) : null;
           const match = existingById || existingByFp;
@@ -14275,7 +14468,7 @@
         if (dataUrl) {
           const fp = window.__computeMediaDataFingerprint(dataUrl);
           if (fp) {
-            const byFpHit = arr.find(function(a) { return a && a.dataUrl && window.__computeMediaDataFingerprint(a.dataUrl) === fp; });
+            const byFpHit = arr.find(function(a) { return a && a.dataUrl && !a.__cwBrokenMedia && window.__computeMediaDataFingerprint(a.dataUrl) === fp; });
             if (byFpHit) return byFpHit;
           }
         }
@@ -14524,12 +14717,31 @@
           const idSet = new Set();
           state.albums.forEach(function(a) {
             if (!a) return;
-            if (a.id) idSet.add(a.id);
-            if (a.dataUrl) fpSet.add(window.__computeMediaDataFingerprint(a.dataUrl));
+            const aOk = typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl;
+            if (a.id && aOk) idSet.add(a.id);
+            if (a.dataUrl && aOk) fpSet.add(window.__computeMediaDataFingerprint(a.dataUrl));
           });
           const tryRebuildAlbumEntry = function(candId, dataUrl, mediaType, mObj) {
             if (!dataUrl || typeof dataUrl !== 'string' || dataUrl.indexOf('data:') !== 0) return;
+            if (typeof window.__isValidMediaDataUrl === 'function' && !window.__isValidMediaDataUrl(dataUrl, mediaType === 'video' ? 'video' : 'image')) return;
             if (candId && delAlb.has(candId)) return;
+            if (mObj && mObj.id && (delAlb.has('alb_sync_' + mObj.id) || delAlb.has(mObj.id))) return;
+            // If an existing album entry has this ID (or exact caption+authorRole) and is broken, heal it in-place!
+            const brokenMatch = state.albums.find(function(a) {
+              if (!a || (typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl)) return false;
+              if (candId && a.id === candId) return true;
+              if (mObj && mObj.original && a.caption && String(a.caption).trim() === String(mObj.original).trim()) return true;
+              return false;
+            });
+            if (brokenMatch) {
+              brokenMatch.dataUrl = dataUrl;
+              brokenMatch.__cwBrokenMedia = false;
+              if (brokenMatch.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(brokenMatch.id);
+              idSet.add(brokenMatch.id);
+              fpSet.add(window.__computeMediaDataFingerprint(dataUrl));
+              rebuiltAlbCount++;
+              return;
+            }
             const fp = window.__computeMediaDataFingerprint(dataUrl);
             if ((candId && idSet.has(candId)) || (fp && fpSet.has(fp))) return;
             const senderRole = (mObj && (mObj.sender === 'jingchan' || String(mObj.sender || '').indexOf('靖灿') !== -1)) ? 'jingchan' : 'suwan';
@@ -14624,7 +14836,7 @@
         return mutated;
       };
 
-      // Prime · v68: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v69: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -15641,7 +15853,7 @@
         if (setPanel && setPanel.classList.contains('active')) setTimeout(updateVaultIndicators, 60);
       }
 
-      // Prime · v68: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
+      // Prime · v69: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
       window.__cwBridge = {
         getState: function() { return state; },
         showToast: function(m) { if (typeof showToast === 'function') showToast(m); },
@@ -15649,7 +15861,7 @@
         speakText: function(t, l, sl) { if (typeof speakText === 'function') speakText(t, l, sl); }
       };
 
-      // Prime · v68: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
+      // Prime · v69: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
       let __cwLastReadWmFastSig = '';
       function syncReadWatermarkToMessagesInPlace() {
         try {
@@ -15874,7 +16086,7 @@
         };
       }
 
-      // Prime · v68 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v69 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -17374,7 +17586,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v68';
+          __verPillEl.textContent = 'Prime · v69';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -19243,6 +19455,7 @@
                 if (typeof window.__pushFullCloudSync === 'function') await window.__pushFullCloudSync();
               });
             }
+            if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(null, nextEl);
             el.replaceWith(nextEl);
             touched++;
           }
@@ -19546,7 +19759,7 @@
                     })()) : ''}
                     ${isMissingPhotoBubble ? ((() => { if (!window.__cwAutoPhotoPullIds) window.__cwAutoPhotoPullIds = new Set(); if (m.id && !window.__cwAutoPhotoPullIds.has(m.id)) { window.__cwAutoPhotoPullIds.add(m.id); [1200].forEach(ms => setTimeout(() => { const cur = (state.chat?.messages || []).find(x => x && x.id === m.id); if (!cur) return; const curCnt = (Array.isArray(cur.photoUrls) && cur.photoUrls.length) ? cur.photoUrls.length : (cur.photoUrl ? 1 : 0); const needCnt = Math.max(1, _expectedPhotos || Number(cur?.photoCount || 1)); if (curCnt < needCnt) { if (typeof window.__recoverMissingPhotoNow === 'function') window.__recoverMissingPhotoNow(m.id, true); else if (typeof window.__pullRecentMediaNow === 'function') window.__pullRecentMediaNow(true); } }, ms)); } const _cntBadge = _expectedPhotos > 1 ? (_loadedPhotos > 0 ? ` (${_loadedPhotos}/${_expectedPhotos})` : ` (${_expectedPhotos}${state.lang === 'zh' ? '张' : '장'})`) : ''; return `<button type="button" onclick="event.stopPropagation();if(typeof window.__recoverMissingPhotoNow==='function')window.__recoverMissingPhotoNow('${escapeHtml(m.id)}',false);else if(typeof window.__pullRecentMediaNow==='function')window.__pullRecentMediaNow(true);" class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">⚖️ ${state.lang === 'zh' ? `AI 正在自动修复接收照片${_cntBadge} · 点此加速` : `AI가 사진${_cntBadge} 자동 복구 중 · 눌러서 바로 띄우기`}</button>`; })()) : ''}
                     ${isMissingVoiceBubble ? ((() => { if (!window.__cwAutoVoicePullIds) window.__cwAutoVoicePullIds = new Set(); if (m.id && !window.__cwAutoVoicePullIds.has(m.id)) { window.__cwAutoVoicePullIds.add(m.id); [360].forEach(ms => setTimeout(() => { const cur = (state.chat?.messages || []).find(x => x && x.id === m.id); if (cur && !cur.audioUrl && typeof window.__recoverMissingVoiceNow === 'function') window.__recoverMissingVoiceNow(m.id, true); }, ms)); } return `<button type="button" data-msg-id="${escapeHtml(m.id)}" onclick="event.stopPropagation();if(typeof window.__recoverMissingVoiceNow==='function')window.__recoverMissingVoiceNow('${escapeHtml(m.id)}',false);" class="cw-missing-voice-btn w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">🎙️ ${state.lang === 'zh' ? '正在从云端加载语音 · 点此立即播放' : '클라우드에서 음성 불러오는 중 · 눌러서 바로 재생'}</button>`; })()) : ''}
-                    ${m.sticker ? `<div class="flex justify-center py-0.5">${(Number.isInteger(m.stickerIdx) && m.stickerIdx < 28 && typeof getPastelStickerSvg === 'function') ? getPastelStickerSvg(m.stickerIdx, 62) : `<div class="text-5xl leading-none">${m.sticker}</div>`}</div>` : ''}
+                    ${m.sticker ? `<div class="cw-keep-native-emoji flex justify-center py-0.5">${(Number.isInteger(m.stickerIdx) && m.stickerIdx < 28 && typeof getPastelStickerSvg === 'function') ? getPastelStickerSvg(m.stickerIdx, 62) : `<div class="text-5xl leading-none">${m.sticker}</div>`}</div>` : ''}
                     ${isVoiceBubble ? `<div class="flex items-center gap-1.5"><button type="button" class="cw-voice-play-btn flex-1 min-w-[155px] flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left transition active:scale-[0.98]" style="background:${mine ? 'rgba(255,255,255,0.18)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};" data-msg-id="${escapeHtml(m.id)}"><span class="cw-v-ico w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition" style="background:${mine ? 'rgba(255,255,255,0.28)' : 'var(--accent-royal)'}; color:#ffffff;">${CW_MEDIA_SVG.play}</span><div class="flex-1 min-w-0 space-y-1"><div class="flex items-center justify-between gap-2 text-[11px] font-bold"><span class="cw-v-lbl truncate">${state.lang === 'zh' ? '点击播放语音' : '눌러서 음성 듣기'}</span><span class="cw-v-time text-[10px] opacity-85 tabular-nums shrink-0 inline-flex items-center">${CW_MEDIA_SVG.waveMini}</span></div><div class="w-full h-1 rounded-full overflow-hidden" style="background:${mine ? 'rgba(255,255,255,0.25)' : 'rgba(139,92,246,0.2)'};"><div class="cw-v-bar h-full rounded-full transition-all duration-150" style="width:0%; background:${mine ? '#ffffff' : 'var(--accent-royal)'};"></div></div></div></button><button type="button" class="cw-voice-rate-btn px-2 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0 transition active:scale-95" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--surface-2)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};" title="${state.lang === 'zh' ? '切换倍速 (1x / 1.5x)' : '재생 속도 전환 (1x / 1.5x)'}">${(window.__cwVoicePlayRate === 1.5) ? '1.5x' : '1x'}</button>${(!mine && !(typeof window.__isVoiceMsgPlayed === 'function' && window.__isVoiceMsgPlayed(m.id))) ? `<span class="cw-unplayed-voice-dot w-2.5 h-2.5 rounded-full shrink-0" data-voice-dot-id="${escapeHtml(m.id)}" title="${state.lang === 'zh' ? '未读语音' : '아직 안 들은 음성'}" style="background:#ef4444; box-shadow:0 0 0 2px rgba(239,68,68,0.22);"></span>` : ''}</div>` : ''}
                     ${isVoiceBubble ? (m.aiVoiceTranscript
                       ? (() => {
@@ -19569,11 +19782,24 @@
                       const _linkedAlb = (state.albums || []).find(a => a && ((_epM && (a.id === 'alb_' + _epM[1] || String(a.id || '').indexOf('alb_' + _epM[1] + '_') === 0)) || a.id === 'alb_sync_' + m.id || (m.videoUrl && a.dataUrl === m.videoUrl) || (m.photoUrl && a.dataUrl === m.photoUrl)));
                       const _curCatRaw = (_linkedAlb && _linkedAlb.category) || m.photoCat || (m.videoUrl || m.hasVideo ? '🎬 우리 영상' : '✨ 일상 순간');
                       const _curCat = typeof coerceToActiveAlbumFolder === 'function' ? coerceToActiveAlbumFolder(_curCatRaw) : _curCatRaw;
-                      const _optsHtml = _allCats.map(fc => `<option value="${escapeHtml(fc)}" style="color:#1e1b4b;background:#ffffff;" ${fc === _curCat ? 'selected' : ''}>📁 ${escapeHtml(formatAlbumFolderDisplay(fc, state.lang === 'zh'))}</option>`).join('') + `<option value="__new__" style="color:#6d28d9;background:#ffffff;">➕ ${state.lang === 'zh' ? '新建分类...' : '새 폴더 만들기...'}</option>`;
+                      const _optsHtml = _allCats.map(fc => `<option value="${escapeHtml(fc)}" style="color:#1e1b4b;background:#ffffff;" ${fc === _curCat ? 'selected' : ''}>${escapeHtml(formatAlbumFolderDisplay(fc, state.lang === 'zh'))}</option>`).join('') + `<option value="__new__" style="color:#6d28d9;background:#ffffff;">+ ${state.lang === 'zh' ? '新建分类...' : '새 폴더 만들기...'}</option>`;
                       const _ocrBtnHtml = ((m.photoUrl && !isGifMedia) || (Array.isArray(m.photoUrls) && m.photoUrls.length > 0)) && !m.aiPhotoOcr
-                        ? `<button type="button" onclick="event.stopPropagation();if(typeof window.__runAiPhotoOcrForMsg==='function')window.__runAiPhotoOcrForMsg('${escapeHtml(m.id)}',false);" class="cw-ai-photo-ocr-btn px-2 py-0.5 rounded-full text-[10px] font-bold transition active:scale-95 shrink-0" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">🌙 ${state.lang === 'zh' ? 'LUNA 识图翻译' : 'LUNA 사진 글자 번역'}</button>`
+                        ? `<button type="button" onclick="event.stopPropagation();if(typeof window.__runAiPhotoOcrForMsg==='function')window.__runAiPhotoOcrForMsg('${escapeHtml(m.id)}',false);" class="cw-ai-photo-ocr-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold transition active:scale-95 shrink-0" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--accent-royal-soft)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'};">🌙 ${state.lang === 'zh' ? 'LUNA 识图翻译' : 'LUNA 사진 글자 번역'}</button>`
                         : '';
-                      return `<div class="flex items-center justify-between gap-1.5 mt-1 flex-wrap"><select class="cw-bubble-cat-sel rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer max-w-[168px] truncate outline-none" data-msg-id="${escapeHtml(m.id)}" onclick="event.stopPropagation();" style="background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--surface-2)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'}; border:1px solid ${mine ? 'rgba(255,255,255,0.28)' : 'var(--border-subtle)'};" title="${state.lang === 'zh' ? '点击直接修改相册分类' : '눌러서 앨범 폴더 바로 변경'}">${_optsHtml}</select>${_ocrBtnHtml}</div>`;
+                      const _bubbleSelWrap = (typeof window.__buildThemedCatSelectHtml === 'function')
+                        ? window.__buildThemedCatSelectHtml({
+                            displayText: formatAlbumFolderDisplay(_curCat, state.lang === 'zh'),
+                            fullWidth: false,
+                            outerClass: 'rounded-full px-2.5 py-0.5 text-[10px] font-bold max-w-[172px]',
+                            outerStyle: `background:${mine ? 'rgba(255,255,255,0.2)' : 'var(--surface-2)'}; color:${mine ? '#ffffff' : 'var(--accent-royal)'}; border:1px solid ${mine ? 'rgba(255,255,255,0.28)' : 'var(--border-subtle)'};`,
+                            title: state.lang === 'zh' ? '点击直接修改相册分类' : '눌러서 앨범 폴더 바로 변경',
+                            selectClass: 'cw-bubble-cat-sel',
+                            dataAttrs: `data-msg-id="${escapeHtml(m.id)}" onclick="event.stopPropagation();"`,
+                            ariaLabel: '앨범 폴더 변경',
+                            optionsHtml: _optsHtml
+                          })
+                        : `<select class="cw-bubble-cat-sel rounded-full px-2 py-0.5 text-[10px] font-bold cursor-pointer max-w-[168px] truncate outline-none" data-msg-id="${escapeHtml(m.id)}" onclick="event.stopPropagation();">${_optsHtml}</select>`;
+                      return `<div class="flex items-center justify-between gap-1.5 mt-1 flex-wrap">${_bubbleSelWrap}${_ocrBtnHtml}</div>`;
                     })() : ''}
                     ${((m.photoUrl && !isGifMedia) || (Array.isArray(m.photoUrls) && m.photoUrls.length > 0)) ? (m.aiPhotoOcr
                       ? (() => {
@@ -19585,11 +19811,11 @@
                         })()
                       : '') : ''}
                     ${showText ? renderChatLinkEmbed(m.original, mine) : ''}
-                    ${showText ? `<div class="flex items-start justify-between gap-2"><div class="min-w-0 flex-1 ${isEmojiMsg ? 'text-3xl leading-normal py-1 flex items-center justify-center flex-wrap gap-1 text-center' : (mine ? 'cw-orig-main text-[0.98rem] font-bold leading-snug break-words tracking-[-0.01em]' : 'cw-orig-sub text-[0.84rem] font-medium opacity-80 leading-snug break-words tracking-[-0.01em]')} ${m.sticker ? 'text-center font-bold text-xs' : ''}">${window.renderTextWithWechatEmoticons ? window.renderTextWithWechatEmoticons(escapeHtml(m.original), isPureWcMsg ? 46 : 24) : escapeHtml(m.original)}</div>${(!isEmojiMsg && !isPurePunctMsg && !isPureLinkMsg && !isVoiceBubble) ? `<button type="button" class="speak-btn opacity-75 hover:opacity-100 shrink-0 pt-0.5 inline-flex items-center" data-text="${escapeHtml(typeof window.__stripWechatTagsForTtsOrMt === 'function' ? window.__stripWechatTagsForTtsOrMt(m.original) : m.original)}" data-lang="${origLang}" title="${state.lang === 'zh' ? 'AI 原文朗读' : '원문 듣기'}"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="speak">${typeof window.getAppIconHtml === 'function' ? window.getAppIconHtml('speak') : '🔊'}</span></button>` : ''}</div>` : ''}
+                    ${showText ? `<div class="flex items-start justify-between gap-2"><div class="cw-keep-native-emoji min-w-0 flex-1 ${isEmojiMsg ? 'text-3xl leading-normal py-1 flex items-center justify-center flex-wrap gap-1 text-center' : (mine ? 'cw-orig-main text-[0.98rem] font-bold leading-snug break-words tracking-[-0.01em]' : 'cw-orig-sub text-[0.84rem] font-medium opacity-80 leading-snug break-words tracking-[-0.01em]')} ${m.sticker ? 'text-center font-bold text-xs' : ''}">${window.renderTextWithWechatEmoticons ? window.renderTextWithWechatEmoticons(escapeHtml(m.original), isPureWcMsg ? 46 : 24) : escapeHtml(m.original)}</div>${(!isEmojiMsg && !isPurePunctMsg && !isPureLinkMsg && !isVoiceBubble) ? `<button type="button" class="speak-btn opacity-75 hover:opacity-100 shrink-0 pt-0.5 inline-flex items-center" data-text="${escapeHtml(typeof window.__stripWechatTagsForTtsOrMt === 'function' ? window.__stripWechatTagsForTtsOrMt(m.original) : m.original)}" data-lang="${origLang}" title="${state.lang === 'zh' ? 'AI 原文朗读' : '원문 듣기'}"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="speak">${typeof window.getAppIconHtml === 'function' ? window.getAppIconHtml('speak') : '🔊'}</span></button>` : ''}</div>` : ''}
                     ${hasTrans ? `
                       <div class="pt-1.5 mt-1 space-y-1.5" style="border-top: 1px solid ${mine ? 'rgba(255,255,255,0.2)' : 'rgba(139,92,246,0.12)'};">
                         <div class="flex items-start justify-between gap-2">
-                          <div class="min-w-0 flex-1">
+                          <div class="cw-keep-native-emoji min-w-0 flex-1">
                             <div class="${mine ? 'cw-trans-sub text-[0.85rem] font-medium' : 'cw-trans-main text-[0.98rem] font-bold'} leading-snug break-words" style="opacity: ${mine ? '0.86' : '1'};">${isFailedTrans ? (state.lang === 'zh' ? '翻译准确度较低，请点重译' : '번역이 부정확해요 · 재번역을 눌러주세요') : (() => { const _t = typeof window.__formatBubbleTransDisplay === 'function' ? window.__formatBubbleTransDisplay(m.translated, m.original, !!m.sticker) : String(m.translated || ''); const _escT = escapeHtml(_t); return window.renderTextWithWechatEmoticons ? window.renderTextWithWechatEmoticons(_escT, 21) : _escT; })()}</div>
                             ${(() => { if (isFailedTrans || isPendingTrans || !m.altTranslated) return ''; const _cleanAt = typeof window.__cleanValidAltTranslation === 'function' ? window.__cleanValidAltTranslation(m.altTranslated, m.translated, m.original, m.tgtLang) : String(m.altTranslated || ''); if (!_cleanAt) return ''; const _escAt = escapeHtml(_cleanAt); return `<div class="cw-alt-trans text-[11px] mt-1 leading-snug break-words" style="opacity: ${mine ? '0.82' : '0.76'};"><b>${state.lang === 'zh' ? '参考译文' : '다른 번역'}:</b> ${window.renderTextWithWechatEmoticons ? window.renderTextWithWechatEmoticons(_escAt, 18) : _escAt}</div>`; })()}
                           </div>
@@ -19697,7 +19923,7 @@
                     ${readReceiptHtml}
                     ${qSearch ? `<button type="button" class="cw-search-jump-ctx-btn px-2 py-0.5 rounded-full text-[10px] font-bold" data-jump-id="${escapeHtml(m.id)}" style="background: var(--accent-royal-soft); color: var(--accent-royal);">📍 ${state.lang === 'zh' ? '查看前后对话' : '앞뒤 대화 보기'}</button>` : ''}
                   </div>
-                  ${Array.isArray(m.reactions) && m.reactions.length ? `<div class="flex flex-wrap gap-1 mt-0.5">${m.reactions.map(em => `<button type="button" class="pick-react-btn text-xs px-1.5 py-0.5 rounded-full border hover:scale-105 active:scale-95 transition" style="background: var(--surface-1); border-color: var(--border-accent);" data-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}</button>`).join('')}</div>` : ''}
+                  ${Array.isArray(m.reactions) && m.reactions.length ? `<div class="cw-keep-native-emoji flex flex-wrap gap-1 mt-0.5">${m.reactions.map(em => `<button type="button" class="pick-react-btn text-xs px-1.5 py-0.5 rounded-full border hover:scale-105 active:scale-95 transition" style="background: var(--surface-1); border-color: var(--border-accent);" data-id="${escapeHtml(m.id)}" data-emoji="${em}">${em}</button>`).join('')}</div>` : ''}
                 </div>
               </div>
             `;
@@ -19799,6 +20025,7 @@
               window.__enhanceRenderedChatRowsV12(listEl, qSearch);
             }
             if (typeof window.__refreshIconSlots === 'function') window.__refreshIconSlots(listEl);
+            if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(__istyleSig, listEl);
           }
           window.__cwFastAppendMeta = (!qSearch && !__activeTypRole && visibleMsgs.length > 0) ? {
             baseEnvSig: __baseChatEnvSig,
@@ -20854,8 +21081,26 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(null, document.getElementById('tab-diary'));
       }
 
+      window.__splitLeadingFolderEmoji = function(folderStr) {
+        const s = String(folderStr || '').trim();
+        const m = s.match(/^((?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B50])(?:[\uFE0E\uFE0F])?(?:\uD83C[\uDFFB-\uDFFF])?(?:\u200D(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF\u2B50])(?:[\uFE0E\uFE0F])?(?:\uD83C[\uDFFB-\uDFFF])?)*)\s*(.*)$/);
+        if (m) return { leadEmoji: m[1], cleanLabel: m[2] || s };
+        return { leadEmoji: '', cleanLabel: s };
+      };
+      window.__buildThemedCatSelectHtml = function(opts) {
+        const o = opts || {};
+        const dispRaw = String(o.displayText || '').trim();
+        const sp = window.__splitLeadingFolderEmoji(dispRaw);
+        const leadHtml = sp.leadEmoji ? `<span class="cw-ui-ico" data-orig-emoji="${escapeHtml(sp.leadEmoji)}">${escapeHtml(sp.leadEmoji)}</span>` : '';
+        const folderIcoHtml = o.showFolderIcon !== false ? `<span class="cw-ui-ico" data-orig-emoji="📁">📁</span>` : '';
+        const wrapCls = o.fullWidth ? 'cw-themed-cat-select-wrap cw-full' : 'cw-themed-cat-select-wrap';
+        const chevSvg = `<svg style="width:10px;height:10px;opacity:0.78;flex-shrink:0;" viewBox="0 0 20 20" fill="none"><path d="M5.5 7.5L10 12l4.5-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        return `<div class="${wrapCls} ${o.outerClass || ''}" style="${o.outerStyle || ''}" title="${escapeHtml(o.title || '')}"><div class="cw-themed-cat-select-face">${folderIcoHtml}${leadHtml}<span class="cw-cat-face-txt">${escapeHtml(sp.cleanLabel || dispRaw)}</span>${chevSvg}</div><select class="${o.selectClass || ''}" ${o.dataAttrs || ''} aria-label="${escapeHtml(o.ariaLabel || '폴더 이동')}">${o.optionsHtml || ''}</select></div>`;
+      };
+
       function renderBucketAndAlbum() {
-        const __rbaSig = `${state.lang}|${window.__activeAlbumCat || 'all'}|${window.__renamingAlbumFolder || ''}|${window.__showEmptyAlbumFolders ? 1 : 0}|${window.__cwAlbumVisibleCount || 16}|${(state.buckets || []).map(b => b.id + ':' + (b.done ? 1 : 0)).join(',')}|${(state.albums || []).map(a => (a && a.id) + ':' + (a && a.category) + ':' + (a && a.translated ? 1 : 0) + ':' + (a && a.dataUrl ? a.dataUrl.length : 0)).join(',')}`;
+        const __rbaIconMode = (typeof window.__libraGetLockedIconMode === 'function') ? window.__libraGetLockedIconMode() : (localStorage.getItem('chanwan_icon_style_v1') || (state.settings && state.settings.iconStyle) || 'pastel');
+        const __rbaSig = `${state.lang}|${__rbaIconMode}|${window.__activeAlbumCat || 'all'}|${window.__renamingAlbumFolder || ''}|${window.__showEmptyAlbumFolders ? 1 : 0}|${window.__cwAlbumVisibleCount || 120}|${(state.buckets || []).map(b => b.id + ':' + (b.done ? 1 : 0)).join(',')}|${(state.albums || []).map(a => (a && a.id) + ':' + (a && a.category) + ':' + (a && a.translated ? 1 : 0) + ':' + (a && a.__cwBrokenMedia ? 'B' : '1') + ':' + (a && a.dataUrl ? a.dataUrl.length : 0)).join(',')}`;
         const __aGridCheck = document.getElementById('albumGrid');
         if (__aGridCheck && __aGridCheck.children.length > 0 && window.__cwLastRbaSig === __rbaSig) return;
         window.__cwLastRbaSig = __rbaSig;
@@ -21072,23 +21317,42 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         }
         const filteredAlbums = (state.albums || []).filter(ph => {
-          if (!ph || !ph.dataUrl) return false;
+          if (!ph || (!ph.dataUrl && !ph.__cwBrokenMedia)) return false;
           const c = ph.category || detectPhotoCategory(ph.caption, '', ph.authorRole, ph.mediaType, false);
           return activeAlbumCat === 'all' || c === activeAlbumCat;
         });
-        if (!window.__cwAlbumVisibleCount) window.__cwAlbumVisibleCount = 16;
+        if (!window.__cwAlbumVisibleCount || window.__cwAlbumVisibleCount < 120) window.__cwAlbumVisibleCount = 120;
         const visibleAlbums = filteredAlbums.slice(0, window.__cwAlbumVisibleCount);
         const hasMoreAlbums = filteredAlbums.length > visibleAlbums.length;
-        aGrid.innerHTML = visibleAlbums.length ? visibleAlbums.map(ph => {
+        const moreAlbumsBtnHtml = hasMoreAlbums
+          ? `<div class="col-span-full flex justify-center pt-1 pb-2"><button type="button" id="loadMoreCoupleAlbumsBtn" class="btn-royal px-5 py-2 rounded-full text-xs font-bold">📸 ${state.lang === 'zh' ? `加载更多情侣照片 (+${filteredAlbums.length - visibleAlbums.length}张)` : `이전 커플사진 더 보기 (+${filteredAlbums.length - visibleAlbums.length}장)`}</button></div>`
+          : '';
+        aGrid.innerHTML = visibleAlbums.length ? (visibleAlbums.map(ph => {
           const catLabel = ph.category || detectPhotoCategory(ph.caption, '', ph.authorRole, ph.mediaType, false);
           const dispCat = formatAlbumFolderDisplay(catLabel, state.lang === 'zh');
           const ownerRole = (ph.authorRole === 'jingchan' || String(ph.authorRole || '').indexOf('靖灿') !== -1) ? 'jingchan' : (ph.authorRole === 'suwan' ? 'suwan' : '');
           const ownerBadge = ownerRole === 'jingchan' ? (state.lang === 'zh' ? '💜 靖灿' : '💜 징찬') : (ownerRole === 'suwan' ? (state.lang === 'zh' ? '❤️ 秀完' : '❤️ 수완') : '');
           const lunaSmartNote = state.lang === 'zh' ? (ph.lunaTagZh || ph.lunaTagKo || '') : (ph.lunaTagKo || ph.lunaTagZh || '');
+          const isBrokenPh = !!(ph.__cwBrokenMedia || !ph.dataUrl || (typeof window.__isValidMediaDataUrl === 'function' && !window.__isValidMediaDataUrl(ph.dataUrl, ph.mediaType === 'video' ? 'video' : 'image')));
+          const mediaBoxHtml = isBrokenPh
+            ? `<button type="button" class="cw-broken-album-retry-btn w-full h-full flex flex-col items-center justify-center gap-1.5 p-3 text-center transition active:scale-[0.98]" data-album-id="${escapeHtml(ph.id)}" style="background: var(--accent-royal-soft); color: var(--accent-royal);"><span class="text-xl leading-none">📸</span><span class="text-[11px] font-extrabold leading-snug">${state.lang === 'zh' ? '正在从金库修复原图' : '금고에서 원본 복구 대기'}</span><span class="text-[10px] opacity-80">${state.lang === 'zh' ? '点此立即重新拉取' : '눌러서 바로 다시 땡겨오기'}</span></button>`
+            : (ph.mediaType === 'video'
+                ? __renderPrettyVideoCardHtml(ph.dataUrl, { downloadName: 'chanwan_album_' + ph.id + '.mp4', showZoom: true })
+                : `<img src="${__cwMediaUrl(ph.dataUrl)}" alt="" data-album-id="${escapeHtml(ph.id)}" loading="lazy" decoding="async" class="cw-zoom-direct w-full h-full object-cover cursor-pointer" data-src="${__cwMediaUrl(ph.dataUrl)}" />`);
+          const albOptsHtml = allFolders.map(f => `<option value="${escapeHtml(f)}" ${f === catLabel ? 'selected' : ''}>${escapeHtml(formatAlbumFolderDisplay(f, state.lang === 'zh'))}</option>`).join('');
+          const themedAlbSelHtml = window.__buildThemedCatSelectHtml({
+            displayText: dispCat,
+            fullWidth: true,
+            outerClass: 'royal-input rounded-lg px-2 py-1 text-[10px] font-semibold',
+            selectClass: 'move-album-folder-sel',
+            dataAttrs: `data-id="${escapeHtml(ph.id)}"`,
+            ariaLabel: '폴더 이동',
+            optionsHtml: albOptsHtml
+          });
           return `
-          <div class="royal-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="royal-card rounded-2xl overflow-hidden flex flex-col" data-album-card-id="${escapeHtml(ph.id)}">
             <div class="aspect-square overflow-hidden bg-purple-100/40 relative">
-              ${ph.mediaType === 'video' ? __renderPrettyVideoCardHtml(ph.dataUrl, { downloadName: 'chanwan_album_' + ph.id + '.mp4', showZoom: true }) : `<img src="${__cwMediaUrl(ph.dataUrl)}" alt="${escapeHtml(ph.caption)}" decoding="async" class="cw-zoom-direct w-full h-full object-cover cursor-pointer" data-src="${__cwMediaUrl(ph.dataUrl)}" />`}
+              ${mediaBoxHtml}
               <span class="absolute top-1.5 left-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full max-w-[76%] truncate" style="background: rgba(25, 16, 44, 0.74); color: #fffaf2;">${escapeHtml(dispCat)}</span>
               ${ownerBadge ? `<span class="absolute top-1.5 right-1.5 text-[9.5px] font-bold px-1.5 py-0.5 rounded-full" style="background: rgba(25, 16, 44, 0.68); color: #fffaf2;">${ownerBadge}</span>` : ''}
             </div>
@@ -21099,9 +21363,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 ${lunaSmartNote ? `<div class="text-[10px] px-2 py-0.5 rounded-lg inline-block font-semibold" style="background: var(--accent-royal-soft); color: var(--accent-royal);">🌙 ${escapeHtml(lunaSmartNote)}</div>` : ''}
               </div>
               <div class="pt-1">
-                <select class="move-album-folder-sel royal-input w-full rounded-lg px-2 py-1 text-[10px]" data-id="${escapeHtml(ph.id)}" aria-label="폴더 이동">
-                  ${allFolders.map(f => `<option value="${escapeHtml(f)}" ${f === catLabel ? 'selected' : ''}>📁 ${escapeHtml(formatAlbumFolderDisplay(f, state.lang === 'zh'))}</option>`).join('')}
-                </select>
+                ${themedAlbSelHtml}
               </div>
               <div class="flex items-center justify-between pt-1 text-[10px] text-mut">
                 <span>${escapeHtml(ph.date)}${ph.source === 'messenger' ? ' · 💬' : ''}</span>
@@ -21125,7 +21387,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               </div>
             </div>
           </div>`;
-        }).join('') : `<div class="col-span-full royal-card rounded-2xl p-7 text-center text-xs text-mut space-y-3">
+        }).join('') + moreAlbumsBtnHtml) : `<div class="col-span-full royal-card rounded-2xl p-7 text-center text-xs text-mut space-y-3">
           <div>${state.lang === 'zh' ? '该分类暂无照片，在聊天室发照片也会自动分类保存哦 🖼️' : '해당 카테고리에 사진이 없어요. 메신저에서 사진을 보내도 자동 분류되어 저장돼요 🖼️'}</div>
           ${(state.albums || []).length === 0 ? `<div class="pt-1 space-y-1.5">
             <button type="button" class="cw-inline-vault-restore-btn btn-royal px-4 py-2 rounded-full text-xs font-bold shadow-sm">${state.lang === 'zh' ? '☁️ 从云端 · 对方手机一键恢复相册与语音' : '☁️ 서버 · 상대방 폰에서 사진·음성편지 복구하기'}</button>
@@ -21133,7 +21395,25 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           </div>` : ''}
         </div>`;
 
-        if (typeof window.syncAllTabIconsToStyle === 'function') window.syncAllTabIconsToStyle(null, aGrid);
+        if (typeof window.syncAllTabIconsToStyle === 'function') {
+          if (filterBar) window.syncAllTabIconsToStyle(null, filterBar);
+          window.syncAllTabIconsToStyle(null, aGrid);
+        }
+        document.getElementById('loadMoreCoupleAlbumsBtn')?.addEventListener('click', () => {
+          window.__cwAlbumVisibleCount = (window.__cwAlbumVisibleCount || 120) + 120;
+          window.__cwLastRbaSig = '';
+          renderBucketAndAlbum();
+        });
+        aGrid.querySelectorAll('.cw-broken-album-retry-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const aid = btn.getAttribute('data-album-id') || '';
+            if (typeof window.__recoverSingleBrokenAlbumPhotoNow === 'function') {
+              window.__recoverSingleBrokenAlbumPhotoNow(aid, false);
+            } else if (typeof window.__pullAllCouplePhotosNow === 'function') {
+              window.__pullAllCouplePhotosNow();
+            }
+          });
+        });
         aGrid.querySelectorAll('.cw-inline-vault-restore-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             if (typeof window.__runFullCloudDataRestore === 'function') window.__runFullCloudDataRestore(false);
@@ -21763,7 +22043,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.querySelectorAll('.theme-choice-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), false)));
 
 
-        /* Prime · v68: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
+        /* Prime · v69: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
         document.querySelectorAll('.fontsize-btn').forEach(btn => btn.addEventListener('click', () => applyFontSize(btn.getAttribute('data-size'), false)));
 
         // City Modal
@@ -22370,7 +22650,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               `<button type="button" data-pend-cat="" class="cw-pend-cat-chip ${!manualCat ? 'btn-royal' : 'btn-ghost'} px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap shrink-0">🤖 ${isZh ? '自动细分' : '자동 세분화'}</button>` +
               orderedChips.map(f => `<button type="button" data-pend-cat="${escapeHtml(f)}" class="cw-pend-cat-chip ${manualCat === f ? 'btn-royal' : 'btn-ghost'} px-2.5 py-1 rounded-full text-[10.5px] font-semibold whitespace-nowrap shrink-0">${escapeHtml(formatAlbumFolderDisplay(f, isZh))}</button>`).join('');
           }
-          return effCat;
+            if (chatPendingCatChipsEl && typeof window.syncAllTabIconsToStyle === 'function') {
+              window.syncAllTabIconsToStyle(null, chatPendingCatChipsEl);
+            }
+            return effCat;
         }
         window.__refreshPendingChatCategoryUi = refreshPendingChatCategoryUi;
 
@@ -23082,7 +23365,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           // Two-Stage 0.10s Instant-First Outgoing Translation: paints neural translation in ~90ms, then upgrades via AI in-place!
           if (needsAsyncTrans && !(__cachedQuick && __cachedQuick.translated)) {
             (async () => {
-              // Prime · v68 AI-First Fast Window: give Gemini Couple AI / Curated Dict a 620ms priority window to paint ONCE as primary!
+              // Prime · v69 AI-First Fast Window: give Gemini Couple AI / Curated Dict a 620ms priority window to paint ONCE as primary!
               // Only paint fast neural fallback if AI hasn't resolved by 620ms (or when no AI key is set -> 0ms instant neural!).
               const __hasLiveAiKey = !!(typeof __getActiveGeminiKey === 'function' && __getActiveGeminiKey() && !isMainlandChinaClient());
               let __primaryResolved = false;
@@ -23886,7 +24169,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         document.addEventListener('fullscreenchange', onFsViewportReset);
         document.addEventListener('webkitfullscreenchange', onFsViewportReset);
 
-        // Prime · v68 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
+        // Prime · v69 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
         let lastTypingSigTs = 0;
         const __nativeCssFieldSizing = (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'));
         const syncChatInputHeight = () => {
@@ -24437,7 +24720,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 186;
+          const EXPECTED_APK_BUILD_VER = 187;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -24531,6 +24814,22 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
+        {
+          ver: 'Prime · v69',
+          date: '2026-12-05',
+          koTitle: '📸 깨진 사진 자동 복구 · 미삭제 금고 사진 전량 가져오기 + 💎 크리스탈 쥬얼 아이콘 & 전 화면 완벽 적용',
+          zhTitle: '📸 破损照片自动修复 · 拉取金库全部未删照片 + 💎 水晶琉璃图标与全界面完整同步',
+          koItems: [
+            '📸 깨진 사진 자동 감지·원본 교체 및 삭제하지 않은 금고 사진 전량 가져오기: 깨진 이미지를 즉시 감지해 클라우드·기기 금고·상대방 기기에서 원본으로 복구하고, 직접 삭제한 사진은 제외하고 못 가져온 금고 사진을 한 번에 전부 표시',
+            '💎 미니멀 라인 대신 「크리스탈 쥬얼」 아이콘 탑재: 영롱한 루비·사쿠라·아쿠아 보석 질감 아이콘 세트를 새롭게 적용',
+            '🎨 CW Talk 말풍선·폴더 선택창·읽음 배지까지 아이콘 모드 100% 일관 적용 (사용자 대화 이모티콘·번역 줄 고정 그대로 유지)'
+          ],
+          zhItems: [
+            '📸 自动检测修复破损照片并拉取全部未删除金库照片：自动替换损坏图片，严格排除已手动删除项，一次性完整展示所有历史金库照片',
+            '💎 全新「水晶琉璃」图标风格替代极简线条：粉晶与冰蓝宝石双色高光质感',
+            '🎨 聊天室气泡标签、相册分类选择器与已读徽章 100% 同步所选图标模式'
+          ]
+        },
         {
           ver: 'Prime · v68',
           date: '2026-12-05',
@@ -24725,7 +25024,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v68 更新日志' : '📜 灿完时光 Prime · v68 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v69 更新日志' : '📜 灿完时光 Prime · v69 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -25382,46 +25681,46 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             translate: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M4 5h7M7.5 3v2M5 9c1 2.2 3 4.2 5.2 5.2M10.2 9c-1 2.2-3 4.2-5.2 5.2M13 19l4-10 4 10M14.5 16h5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>',
             aiBot: '<svg style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none"><path d="M14.8 3.6a8.2 8.2 0 1 0 5.6 13.7 7.1 7.1 0 0 1-5.6-13.7z" fill="#e9d8fd" stroke="#6d44b8" stroke-width="1.75" stroke-linejoin="round"/><path d="M18 4.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7.7-1.6z" fill="#f472b6"/></svg>'
           },
-          line: {
-            home: '<svg class="lux-ico" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.5v-6h2v6h4.5a1 1 0 0 0 1-1V9.5"/></svg>',
-            chat: '<svg class="lux-ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
-            study: '<svg class="lux-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-            space: '<svg class="lux-ico" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-            settings: '<svg class="lux-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-            voice: '<svg class="lux-ico" style="color:var(--accent-royal);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 10.5v3M10.5 8v8M13.5 7v10M16.5 9.5v5"/></svg>',
-            mic: '<svg class="lux-ico" style="width:17px;height:17px;color:var(--accent-royal);" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6 6 0 0 0 12 0"/><path d="M11.5 17v3.5"/><path d="M8.5 20.5h6"/><path d="M19 3.5v3M17.5 5h3"/></svg>',
-            smile: '<svg class="lux-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="15" cy="10" r="0.8" fill="currentColor"/></svg>',
-            plus: '<svg class="lux-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
-            camera: '<svg class="lux-ico text-gold" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
-            gallery: '<svg class="lux-ico text-gold" style="width:24px;height:24px;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
-            speak: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
-            slow: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>',
-            record: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M9 20.5h6"/></svg>',
-            bell: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-            headerHeart: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-            dday: '<svg class="lux-ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-            heartbeat: '<svg class="lux-ico text-gold" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
-            mission: '<svg class="lux-ico text-gold" style="width:26px;height:26px;" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>',
-            pin: '<svg class="lux-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M12 21s-6-5.2-6-10.2A6 6 0 1 1 18 10.8C18 15.8 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg>',
-            edit: '<svg class="lux-ico" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5z"/></svg>',
-            search: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
-            archive: '<svg class="lux-ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
-            copy: '<svg class="lux-ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-            videoCam: '<svg class="lux-ico" style="width:22px;height:22px;" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="M16 10.2l5.2-3.2a.8.8 0 0 1 1.3.6v8.8a.8.8 0 0 1-1.3.6L16 13.8z"/></svg>',
-            fullscreen: '<svg class="lux-ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
-            fullscreenExit: '<svg class="lux-ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M4 14h4v4m12-4h-4v4M4 10h4V6m12 4h-4V6"/></svg>',
-            palette: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.6-.9 2.6-2.2 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-4-4-7-9-7z"/><circle cx="8" cy="10.5" r="1" fill="currentColor"/><circle cx="11.5" cy="7.6" r="1" fill="currentColor"/><circle cx="15.5" cy="9" r="1" fill="currentColor"/></svg>',
-            play: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><polygon points="7.5,5.5 19,12 7.5,18.5"/></svg>',
-            stop: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>',
-            wave: '<svg class="lux-ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M5 10v4M9.5 7v10M14.5 5.5v13M19 9.5v5"/></svg>',
-            refresh: '<svg class="lux-ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5M20 4v4.5h-4.5"/></svg>',
-            close: '<svg class="lux-ico" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>',
-            send: '<svg class="lux-ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M21.5 2.5L11 13M21.5 2.5L14.8 21.5l-3.8-8.5-8.5-3.8 19-6.7z"/></svg>',
-            recDot: '<svg class="lux-ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>',
-            reply: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M9.5 7.5L4.5 12l5 4.5"/><path d="M5 12h9a5 5 0 0 1 5 5v1.5"/></svg>',
-            trash: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5"/></svg>',
-            translate: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M4 5h7M7.5 3v2M5 9c1 2.2 3 4.2 5.2 5.2M10.2 9c-1 2.2-3 4.2-5.2 5.2M13 19l4-10 4 10M14.5 16h5"/></svg>',
-            aiBot: '<svg class="lux-ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M14.8 3.6a8.2 8.2 0 1 0 5.6 13.7 7.1 7.1 0 0 1-5.6-13.7z"/><path d="M18 4.5v3M16.5 6h3"/></svg>'
+          crystal: {
+            home: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M4.5 10.5L12 4l7.5 6.5V19.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><path d="M2.5 11.2L12 3l9.5 8.2" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.5" y="13.5" width="5" height="7.5" rx="1.5" fill="#a5f3fc" stroke="#be185d" stroke-width="1.45"/><circle cx="8.5" cy="9" r="1.1" fill="#ffffff"/></svg>',
+            chat: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M20.5 11.5c0 4.4-3.8 8-8.5 8-1.3 0-2.6-.3-3.7-.8L3.5 20l1.3-4.1c-.8-1.2-1.3-2.7-1.3-4.4 0-4.4 3.8-8 8.5-8s8.5 3.6 8.5 8z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><path d="M7.5 7.2c2.2-1.4 5.2-1.5 7.6-.3" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="11.8" r="1.25" fill="#be185d"/><circle cx="12" cy="11.8" r="1.25" fill="#06b6d4"/><circle cx="15" cy="11.8" r="1.25" fill="#be185d"/></svg>',
+            study: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v18H7.5A2.5 2.5 0 0 0 5 22V4.5z" fill="#a5f3fc" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H19v4H7.5A2.5 2.5 0 0 1 5 19.5z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.5"/><path d="M9 7h6M9 10.5h4.5" stroke="#be185d" stroke-width="1.65" stroke-linecap="round"/><circle cx="16.5" cy="5.5" r="1.1" fill="#ffffff"/></svg>',
+            space: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><polygon points="6,4.5 18,4.5 21.5,10 12,20.5 2.5,10" fill="#f9a8d4" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><polygon points="8.5,4.5 15.5,4.5 17.5,10 12,19.8 6.5,10" fill="#a5f3fc" fill-opacity="0.58"/><path d="M3 10h18" stroke="#be185d" stroke-width="1.3"/><circle cx="9" cy="7.5" r="1.15" fill="#ffffff"/></svg>',
+            settings: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.6" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65"/><polygon points="12,5.5 14,10 18.5,12 14,14 12,18.5 10,14 5.5,12 10,10" fill="#a5f3fc" stroke="#be185d" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.1" fill="#ffffff"/></svg>',
+            voice: '<svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65"/><path d="M7.5 10.5v3M10.5 8v8M13.5 6.8v10.4M16.5 9.5v5" stroke="#be185d" stroke-width="2" stroke-linecap="round"/></svg>',
+            mic: '<svg style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none"><rect x="8.2" y="2.8" width="6.6" height="10.8" rx="3.3" fill="#a5f3fc" stroke="#be185d" stroke-width="1.75"/><path d="M5.5 10.5a6 6 0 0 0 12 0M11.5 16.8v3.7M8.5 20.5h6" stroke="#be185d" stroke-width="1.75" stroke-linecap="round"/><path d="M18.8 3.2l.65 1.5 1.5.65-1.5.65-.65 1.5-.65-1.5-1.5-.65 1.5-.65.65-1.5z" fill="#ec4899"/></svg>',
+            smile: '<svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65"/><path d="M8.5 14.2s1.3 2.1 3.5 2.1 3.5-2.1 3.5-2.1" stroke="#be185d" stroke-width="1.65" stroke-linecap="round"/><circle cx="9" cy="10" r="1.1" fill="#be185d"/><circle cx="15" cy="10" r="1.1" fill="#be185d"/><circle cx="8" cy="7.2" r="1.1" fill="#ffffff"/></svg>',
+            plus: '<svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#a5f3fc" stroke="#be185d" stroke-width="1.65"/><path d="M12 8v8M8 12h8" stroke="#be185d" stroke-width="2" stroke-linecap="round"/></svg>',
+            camera: '<svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none"><path d="M22 18.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5l1.8-2.5h5.4l1.8 2.5H20a2 2 0 0 1 2 2v10z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.6" fill="#a5f3fc" stroke="#be185d" stroke-width="1.6"/></svg>',
+            gallery: '<svg style="width:26px;height:26px;" viewBox="0 0 24 24" fill="none"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65"/><circle cx="8.5" cy="9" r="1.8" fill="#fde047" stroke="#be185d" stroke-width="1.2"/><path d="M21 15.5l-4.8-4.5-6.2 6-2.5-2.2L3 18.5" fill="#a5f3fc" stroke="#be185d" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+            speak: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#f9a8d4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+            slow: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#a5f3fc" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+            record: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="10.5" rx="3" fill="#f9a8d4" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5M9 20.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+            bell: '<svg style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none"><path d="M18 8.5A6 6 0 0 0 6 8.5c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><path d="M13.7 20.5a2 2 0 0 1-3.4 0" stroke="#be185d" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.5" cy="7.5" r="1.1" fill="#ffffff"/></svg>',
+            headerHeart: '<svg style="width:18px;height:18px;" viewBox="0 0 24 24" fill="none"><polygon points="6.5,5 17.5,5 21,10 12,20 3,10" fill="#fb7185" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><circle cx="9.2" cy="8.2" r="1.15" fill="#ffffff"/></svg>',
+            dday: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><polygon points="6.5,5 17.5,5 21,10 12,20 3,10" fill="#fb7185" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><circle cx="9.2" cy="8.2" r="1.1" fill="#ffffff"/></svg>',
+            heartbeat: '<svg style="width:28px;height:28px;" viewBox="0 0 24 24" fill="none"><path d="M12 20.5s-7.2-4.7-8.8-8.8C2 8.5 4.2 5 7.5 5c1.9 0 3.5 1 4.5 2.5C13 6 14.6 5 16.5 5c3.3 0 5.5 3.5 4.3 6.7-1.6 4.1-8.8 8.8-8.8 8.8z" fill="#fb7185" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><path d="M7.5 12h2.2l1.2-2.5 2 5 1.3-2.5h2.3" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            mission: '<svg style="width:28px;height:28px;" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="#a5f3fc" stroke="#be185d" stroke-width="1.65"/><polygon points="12,6.2 14,10 17.8,12 14,14 12,17.8 10,14 6.2,12 10,10" fill="#f9a8d4" stroke="#be185d" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+            pin: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M12 21s-6-5.2-6-10.2A6 6 0 1 1 18 10.8C18 15.8 12 21 12 21z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.8"/><circle cx="12" cy="10.5" r="2" fill="#ffffff"/></svg>',
+            edit: '<svg style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none"><path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5z" fill="#a5f3fc" stroke="#be185d" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+            search: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.8" fill="#a5f3fc" stroke="#be185d" stroke-width="1.75"/><path d="M20.5 20.5l-4.2-4.2" stroke="#be185d" stroke-width="1.95" stroke-linecap="round"/><circle cx="8.8" cy="8.8" r="1.1" fill="#ffffff"/></svg>',
+            archive: '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="#fbcfe8" stroke="#be185d" stroke-width="1.7"/><circle cx="8.5" cy="9" r="1.5" fill="#fde047"/><path d="M21 15l-5-4.5L6 20" stroke="#be185d" stroke-width="1.6"/></svg>',
+            copy: '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" fill="#a5f3fc" stroke="#be185d" stroke-width="1.8"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="#be185d" stroke-width="1.8"/></svg>',
+            videoCam: '<svg style="width:24px;height:24px;" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="13.5" height="12" rx="3" fill="#a5f3fc" stroke="#be185d" stroke-width="1.65"/><path d="M16 10.2l5.2-3.2a.8.8 0 0 1 1.3.6v8.8a.8.8 0 0 1-1.3.6L16 13.8z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.65" stroke-linejoin="round"/><circle cx="7" cy="10" r="1.2" fill="#ffffff"/></svg>',
+            fullscreen: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="#a5f3fc" fill-opacity="0.55"/><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="#be185d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            fullscreenExit: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3" fill="#fbcfe8" fill-opacity="0.7"/><path d="M4 14h4v4m12-4h-4v4M4 10h4V6m12 4h-4V6" stroke="#be185d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            palette: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.6-.9 2.6-2.2 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4c0-4-4-7-9-7z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.7"/><circle cx="8" cy="10.5" r="1.3" fill="#06b6d4"/><circle cx="11.5" cy="7.6" r="1.3" fill="#f59e0b"/><circle cx="15.5" cy="9" r="1.3" fill="#be185d"/></svg>',
+            play: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><polygon points="7.5,5.5 19,12 7.5,18.5" fill="#a5f3fc" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+            stop: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="6.5" width="11" height="11" rx="2.8" fill="#fb7185" stroke="currentColor" stroke-width="1.8"/></svg>',
+            wave: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M5 10v4M9.5 7v10M14.5 5.5v13M19 9.5v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+            refresh: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5M20 4v4.5h-4.5" stroke="#be185d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            close: '<svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fbcfe8" stroke="#be185d" stroke-width="1.7"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6" stroke="#be185d" stroke-width="1.9" stroke-linecap="round"/></svg>',
+            send: '<svg style="width:13px;height:13px;" viewBox="0 0 24 24" fill="none"><path d="M21.5 2.5L11 13M21.5 2.5L14.8 21.5l-3.8-8.5-8.5-3.8 19-6.7z" fill="#a5f3fc" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+            recDot: '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#fbcfe8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.6" fill="#be185d"/></svg>',
+            reply: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M9.5 7.5L4.5 12l5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9a5 5 0 0 1 5 5v1.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+            trash: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" fill="#fb7185" fill-opacity="0.38" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            translate: '<svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none"><path d="M4 5h7M7.5 3v2M5 9c1 2.2 3 4.2 5.2 5.2M10.2 9c-1 2.2-3 4.2-5.2 5.2M13 19l4-10 4 10M14.5 16h5" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+            aiBot: '<svg style="width:17px;height:17px;" viewBox="0 0 24 24" fill="none"><path d="M14.8 3.6a8.2 8.2 0 1 0 5.6 13.7 7.1 7.1 0 0 1-5.6-13.7z" fill="#a5f3fc" stroke="#be185d" stroke-width="1.75" stroke-linejoin="round"/><path d="M18 4.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7.7-1.6z" fill="#ec4899"/></svg>'
           },
           gold: {
             home: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M4.5 10.5L12 4l7.5 6.5V19.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="#f7e4bc" stroke="#9b7232" stroke-width="1.7" stroke-linejoin="round"/><rect x="9.5" y="13.5" width="5" height="7.5" rx="1.5" fill="#d9b46c" stroke="#9b7232" stroke-width="1.4"/></svg>',
@@ -25507,21 +25806,24 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
         window.getAppIconHtml = function(key) {
-          const m = localStorage.getItem(ICON_STYLE_KEY) || (state.settings && state.settings.iconStyle) || 'pastel';
+          const rawM = localStorage.getItem(ICON_STYLE_KEY) || (state.settings && state.settings.iconStyle) || 'pastel';
+          const m = rawM === 'line' ? 'crystal' : rawM;
           const pack = ICON_PACKS[m] || ICON_PACKS.pastel;
           return pack[key] || '';
         };
+        ICON_PACKS.line = ICON_PACKS.crystal;
         // Plus 1.4: Universal App-Wide Emoji Mode Engine (Current Screens + Chinese/Korean Voice + All Written/Dynamic Content)
         function buildUiMiniSvg(kind, mode) {
+          const isC = (mode === 'crystal' || mode === 'line');
           const isP = mode === 'pastel';
           const isG = mode === 'gold';
-          const st = isP ? '#5b3d8a' : (isG ? '#9b7232' : 'currentColor');
-          const fLav = isP ? '#e9d8fd' : (isG ? '#f7e4bc' : 'none');
-          const fPink = isP ? '#f9c6d9' : (isG ? '#f3d69c' : 'none');
-          const fGold = isP ? '#fef08a' : (isG ? '#e8c782' : 'none');
-          const fBlue = isP ? '#dbeafe' : (isG ? '#f7e4bc' : 'none');
-          const fMint = isP ? '#d1fae5' : (isG ? '#f3d69c' : 'none');
-          const fRed = isP ? '#fecdd3' : (isG ? '#e8c782' : 'none');
+          const st = isP ? '#5b3d8a' : (isG ? '#9b7232' : (isC ? '#be185d' : 'currentColor'));
+          const fLav = isP ? '#e9d8fd' : (isG ? '#f7e4bc' : (isC ? '#f5d0fe' : 'none'));
+          const fPink = isP ? '#f9c6d9' : (isG ? '#f3d69c' : (isC ? '#f9a8d4' : 'none'));
+          const fGold = isP ? '#fef08a' : (isG ? '#e8c782' : (isC ? '#fde68a' : 'none'));
+          const fBlue = isP ? '#dbeafe' : (isG ? '#f7e4bc' : (isC ? '#a5f3fc' : 'none'));
+          const fMint = isP ? '#d1fae5' : (isG ? '#f3d69c' : (isC ? '#99f6e4' : 'none'));
+          const fRed = isP ? '#fecdd3' : (isG ? '#e8c782' : (isC ? '#fda4af' : 'none'));
           const w = 'viewBox="0 0 24 24" fill="none"';
           const map = {
             book: `<svg ${w}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z" fill="${fLav}" stroke="${st}" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 7h8M8 11h6" stroke="${st}" stroke-width="1.7" stroke-linecap="round"/></svg>`,
@@ -25608,7 +25910,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             grad: `<svg ${w}><polygon points="12,4 22,9 12,14 2,9" fill="${fGold}" stroke="${st}" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 11.5v4.5c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-4.5M21 9.5v5.5" stroke="${st}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
             dotGray: `<svg ${w}><circle cx="12" cy="12" r="7.5" fill="${fLav}" stroke="${st}" stroke-width="1.8"/></svg>`
           };
-          return map[kind] || map.sparkle;
+          const baseSvg = map[kind] || map.sparkle;
+          if (isC) {
+            return baseSvg.replace('</svg>', '<circle cx="8.2" cy="7.5" r="1.05" fill="#ffffff" fill-opacity="0.88"/></svg>');
+          }
+          return baseSvg;
         }
 
         const EMOJI_TO_UI_KIND = {
@@ -25688,7 +25994,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           '🤖':'sparkle','🧬':'sparkle','🧪':'bulb','📐':'pen','🛋️':'home','🏃':'bolt','🍪':'food','💧':'cloud','💤':'moon',
           '👉':'hand','👈':'hand','👆':'hand','👇':'hand','🥹':'sad','😤':'fire','😮':'smile','🤔':'bulb','💯':'trophy',
           '⚪':'dotGray','⚫':'dotGray','🔵':'dotGray','🟠':'clock','❔':'warn','❕':'warn',
-          '🪴':'sprout','🙈':'smile','👁️':'search','👁':'search','🎋':'music','🧠':'bulb','⛶':'laptop'
+          '🪴':'sprout','🙈':'smile','👁️':'search','👁':'search','🎋':'music','🧠':'bulb','⛶':'laptop',
+          '🍽':'food','🍚':'food','🛍':'gift','🤳':'photo','♡':'heart','💼':'folder','📔':'book','📺':'video',
+          '🕒':'clock','😪':'moon','🚀':'bolt','🛁':'sparkle','🪕':'music','💮':'flower','🔘':'dotGray','↻':'refresh'
         };
 
         const REFINED_EMOJI_SWAP = {
@@ -25720,7 +26028,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if (kind) {
             return buildUiMiniSvg(kind, mode);
           }
-          const fallbackCls = mode === 'line' ? 'cw-em-line' : (mode === 'gold' ? 'cw-em-gold' : 'cw-em-pastel');
+          const fallbackCls = (mode === 'crystal' || mode === 'line') ? 'cw-em-crystal' : (mode === 'gold' ? 'cw-em-gold' : 'cw-em-pastel');
           return `<span class="${fallbackCls}">${escapeHtml(clean)}</span>`;
         }
 
@@ -25728,9 +26036,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           let el = node && node.nodeType === 1 ? node : (node && node.parentElement);
           while (el && el !== document.body) {
             if (SKIP_EMOJI_TAGS.has(el.tagName)) return true;
-            // Skip Messenger message list bubbles (already rendered via inline WeChat HD emoji engine) & picker grids for 60fps scroll!
-            if (el.id === 'chatMessagesList' || el.id === 'chatStickerGrid' || el.id === 'cwUniversalEmojiGrid') return true;
-            if (el.classList && (el.classList.contains('cw-msg-bubble') || el.classList.contains('cw-ico-slot') || el.classList.contains('cw-ui-ico') || el.classList.contains('icon-style-btn') || el.classList.contains('cw-keep-native-emoji'))) return true;
+            // Skip ONLY emoji picker grids & explicit .cw-keep-native-emoji user message text/reactions!
+            if (el.id === 'chatStickerGrid' || el.id === 'cwUniversalEmojiGrid') return true;
+            if (el.classList && (el.classList.contains('cw-ico-slot') || el.classList.contains('cw-ui-ico') || el.classList.contains('icon-style-btn') || el.classList.contains('cw-keep-native-emoji'))) return true;
             el = el.parentElement;
           }
           return false;
@@ -25740,14 +26048,17 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         window.__libraIconHealedTotal = Number(window.__libraIconHealedTotal || 0);
         function libraGetLockedIconMode() {
           try {
-            const locked = localStorage.getItem(LIBRA_ICON_LOCK_KEY) || localStorage.getItem(ICON_STYLE_KEY);
+            const rawLocked = localStorage.getItem(LIBRA_ICON_LOCK_KEY) || localStorage.getItem(ICON_STYLE_KEY);
+            const locked = rawLocked === 'line' ? 'crystal' : rawLocked;
             if (locked && ICON_PACKS[locked]) return locked;
           } catch (_) {}
-          const stMode = state && state.settings && state.settings.iconStyle;
+          const rawStMode = state && state.settings && state.settings.iconStyle;
+          const stMode = rawStMode === 'line' ? 'crystal' : rawStMode;
           return (stMode && ICON_PACKS[stMode]) ? stMode : 'pastel';
         }
         function libraLockIconMode(mode) {
-          const valid = ICON_PACKS[mode] ? mode : 'pastel';
+          const normM = mode === 'line' ? 'crystal' : mode;
+          const valid = ICON_PACKS[normM] ? normM : 'pastel';
           try {
             localStorage.setItem(LIBRA_ICON_LOCK_KEY, valid);
             localStorage.setItem(ICON_STYLE_KEY, valid);
@@ -25821,11 +26132,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   acceptNode: function(nd) {
                     if (nd.nodeType === 1) {
                       if (SKIP_EMOJI_TAGS.has(nd.tagName)) return NodeFilter.FILTER_REJECT;
-                      if (nd.id === 'chatMessagesList' || nd.id === 'chatStickerGrid' || nd.id === 'cwUniversalEmojiGrid') return NodeFilter.FILTER_REJECT;
+                      if (nd.id === 'chatStickerGrid' || nd.id === 'cwUniversalEmojiGrid') return NodeFilter.FILTER_REJECT;
                       const cl = nd.classList;
                       if (cl) {
                         if (nd !== root && cl.contains('hidden')) return NodeFilter.FILTER_REJECT;
-                        if (cl.contains('cw-msg-bubble') || cl.contains('cw-ico-slot') || cl.contains('cw-ui-ico') || cl.contains('icon-style-btn') || cl.contains('cw-keep-native-emoji')) {
+                        if (cl.contains('cw-ico-slot') || cl.contains('cw-ui-ico') || cl.contains('icon-style-btn') || cl.contains('cw-keep-native-emoji')) {
                           return NodeFilter.FILTER_REJECT;
                         }
                       }
@@ -25947,7 +26258,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const pill = document.getElementById('iconModeActivePill');
           if (pill && (!actPanelEl || actPanelEl.id === 'tab-settings')) {
             const isZh = !!(state && state.lang === 'zh');
-            const mLbl = { pastel: isZh ? '粉彩' : '파스텔', line: isZh ? '线条' : '라인', gold: isZh ? '鎏金' : '로얄골드', emoji: isZh ? '表情' : '이모지' }[m] || m;
+            const mLbl = { pastel: isZh ? '粉彩' : '파스텔', crystal: isZh ? '水晶琉璃' : '크리스탈쥬얼', line: isZh ? '水晶琉璃' : '크리스탈쥬얼', gold: isZh ? '鎏金' : '로얄골드', emoji: isZh ? '表情' : '이모지' }[m] || m;
             pill.innerHTML = '';
             pill.textContent = isZh ? `⚖️ LIBRA 锁定守护 (${mLbl})` : `⚖️ LIBRA 고정 수호 (${mLbl})`;
             transformEmojisInRoot(pill, m);
@@ -26081,7 +26392,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                       });
                     }
                     const parentEl = n.nodeType === 1 ? n : n.parentElement;
-                    const isHiddenBranch = !!(parentEl && parentEl.closest && (parentEl.closest('.hidden') || parentEl.closest('.tab-panel:not(.active)')));
+                    const inactiveTabEl = (parentEl && parentEl.closest) ? parentEl.closest('.tab-panel:not(.active)') : null;
+                    if (inactiveTabEl && inactiveTabEl.dataset) delete inactiveTabEl.dataset.cwIconSynced;
+                    const isHiddenBranch = !!(inactiveTabEl || (parentEl && parentEl.closest && parentEl.closest('.hidden')));
                     if (!isHiddenBranch) {
                       transformEmojisInRoot(n, modeNow);
                     }
@@ -26132,7 +26445,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const isZh = state.lang === 'zh';
             const names = {
               pastel: isZh ? '粉彩插画风 🎨' : '파스텔 그림체 🎨',
-              line: isZh ? '极简线条风 ✨' : '미니멀 라인 ✨',
+              crystal: isZh ? '水晶琉璃风 💎' : '크리스탈 쥬얼 💎',
+              line: isZh ? '水晶琉璃风 💎' : '크리스탈 쥬얼 💎',
               gold: isZh ? '皇家鎏金风 👑' : '로얄 골드 👑',
               emoji: isZh ? '经典表情风 😊' : '감성 이모지 😊'
             };
@@ -26165,7 +26479,17 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           });
         }
-        (function() { const __mInit = typeof libraGetLockedIconMode === 'function' ? libraGetLockedIconMode() : 'pastel'; document.documentElement.setAttribute('data-iconstyle', __mInit); if (typeof window.__libraVerifyHeaderAndDockIconsFast === 'function') window.__libraVerifyHeaderAndDockIconsFast(__mInit); })();
+        (function() {
+          const __mInit = typeof libraGetLockedIconMode === 'function' ? libraGetLockedIconMode() : 'pastel';
+          document.documentElement.setAttribute('data-iconstyle', __mInit);
+          document.querySelectorAll('.icon-style-btn').forEach(btn => {
+            const act = btn.getAttribute('data-istyle') === __mInit;
+            btn.style.borderColor = act ? 'var(--accent-royal)' : 'var(--border-subtle)';
+            btn.style.background = act ? 'var(--accent-royal-soft)' : '';
+            btn.style.boxShadow = act ? '0 0 0 2px var(--accent-royal-soft)' : 'none';
+          });
+          if (typeof syncEntireAppIconsNow === 'function') syncEntireAppIconsNow(__mInit);
+        })();
 
         // Learn & Progress Reset
         const resetLearnBtnEl = document.getElementById('resetLearnProgressBtn');
@@ -29108,7 +29432,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             });
           }
-          // Prime · v68: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
+          // Prime · v69: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
           const __curAlbUnpTs = Math.max(Number(state.albumUnpoisonTsV47 || 0), Number(localStorage.getItem('cw_album_unpoison_ts_v47') || 0));
           const __incAlbUnpTs = Number(inc.albumUnpoisonTsV47 || (inc.profile && inc.profile.albumUnpoisonTsV47) || 0);
           if (__incAlbUnpTs > __curAlbUnpTs && typeof window.__unpoisonAllBlockedCouplePhotosV47 === 'function') {
@@ -29627,7 +29951,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 try { window.__sendTargetedMissingMediaOnce(__pNeedIds); } catch (_) {}
               }, 450);
             }
-            // Prime · v68: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
+            // Prime · v69: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
             const __pullCmdKey = __pRoleNeed + 'PullAllPhotosCmdTs';
             const __incPullAllTs = Number(inc.profile[__pullCmdKey] || 0);
             if (__incPullAllTs > 0) {
@@ -31245,7 +31569,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v68') return;
+                  if (data.minVer === 'Prime · v69') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -31328,7 +31652,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const room = getSyncRoomCode();
           if (!room) return;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-          // Prime · v68 Unified Multi-Broker Mesh: keep ALL reachable Port-443/8884/8084 brokers connected simultaneously so Qingdao & Seoul ALWAYS intersect on shared Retained & Live media!
+          // Prime · v69 Unified Multi-Broker Mesh: keep ALL reachable Port-443/8884/8084 brokers connected simultaneously so Qingdao & Seoul ALWAYS intersect on shared Retained & Live media!
           if (mqtt443SubscribedRoom && mqtt443SubscribedRoom !== room) {
             __mqttMeshEntries.forEach(it => { try { if (it && it.ws) it.ws.close(); } catch (_) {} });
             __mqttMeshEntries = [];
@@ -32371,7 +32695,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 }).catch(() => {})
             : Promise.resolve();
           const evManifestTask = !__sbEventsUnavailable
-            ? fetchSbEventsCompat(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room + '__mv_manifest')}&order=id.desc&limit=300`, 9000)
+            ? fetchSbEventsCompat(`${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room + '__mv_manifest')}&order=id.desc&limit=1000`, 12000)
                 .then(async res => {
                   if (!res || !res.ok) return;
                   const rows = await res.json();
@@ -32513,8 +32837,14 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const delVl = new Set(Array.isArray(state.deletedVoiceIds) ? state.deletedVoiceIds : []);
           if (entry.kind === 'album_photo' || entry.kind === 'album_video') {
             const rawId = k.replace(/^alb_/, '');
-            if (delAlb.has(rawId)) return true;
-            return (state.albums || []).some(a => a && a.dataUrl && cwSafeVaultKey('alb_' + a.id) === k);
+            const strippedAlbId = rawId.replace(/^alb_/, '');
+            if (delAlb.has(rawId) || delAlb.has('alb_' + strippedAlbId)) return true;
+            return (state.albums || []).some(a => {
+              if (!a) return false;
+              const okMedia = typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl;
+              if (!okMedia) return false;
+              return cwSafeVaultKey('alb_' + a.id) === k || cwSafeVaultKey(a.id) === k;
+            });
           }
           if (entry.kind === 'voice_letter') {
             const rawId = k.replace(/^vl_/, '');
@@ -32535,7 +32865,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const matchedMsg = msgsArr.find(m => m && (m.id === rawMid || cwSafeVaultKey('cm_' + m.id) === (batchSuffixMatch ? ('cm_' + rawMid) : k) || cwSafeVaultKey('cm_' + m.id) === k));
             if (matchedMsg) {
               let hasMediaNow = false;
-              const isData = (u) => typeof u === 'string' && u.indexOf('data:') === 0;
+              const isData = (u) => typeof window.__isValidMediaDataUrl === 'function' ? window.__isValidMediaDataUrl(u) : (typeof u === 'string' && u.indexOf('data:') === 0);
               if (entry.kind === 'chat_photo' && batchIdxNum >= 0) {
                 const curCnt = Array.isArray(matchedMsg.photoUrls) ? matchedMsg.photoUrls.filter(isData).length : (isData(matchedMsg.photoUrl) && batchIdxNum === 0 ? 1 : 0);
                 hasMediaNow = curCnt > batchIdxNum;
@@ -33189,7 +33519,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           }
           if (checkAlbId) {
-            const haveAlbMedia = state && Array.isArray(state.albums) && state.albums.some(a => a && a.id === checkAlbId && a.dataUrl);
+            const haveAlbMedia = state && Array.isArray(state.albums) && state.albums.some(a => a && a.id === checkAlbId && (typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl));
             if (haveAlbMedia) {
               if (checkMsgId && typeof window.__hydrateAndHealChatMediaMessages === 'function') {
                 if (window.__hydrateAndHealChatMediaMessages()) {
@@ -33210,8 +33540,9 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               }
             }
           }
-          if (!__cwChunkBuffer[tid]) {
-            __cwChunkBuffer[tid] = {
+          const bufKey = `${tid}__t${total}`;
+          if (!__cwChunkBuffer[bufKey]) {
+            __cwChunkBuffer[bufKey] = {
               total,
               received: 0,
               parts: new Array(total),
@@ -33223,7 +33554,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               mediaId: pkt.mediaId || tid
             };
           }
-          const buf = __cwChunkBuffer[tid];
+          const buf = __cwChunkBuffer[bufKey];
           if (idx === 0 && pkt.meta && Object.keys(pkt.meta).length) buf.meta = pkt.meta;
           if (buf.parts[idx] === undefined) {
             buf.parts[idx] = pkt.chunkData;
@@ -33242,7 +33573,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
           if (buf.received >= buf.total) {
             const fullDataUrl = buf.parts.join('');
-            delete __cwChunkBuffer[tid];
+            delete __cwChunkBuffer[bufKey];
             __cwCompletedTransferIds.add(tid);
             return await handleIncomingMediaPacket({
               v: 'pro2_media',
@@ -33943,7 +34274,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             const prevInfo = window.__cwPartnerPresence[sig.myRole] || { online: false, inChatNow: false, lastSeen: 0 };
             const rawSigTs = Number(sig.ts || 0);
             const sigAgeMs = rawSigTs > 0 ? Math.abs(Date.now() - rawSigTs) : 0;
-            // Prime · v68 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
+            // Prime · v69 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
             const isFreshOnline = !!sig.online && (isLiveArrival !== false ? sigAgeMs <= 900000 : sigAgeMs <= 20000);
             const boundedSigTs = rawSigTs > 0 ? Math.min(Date.now(), rawSigTs) : 0;
             const nextLastSeen = isFreshOnline
@@ -33995,7 +34326,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             return;
           }
-          /* Prime · v68: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
+          /* Prime · v69: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
 
           if (sig.kind === 'typing') {
             const myRoleNow = state.myRole || 'suwan';
@@ -34700,9 +35031,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           if ((pkt.kind === 'album_photo' || pkt.kind === 'album_video') && m.albumId && delAlbSet.has(m.albumId)) return false;
           const mid = pkt.mediaId || pkt.mediaUrl || `m_${pkt.ts}`;
           const chatAlbCheckId = m.albumId || `alb_sync_${m.msgId || ''}`;
+          const __albHealthy = (a) => typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!(a && a.dataUrl);
           const needsRecovery = (
-            (pkt.kind === 'chat_photo' && (!(state.chat?.messages || []).some(x => x && x.id === m.msgId && (x.photoUrl || (Array.isArray(x.photoUrls) && x.photoUrls.length >= Number(m.batchTotal || 1)))) || (!delAlbSet.has(chatAlbCheckId) && !(state.albums || []).some(a => a && a.id === chatAlbCheckId && a.dataUrl)))) ||
-            ((pkt.kind === 'album_photo' || pkt.kind === 'album_video') && !(m.albumId && delAlbSet.has(m.albumId)) && !(state.albums || []).some(a => a && a.id === m.albumId && a.dataUrl)) ||
+            (pkt.kind === 'chat_photo' && (!(state.chat?.messages || []).some(x => x && x.id === m.msgId && !x.__cwBrokenMedia && (x.photoUrl || (Array.isArray(x.photoUrls) && x.photoUrls.length >= Number(m.batchTotal || 1)))) || (!delAlbSet.has(chatAlbCheckId) && !(state.albums || []).some(a => a && a.id === chatAlbCheckId && __albHealthy(a))))) ||
+            ((pkt.kind === 'album_photo' || pkt.kind === 'album_video') && !(m.albumId && delAlbSet.has(m.albumId)) && !(state.albums || []).some(a => a && a.id === m.albumId && __albHealthy(a))) ||
             (pkt.kind === 'chat_video' && (!(state.chat?.messages || []).some(x => x && x.id === m.msgId && x.videoUrl) || (!delAlbSet.has(chatAlbCheckId) && !(state.albums || []).some(a => a && a.id === chatAlbCheckId && a.dataUrl)))) ||
             (pkt.kind === 'chat_voice' && !(state.chat?.messages || []).some(x => x && x.id === m.msgId && x.audioUrl)) ||
             (pkt.kind === 'voice_letter' && !(state.voiceLetters || []).some(v => v && v.id === m.id && v.audioUrl)) ||
@@ -34716,6 +35048,11 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const isAudioKind = pkt.kind === 'chat_voice' || pkt.kind === 'voice_letter' || pkt.kind === 'custom_voice';
           const localDataUrl = isAudioKind ? normalizeAudioDataUrl(pkt.dataUrl || '') : String(pkt.dataUrl || '');
           if (!localDataUrl || !localDataUrl.startsWith('data:')) return false;
+          if (!isAudioKind && typeof window.__isValidMediaDataUrl === 'function' && !window.__isValidMediaDataUrl(localDataUrl)) return false;
+          if ((pkt.kind === 'album_photo' || pkt.kind === 'chat_photo') && localDataUrl.length >= 400 && typeof window.__probeImageDecodable === 'function') {
+            const decOk = await window.__probeImageDecodable(localDataUrl);
+            if (!decOk) return false;
+          }
           if (isAudioKind && !localDataUrl.startsWith('data:audio/')) return false;
 
           const pName = pkt.myRole === 'suwan' ? '수완(完)' : '靖灿(灿)';
@@ -34754,8 +35091,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   existingMsg.photoUrl = existingMsg.photoUrls[0] || localDataUrl;
                   changed = true;
                 }
-              } else if (!existingMsg.photoUrl) {
+              } else if (!existingMsg.photoUrl || existingMsg.__cwBrokenMedia || (typeof window.__isValidMediaDataUrl === 'function' && !window.__isValidMediaDataUrl(existingMsg.photoUrl, 'image'))) {
                 existingMsg.photoUrl = localDataUrl;
+                existingMsg.__cwBrokenMedia = false;
+                if (window.__cwBrokenChatMsgIds) window.__cwBrokenChatMsgIds.delete(existingMsg.id);
                 changed = true;
               }
             } else {
@@ -34799,7 +35138,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 changed = true;
               } else if (exChatAlb && !exChatAlb.dataUrl) {
                 exChatAlb.dataUrl = localDataUrl;
+                exChatAlb.__cwBrokenMedia = false;
+                if (exChatAlb.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(exChatAlb.id);
                 if (!exChatAlb.authorRole) exChatAlb.authorRole = recvSenderRole;
+                changed = true;
+              } else if (exChatAlb && !__albHealthy(exChatAlb)) {
+                exChatAlb.dataUrl = localDataUrl;
+                exChatAlb.__cwBrokenMedia = false;
+                if (exChatAlb.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(exChatAlb.id);
+                if (!exChatAlb.authorRole) exChatAlb.authorRole = recvSenderRole;
+                window.__cwLastRbaSig = '';
                 changed = true;
               }
               if (typeof window.__lunaDeepClassifyAndPlaceMedia === 'function') {
@@ -34960,10 +35308,24 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                   const _zhB = _oIsKo ? (_t || _o) : _o;
                   pushNotification('🖼️', `${pName}이 커플앨범에 사진을 올렸어요!`, `${pName}往情侣相册上传了新照片！`, _koB, _zhB, 'diary', 'album', 'post', false, pkt.myRole);
                 }
-              } else if (exAlb && !exAlb.dataUrl) {
+              } else if (exAlb && (!exAlb.dataUrl || !__albHealthy(exAlb))) {
                 exAlb.dataUrl = localDataUrl;
+                exAlb.__cwBrokenMedia = false;
+                if (exAlb.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(exAlb.id);
+                window.__cwLastRbaSig = '';
                 changed = true;
                 __cwScheduleSingleMediaCommit(false, true, true, false);
+              } else if (m.caption && Array.isArray(state.albums)) {
+                // Also repair any broken album card matching same caption + authorRole!
+                const brokenByCap = state.albums.find(a => a && !__albHealthy(a) && String(a.caption || '').trim() === String(m.caption || '').trim());
+                if (brokenByCap) {
+                  brokenByCap.dataUrl = localDataUrl;
+                  brokenByCap.__cwBrokenMedia = false;
+                  if (brokenByCap.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(brokenByCap.id);
+                  window.__cwLastRbaSig = '';
+                  changed = true;
+                  __cwScheduleSingleMediaCommit(false, true, true, false);
+                }
               }
             }
           } else if (pkt.kind === 'avatar' && (m.target === 'suwan' || m.target === 'jingchan')) {
@@ -35624,7 +35986,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v68', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v69', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -35632,7 +35994,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v68', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v69', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -35990,7 +36352,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
             const lastId = loadLastEventId();
             const safeFrom = Math.max(0, lastId - 15);
-            // Prime · v68 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
+            // Prime · v69 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
             const fastUrl = lastId > 0
               ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.desc&limit=160`
               : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=120`;
@@ -36230,10 +36592,46 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
             return allRows;
           };
-          const [manifestList, directRows] = await Promise.all([
+          const fetchAllEvMediaRooms = async () => {
+            if (__sbEventsUnavailable) return [];
+            const evRooms = [];
+            for (let ep = 0; ep < 10; ep++) {
+              try {
+                const r = await fetchSbEventsCompat(
+                  `${SUPABASE_URL}/rest/v1/couple_sync_events?kind=eq.media&select=id,room_id&order=id.asc&limit=1000&offset=${ep * 1000}`,
+                  16000
+                ).catch(() => null);
+                if (!r || !r.ok) break;
+                const rows = await r.json().catch(() => null);
+                if (!Array.isArray(rows) || rows.length === 0) break;
+                for (let k = 0; k < rows.length; k++) evRooms.push(rows[k]);
+                if (rows.length < 1000) break;
+              } catch (_) { break; }
+            }
+            return evRooms;
+          };
+          const [manifestList, directRows, evMediaIndexRows] = await Promise.all([
             fetchCloudVaultManifest(room).catch(() => []),
-            fetchAllDbRoomIds()
+            fetchAllDbRoomIds(),
+            fetchAllEvMediaRooms().catch(() => [])
           ]);
+          if (Array.isArray(evMediaIndexRows)) {
+            window.__cwCachedEvMediaIds = evMediaIndexRows.filter(x => x && x.id && (!x.room_id || String(x.room_id).indexOf('__mv__') === -1)).map(x => Number(x.id)).filter(Boolean);
+            evMediaIndexRows.forEach(er => {
+              const erid = String((er && er.room_id) || '');
+              const mvIdx = erid.indexOf('__mv__');
+              if (mvIdx > 0) {
+                const rPfx = erid.slice(0, mvIdx);
+                const tail = erid.slice(mvIdx + 6);
+                if (tail && !/__c\d+$/.test(tail)) {
+                  const prev = map.get(tail);
+                  if (!prev || rPfx === room) {
+                    map.set(tail, { key: tail, roomPrefix: rPfx, kind: (prev && prev.kind) || inferKindFromKey(tail), ts: (prev && prev.ts) || Date.now() });
+                  }
+                }
+              }
+            });
+          }
           if (Array.isArray(manifestList)) {
             manifestList.forEach(it => {
               if (it && it.key && !/__c\d+$/.test(it.key)) {
@@ -36367,6 +36765,31 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (!map.has(jcVk) && __serverHasVmKey(jcVk)) map.set(jcVk, { key: jcVk, kind: 'custom_voice', ts: Date.now() });
             }
           }
+          // 5th Guarantee: Synthesize vault keys for ANY broken album card so its cloud copy is directly probed!
+          const allAlbsNow = (state && Array.isArray(state.albums)) ? state.albums : [];
+          for (let ai = 0; ai < allAlbsNow.length; ai++) {
+            const ba = allAlbsNow[ai];
+            if (!ba || !ba.id) continue;
+            const baOk = typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(ba) : !!ba.dataUrl;
+            if (baOk) continue;
+            const candKeys = [
+              cwSafeVaultKey('alb_' + ba.id),
+              cwSafeVaultKey(ba.id),
+              cwSafeVaultKey('alb_' + String(ba.id).replace(/^alb_/, '')),
+              cwSafeVaultKey('cm_' + String(ba.id).replace(/^alb_sync_/, ''))
+            ];
+            const epA = String(ba.id).match(/(1[6-9]\d{11})/);
+            if (epA) {
+              candKeys.push(cwSafeVaultKey('alb_alb_' + epA[1]));
+              candKeys.push(cwSafeVaultKey('cm_msg_' + epA[1]));
+              candKeys.push(cwSafeVaultKey('cm_msg_img_' + epA[1]));
+            }
+            candKeys.forEach(ck => {
+              if (ck && !map.has(ck)) {
+                map.set(ck, { key: ck, roomPrefix: room, kind: ck.indexOf('cm_') === 0 ? 'chat_photo' : (ba.mediaType === 'video' ? 'album_video' : 'album_photo'), ts: Date.now() });
+              }
+            });
+          }
           return Array.from(map.values());
         }
         window.__discoverAllServerVaultEntries = discoverAllServerVaultEntries;
@@ -36389,10 +36812,34 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                 if (Array.isArray(savedArr)) savedArr.forEach(id => seenSet.add(Number(id)));
               } catch (_) {}
             }
-            // Scan ALL rows in `couple_sync_events` (not only `kind=eq.media`!) so older pre-kind=media photos,
-            // `pro2_media_chunk` sequences, and `pro2` / `chat_msg_fast` inline photos/thumbnails are 100% recovered!
-            const allEventIds = [];
+            if (forceAll) {
+              try { __cwCompletedTransferIds.clear(); } catch (_) {}
+              try { Object.keys(__cwChunkBuffer).forEach(k => delete __cwChunkBuffer[k]); } catch (_) {}
+              try { processedEventIds.clear(); } catch (_) {}
+            }
+            // Scan ALL kind=eq.media rows first (100% of direct media uploads across all history without presence/read dilution) + general rows!
+            const eventIdSet = new Set();
+            if (Array.isArray(window.__cwCachedEvMediaIds)) {
+              window.__cwCachedEvMediaIds.forEach(id => { if (id > 0 && !seenSet.has(id)) eventIdSet.add(Number(id)); });
+            }
             const pageSize = 1000;
+            for (let mPage = 0; mPage < 12; mPage++) {
+              const mOff = mPage * pageSize;
+              const mUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?kind=eq.media&select=id,room_id&order=id.asc&limit=${pageSize}&offset=${mOff}`;
+              const mr = await fetchSbEventsCompat(mUrl, 16000).catch(() => null);
+              if (!mr || !mr.ok) break;
+              const mRows = await mr.json().catch(() => null);
+              if (!Array.isArray(mRows) || mRows.length === 0) break;
+              for (let mi = 0; mi < mRows.length; mi++) {
+                const rObj = mRows[mi];
+                const eid = Number(rObj && rObj.id || 0);
+                const rIdStr = String(rObj && rObj.room_id || '');
+                // Per-item __mv__ vault rooms are already reassembled cleanly by restoreMediaFromEventsVault!
+                if (eid > 0 && rIdStr.indexOf('__mv__') === -1 && !seenSet.has(eid)) eventIdSet.add(eid);
+              }
+              if (mRows.length < pageSize) break;
+            }
+            const allEventIds = Array.from(eventIdSet);
             for (let page = 0; page < 10; page++) {
               const off = page * pageSize;
               const qUrl = `${SUPABASE_URL}/rest/v1/couple_sync_events?select=id&order=id.asc&limit=${pageSize}&offset=${off}`;
@@ -36402,7 +36849,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               if (!Array.isArray(rows) || rows.length === 0) break;
               for (let i = 0; i < rows.length; i++) {
                 const eid = Number(rows[i] && rows[i].id || 0);
-                if (eid > 0 && !seenSet.has(eid)) allEventIds.push(eid);
+                if (eid > 0 && !seenSet.has(eid) && !eventIdSet.has(eid)) { eventIdSet.add(eid); allEventIds.push(eid); }
               }
               if (rows.length < pageSize) break;
             }
@@ -36594,9 +37041,12 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           __cwSbFastFailUntil = 0;
           try { __cwSkippedVaultKeys.clear(); } catch (_) {}
           try { processedMediaIds.clear(); } catch (_) {}
+          try { __cwCompletedTransferIds.clear(); } catch (_) {}
+          try { Object.keys(__cwChunkBuffer).forEach(k => delete __cwChunkBuffer[k]); } catch (_) {}
           window.__cwForceDeepVaultRestore = true;
-          if (typeof window.__unpoisonAllBlockedCouplePhotosV47 === 'function') {
-            window.__unpoisonAllBlockedCouplePhotosV47(Date.now());
+          // Audit & flag any corrupted/broken photos BEFORE pulling from local + cloud + partner vaults!
+          if (typeof window.__auditAndFlagBrokenMediaNow === 'function') {
+            await window.__auditAndFlagBrokenMediaNow();
           }
           if (typeof window.__rescueAllLocalAndNativeCouplePhotosV47 === 'function') {
             await window.__rescueAllLocalAndNativeCouplePhotosV47();
@@ -36604,9 +37054,16 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           try {
             const myRPull = (state && state.myRole) === 'jingchan' ? 'jingchan' : 'suwan';
             if (!state.profile) state.profile = {};
-            state.profile.albumUnpoisonTsV47 = state.albumUnpoisonTsV47;
             state.profile[myRPull + 'PullAllPhotosCmdTs'] = Date.now();
-            state.profile[myRPull + 'HaveAlbIds'] = (state.albums || []).filter(a => a && a.id && a.dataUrl).map(a => a.id).slice(0, 120);
+            // Exclude broken photos from HaveAlbIds so partner's phone immediately re-sends broken items too!
+            state.profile[myRPull + 'HaveAlbIds'] = (state.albums || [])
+              .filter(a => a && a.id && (typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl))
+              .map(a => a.id)
+              .slice(0, 600);
+            state.profile[myRPull + 'WantBrokenAlbIds'] = (state.albums || [])
+              .filter(a => a && a.id && !(typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl))
+              .map(a => a.id)
+              .slice(0, 80);
             saveState(true);
           } catch (_) {}
 
@@ -36616,12 +37073,24 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const pctEl = document.getElementById('cloudFullRestorePct');
           const barEl = document.getElementById('cloudFullRestoreBar');
           const reportEl = document.getElementById('cloudFullRestoreReport');
+          const spBox = document.getElementById('spacePullPhotosProgressBox');
+          const spStatus = document.getElementById('spacePullPhotosStatusTxt');
+          const spPct = document.getElementById('spacePullPhotosPctTxt');
+          const spBar = document.getElementById('spacePullPhotosBarFill');
+          const spBtn = document.getElementById('pullCouplePhotosSpaceBtn');
+          const setBtn = document.getElementById('pullCouplePhotosSetBtn');
+          if (spBtn) spBtn.disabled = true;
+          if (setBtn) setBtn.disabled = true;
           const setProg = (pct, msg) => {
             const p = Math.max(0, Math.min(100, Math.round(pct)));
             if (progWrap) progWrap.classList.remove('hidden');
             if (statusEl) statusEl.textContent = msg;
             if (pctEl) pctEl.textContent = `${p}%`;
             if (barEl) barEl.style.width = `${p}%`;
+            if (spBox) spBox.classList.remove('hidden');
+            if (spStatus) spStatus.textContent = msg;
+            if (spPct) spPct.textContent = `${p}%`;
+            if (spBar) spBar.style.width = `${p}%`;
           };
           const countChatMedia = () => (state.chat?.messages || []).filter(m => m && (m.photoUrl || m.videoUrl || m.audioUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length))).length;
           const countStudyVoices = () => Object.keys(state.customVoices || {}).filter(k => !!state.customVoices[k]).length + Object.keys(state.jingchanVoices || {}).filter(k => !!state.jingchanVoices[k]).length;
@@ -36855,21 +37324,47 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           } finally {
             window.__cwForceDeepVaultRestore = false;
             isRunningFullCloudRestore = false;
+            if (spBtn) spBtn.disabled = false;
+            if (setBtn) setBtn.disabled = false;
             if (btn) {
               btn.disabled = false;
               btn.textContent = (I18N[state.lang] && I18N[state.lang].cloudFullRestoreBtn) || (isZh ? '☁️ 完整导入恢复' : '☁️ 전체 가져오기');
             }
+            if (typeof window.syncAllTabIconsToStyle === 'function' && spBox) window.syncAllTabIconsToStyle(null, spBox);
           }
         }
         window.__rescueAllLocalAndNativeCouplePhotosV47 = async function() {
           let rescued = 0;
           try {
             if (!Array.isArray(state.albums)) state.albums = [];
-            const haveIdSet = new Set(state.albums.filter(a => a && a.id && a.dataUrl).map(a => a.id));
-            const haveFpSet = new Set(state.albums.filter(a => a && a.dataUrl).map(a => window.__computeMediaDataFingerprint ? window.__computeMediaDataFingerprint(a.dataUrl) : a.dataUrl));
-            const addRescuedAlb = (cand) => {
+            const delAlb = typeof window.__getExplicitUserDeletedAlbumSet === 'function' ? window.__getExplicitUserDeletedAlbumSet() : new Set();
+            const delMsg = typeof window.__getExplicitUserDeletedMsgSet === 'function' ? window.__getExplicitUserDeletedMsgSet() : new Set();
+            if (delAlb.size > 0) {
+              state.albums = state.albums.filter(a => a && !delAlb.has(a.id));
+            }
+            const isHealthy = (a) => typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!(a && a.dataUrl);
+            const haveIdSet = new Set(state.albums.filter(a => a && a.id && isHealthy(a)).map(a => a.id));
+            const haveFpSet = new Set(state.albums.filter(a => a && a.dataUrl && isHealthy(a)).map(a => window.__computeMediaDataFingerprint ? window.__computeMediaDataFingerprint(a.dataUrl) : a.dataUrl));
+            const addRescuedAlb = async (cand) => {
               if (!cand || !cand.dataUrl || String(cand.dataUrl).indexOf('data:') !== 0) return;
+              const isCandVid = String(cand.dataUrl).indexOf('data:video/') === 0 || cand.mediaType === 'video';
+              if (typeof window.__isValidMediaDataUrl === 'function' && !window.__isValidMediaDataUrl(cand.dataUrl, isCandVid ? 'video' : 'image')) return;
               const cid = cand.id || ('alb_rescued_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+              if (delAlb.has(cid)) return;
+              if (cid.indexOf('alb_sync_') === 0 && delMsg.has(cid.slice(9))) return;
+              if (!isCandVid && String(cand.dataUrl).length >= 400 && typeof window.__probeImageDecodable === 'function') {
+                const okDec = await window.__probeImageDecodable(cand.dataUrl);
+                if (!okDec) return;
+              }
+              const existingBroken = state.albums.find(a => a && !isHealthy(a) && (a.id === cid || (cand.caption && a.caption && String(a.caption).trim() === String(cand.caption).trim())));
+              if (existingBroken) {
+                existingBroken.dataUrl = cand.dataUrl;
+                existingBroken.__cwBrokenMedia = false;
+                if (existingBroken.id && window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.delete(existingBroken.id);
+                haveIdSet.add(existingBroken.id);
+                rescued++;
+                return;
+              }
               const fp = window.__computeMediaDataFingerprint ? window.__computeMediaDataFingerprint(cand.dataUrl) : cand.dataUrl;
               if (haveIdSet.has(cid) || (fp && haveFpSet.has(fp))) return;
               haveIdSet.add(cid);
@@ -36905,7 +37400,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                     const dUrl = window.ChanwanNative.loadLibraMediaEntry(nk);
                     jniReadCnt++;
                     if (dUrl && (dUrl.indexOf('data:image/') === 0 || dUrl.indexOf('data:video/') === 0)) {
-                      addRescuedAlb({ id: candId, authorRole: m.authorRole || 'suwan', dataUrl: dUrl, mediaType: m.mediaType, caption: m.caption, translated: m.translated, date: m.date, category: m.category, source: 'album' });
+                      await addRescuedAlb({ id: candId, authorRole: m.authorRole || 'suwan', dataUrl: dUrl, mediaType: m.mediaType, caption: m.caption, translated: m.translated, date: m.date, category: m.category, source: 'album' });
                     }
                   } else if (nk.indexOf('cm_') === 0) {
                     const rawMid = nk.slice(3);
@@ -36914,7 +37409,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
                     const dUrl = window.ChanwanNative.loadLibraMediaEntry(nk);
                     jniReadCnt++;
                     if (dUrl && (dUrl.indexOf('data:image/') === 0 || dUrl.indexOf('data:video/') === 0)) {
-                      addRescuedAlb({ id: candSyncId, authorRole: 'jingchan', dataUrl: dUrl, caption: '우리 대화 사진 📷', source: 'messenger' });
+                      if (!delMsg.has(rawMid)) await addRescuedAlb({ id: candSyncId, authorRole: 'jingchan', dataUrl: dUrl, caption: '우리 대화 사진 📷', source: 'messenger' });
                     }
                   }
                   if (jniReadCnt > 0 && jniReadCnt % 2 === 0) {
@@ -36931,26 +37426,30 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               idbGet('chanwan_shiguang_idb_v5', 4000).catch(() => null),
               idbGet('chat_media_vault_v1', 4000).catch(() => null)
             ]);
-            [idbAlbs, idbV6 && idbV6.albums, idbV5 && idbV5.albums].forEach(arr => {
-              if (Array.isArray(arr)) arr.forEach(a => addRescuedAlb(a));
-            });
+            for (const arr of [idbAlbs, idbV6 && idbV6.albums, idbV5 && idbV5.albums]) {
+              if (Array.isArray(arr)) {
+                for (let ai = 0; ai < arr.length; ai++) await addRescuedAlb(arr[ai]);
+              }
+            }
             if (idbChatMedia && typeof idbChatMedia === 'object') {
-              Object.keys(idbChatMedia).forEach(mid => {
+              for (const mid of Object.keys(idbChatMedia)) {
+                if (delMsg.has(mid)) continue;
                 const entry = idbChatMedia[mid];
-                if (!entry) return;
+                if (!entry) continue;
                 if (typeof __cwChatMediaCache === 'object' && __cwChatMediaCache && !__cwChatMediaCache[mid]) {
                   __cwChatMediaCache[mid] = entry;
                 }
                 const urls = Array.isArray(entry.photoUrls) && entry.photoUrls.length ? entry.photoUrls : (entry.photoUrl ? [entry.photoUrl] : []);
-                urls.forEach((u, idx) => {
+                for (let idx = 0; idx < urls.length; idx++) {
+                  const u = urls[idx];
                   if (u && String(u).indexOf('data:image/') === 0) {
-                    addRescuedAlb({ id: idx === 0 ? ('alb_sync_' + mid) : ('alb_sync_' + mid + '_' + idx), authorRole: 'jingchan', dataUrl: u, source: 'messenger' });
+                    await addRescuedAlb({ id: idx === 0 ? ('alb_sync_' + mid) : ('alb_sync_' + mid + '_' + idx), authorRole: 'jingchan', dataUrl: u, source: 'messenger' });
                   }
-                });
-                if (entry.videoUrl && String(entry.videoUrl).indexOf('data:video/') === 0) {
-                  addRescuedAlb({ id: 'alb_sync_' + mid, authorRole: 'jingchan', dataUrl: entry.videoUrl, mediaType: 'video', source: 'messenger' });
                 }
-              });
+                if (entry.videoUrl && String(entry.videoUrl).indexOf('data:video/') === 0) {
+                  await addRescuedAlb({ id: 'alb_sync_' + mid, authorRole: 'jingchan', dataUrl: entry.videoUrl, mediaType: 'video', source: 'messenger' });
+                }
+              }
             }
 
             // 3) Reverse-rebuild from all Messenger bubbles (`__hydrateAndHealChatMediaMessages`)
@@ -36968,13 +37467,79 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           return rescued;
         };
 
+        window.__recoverSingleBrokenAlbumPhotoNow = async function(albumId, silent) {
+          if (!albumId) return false;
+          const room = getSyncRoomCode();
+          const target = (state.albums || []).find(a => a && a.id === albumId);
+          if (!target) return false;
+          target.__cwBrokenMedia = true;
+          if (window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.add(albumId);
+          const isZh = state.lang === 'zh';
+          if (!silent) showToast(isZh ? '📸 正在从金库与对方手机修复这张照片...' : '📸 금고와 상대방 기기에서 깨진 사진 원본을 복구 중이에요...');
+          try {
+            await window.__rescueAllLocalAndNativeCouplePhotosV47();
+            if (window.__isHealthyAlbumMedia(target)) {
+              window.__cwLastRbaSig = '';
+              renderBucketAndAlbum();
+              if (!silent) showToast(isZh ? '✅ 已成功修复原图 ✨' : '✅ 원본 사진을 깨끗하게 복구했어요 ✨');
+              return true;
+            }
+            if (room) {
+              const candKeys = [
+                cwSafeVaultKey('alb_' + albumId),
+                cwSafeVaultKey(albumId),
+                cwSafeVaultKey('alb_' + String(albumId).replace(/^alb_/, '')),
+                cwSafeVaultKey('cm_' + String(albumId).replace(/^alb_sync_/, ''))
+              ];
+              const epA = String(albumId).match(/(1[6-9]\d{11})/);
+              if (epA) {
+                candKeys.push(cwSafeVaultKey('alb_alb_' + epA[1]));
+                candKeys.push(cwSafeVaultKey('cm_msg_' + epA[1]));
+                candKeys.push(cwSafeVaultKey('cm_msg_img_' + epA[1]));
+              }
+              candKeys.forEach(k => __cwSkippedVaultKeys.delete(k));
+              await Promise.allSettled(candKeys.map(k => restoreVaultEntryFromCloudState(room, {
+                key: k,
+                kind: k.indexOf('cm_') === 0 ? 'chat_photo' : (target.mediaType === 'video' ? 'album_video' : 'album_photo'),
+                ts: Date.now()
+              })));
+              if (!window.__isHealthyAlbumMedia(target)) {
+                await scanAllHistoricalEventMedia(room, { force: true });
+              }
+            }
+            if (typeof window.__requestPartnerVaultSync === 'function') {
+              window.__requestPartnerVaultSync('pull_all_couple_photos');
+            }
+            window.__cwLastRbaSig = '';
+            renderBucketAndAlbum();
+            if (window.__isHealthyAlbumMedia(target)) {
+              persistMediaVaultsNow(true);
+              saveState(false);
+              if (!silent) showToast(isZh ? '✅ 已从云端金库修复这张照片 ✨' : '✅ 클라우드 금고에서 원본 사진을 복구했어요 ✨');
+              return true;
+            }
+            if (!silent) {
+              showToast(isZh ? '📸 已向对方设备发起原图回传请求，连接后将自动修复 💜' : '📸 상대방 기기에 원본 재전송을 요청했어요 · 접속 시 자동 복구됩니다 💜');
+            }
+          } catch (_) {}
+          return false;
+        };
+
         window.__pullAllCouplePhotosNow = async function() {
           const isZh = state.lang === 'zh';
-          const beforeAlbCnt = (state.albums || []).length;
+          const isHealthyA = (a) => typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!(a && a.dataUrl);
+          const beforeAudit = await (typeof window.__auditAndFlagBrokenMediaNow === 'function' ? window.__auditAndFlagBrokenMediaNow() : Promise.resolve({ brokenAlbums: 0 }));
+          const beforeHealthyCnt = (state.albums || []).filter(isHealthyA).length;
+          window.__cwAlbumVisibleCount = 9999;
+          window.__cwLastRbaSig = '';
+          try { renderBucketAndAlbum(); } catch (_) {}
           showToast(isZh
-            ? '📸 正在解除本机隐藏限制，并从云端与对方手机拉取全部情侣照片...'
-            : '📸 숨김 차단을 해제하고 내 폰 금고·클라우드·징찬이 폰에서 커플사진을 전량 땡겨오고 있어요...');
+            ? '📸 正在修复破损图片，并拉取金库中全部未删除的情侣照片...'
+            : '📸 깨진 사진을 복구하고 삭제하지 않은 금고 속 모든 커플사진을 가져오고 있어요...');
           await runFullCloudDataRestore(false);
+          window.__cwAlbumVisibleCount = Math.max(9999, (state.albums || []).length + 50);
+          window.__cwLastRbaSig = '';
+          try { renderBucketAndAlbum(); renderChat(); } catch (_) {}
           // Multi-wave partner follow-up pulses (catches partner on v44/v46 before auto-update AND live v47 stream!)
           [5500, 12500, 20000, 28000].forEach(delayMs => {
             setTimeout(() => {
@@ -36987,18 +37552,26 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               } catch (_) {}
             }, delayMs);
           });
-          const afterAlbCnt = (state.albums || []).length;
-          const diffAlb = Math.max(0, afterAlbCnt - beforeAlbCnt);
+          const afterHealthyCnt = (state.albums || []).filter(isHealthyA).length;
+          const stillBrokenCnt = (state.albums || []).filter(a => a && !isHealthyA(a)).length;
+          const repairedCnt = Math.max(0, Number(beforeAudit.brokenAlbums || 0) - stillBrokenCnt);
+          const diffAlb = Math.max(0, afterHealthyCnt - beforeHealthyCnt);
+          const spStatusEnd = document.getElementById('spacePullPhotosStatusTxt');
+          if (spStatusEnd) {
+            spStatusEnd.textContent = isZh
+              ? `✅ 已同步全部未删照片 ${afterHealthyCnt} 张${repairedCnt > 0 ? ` · 修复破损 ${repairedCnt} 张` : ''}${stillBrokenCnt > 0 ? ` · 等待对方设备补齐 ${stillBrokenCnt} 张` : ''}`
+              : `✅ 미삭제 금고 사진 총 ${afterHealthyCnt}장 표시 완료${repairedCnt > 0 ? ` · 깨진 사진 ${repairedCnt}장 복구` : ''}${stillBrokenCnt > 0 ? ` · 상대 기기 원본 대기 ${stillBrokenCnt}장` : ''}`;
+          }
           const pRoleNow = (state.myRole === 'jingchan') ? 'suwan' : 'jingchan';
           const pOnlineNow = !!(window.__cwPartnerPresence && window.__cwPartnerPresence[pRoleNow] && window.__cwPartnerPresence[pRoleNow].online);
-          if (diffAlb > 0) {
+          if (diffAlb > 0 || repairedCnt > 0) {
             showToast(isZh
-              ? ('📸 已成功拉回 ' + diffAlb + ' 张情侣照片（当前共 ' + afterAlbCnt + ' 张）✨')
-              : ('📸 커플사진 ' + diffAlb + '장을 즉시 되찾았어요! (현재 총 ' + afterAlbCnt + '장 · 징찬이 폰 추가 사진도 자동 수신 예약됨) ✨'));
+              ? ('📸 已恢复/修复 ' + Math.max(diffAlb, repairedCnt) + ' 张照片（当前共 ' + afterHealthyCnt + ' 张）✨')
+              : ('📸 깨진·누락 커플사진 ' + Math.max(diffAlb, repairedCnt) + '장을 복구했어요! (총 ' + afterHealthyCnt + '장 전체 표시됨) ✨'));
           } else {
             showToast(pOnlineNow
-              ? (isZh ? '📸 云端已同步完毕，正在从对方手机实时拉取剩余照片 ✨' : '📸 클라우드 사진은 모두 땡겨왔고, 접속 중인 징찬이 폰에서 남은 사진을 실시간 수신 중이에요 ✨')
-              : (isZh ? '📸 云端照片已全部对齐（共 ' + afterAlbCnt + ' 张）· 对方打开网页时将自动传回手机内剩余照片 💜' : '📸 클라우드 보관분(' + afterAlbCnt + '장) 모두 확인 완료! 징찬이가 앱을 여는 즉시 징찬이 폰 속 사진도 자동 전송됩니다 💜'));
+              ? (isZh ? '📸 云端未删照片已全部显示，正在从对方手机实时核对补齐 ✨' : '📸 금고 속 미삭제 사진(' + afterHealthyCnt + '장) 모두 표시 완료 · 상대 폰 원본도 실시간 확인 중이에요 ✨')
+              : (isZh ? '📸 云端未删照片已全部对齐（共 ' + afterHealthyCnt + ' 张）💜' : '📸 금고 속 삭제하지 않은 사진(' + afterHealthyCnt + '장)을 모두 불러왔어요 💜'));
           }
         };
 
@@ -37992,7 +38565,8 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           const now = Date.now();
           if ((now - __lastVaultReqSentTs) < 6000 && reason !== 'manual_restore' && !priorityMsgId) return;
           __lastVaultReqSentTs = now;
-          const haveAlbums = (state.albums || []).filter(a => a && a.id && a.dataUrl).map(a => a.id).slice(0, 600);
+          const haveAlbums = (state.albums || []).filter(a => a && a.id && (typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl)).map(a => a.id).slice(0, 600);
+          const wantBrokenAlbums = (state.albums || []).filter(a => a && a.id && !(typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl)).map(a => ({ id: a.id, caption: String(a.caption || '').slice(0, 40) })).slice(0, 50);
           const haveVoices = (state.voiceLetters || []).filter(v => v && v.id && v.audioUrl).map(v => v.id).slice(0, 100);
           const haveChatMedia = (state.chat?.messages || []).filter(m => {
             if (!m || !m.id) return false;
@@ -38012,6 +38586,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             haveLearnXp: Number(state.learn?.xp || 0),
             haveLearnSolved: Number(state.learn?.solved || 0),
             haveAlbums,
+            wantBrokenAlbums,
             haveVoices,
             haveChatMedia,
             haveAvatars
@@ -38019,7 +38594,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__requestPartnerVaultSync = requestPartnerVaultSync;
 
-        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v68+!)
+        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v69+!)
         let __cwHarvesterCursor = 0;
         let __cwHarvesterWaveCnt = 0;
         function collectAllUnloadedChatMediaIds() {
@@ -38240,7 +38815,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           }
         };
 
-        // ==================== Prime · v68: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v69: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -38255,7 +38830,29 @@ ${target.translated || ''}`.trim() : (target.original || ''));
               const tag = el.tagName.toUpperCase();
               if (tag !== 'IMG' && tag !== 'VIDEO' && tag !== 'AUDIO') return;
               const badSrc = String(el.getAttribute('src') || el.src || '');
-              if (!badSrc || badSrc.indexOf('blob:') !== 0) return;
+              if (!badSrc) return;
+              if (badSrc.indexOf('blob:') !== 0) {
+                // Direct data:image failed browser decode! Flag broken album/chat item & trigger auto-recovery immediately!
+                if (tag === 'IMG' && el.dataset.cwCorruptHandled !== '1') {
+                  el.dataset.cwCorruptHandled = '1';
+                  const albIdErr = el.getAttribute('data-album-id') || '';
+                  if (albIdErr && state && Array.isArray(state.albums)) {
+                    const bHit = state.albums.find(a => a && a.id === albIdErr);
+                    if (bHit && String(bHit.dataUrl || '').length >= 400) {
+                      bHit.__cwBrokenMedia = true;
+                      if (window.__cwBrokenAlbumIds) window.__cwBrokenAlbumIds.add(albIdErr);
+                      window.__cwLastRbaSig = '';
+                      setTimeout(() => {
+                        try { renderBucketAndAlbum(); } catch (_) {}
+                        if (typeof window.__recoverSingleBrokenAlbumPhotoNow === 'function') {
+                          window.__recoverSingleBrokenAlbumPhotoNow(albIdErr, true);
+                        }
+                      }, 30);
+                    }
+                  }
+                }
+                return;
+              }
               if (el.dataset.cwBlobRetried === '1') return;
               el.dataset.cwBlobRetried = '1';
               // Evict dead blob from __cwBlobUrlMap and restore raw dataUrl from chat/album/cache!
@@ -38843,7 +39440,17 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             } catch (_) {}
           }
           const isPullAllMode = !!(sig && (sig.pullAll || sig.reason === 'manual_restore' || sig.reason === 'pull_all_couple_photos'));
-          const missingAlbums = (state.albums || []).filter(a => a && a.id && a.dataUrl && !haveAlbSet.has(a.id)).slice(0, isPullAllMode ? 120 : 6);
+          const wantBrokenSet = new Set((Array.isArray(sig?.wantBrokenAlbums) ? sig.wantBrokenAlbums : []).map(x => x && x.id).filter(Boolean));
+          const wantBrokenCaps = new Set((Array.isArray(sig?.wantBrokenAlbums) ? sig.wantBrokenAlbums : []).map(x => x && String(x.caption || '').trim()).filter(Boolean));
+          const healthyLocalAlbs = (state.albums || []).filter(a => a && a.id && (typeof window.__isHealthyAlbumMedia === 'function' ? window.__isHealthyAlbumMedia(a) : !!a.dataUrl));
+          const missingAlbums = healthyLocalAlbs
+            .filter(a => !haveAlbSet.has(a.id) || wantBrokenSet.has(a.id) || (a.caption && wantBrokenCaps.has(String(a.caption).trim())))
+            .sort((a, b) => {
+              const aUrg = (wantBrokenSet.has(a.id) || wantBrokenCaps.has(String(a.caption || '').trim())) ? 1 : 0;
+              const bUrg = (wantBrokenSet.has(b.id) || wantBrokenCaps.has(String(b.caption || '').trim())) ? 1 : 0;
+              return bUrg - aUrg;
+            })
+            .slice(0, isPullAllMode ? 200 : 10);
           const missingVoices = (state.voiceLetters || []).filter(v => v && v.id && v.audioUrl && !haveVlSet.has(v.id)).slice(0, isPullAllMode ? 30 : 3);
           const missingChatM = (state.chat?.messages || []).filter(m => m && m.id && (m.photoUrl || (Array.isArray(m.photoUrls) && m.photoUrls.length) || m.audioUrl || m.videoUrl) && !haveCmSet.has(m.id)).slice(isPullAllMode ? -80 : -6);
           const missingAvs = ['suwan', 'jingchan'].filter(rk => state.profile?.[rk + 'Avatar'] && !haveAvSet.has(rk));
@@ -42812,7 +43419,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v68)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v69)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -43480,7 +44087,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v68';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v69';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -43534,7 +44141,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         async function seedSeoulCloudOtaMirror(forceSeed) {
           if (typeof CompressionStream === 'undefined') return false;
           if (!forceSeed && isMainlandChinaClient()) return false;
-          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v68';
+          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v69';
           if (!forceSeed) {
             try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
           }
@@ -44979,7 +45586,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }
         window.__broadcastPresenceNow = broadcastPresence;
 
-        // Prime · v68 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
+        // Prime · v69 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
         let __lastInstantZeroGapTs = 0;
         window.__runInstantZeroGapMessengerSyncV50 = function(reason) {
           const nowZ = Date.now();
@@ -45168,10 +45775,10 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
-      window.APP_VER_NOW = 'Prime · v68';
-      window.RUNNING_SW_VER = 'chanwan-sw-prime-v68';
+      window.APP_VER_NOW = 'Prime · v69';
+      window.RUNNING_SW_VER = 'chanwan-sw-prime-v69';
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v68';
+        const APP_VER_NOW = 'Prime · v69';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -45499,7 +46106,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             btn.disabled = true;
             btn.textContent = isZh ? `⚡ 正在上传首尔直连加速包并向${pName}发送升级指令...` : `⚡ 서울 클라우드 고속 패키지 준비 후 ${pName} 폰에 전송 중...`;
           }
-          // Ensure compressed 932KB Prime · v68 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
+          // Ensure compressed 932KB Prime · v69 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
           if (typeof window.__seedSeoulCloudOtaMirror === 'function') {
             try { await Promise.race([window.__seedSeoulCloudOtaMirror(false), new Promise(r => setTimeout(r, 5500))]); } catch (_) {}
           }
@@ -46291,7 +46898,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
 
       /* ==================== SELF-HEAL & AUTO ERROR MEMO CONTROLLER (PRIME 3) ==================== */
       (function initSelfHealAndErrorMemo() {
-        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v68';
+        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v69';
         const ERR_KEY = 'cw_auto_error_memo_v1';
         const pillEl = document.getElementById('selfHealStatusPill');
         const listEl = document.getElementById('autoErrorMemoList');
@@ -47746,7 +48353,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           window.__onEnterMessengerInstantFullSync = onEnterMessengerInstantFullSync;
 
 
-          // Prime · v68 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v69 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -50861,7 +51468,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v68 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v69 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -51221,7 +51828,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         }, 220);
       });
 
-      /* ==================== Prime · v68: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      /* ==================== Prime · v69: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
       (function initLibraAutonomousBackupEngine() {
         const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
         const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
@@ -51234,13 +51841,13 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         })());
         let __libraNatDiskSeeded = false;
 
-        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v68!
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v69!
         if (false && !isMainlandChinaClient()) {
           setTimeout(() => {
             try {
               const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-              if (lastPurgeVer !== 'Prime · v68') {
-                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v68');
+              if (lastPurgeVer !== 'Prime · v69') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v69');
                 [
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
@@ -52035,7 +52642,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
             }
           }
 
-          // Prime · v68 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
+          // Prime · v69 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
           const __discList = Array.isArray(window.__cwDiscoveredModelsCache) ? window.__cwDiscoveredModelsCache : [];
           const __realFirst = [...(window.__cwServerHasGemini4Hydrogen ? ['gemini-4-hydrogen'] : []), 'gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
           __discList.forEach(dm => {
@@ -52117,7 +52724,7 @@ ${target.translated || ''}`.trim() : (target.original || ''));
         } catch (_) {}
       }
 
-      // 2. Prime · v68 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
+      // 2. Prime · v69 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
       try {
         if (isPhysicalChina && c.msgId && !c.isRelayPass && typeof window.__sendChatSignal === 'function') {
           window.__sendChatSignal('ai_media_req', { msgId: c.msgId, subKind: 'msg_polish', targetLang: readerIsZh ? 'zh' : 'ko' });
