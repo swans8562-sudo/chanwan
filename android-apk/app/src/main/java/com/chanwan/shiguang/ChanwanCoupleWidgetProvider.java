@@ -15,9 +15,9 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.Shader;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
@@ -165,21 +165,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static void drawSoftHeartGlyph(Canvas cv, float cx, float cy, float size) {
-        Path hp = new Path();
-        float s = size * 0.5f;
-        hp.moveTo(cx, cy + s * 0.78f);
-        hp.cubicTo(cx - s * 1.15f, cy + s * 0.1f, cx - s * 0.95f, cy - s * 0.85f, cx, cy - s * 0.28f);
-        hp.cubicTo(cx + s * 0.95f, cy - s * 0.85f, cx + s * 1.15f, cy + s * 0.1f, cx, cy + s * 0.78f);
-        hp.close();
-        Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fp.setColor(Color.argb(238, 255, 255, 255));
-        fp.setStyle(Paint.Style.FILL);
-        cv.drawPath(hp, fp);
-    }
-
     private static void drawSingleAvatarCircle(Canvas cv, float cx, float cy, float radius,
-                                               Bitmap srcBmp, boolean isSecond, int gradC1, int gradC2,
+                                               Bitmap srcBmp, String fallbackChar, int gradC1, int gradC2,
                                                int borderColor, float borderWidth) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         if (srcBmp != null && srcBmp.getWidth() > 0 && srcBmp.getHeight() > 0) {
@@ -194,15 +181,14 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         } else {
             p.setShader(new LinearGradient(cx - radius, cy - radius, cx + radius, cy + radius, gradC1, gradC2, Shader.TileMode.CLAMP));
             cv.drawCircle(cx, cy, radius, p);
-            if (isSecond) {
-                drawSoftHeartGlyph(cv, cx, cy, radius * 0.95f);
-            } else {
-                Paint innerRing = new Paint(Paint.ANTI_ALIAS_FLAG);
-                innerRing.setStyle(Paint.Style.STROKE);
-                innerRing.setStrokeWidth(2.4f);
-                innerRing.setColor(Color.argb(120, 255, 255, 255));
-                cv.drawCircle(cx, cy, radius * 0.58f, innerRing);
-            }
+            Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tp.setColor(Color.WHITE);
+            tp.setTextAlign(Paint.Align.CENTER);
+            tp.setFakeBoldText(true);
+            tp.setTextSize(radius * 0.90f);
+            Paint.FontMetrics fm = tp.getFontMetrics();
+            float ty = cy - (fm.ascent + fm.descent) * 0.5f;
+            cv.drawText(fallbackChar, cx, ty, tp);
         }
         if (borderWidth > 0f) {
             Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -222,7 +208,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         Bitmap swBmp = decodeTinyAvatarB64(prefs.getString("widget_suwan_avatar_b64", ""));
         Bitmap jcBmp = decodeTinyAvatarB64(prefs.getString("widget_jingchan_avatar_b64", ""));
 
-        drawSingleAvatarCircle(cv, 42f, 46f, 37f, swBmp, false,
+        drawSingleAvatarCircle(cv, 42f, 46f, 37f, swBmp, "完",
                 skin.accentColor, Color.parseColor("#A78BFA"), skin.cutoutRingColor, 4.2f);
 
         Paint cutPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -232,7 +218,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         int ringColor = (presStateKind == 1)
                 ? Color.parseColor("#10B981")
                 : (presStateKind == 2 ? Color.parseColor("#A78BFA") : (skin.isDark ? Color.parseColor("#64748B") : Color.parseColor("#CBD5E1")));
-        drawSingleAvatarCircle(cv, 98f, 46f, 37f, jcBmp, true,
+        drawSingleAvatarCircle(cv, 98f, 46f, 37f, jcBmp, "灿",
                 Color.parseColor("#F472B6"), skin.accentColor, ringColor, 4.0f);
 
         Paint dotBg = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -265,6 +251,13 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         for (int appWidgetId : appWidgetIds) {
             updateSingleWidget(context, appWidgetManager, appWidgetId);
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
+        if (context == null || appWidgetManager == null) return;
+        updateSingleWidget(context, appWidgetManager, appWidgetId);
     }
 
     public static void updateAllWidgets(Context context) {
@@ -739,6 +732,22 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         return PendingIntent.getBroadcast(context, reqCode, b, flags);
     }
 
+    private static int resolveLayoutForWidgetHeight(AppWidgetManager mgr, int appWidgetId) {
+        try {
+            Bundle opts = mgr.getAppWidgetOptions(appWidgetId);
+            if (opts != null) {
+                int portraitH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                if (portraitH <= 0) {
+                    portraitH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180);
+                }
+                if (portraitH > 0 && portraitH < 118) {
+                    return R.layout.widget_chanwan_couple_compact;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return R.layout.widget_chanwan_couple;
+    }
+
     private static void updateSingleWidget(Context context, AppWidgetManager mgr, int appWidgetId) {
         try {
             SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -760,15 +769,16 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             int unreadCnt = prefs.getInt("widget_unread_count", 0);
             int heartCnt = prefs.getInt("widget_heart_count", 0);
 
-            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_chanwan_couple);
+            int layoutRes = resolveLayoutForWidgetHeight(mgr, appWidgetId);
+            RemoteViews views = new RemoteViews(context.getPackageName(), layoutRes);
 
-            // 1. Overlapping Couple Medallions + 8-Mode Artisan Heart & Mood Icons
+            // 1. Overlapping Couple Medallions (Custom Photos or 完/灿 Monograms) + 8-Mode Artisan Icons
             Bitmap duoBmp = buildCoupleAvatarDuoBitmap(prefs, skin, pres.stateKind);
             views.setImageViewBitmap(R.id.widgetAvatarDuo, duoBmp);
             views.setImageViewResource(R.id.widgetIcoPoke, heartIconRes);
             views.setImageViewResource(R.id.widgetIcoMood, moodIconRes);
 
-            // 2. Apply Couture 4x2 Card & Silk Inner Lounge Surfaces
+            // 2. Apply Proportion-Locked Couture Card & Snug Silk Lounge Surfaces
             views.setInt(R.id.widgetRootCard, "setBackgroundResource", skin.cardRes);
             views.setInt(R.id.widgetMessageBox, "setBackgroundResource", skin.msgRes);
             views.setInt(R.id.widgetMeetupPill, "setBackgroundResource", skin.subPillRes);
