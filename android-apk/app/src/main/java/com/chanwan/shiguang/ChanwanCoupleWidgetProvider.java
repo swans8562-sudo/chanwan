@@ -125,11 +125,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static int resolveWidgetHeartIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("watercolor".equals(m)) return R.drawable.ico_w_watercolor_heart;
-        if ("sakura".equals(m)) return R.drawable.ico_w_sakura_heart;
-        if ("soda".equals(m)) return R.drawable.ico_w_soda_heart;
-        if ("latte".equals(m)) return R.drawable.ico_w_latte_heart;
-        if ("moonlit".equals(m)) return R.drawable.ico_w_moonlit_heart;
+        if ("sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_heart;
         if ("jelly".equals(m)) return R.drawable.ico_w_jelly_heart;
         if ("crystal".equals(m) || "line".equals(m)) return R.drawable.ico_w_crystal_heart;
         return R.drawable.ico_w_pastel_heart;
@@ -137,11 +133,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static int resolveWidgetMoodIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("watercolor".equals(m)) return R.drawable.ico_w_watercolor_sparkle;
-        if ("sakura".equals(m)) return R.drawable.ico_w_sakura_sparkle;
-        if ("soda".equals(m)) return R.drawable.ico_w_soda_sparkle;
-        if ("latte".equals(m)) return R.drawable.ico_w_latte_sparkle;
-        if ("moonlit".equals(m)) return R.drawable.ico_w_moonlit_sparkle;
+        if ("sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_sparkle;
         if ("jelly".equals(m)) return R.drawable.ico_w_jelly_sparkle;
         if ("crystal".equals(m) || "line".equals(m)) return R.drawable.ico_w_crystal_sparkle;
         return R.drawable.ico_w_pastel_sparkle;
@@ -149,54 +141,54 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static WidgetSkin resolveWidgetSkin(String themeId) {
         String t = themeId != null ? themeId.trim() : "";
-        if ("baby-pink".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
-                    "#F7E9EF", "#E6BDCE", "#FADAE6", "#FAF0F4", "#E2B3C7",
-                    "#1E1217", "#5C3D4B", "#1E1217", "#7A5566", "#B8436E", "#F8EFF3", "#D65682");
-        }
-        if ("pastel-lavender".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
-                    "#EFEAF8", "#CBBCEB", "#E4DCF5", "#F4F1FA", "#C2B0E8",
-                    "#191326", "#4E426B", "#191326", "#6A5C8C", "#5B42A6", "#F3EFFA", "#6F54C4");
-        }
         if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
-                    "#EAEFF6", "#C3D2E8", "#DDE7F5", "#F2F5FA", "#B8CAE5",
-                    "#131A24", "#465468", "#131A24", "#627288", "#34549E", "#F1F4F8", "#4267B2");
+                    "#EFEAF8", "#D5C8EB", "#E8E0F6", "#F2EEF9", "#D5C8EB",
+                    "#211932", "#564A6E", "#1F1730", "#6B5B8A", "#5C4099", "#FAF8FD", "#6548A3");
         }
         if ("violet-bloom".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
-                    "#E6F2EB", "#B5D6C2", "#D6EBDF", "#EFF7F2", "#A8CEB7",
-                    "#112017", "#3D5C4B", "#112017", "#567865", "#286E4E", "#EDF5F0", "#34825E");
+                    "#F4EAF9", "#DEC3EE", "#EEDCF7", "#F5ECFA", "#D8B6EC",
+                    "#261636", "#5C4375", "#241434", "#725291", "#7642B0", "#FCF8FE", "#7D47B8");
+        }
+        if ("baby-pink".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
+                    "#FCEAF2", "#E8BFD1", "#F8DCE8", "#FDF0F5", "#E5B5CA",
+                    "#301724", "#6B4257", "#2D1521", "#85526B", "#A63A67", "#FFFBFD", "#C24B7B");
         }
         if ("coral-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
-                    "#F6EAE5", "#E3BFB0", "#F5DDD3", "#FAF1ED", "#DDB4A4",
-                    "#221511", "#5E433B", "#221511", "#7D5B52", "#B84C3E", "#F7EFEA", "#CC5C4D");
+                    "#FCEBE7", "#E8C3BC", "#F8DDD7", "#FDF1EE", "#E5B9B0",
+                    "#301A19", "#6B4543", "#2D1817", "#855653", "#A64449", "#FFFBFA", "#C4575C");
         }
         if ("pastel-blue".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
-                    "#E5EFF8", "#B5CFE8", "#D6E7F7", "#EEF5FB", "#A8C6E3",
-                    "#101D2B", "#3E5670", "#101D2B", "#587391", "#28629E", "#EDF4FA", "#3575B8");
+                    "#E6F0FB", "#BDD4F0", "#DCE9F9", "#ECF3FC", "#ACC9EC",
+                    "#15253B", "#435C7D", "#122136", "#567399", "#3563A6", "#F7FAFE", "#3F72BA");
+        }
+        if ("pastel-lavender".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
+                    "#ECE9FA", "#CCC5EE", "#E3DFF8", "#F0EEFB", "#BEB6EA",
+                    "#1E1938", "#4D4575", "#1B1633", "#635991", "#5243A8", "#F9F8FE", "#6352BF");
         }
         if ("midnight-navy".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
-                    "#212934", "#354659", "#26384D", "#1C232D", "#3D5269",
-                    "#EEF2F6", "#B8C5D4", "#F0F5F9", "#8A9BB0", "#CFE2F5", "#161B22", "#5282B0");
+                    "#182436", "#2F486B", "#1D2C42", "#162131", "#3B5982",
+                    "#F0F5FB", "#BECDE0", "#EDF4FB", "#8FA9C7", "#DCEBFB", "#0E1521", "#5889CF");
         }
         if ("rose-noir".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
-                    "#292226", "#4A3842", "#3B2932", "#221C20", "#59414D",
-                    "#F4EFF1", "#D4C1C9", "#F6F0F3", "#A8909A", "#F2D5E0", "#1C181A", "#A8647E");
+                    "#281E24", "#593843", "#30222A", "#231A1F", "#704553",
+                    "#FAF2F4", "#D8C2C8", "#F8EEF1", "#B899A2", "#F5DCE2", "#171115", "#A6586C");
         }
         if ("midnight-black".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
-                    "#242830", "#38404F", "#2C384B", "#1E2128", "#434D61",
-                    "#EFF2F5", "#C0C7D2", "#F1F5F9", "#8E97A6", "#D5E2F5", "#181A1F", "#56749E");
+                    "#1D2027", "#453B2C", "#25221C", "#1A1C22", "#5C4D37",
+                    "#F4F1EA", "#C5BFB3", "#F7F3EB", "#A39C8E", "#EBD4A7", "#111317", "#B08E57");
         }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
-                "#262331", "#413A57", "#332B47", "#1F1C29", "#4F466B",
-                "#F1EFF6", "#C8C1DA", "#F3F1F8", "#9B92B2", "#E2DAF5", "#1A1821", "#7866AD");
+                "#231F2E", "#4A3F5E", "#2B2538", "#1F1B29", "#5E4F78",
+                "#F5F2F9", "#CBC3D9", "#F7F4FB", "#A89EBB", "#E8DEFA", "#15131C", "#7D65AB");
     }
 
     private static boolean isValidFontHeader(byte[] data) {
