@@ -160,8 +160,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
         if ("baby-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
-                    "#FCEAF2", "#E8BFD1", "#F8DCE8", "#FDF0F5", "#E5B5CA",
-                    "#301724", "#6B4257", "#2D1521", "#85526B", "#A63A67", "#FFFBFD", "#C24B7B");
+                    "#FFF0F5", "#F2BDD2", "#FFE4EE", "#FFF5F9", "#EEB2C9",
+                    "#2E1822", "#6E4658", "#2E1620", "#8C586E", "#C95480", "#FFFCFD", "#DF759D");
         }
         if ("coral-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
@@ -175,8 +175,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
         if ("pastel-lavender".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
-                    "#ECE9FA", "#CCC5EE", "#E3DFF8", "#F0EEFB", "#BEB6EA",
-                    "#1E1938", "#4D4575", "#1B1633", "#635991", "#5243A8", "#F9F8FE", "#6352BF");
+                    "#F3ECFE", "#CEB9F5", "#ECE2FC", "#F7F2FE", "#C4ADF2",
+                    "#211638", "#58467A", "#21153A", "#705C99", "#6947BF", "#FDFAFF", "#7C58D6");
         }
         if ("midnight-navy".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
@@ -185,8 +185,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
         if ("rose-noir".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
-                    "#281E24", "#593843", "#30222A", "#231A1F", "#704553",
-                    "#FAF2F4", "#D8C2C8", "#F8EEF1", "#B899A2", "#F5DCE2", "#171115", "#A6586C");
+                    "#291E26", "#6E4357", "#34222D", "#22181F", "#824F67",
+                    "#FCF4F7", "#DFC6D0", "#FCF4F7", "#BA9CA8", "#FCE2EC", "#161014", "#B86684");
         }
         if ("midnight-black".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
@@ -194,8 +194,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     "#F4F1EA", "#C5BFB3", "#F7F3EB", "#A39C8E", "#EBD4A7", "#111317", "#B08E57");
         }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
-                "#231F2E", "#4A3F5E", "#2B2538", "#1F1B29", "#5E4F78",
-                "#F5F2F9", "#CBC3D9", "#F7F4FB", "#A89EBB", "#E8DEFA", "#15131C", "#7D65AB");
+                "#241C36", "#5B4485", "#2E2246", "#1E172E", "#6E52A1",
+                "#F7F3FF", "#D3C8EB", "#F7F3FF", "#AC9EC9", "#ECE2FF", "#130F1D", "#8262C7");
     }
 
     private static boolean isValidFontHeader(byte[] data) {
