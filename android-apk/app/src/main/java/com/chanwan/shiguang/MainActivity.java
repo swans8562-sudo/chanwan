@@ -72,9 +72,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 520;
-    private static final String APK_VER_NAME = "Prime · v96";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 19600;
+    private static final int APK_BUILD_VER = 522;
+    private static final String APK_VER_NAME = "Prime · v98";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 19800;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
         nativeFullscreenEnabled = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("native_fullscreen", false);
-        root.setBackgroundColor(Color.parseColor("#0B0D12"));
+        root.setBackgroundColor(Color.parseColor("#181A1F"));
         root.setFitsSystemWindows(!nativeFullscreenEnabled);
         webView = new WebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
@@ -145,10 +145,10 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         splashOverlay = new FrameLayout(this);
-        splashOverlay.setBackgroundColor(Color.parseColor("#0B0D12"));
+        splashOverlay.setBackgroundColor(Color.parseColor("#181A1F"));
         TextView splashText = new TextView(this);
         splashText.setText("✨ 灿完时光 ✨");
-        splashText.setTextColor(Color.parseColor("#F8FAFC"));
+        splashText.setTextColor(Color.parseColor("#EFF2F5"));
         splashText.setTextSize(22f);
         splashText.setGravity(Gravity.CENTER);
         splashOverlay.addView(splashText, new FrameLayout.LayoutParams(
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v96';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_520')){sessionStorage.setItem('cw_apk_sw_purged_520','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=520_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v98';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_522')){sessionStorage.setItem('cw_apk_sw_purged_522','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=522_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1273,6 +1273,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (webView != null) {
+            try {
+                webView.evaluateJavascript("(function(){try{if(typeof window.__syncNativeHomeWidgetNow==='function')window.__syncNativeHomeWidgetNow(true);}catch(e){}})();", null);
+            } catch (Throwable ignored) {}
+        }
         updateForegroundState(false);
         super.onPause();
     }
@@ -2549,6 +2554,16 @@ public class MainActivity extends Activity {
             if (rawJson == null || rawJson.isEmpty()) return false;
             try {
                 ChanwanCoupleWidgetProvider.saveAndSyncFromWebJson(MainActivity.this, rawJson);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean syncWidgetStyleImmediate(final String themeId, final String iconMode, final String fontId) {
+            try {
+                ChanwanCoupleWidgetProvider.syncStyleImmediate(MainActivity.this, themeId, iconMode, fontId);
                 return true;
             } catch (Throwable ignored) {
                 return false;

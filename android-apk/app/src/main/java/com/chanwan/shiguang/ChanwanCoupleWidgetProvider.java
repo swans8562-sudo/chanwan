@@ -151,52 +151,52 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         String t = themeId != null ? themeId.trim() : "";
         if ("baby-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
-                    "#FFF0F6", "#F7C6DA", "#FFE3EE", "#FFF5F9", "#F5B8D0",
-                    "#26101B", "#693B50", "#26101B", "#8C546D", "#D64980", "#FFFCFE", "#F06595");
+                    "#F7E9EF", "#E6BDCE", "#FADAE6", "#FAF0F4", "#E2B3C7",
+                    "#1E1217", "#5C3D4B", "#1E1217", "#7A5566", "#B8436E", "#F8EFF3", "#D65682");
         }
         if ("pastel-lavender".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
-                    "#F3EEFF", "#D5C4FC", "#EAE2FF", "#F7F4FF", "#CBB6FA",
-                    "#1D1136", "#534178", "#1B1033", "#6E5A99", "#6741D9", "#FCFAFF", "#7950F2");
+                    "#EFEAF8", "#CBBCEB", "#E4DCF5", "#F4F1FA", "#C2B0E8",
+                    "#191326", "#4E426B", "#191326", "#6A5C8C", "#5B42A6", "#F3EFFA", "#6F54C4");
         }
         if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
-                    "#EEF3FB", "#CDDCF5", "#E4ECFA", "#F5F8FD", "#C2D4F2",
-                    "#141E30", "#4A5873", "#121E36", "#64748B", "#3B5BDB", "#FAFBFD", "#4C6EF5");
+                    "#EAEFF6", "#C3D2E8", "#DDE7F5", "#F2F5FA", "#B8CAE5",
+                    "#131A24", "#465468", "#131A24", "#627288", "#34549E", "#F1F4F8", "#4267B2");
         }
         if ("violet-bloom".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
-                    "#E8FAF3", "#B5EAD6", "#D8F6EA", "#F1FCF8", "#A5E3CB",
-                    "#0E2920", "#3B6657", "#0D261E", "#527D6E", "#129E75", "#F8FEFC", "#20C997");
+                    "#E6F2EB", "#B5D6C2", "#D6EBDF", "#EFF7F2", "#A8CEB7",
+                    "#112017", "#3D5C4B", "#112017", "#567865", "#286E4E", "#EDF5F0", "#34825E");
         }
         if ("coral-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
-                    "#FFF0EC", "#FAC7BA", "#FFE4DC", "#FFF6F3", "#F7BAA9",
-                    "#2B130F", "#6E423B", "#2B130F", "#8C5850", "#E05246", "#FFFCFB", "#FF6B6B");
+                    "#F6EAE5", "#E3BFB0", "#F5DDD3", "#FAF1ED", "#DDB4A4",
+                    "#221511", "#5E433B", "#221511", "#7D5B52", "#B84C3E", "#F7EFEA", "#CC5C4D");
         }
         if ("pastel-blue".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
-                    "#EAF5FF", "#B8DCFC", "#DCF0FF", "#F2F9FF", "#A8D3FA",
-                    "#0E2238", "#3E5D7D", "#0E2238", "#56789C", "#1C7ED6", "#F9FCFF", "#339AF0");
+                    "#E5EFF8", "#B5CFE8", "#D6E7F7", "#EEF5FB", "#A8C6E3",
+                    "#101D2B", "#3E5670", "#101D2B", "#587391", "#28629E", "#EDF4FA", "#3575B8");
         }
         if ("midnight-navy".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
-                    "#132036", "#253D63", "#182945", "#111B2E", "#2E4C7A",
-                    "#F8FAFC", "#B8CAE0", "#F8FAFC", "#87A1C2", "#93C5FD", "#090F1A", "#3B82F6");
+                    "#212934", "#354659", "#26384D", "#1C232D", "#3D5269",
+                    "#EEF2F6", "#B8C5D4", "#F0F5F9", "#8A9BB0", "#CFE2F5", "#161B22", "#5282B0");
         }
         if ("rose-noir".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
-                    "#221720", "#4A2C3B", "#2D1D29", "#1C141B", "#5E364A",
-                    "#FDF4F7", "#DFC2CE", "#FDF4F7", "#B593A1", "#FBCFE8", "#110C10", "#E66493");
+                    "#292226", "#4A3842", "#3B2932", "#221C20", "#59414D",
+                    "#F4EFF1", "#D4C1C9", "#F6F0F3", "#A8909A", "#F2D5E0", "#1C181A", "#A8647E");
         }
         if ("midnight-black".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
-                    "#161922", "#2A3142", "#1E2330", "#14171F", "#343D52",
-                    "#F8FAFC", "#C2CAD6", "#F8FAFC", "#8E99AB", "#BAC8FF", "#090B0E", "#5C7CFA");
+                    "#242830", "#38404F", "#2C384B", "#1E2128", "#434D61",
+                    "#EFF2F5", "#C0C7D2", "#F1F5F9", "#8E97A6", "#D5E2F5", "#181A1F", "#56749E");
         }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
-                "#1C172B", "#3B2E5C", "#251E3B", "#171324", "#4C3B75",
-                "#F8F5FF", "#CFC4EB", "#F8F5FF", "#A294C4", "#DDD6FE", "#0D0B14", "#845EF7");
+                "#262331", "#413A57", "#332B47", "#1F1C29", "#4F466B",
+                "#F1EFF6", "#C8C1DA", "#F3F1F8", "#9B92B2", "#E2DAF5", "#1A1821", "#7866AD");
     }
 
     private static boolean isValidFontHeader(byte[] data) {
@@ -468,12 +468,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         Bitmap swBmp = decodeTinyAvatarB64(prefs.getString("widget_suwan_avatar_b64", ""));
         Bitmap jcBmp = decodeTinyAvatarB64(prefs.getString("widget_jingchan_avatar_b64", ""));
         drawSingleAvatarCircle(cv, 42f, 46f, 37f, swBmp, "完", Typeface.DEFAULT_BOLD,
-                skin.accentColor, Color.parseColor("#A78BFA"), skin.cutoutRingColor, 4.2f);
+                skin.accentColor, skin.subColor, skin.cutoutRingColor, 4.2f);
         int ringColor = (presStateKind == 1)
                 ? Color.parseColor("#10B981")
                 : (presStateKind == 2 ? Color.parseColor("#A78BFA") : (skin.isDark ? Color.parseColor("#64748B") : Color.parseColor("#CBD5E1")));
         drawSingleAvatarCircle(cv, 98f, 46f, 37f, jcBmp, "灿", Typeface.DEFAULT_BOLD,
-                Color.parseColor("#F472B6"), skin.accentColor, ringColor, 4.0f);
+                Color.parseColor("#D9688C"), skin.accentColor, ringColor, 4.0f);
         if (swBmp != null) swBmp.recycle();
         if (jcBmp != null) jcBmp.recycle();
         return out;
@@ -623,7 +623,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         Bitmap jcBmp = decodeTinyAvatarB64(prefs.getString("widget_jingchan_avatar_b64", ""));
 
         drawSingleAvatarCircle(cv, swCx, headerCy, medR, swBmp, "完", tfBold,
-                skin.accentColor, Color.parseColor("#A78BFA"), skin.cutoutRingColor, 1.8f * scale);
+                skin.accentColor, skin.subColor, skin.cutoutRingColor, 1.8f * scale);
 
         Paint cutP = new Paint(Paint.ANTI_ALIAS_FLAG);
         cutP.setColor(skin.cutoutRingColor);
@@ -633,7 +633,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 ? Color.parseColor("#10B981")
                 : (pres.stateKind == 2 ? Color.parseColor("#A78BFA") : (skin.isDark ? Color.parseColor("#64748B") : Color.parseColor("#CBD5E1")));
         drawSingleAvatarCircle(cv, jcCx, headerCy, medR, jcBmp, "灿", tfBold,
-                Color.parseColor("#F472B6"), skin.accentColor, ringColor, 1.8f * scale);
+                Color.parseColor("#D9688C"), skin.accentColor, ringColor, 1.8f * scale);
 
         Paint dotBg = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotBg.setColor(skin.cutoutRingColor);
@@ -942,6 +942,41 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         SimpleDateFormat sdf = new SimpleDateFormat("a h:mm", Locale.KOREA);
         sdf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
         return sdf.format(new Date());
+    }
+
+    public static void syncStyleImmediate(Context context, final String themeId, final String iconMode, final String fontId) {
+        if (context == null) return;
+        final Context appCtx = context.getApplicationContext();
+        SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences.Editor ed = prefs.edit();
+        boolean changed = false;
+        if (themeId != null && !themeId.trim().isEmpty()) {
+            String cleanT = themeId.trim();
+            if (!cleanT.equals(prefs.getString("widget_theme_id", ""))) {
+                ed.putString("widget_theme_id", cleanT);
+                changed = true;
+            }
+        }
+        if (iconMode != null && !iconMode.trim().isEmpty()) {
+            String cleanI = iconMode.trim();
+            if (!cleanI.equals(prefs.getString("widget_icon_mode", ""))) {
+                ed.putString("widget_icon_mode", cleanI);
+                changed = true;
+            }
+        }
+        if (fontId != null && !fontId.trim().isEmpty()) {
+            String cleanF = fontId.trim();
+            if (!cleanF.equals(prefs.getString("widget_font_id", ""))) {
+                ed.putString("widget_font_id", cleanF);
+                changed = true;
+            }
+            triggerAsyncFontDownloadIfNeeded(appCtx, cleanF);
+        }
+        if (changed) {
+            ed.putLong("widget_synced_at", System.currentTimeMillis());
+            ed.apply();
+        }
+        updateAllWidgets(appCtx);
     }
 
     public static void saveAndSyncFromWebJson(Context context, final String rawJson) {
