@@ -12,6 +12,7 @@ public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (context == null) return;
+        try { ChanwanCoupleWidgetProvider.updateAllWidgets(context); } catch (Throwable ignoredW) {}
         try {
             Intent svc = new Intent(context, ChanwanPushService.class);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

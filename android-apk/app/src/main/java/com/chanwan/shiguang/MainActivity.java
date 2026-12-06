@@ -9,6 +9,7 @@ import android.app.NotificationManager;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -70,8 +71,8 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 191;
-    private static final String APK_VER_NAME = "Prime · v73";
+    private static final int APK_BUILD_VER = 502;
+    private static final String APK_VER_NAME = "Prime · v78";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -127,6 +128,7 @@ public class MainActivity extends Activity {
         root.setFitsSystemWindows(!nativeFullscreenEnabled);
         webView = new WebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
+        enableHighRefreshRateDisplay();
         webView.setLayerType(View.LAYER_TYPE_NONE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
@@ -890,9 +892,12 @@ public class MainActivity extends Activity {
                     File outApk = new File(getCacheDir(), "chanwan-update.apk");
                     if (tmpApk.exists()) tmpApk.delete();
 
-                    String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_apkcb=" + System.currentTimeMillis();
-                    String[] tryUrls = new String[]{pagesDirectApk, apkUrl};
+                    long cbNow = System.currentTimeMillis();
+                    String rawMainApk = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_apkcb=" + cbNow;
+                    String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_apkcb=" + cbNow;
+                    String[] tryUrls = new String[]{rawMainApk, apkUrl, pagesDirectApk};
                     boolean downloadedValidApk = false;
+                    boolean rejectedOlderCache = false;
 
                     for (String candidateUrl : tryUrls) {
                         if (candidateUrl == null || candidateUrl.isEmpty()) continue;
@@ -949,21 +954,45 @@ public class MainActivity extends Activity {
                             in.close();
                             in = null;
 
-                            if (isValidSignedApkArchive(tmpApk)) {
-                                if (outApk.exists()) outApk.delete();
-                                if (!tmpApk.renameTo(outApk)) {
-                                    FileInputStream cIn = new FileInputStream(tmpApk);
-                                    FileOutputStream cOut = new FileOutputStream(outApk);
-                                    byte[] cBuf = new byte[16384];
-                                    int cn;
-                                    while ((cn = cIn.read(cBuf)) != -1) cOut.write(cBuf, 0, cn);
-                                    cOut.flush();
-                                    cOut.close();
-                                    cIn.close();
-                                    tmpApk.delete();
+                            boolean completeStream = (total <= 0 || read == total || enc != null);
+                            if (completeStream && isValidSignedApkArchive(tmpApk)) {
+                                boolean archiveUpgradeOk = true;
+                                try {
+                                    PackageInfo archInfo = getPackageManager().getPackageArchiveInfo(tmpApk.getAbsolutePath(), 0);
+                                    if (archInfo == null || !getPackageName().equals(archInfo.packageName)) {
+                                        archiveUpgradeOk = false;
+                                    } else {
+                                        long archVer = Build.VERSION.SDK_INT >= 28 ? archInfo.getLongVersionCode() : (long) archInfo.versionCode;
+                                        long instVer = (long) APK_BUILD_VER;
+                                        try {
+                                            PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                                            if (selfInfo != null) {
+                                                instVer = Build.VERSION.SDK_INT >= 28 ? selfInfo.getLongVersionCode() : (long) selfInfo.versionCode;
+                                            }
+                                        } catch (Throwable ignoredSelf) {}
+                                        if (archVer < instVer) {
+                                            archiveUpgradeOk = false;
+                                            rejectedOlderCache = true;
+                                        }
+                                    }
+                                } catch (Throwable ignoredArch) {}
+
+                                if (archiveUpgradeOk) {
+                                    if (outApk.exists()) outApk.delete();
+                                    if (!tmpApk.renameTo(outApk)) {
+                                        FileInputStream cIn = new FileInputStream(tmpApk);
+                                        FileOutputStream cOut = new FileOutputStream(outApk);
+                                        byte[] cBuf = new byte[16384];
+                                        int cn;
+                                        while ((cn = cIn.read(cBuf)) != -1) cOut.write(cBuf, 0, cn);
+                                        cOut.flush();
+                                        cOut.close();
+                                        cIn.close();
+                                        tmpApk.delete();
+                                    }
+                                    downloadedValidApk = isValidSignedApkArchive(outApk);
+                                    if (downloadedValidApk) break;
                                 }
-                                downloadedValidApk = isValidSignedApkArchive(outApk);
-                                if (downloadedValidApk) break;
                             }
                         } catch (Exception ignored) {
                         } finally {
@@ -973,6 +1002,7 @@ public class MainActivity extends Activity {
                     }
 
                     final boolean okFinal = downloadedValidApk;
+                    final boolean wasStale = rejectedOlderCache;
                     uiHandler.post(() -> {
                         try { progDlg.dismiss(); } catch (Exception ignored) {}
                         if (okFinal) {
@@ -980,9 +1010,9 @@ public class MainActivity extends Activity {
                         } else {
                             Toast.makeText(
                                     MainActivity.this,
-                                    isZh
-                                            ? "⏳ GitHub 服务器安装包正在编译中（请确认 Actions 绿勾后再点一次，或直接点左侧「🔄 最新更新」秒升网页内核！）"
-                                            : "⏳ 서버 APK 파일이 아직 빌드 반영 중이에요! GitHub Actions 초록 체크 후 다시 누르시거나 왼쪽 「🔄 최신 업데이트」로 즉시 올릴 수 있어요.",
+                                    wasStale
+                                            ? (isZh ? "⏳ 服务器仍在缓存旧版 APK，请等 GitHub Actions 编译完成后再点一次！" : "⏳ 아직 이전 버전 APK가 캐시되어 있어 오류 방지를 위해 차단했어요! GitHub Actions 초록 체크 후 다시 눌러주세요 💜")
+                                            : (isZh ? "⏳ GitHub 服务器安装包正在编译中，完成后再点一次即可！" : "⏳ 서버에서 새 APK를 아직 빌드 중이에요! 약 1~2분 뒤 다시 눌러주세요 💜"),
                                     Toast.LENGTH_LONG
                             ).show();
                         }
@@ -1018,10 +1048,13 @@ public class MainActivity extends Activity {
                 return;
             }
             Uri apkUri = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                    ? Uri.parse("content://com.chanwan.shiguang.apkprovider/chanwan-update.apk")
+                    ? Uri.parse("content://com.chanwan.shiguang.apkprovider/chanwan-update-" + System.currentTimeMillis() + ".apk")
                     : Uri.fromFile(apkFile);
             Intent install = new Intent(Intent.ACTION_VIEW);
             install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                install.setClipData(ClipData.newRawUri("", apkUri));
+            }
             install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(install);
         } catch (Exception e) {
@@ -1116,10 +1149,37 @@ public class MainActivity extends Activity {
         startPushService();
     }
 
+    private void enableHighRefreshRateDisplay() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        try {
+            android.view.Display display = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                    ? getDisplay()
+                    : getWindowManager().getDefaultDisplay();
+            if (display == null) return;
+            android.view.Display.Mode activeMode = display.getMode();
+            android.view.Display.Mode[] modes = display.getSupportedModes();
+            if (activeMode == null || modes == null || modes.length <= 1) return;
+            android.view.Display.Mode bestMode = activeMode;
+            for (android.view.Display.Mode m : modes) {
+                if (m.getPhysicalWidth() == activeMode.getPhysicalWidth()
+                        && m.getPhysicalHeight() == activeMode.getPhysicalHeight()
+                        && m.getRefreshRate() > bestMode.getRefreshRate() + 0.5f) {
+                    bestMode = m;
+                }
+            }
+            if (bestMode.getModeId() != activeMode.getModeId()) {
+                android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.preferredDisplayModeId = bestMode.getModeId();
+                getWindow().setAttributes(lp);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         activeInstance = this;
+        enableHighRefreshRateDisplay();
         if (webView != null) {
             try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
         }
@@ -2071,6 +2131,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void openSystemBrowserDirect(String url) {
+            openUrlExternally(url);
+        }
+
+        @JavascriptInterface
         public void openExternalUrl(String url) {
             if (url != null && url.contains(".apk")) {
                 downloadAndInstallApkInApp(url);
@@ -2417,6 +2482,35 @@ public class MainActivity extends Activity {
                 } finally {
                     if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
                 }
+            }
+        }
+
+        @JavascriptInterface
+        public boolean syncHomeWidgetData(final String rawJson) {
+            if (rawJson == null || rawJson.isEmpty()) return false;
+            try {
+                ChanwanCoupleWidgetProvider.saveAndSyncFromWebJson(MainActivity.this, rawJson);
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String requestPinHomeWidget() {
+            try {
+                return ChanwanCoupleWidgetProvider.requestPinToHomeScreen(MainActivity.this);
+            } catch (Throwable ignored) {
+                return "manual_guide";
+            }
+        }
+
+        @JavascriptInterface
+        public int getHomeWidgetCount() {
+            try {
+                return ChanwanCoupleWidgetProvider.getActiveWidgetCount(MainActivity.this);
+            } catch (Throwable ignored) {
+                return 0;
             }
         }
 

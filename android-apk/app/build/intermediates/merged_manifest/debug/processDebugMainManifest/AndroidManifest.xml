@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.chanwan.shiguang"
-    android:versionCode="191"
-    android:versionName="Prime · v73" >
+    android:versionCode="502"
+    android:versionName="Prime · v78" >
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -96,6 +96,18 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.chanwan.shiguang.ChanwanCoupleWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name" >
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/chanwan_couple_widget_info" />
         </receiver>
     </application>
 

@@ -753,6 +753,7 @@ public class ChanwanPushService extends Service {
             return;
         }
 
+        try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(this, title, body, whenMs); } catch (Throwable ignoredW) {}
         if (MainActivity.isActivelyVisibleOnScreen()) {
             MainActivity.deliverIncomingFromService(title, body, rawPro2Json);
             return;
