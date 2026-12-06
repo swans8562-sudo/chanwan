@@ -71,8 +71,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 508;
-    private static final String APK_VER_NAME = "Prime · v84";
+    private static final int APK_BUILD_VER = 514;
+    private static final String APK_VER_NAME = "Prime · v90";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 19000;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -435,10 +436,12 @@ public class MainActivity extends Activity {
                                 while ((fn = fis.read(fbuf)) != -1) fbos.write(fbuf, 0, fn);
                                 byte[] otaBytes = fbos.toByteArray();
                                 int otaVer = extractPrimeVer(otaBytes);
-                                if (otaBytes != null && otaVer > bestVer) {
+                                if (otaBytes != null && otaVer > bestVer && otaVer >= MIN_BUNDLED_PRIME_SCORE) {
                                     bestBytes = otaBytes;
                                     bestVer = otaVer;
                                     loadedFromOtaFile = true;
+                                } else {
+                                    try { otaFile.delete(); } catch (Exception ignoredDel) {}
                                 }
                             } catch (Exception ignored) {
                             } finally {
@@ -776,29 +779,64 @@ public class MainActivity extends Activity {
         return 0;
     }
 
+    private int getMinimumAllowedPrimeVer() {
+        int cur = sCachedBestHtmlVer;
+        if (cur >= MIN_BUNDLED_PRIME_SCORE) return cur;
+        InputStream is = null;
+        try {
+            is = getAssets().open("www/index.html");
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+            int bVer = extractPrimeVerStatic(bos.toByteArray());
+            return Math.max(MIN_BUNDLED_PRIME_SCORE, bVer);
+        } catch (Exception ignored) {
+            return MIN_BUNDLED_PRIME_SCORE;
+        } finally {
+            if (is != null) { try { is.close(); } catch (Exception ignored) {} }
+        }
+    }
+
     private boolean pullLatestOtaHtmlIfNewer(int loadedVerNow, boolean forceReloadEvenIfSame) {
         try {
+            // HARD ANTI-ROLLBACK FLOOR: NEVER accept stale gh-pages Prime · v12 (11200) or anything <= bundled APK!
+            final int minFloorVer = Math.max(Math.max(loadedVerNow, MIN_BUNDLED_PRIME_SCORE), getMinimumAllowedPrimeVer());
             final long nowMs = System.currentTimeMillis();
             String tsQ = "?_t=" + nowMs + "&_r=" + (nowMs % 9973);
+
+            // Check @main FIRST (raw.githubusercontent.com + jsDelivr @main), NEVER let frozen github.io (gh-pages v12) win!
+            String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
+            String jsdSwUrl = "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
             String pagesSwUrl = APP_URL + "sw.js" + tsQ;
-            int pagesVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 4500, 6000));
-            int bestRemoteVer = pagesVer;
-            if (bestRemoteVer <= 0) {
-                String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
-                bestRemoteVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 3000, 4000));
-            }
-            if (!forceReloadEvenIfSame && bestRemoteVer <= loadedVerNow) {
+
+            int rawSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 3800, 5000));
+            int jsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(jsdSwUrl, 3800, 5000));
+            int pagesSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 3500, 4500));
+            int bestRemoteVer = Math.max(rawSwVer, Math.max(jsdSwVer, pagesSwVer));
+
+            // Strictly require a genuinely NEWER version (> minFloorVer) to overwrite OTA HTML!
+            if (bestRemoteVer <= minFloorVer) {
                 return false;
             }
-            String htmlUrl = APP_URL + "index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer;
-            byte[] netBytes = fetchHtmlBytesStatic(htmlUrl, 8000, 30000);
-            int netVer = extractPrimeVerStatic(netBytes);
-            if (netVer <= loadedVerNow) {
-                byte[] rawBytes = fetchHtmlBytesStatic("https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs, 8000, 30000);
-                int rawVer = extractPrimeVerStatic(rawBytes);
-                if (rawBytes != null && rawVer > netVer) { netBytes = rawBytes; netVer = rawVer; }
+
+            byte[] netBytes = null;
+            int netVer = 0;
+            String[] htmlCandidates = new String[]{
+                    "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                    "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                    APP_URL + "index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
+            };
+            for (String candHtmlUrl : htmlCandidates) {
+                byte[] candBytes = fetchHtmlBytesStatic(candHtmlUrl, 8000, 28000);
+                int candVer = extractPrimeVerStatic(candBytes);
+                if (candBytes != null && candVer > minFloorVer && candVer > netVer) {
+                    netBytes = candBytes;
+                    netVer = candVer;
+                    break;
+                }
             }
-            if (netBytes != null && (netVer > loadedVerNow || (forceReloadEvenIfSame && netVer >= loadedVerNow))) {
+            if (netBytes != null && netVer > minFloorVer) {
                 final boolean isNewerVersion = netVer > loadedVerNow;
                 final int dispPrimeNum = (netVer >= 10000) ? ((netVer - 10000) / 100) : netVer;
                 File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
@@ -861,12 +899,10 @@ public class MainActivity extends Activity {
 
     private void downloadAndInstallApkInApp(final String apkUrl) {
         if (apkUrl == null || apkUrl.isEmpty()) return;
-        // Also trigger instant HTML OTA update in parallel so UI version updates immediately!
+        // Check for strictly newer @main HTML only (NEVER reset floor to 0 or pull stale v12!)
         try {
-            sCachedBestHtmlBytes = null;
-            sCachedBestHtmlVer = 0;
-            sLastOtaCheckMs = 0L;
-            new Thread(() -> { try { pullLatestOtaHtmlIfNewer(0, false); } catch (Throwable ignored) {} }, "ChanwanParallelOta").start();
+            final int safeFloor = getMinimumAllowedPrimeVer();
+            new Thread(() -> { try { pullLatestOtaHtmlIfNewer(safeFloor, false); } catch (Throwable ignored) {} }, "ChanwanParallelOta").start();
         } catch (Throwable ignored) {}
 
         runOnUiThread(() -> {
@@ -2052,21 +2088,19 @@ public class MainActivity extends Activity {
                 try {
                     if (webView != null) {
                         if (clearDisk) {
-                            webView.clearCache(true);
                             webView.clearHistory();
+                        } else {
+                            webView.clearCache(false);
                         }
                         webView.setLayerType(View.LAYER_TYPE_NONE, null);
+                        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
+                            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
                         }
+                        enableHighRefreshRateDisplay();
                     }
                 } catch (Throwable ignored) {}
             });
-            if (clearDisk) {
-                new Thread(() -> {
-                    try { System.gc(); } catch (Throwable ignored) {}
-                }, "ChanwanTurboGc").start();
-            }
             return true;
         }
 
@@ -2264,18 +2298,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void forceImmediateOtaUpdate() {
-            sCachedBestHtmlBytes = null;
-            sCachedBestHtmlVer = 0;
             sLastOtaCheckMs = 0L;
+            final int safeFloor = getMinimumAllowedPrimeVer();
             new Thread(() -> {
-                boolean updated = pullLatestOtaHtmlIfNewer(0, true);
+                boolean updated = pullLatestOtaHtmlIfNewer(safeFloor, false);
                 if (!updated) {
                     uiHandler.post(() -> {
                         try {
-                            if (webView != null) {
-                                webView.clearCache(true);
-                                webView.reload();
-                            }
+                            Toast.makeText(MainActivity.this, "✅ 현재 최신 버전(" + APK_VER_NAME + ")을 사용 중이에요 ✨", Toast.LENGTH_SHORT).show();
                         } catch (Throwable ignored) {}
                     });
                 }

@@ -15,13 +15,17 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.util.Base64;
-import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 
@@ -29,6 +33,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -36,8 +44,14 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
@@ -49,12 +63,36 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     private static final String SUPABASE_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
     private static volatile long sLastPokeTapMs = 0L;
 
+    private static final Map<String, Typeface> sTypefaceCache = new HashMap<>();
+    private static final Map<Integer, Bitmap> sIconBmpCache = new HashMap<>();
+    private static final Set<String> sDownloadingFonts = new HashSet<>();
+    private static final ExecutorService WIDGET_BG_EXEC = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(() -> {
+            try { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); } catch (Throwable ignored) {}
+            r.run();
+        }, "ChanwanLibraWidgetBg");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private static Bitmap getCachedIconBitmap(Context ctx, int resId) {
+        synchronized (sIconBmpCache) {
+            Bitmap cached = sIconBmpCache.get(resId);
+            if (cached != null && !cached.isRecycled()) return cached;
+            Bitmap decoded = BitmapFactory.decodeResource(ctx.getResources(), resId);
+            if (decoded != null) sIconBmpCache.put(resId, decoded);
+            return decoded;
+        }
+    }
+
     private static final class WidgetSkin {
         final boolean isDark;
         final int cardRes;
-        final int msgRes;
-        final int subPillRes;
-        final int jewelRes;
+        final int msgBgColor;
+        final int msgBorderColor;
+        final int subPillBgColor;
+        final int jewelBgColor;
+        final int jewelBorderColor;
         final int titleColor;
         final int subColor;
         final int msgColor;
@@ -63,14 +101,17 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         final int cutoutRingColor;
         final int accentColor;
 
-        WidgetSkin(boolean isDark, int cardRes, int msgRes, int subPillRes, int jewelRes,
+        WidgetSkin(boolean isDark, int cardRes,
+                   String msgBgHex, String msgBdHex, String subPillHex, String jewelBgHex, String jewelBdHex,
                    String titleHex, String subHex, String msgHex, String timeHex,
                    String btnTxtHex, String cutoutHex, String accentHex) {
             this.isDark = isDark;
             this.cardRes = cardRes;
-            this.msgRes = msgRes;
-            this.subPillRes = subPillRes;
-            this.jewelRes = jewelRes;
+            this.msgBgColor = Color.parseColor(msgBgHex);
+            this.msgBorderColor = Color.parseColor(msgBdHex);
+            this.subPillBgColor = Color.parseColor(subPillHex);
+            this.jewelBgColor = Color.parseColor(jewelBgHex);
+            this.jewelBorderColor = Color.parseColor(jewelBdHex);
             this.titleColor = Color.parseColor(titleHex);
             this.subColor = Color.parseColor(subHex);
             this.msgColor = Color.parseColor(msgHex);
@@ -108,48 +149,266 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     private static WidgetSkin resolveWidgetSkin(String themeId) {
         String t = themeId != null ? themeId.trim() : "";
         if ("pastel-royal".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal, R.drawable.bg_cw_wmsg_pastel_royal,
-                    R.drawable.bg_cw_wsubpill_pastel_royal, R.drawable.bg_cw_wjewel_pastel_royal,
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
+                    "#EDE2FA", "#D8B4FE", "#E9D5FF", "#EFE4FC", "#D8B4FE",
                     "#24143C", "#6B4E90", "#1E1035", "#7C5BA6", "#5B21B6", "#F8F3FE", "#7C3AED");
         }
         if ("violet-bloom".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom, R.drawable.bg_cw_wmsg_violet_bloom,
-                    R.drawable.bg_cw_wsubpill_violet_bloom, R.drawable.bg_cw_wjewel_violet_bloom,
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
+                    "#F5DFEC", "#F0ABFC", "#F3D6F9", "#F7E2FB", "#E879F9",
                     "#2E1238", "#7A3E8A", "#2A0F33", "#8B479E", "#7E22CE", "#FAF0FD", "#9333EA");
         }
+        if ("baby-pink".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
+                    "#FFE0EE", "#FBCFE8", "#FFD6E8", "#FFE4F0", "#F472B6",
+                    "#3B1229", "#83345E", "#331022", "#9D4473", "#BE185D", "#FFF4F9", "#EC4899");
+        }
         if ("coral-pink".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink, R.drawable.bg_cw_wmsg_coral_pink,
-                    R.drawable.bg_cw_wsubpill_coral_pink, R.drawable.bg_cw_wjewel_coral_pink,
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
+                    "#FFE0DC", "#FECDD3", "#FFD7D5", "#FFE2DF", "#FDA4AF",
                     "#3B1520", "#88394E", "#33101A", "#9F425B", "#BE123C", "#FFF4F2", "#E11D48");
         }
         if ("pastel-blue".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue, R.drawable.bg_cw_wmsg_pastel_blue,
-                    R.drawable.bg_cw_wsubpill_pastel_blue, R.drawable.bg_cw_wjewel_pastel_blue,
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
+                    "#DCEBFF", "#BFDBFE", "#D3E7FF", "#DFEEFF", "#93C5FD",
                     "#0F2544", "#3B6291", "#0C1E38", "#4773A8", "#1D4ED8", "#F0F7FF", "#2563EB");
         }
         if ("pastel-lavender".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender, R.drawable.bg_cw_wmsg_pastel_lavender,
-                    R.drawable.bg_cw_wsubpill_pastel_lavender, R.drawable.bg_cw_wjewel_pastel_lavender,
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
+                    "#E8E0FA", "#C4B5FD", "#E2D8FA", "#EAE2FD", "#C4B5FD",
                     "#1E1642", "#584890", "#191238", "#6857A6", "#5B21B6", "#F5F1FF", "#6D28D9");
         }
         if ("midnight-navy".equals(t)) {
-            return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy, R.drawable.bg_cw_wmsg_midnight_navy,
-                    R.drawable.bg_cw_wsubpill_midnight_navy, R.drawable.bg_cw_wjewel_midnight_navy,
+            return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
+                    "#172544", "#2E4878", "#1B2E52", "#18294B", "#385A94",
                     "#F8FAFC", "#BAE6FD", "#F1F5F9", "#7DD3FC", "#E0F2FE", "#0D172B", "#0284C7");
         }
         if ("rose-noir".equals(t)) {
-            return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir, R.drawable.bg_cw_wmsg_rose_noir,
-                    R.drawable.bg_cw_wsubpill_rose_noir, R.drawable.bg_cw_wjewel_rose_noir,
+            return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
+                    "#3D1D33", "#6B2D50", "#441B34", "#381A2F", "#8C3B66",
                     "#FFF1F2", "#FBCFE8", "#FFF1F2", "#F9A8D4", "#FCE7F3", "#200E1B", "#DB2777");
         }
         if ("midnight-black".equals(t)) {
-            return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black, R.drawable.bg_cw_wmsg_midnight_black,
-                    R.drawable.bg_cw_wsubpill_midnight_black, R.drawable.bg_cw_wjewel_midnight_black,
+            return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
+                    "#24242C", "#3A3A46", "#272732", "#23232B", "#454552",
                     "#FAFAFA", "#D4D4D8", "#F4F4F5", "#A1A1AA", "#E4E4E7", "#121216", "#6366F1");
         }
-        return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk, R.drawable.bg_cw_wmsg_velvet_dusk,
-                R.drawable.bg_cw_wsubpill_velvet_dusk, R.drawable.bg_cw_wjewel_velvet_dusk,
+        return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
+                "#362559", "#563C88", "#3B2763", "#312054", "#6B4AA0",
                 "#FFFFFF", "#E2CEFF", "#F8FAFC", "#C4B5FD", "#EDE9FE", "#1D1333", "#7C3AED");
+    }
+
+    private static boolean isValidFontHeader(byte[] data) {
+        if (data == null || data.length < 1024) return false;
+        int b0 = data[0] & 0xFF;
+        int b1 = data[1] & 0xFF;
+        int b2 = data[2] & 0xFF;
+        int b3 = data[3] & 0xFF;
+        if (b0 == 0x00 && b1 == 0x01 && b2 == 0x00 && b3 == 0x00) return true;
+        if (b0 == 'O' && b1 == 'T' && b2 == 'T' && b3 == 'O') return true;
+        if (b0 == 't' && b1 == 'r' && b2 == 'u' && b3 == 'e') return true;
+        return false;
+    }
+
+    private static byte[] fetchUrlBytes(String urlStr, String userAgent, int maxBytes) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(9500);
+            conn.setInstanceFollowRedirects(true);
+            if (userAgent != null && !userAgent.isEmpty()) {
+                conn.setRequestProperty("User-Agent", userAgent);
+            }
+            if (conn.getResponseCode() != 200) return null;
+            InputStream is = conn.getInputStream();
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            int total = 0;
+            while ((n = is.read(buf)) > 0) {
+                total += n;
+                if (total > maxBytes) {
+                    is.close();
+                    return null;
+                }
+                bos.write(buf, 0, n);
+            }
+            is.close();
+            return bos.toByteArray();
+        } catch (Throwable ignored) {
+            return null;
+        } finally {
+            if (conn != null) {
+                try { conn.disconnect(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private static String extractFirstTtfUrlFromCss(String css) {
+        if (css == null || css.isEmpty()) return "";
+        int idx = css.indexOf("url(");
+        while (idx >= 0) {
+            int end = css.indexOf(')', idx + 4);
+            if (end > idx) {
+                String raw = css.substring(idx + 4, end).trim();
+                if (raw.length() >= 2) {
+                    char first = raw.charAt(0);
+                    char last = raw.charAt(raw.length() - 1);
+                    if ((first == '\'' && last == '\'') || (first == (char) 34 && last == (char) 34)) {
+                        raw = raw.substring(1, raw.length() - 1).trim();
+                    }
+                }
+                if (raw.startsWith("http") && (raw.contains(".ttf") || raw.contains(".otf") || raw.contains("gstatic.com"))) {
+                    return raw;
+                }
+            }
+            idx = css.indexOf("url(", idx + 4);
+        }
+        return "";
+    }
+
+    private static String[] getFontCandidateSources(String fontId) {
+        if ("cute".equals(fontId)) {
+            return new String[]{
+                    "TTF:https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/jua/Jua-Regular.ttf",
+                    "TTF:https://raw.githubusercontent.com/google/fonts/main/ofl/jua/Jua-Regular.ttf",
+                    "CSS:https://fonts.googleapis.com/css?family=Jua",
+                    "CSS:https://fonts.loli.net/css?family=Jua"
+            };
+        }
+        if ("hand".equals(fontId)) {
+            return new String[]{
+                    "TTF:https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/gaegu/Gaegu-Bold.ttf",
+                    "TTF:https://raw.githubusercontent.com/google/fonts/main/ofl/gaegu/Gaegu-Bold.ttf",
+                    "CSS:https://fonts.googleapis.com/css?family=Gaegu:700",
+                    "CSS:https://fonts.loli.net/css?family=Gaegu:700"
+            };
+        }
+        if ("serif".equals(fontId)) {
+            return new String[]{
+                    "TTF:https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/gowunbatang/GowunBatang-Bold.ttf",
+                    "TTF:https://raw.githubusercontent.com/google/fonts/main/ofl/gowunbatang/GowunBatang-Bold.ttf",
+                    "CSS:https://fonts.googleapis.com/css?family=Gowun+Batang:700",
+                    "CSS:https://fonts.loli.net/css?family=Gowun+Batang:700"
+            };
+        }
+        if ("modern".equals(fontId)) {
+            return new String[]{
+                    "TTF:https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/ibmplexsanskr/IBMPlexSansKR-SemiBold.ttf",
+                    "TTF:https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsanskr/IBMPlexSansKR-SemiBold.ttf",
+                    "CSS:https://fonts.googleapis.com/css?family=IBM+Plex+Sans+KR:600",
+                    "CSS:https://fonts.loli.net/css?family=IBM+Plex+Sans+KR:600"
+            };
+        }
+        if ("sans".equals(fontId)) {
+            return new String[]{
+                    "TTF:https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf",
+                    "TTF:https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/ibmplexsanskr/IBMPlexSansKR-Bold.ttf",
+                    "CSS:https://fonts.googleapis.com/css?family=Noto+Sans+KR:700"
+            };
+        }
+        return new String[0];
+    }
+
+    private static void triggerAsyncFontDownloadIfNeeded(final Context appCtx, final String fontId) {
+        if (appCtx == null || fontId == null || "system".equals(fontId)) return;
+        synchronized (sDownloadingFonts) {
+            if (sDownloadingFonts.contains(fontId)) return;
+            sDownloadingFonts.add(fontId);
+        }
+        new Thread(() -> {
+            try {
+                File dir = new File(appCtx.getFilesDir(), "cw_widget_fonts");
+                if (!dir.exists()) dir.mkdirs();
+                File outFile = new File(dir, fontId + ".ttf");
+                if (outFile.exists() && outFile.length() > 1024L) {
+                    Typeface tf = Typeface.createFromFile(outFile);
+                    if (tf != null) {
+                        synchronized (sTypefaceCache) {
+                            sTypefaceCache.put(fontId, tf);
+                        }
+                        updateAllWidgets(appCtx);
+                        return;
+                    }
+                }
+                String legacyAndroidUa = "Mozilla/5.0 (Linux; U; Android 4.1.2; ko-kr) AppleWebKit/534.30 (KHTML, like Gecko) Version/4.0 Mobile Safari/534.30";
+                String[] sources = getFontCandidateSources(fontId);
+                for (String src : sources) {
+                    byte[] fontBytes = null;
+                    if (src.startsWith("CSS:")) {
+                        byte[] cssBytes = fetchUrlBytes(src.substring(4), legacyAndroidUa, 65536);
+                        if (cssBytes != null) {
+                            String ttfUrl = extractFirstTtfUrlFromCss(new String(cssBytes, "UTF-8"));
+                            if (!ttfUrl.isEmpty()) {
+                                fontBytes = fetchUrlBytes(ttfUrl, legacyAndroidUa, 12 * 1024 * 1024);
+                            }
+                        }
+                    } else if (src.startsWith("TTF:")) {
+                        fontBytes = fetchUrlBytes(src.substring(4), "ChanwanWidget/1.0", 12 * 1024 * 1024);
+                    }
+                    if (isValidFontHeader(fontBytes)) {
+                        File tmp = new File(dir, fontId + ".tmp");
+                        FileOutputStream fos = new FileOutputStream(tmp);
+                        fos.write(fontBytes);
+                        fos.flush();
+                        fos.close();
+                        if (outFile.exists()) outFile.delete();
+                        tmp.renameTo(outFile);
+                        Typeface tf = Typeface.createFromFile(outFile);
+                        if (tf != null) {
+                            synchronized (sTypefaceCache) {
+                                sTypefaceCache.put(fontId, tf);
+                            }
+                            updateAllWidgets(appCtx);
+                            return;
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                synchronized (sDownloadingFonts) {
+                    sDownloadingFonts.remove(fontId);
+                }
+            }
+        }, "ChanwanWidgetFontFetch").start();
+    }
+
+    private static Typeface resolveWidgetTypeface(Context context, String rawFontId, boolean bold) {
+        String fid = rawFontId != null ? rawFontId.trim() : "sans";
+        if (fid.isEmpty() || "default".equals(fid)) fid = "sans";
+        int style = bold ? Typeface.BOLD : Typeface.NORMAL;
+
+        if ("system".equals(fid)) {
+            return Typeface.create(Typeface.DEFAULT, style);
+        }
+
+        synchronized (sTypefaceCache) {
+            Typeface mem = sTypefaceCache.get(fid);
+            if (mem != null) {
+                return Typeface.create(mem, style);
+            }
+        }
+
+        try {
+            File cachedFile = new File(new File(context.getFilesDir(), "cw_widget_fonts"), fid + ".ttf");
+            if (cachedFile.exists() && cachedFile.length() > 1024L) {
+                Typeface diskTf = Typeface.createFromFile(cachedFile);
+                if (diskTf != null) {
+                    synchronized (sTypefaceCache) {
+                        sTypefaceCache.put(fid, diskTf);
+                    }
+                    return Typeface.create(diskTf, style);
+                }
+            }
+        } catch (Throwable ignored) {}
+
+        triggerAsyncFontDownloadIfNeeded(context.getApplicationContext(), fid);
+
+        if ("serif".equals(fid)) return Typeface.create(Typeface.SERIF, style);
+        if ("modern".equals(fid)) return Typeface.create("sans-serif-light", style);
+        if ("cute".equals(fid) || "hand".equals(fid)) return Typeface.create("sans-serif-rounded", style);
+        return Typeface.create("sans-serif-medium", style);
     }
 
     private static Bitmap decodeTinyAvatarB64(String raw) {
@@ -166,8 +425,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     }
 
     private static void drawSingleAvatarCircle(Canvas cv, float cx, float cy, float radius,
-                                               Bitmap srcBmp, String fallbackChar, int gradC1, int gradC2,
-                                               int borderColor, float borderWidth) {
+                                               Bitmap srcBmp, String fallbackChar, Typeface tf,
+                                               int gradC1, int gradC2, int borderColor, float borderWidth) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         if (srcBmp != null && srcBmp.getWidth() > 0 && srcBmp.getHeight() > 0) {
             BitmapShader shader = new BitmapShader(srcBmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
@@ -181,9 +440,10 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         } else {
             p.setShader(new LinearGradient(cx - radius, cy - radius, cx + radius, cy + radius, gradC1, gradC2, Shader.TileMode.CLAMP));
             cv.drawCircle(cx, cy, radius, p);
-            Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
             tp.setColor(Color.WHITE);
             tp.setTextAlign(Paint.Align.CENTER);
+            tp.setTypeface(tf);
             tp.setFakeBoldText(true);
             tp.setTextSize(radius * 0.90f);
             Paint.FontMetrics fm = tp.getFontMetrics();
@@ -204,32 +464,329 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         int h = 92;
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
+        Bitmap swBmp = decodeTinyAvatarB64(prefs.getString("widget_suwan_avatar_b64", ""));
+        Bitmap jcBmp = decodeTinyAvatarB64(prefs.getString("widget_jingchan_avatar_b64", ""));
+        drawSingleAvatarCircle(cv, 42f, 46f, 37f, swBmp, "完", Typeface.DEFAULT_BOLD,
+                skin.accentColor, Color.parseColor("#A78BFA"), skin.cutoutRingColor, 4.2f);
+        int ringColor = (presStateKind == 1)
+                ? Color.parseColor("#10B981")
+                : (presStateKind == 2 ? Color.parseColor("#A78BFA") : (skin.isDark ? Color.parseColor("#64748B") : Color.parseColor("#CBD5E1")));
+        drawSingleAvatarCircle(cv, 98f, 46f, 37f, jcBmp, "灿", Typeface.DEFAULT_BOLD,
+                Color.parseColor("#F472B6"), skin.accentColor, ringColor, 4.0f);
+        if (swBmp != null) swBmp.recycle();
+        if (jcBmp != null) jcBmp.recycle();
+        return out;
+    }
+
+    private static void drawCenteredTextY(Canvas cv, String txt, float x, float centerY, TextPaint tp) {
+        if (txt == null || txt.isEmpty()) return;
+        Paint.FontMetrics fm = tp.getFontMetrics();
+        float baseline = centerY - (fm.ascent + fm.descent) * 0.5f;
+        cv.drawText(txt, x, baseline, tp);
+    }
+
+    private static String normalizeSingleLine(String s) {
+        if (s == null) return "";
+        return s.replace((char) 10, ' ').replace((char) 13, ' ').trim();
+    }
+
+    private static boolean isSelfAuthoredLine(String line, boolean isJc) {
+        if (line == null || line.isEmpty()) return false;
+        String t = line.trim();
+        if (!isJc) {
+            return t.startsWith("수완:") || t.startsWith("수완(完)") || t.startsWith("나:");
+        } else {
+            return t.startsWith("靖灿:") || t.startsWith("징찬:") || t.startsWith("靖灿(灿)") || t.startsWith("我:");
+        }
+    }
+
+    private static String computeFallbackPartnerBehaviorLine(SharedPreferences prefs, PresenceRenderInfo pres, boolean isJc) {
+        String pName = isJc ? "秀完" : "징찬";
+        long typingAt = prefs.getLong("widget_partner_typing_ms", 0L);
+        long now = System.currentTimeMillis();
+        if (typingAt > 0L && (now - typingAt) < 10000L) {
+            return isJc ? ("✍️ " + pName + "正在输入消息...") : ("✍️ " + pName + "이가 지금 메시지를 입력 중이에요...");
+        }
+        boolean sleeping = prefs.getBoolean("widget_partner_sleeping", false);
+        if (sleeping) {
+            return isJc ? ("🌙 " + pName + "正在甜睡休息中") : ("🌙 " + pName + "이는 지금 꿈나라 수면 중이에요");
+        }
+        boolean inChat = prefs.getBoolean("widget_partner_in_chat", false);
+        if (pres.stateKind == 1 && inChat) {
+            return isJc ? ("💬 " + pName + "正在聊天室里看消息") : ("💬 " + pName + "이가 지금 대화방에 들어와 있어요");
+        }
+        String rawMood = stripLeadingSymbols(prefs.getString("widget_partner_mood_raw", ""));
+        if (!rawMood.isEmpty()) {
+            String cleanMood = rawMood.split("·")[0].trim();
+            return isJc ? ("🌸 " + pName + "当前状态：" + cleanMood) : ("🌸 " + pName + " 현재 상태 · " + cleanMood);
+        }
+        if (pres.stateKind == 1) {
+            return isJc ? ("✨ " + pName + "当前在线活动中") : ("✨ " + pName + "이가 지금 앱에 접속해 있어요");
+        }
+        return isJc ? ("💜 等待" + pName + "的新动态") : ("💜 " + pName + "이의 실시간 행동이 여기에 표시돼요");
+    }
+
+    private static Bitmap renderFullCoutureWidgetBitmap(
+            Context context,
+            SharedPreferences prefs,
+            WidgetSkin skin,
+            String fontId,
+            int heartIconRes,
+            int moodIconRes,
+            String coupleTitle,
+            String loveDDay,
+            String meetupBadge,
+            PresenceRenderInfo pres,
+            String subMetaLine,
+            String partnerActionLine,
+            String updatedTime,
+            int unreadCnt,
+            String pokeLbl,
+            boolean isJc,
+            float wDp,
+            float hDp
+    ) {
+        float safeWDp = Math.max(200f, Math.min(520f, wDp));
+        float safeHDp = Math.max(76f, Math.min(340f, hDp));
+        boolean isExpanded2Row = safeHDp >= 145f;
+
+        float scale = 2.65f;
+        int bmpW = Math.max(480, Math.round(safeWDp * scale));
+        int bmpH = Math.max(190, Math.round(safeHDp * scale));
+        Bitmap out = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
+        Canvas cv = new Canvas(out);
+
+        Typeface tfBold = resolveWidgetTypeface(context, fontId, true);
+        Typeface tfReg = resolveWidgetTypeface(context, fontId, false);
+        boolean needFakeBold = "cute".equals(fontId) || "hand".equals(fontId);
+
+        float padX = (isExpanded2Row ? 16f : 13f) * scale;
+        float padTop = (isExpanded2Row ? 14f : 7.5f) * scale;
+        float padBot = (isExpanded2Row ? 14f : 7.5f) * scale;
+        float headerH = (isExpanded2Row ? 42f : 29f) * scale;
+        float headerCy = padTop + headerH * 0.5f;
+
+        // 1. Overlapping Couple Medallions (`完` · `灿` or Custom Couple Photos)
+        float medR = (isExpanded2Row ? 18.5f : 13.8f) * scale;
+        float swCx = padX + medR;
+        float jcCx = swCx + medR * 1.38f;
 
         Bitmap swBmp = decodeTinyAvatarB64(prefs.getString("widget_suwan_avatar_b64", ""));
         Bitmap jcBmp = decodeTinyAvatarB64(prefs.getString("widget_jingchan_avatar_b64", ""));
 
-        drawSingleAvatarCircle(cv, 42f, 46f, 37f, swBmp, "完",
-                skin.accentColor, Color.parseColor("#A78BFA"), skin.cutoutRingColor, 4.2f);
+        drawSingleAvatarCircle(cv, swCx, headerCy, medR, swBmp, "完", tfBold,
+                skin.accentColor, Color.parseColor("#A78BFA"), skin.cutoutRingColor, 1.8f * scale);
 
-        Paint cutPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        cutPaint.setColor(skin.cutoutRingColor);
-        cv.drawCircle(98f, 46f, 41.5f, cutPaint);
+        Paint cutP = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cutP.setColor(skin.cutoutRingColor);
+        cv.drawCircle(jcCx, headerCy, medR + 1.9f * scale, cutP);
 
-        int ringColor = (presStateKind == 1)
+        int ringColor = (pres.stateKind == 1)
                 ? Color.parseColor("#10B981")
-                : (presStateKind == 2 ? Color.parseColor("#A78BFA") : (skin.isDark ? Color.parseColor("#64748B") : Color.parseColor("#CBD5E1")));
-        drawSingleAvatarCircle(cv, 98f, 46f, 37f, jcBmp, "灿",
-                Color.parseColor("#F472B6"), skin.accentColor, ringColor, 4.0f);
+                : (pres.stateKind == 2 ? Color.parseColor("#A78BFA") : (skin.isDark ? Color.parseColor("#64748B") : Color.parseColor("#CBD5E1")));
+        drawSingleAvatarCircle(cv, jcCx, headerCy, medR, jcBmp, "灿", tfBold,
+                Color.parseColor("#F472B6"), skin.accentColor, ringColor, 1.8f * scale);
 
         Paint dotBg = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotBg.setColor(skin.cutoutRingColor);
-        cv.drawCircle(126f, 73f, 10.0f, dotBg);
+        cv.drawCircle(jcCx + medR * 0.72f, headerCy + medR * 0.72f, 3.8f * scale, dotBg);
         Paint dotFg = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotFg.setColor(ringColor);
-        cv.drawCircle(126f, 73f, 6.8f, dotFg);
+        cv.drawCircle(jcCx + medR * 0.72f, headerCy + medR * 0.72f, 2.6f * scale, dotFg);
 
         if (swBmp != null) swBmp.recycle();
         if (jcBmp != null) jcBmp.recycle();
+
+        // 2. Right Tactile Heart-Poke Jewel Capsule
+        TextPaint pokeTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        pokeTp.setTypeface(tfBold);
+        pokeTp.setFakeBoldText(needFakeBold);
+        pokeTp.setColor(skin.btnTextColor);
+        pokeTp.setTextSize((isExpanded2Row ? 12.5f : 11f) * scale);
+
+        float icoPokeSz = (isExpanded2Row ? 15.5f : 13.5f) * scale;
+        float pokePadH = (isExpanded2Row ? 13f : 10.5f) * scale;
+        float pokeGap = 4.5f * scale;
+        float pokeTxtW = pokeTp.measureText(pokeLbl);
+        float pokeW = pokePadH * 2f + icoPokeSz + pokeGap + pokeTxtW;
+        float pokeH = (isExpanded2Row ? 32f : 25.5f) * scale;
+        float pokeRight = bmpW - padX;
+        float pokeLeft = pokeRight - pokeW;
+        RectF pokeRect = new RectF(pokeLeft, headerCy - pokeH * 0.5f, pokeRight, headerCy + pokeH * 0.5f);
+
+        Paint pokeFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pokeFill.setColor(skin.jewelBgColor);
+        cv.drawRoundRect(pokeRect, pokeH * 0.5f, pokeH * 0.5f, pokeFill);
+
+        Paint pokeStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pokeStroke.setStyle(Paint.Style.STROKE);
+        pokeStroke.setStrokeWidth(1.0f * scale);
+        pokeStroke.setColor(skin.jewelBorderColor);
+        cv.drawRoundRect(pokeRect, pokeH * 0.5f, pokeH * 0.5f, pokeStroke);
+
+        Bitmap heartBmp = getCachedIconBitmap(context, heartIconRes);
+        if (heartBmp != null) {
+            RectF dst = new RectF(pokeLeft + pokePadH, headerCy - icoPokeSz * 0.5f, pokeLeft + pokePadH + icoPokeSz, headerCy + icoPokeSz * 0.5f);
+            cv.drawBitmap(heartBmp, null, dst, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+        }
+        drawCenteredTextY(cv, pokeLbl, pokeLeft + pokePadH + icoPokeSz + pokeGap, headerCy, pokeTp);
+
+        // 3. Couple Names + Hero D+ + Optional Meetup D- Pill
+        float titleX = jcCx + medR + (isExpanded2Row ? 10f : 8f) * scale;
+        float maxTitleW = Math.max(40f, pokeLeft - titleX - 8f * scale);
+
+        TextPaint nameTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        nameTp.setTypeface(tfBold);
+        nameTp.setFakeBoldText(needFakeBold);
+        nameTp.setColor(skin.subColor);
+        nameTp.setTextSize((isExpanded2Row ? 12f : 10f) * scale);
+        String safeTitle = TextUtils.ellipsize(coupleTitle != null && !coupleTitle.isEmpty() ? coupleTitle : "수완 ♥ 靖灿", nameTp, maxTitleW, TextUtils.TruncateAt.END).toString();
+        drawCenteredTextY(cv, safeTitle, titleX, headerCy - (isExpanded2Row ? 10f : 7.5f) * scale, nameTp);
+
+        TextPaint ddayTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        ddayTp.setTypeface(tfBold);
+        ddayTp.setFakeBoldText(true);
+        ddayTp.setColor(skin.titleColor);
+        ddayTp.setTextSize((isExpanded2Row ? 21f : 16.2f) * scale);
+        float ddayCy = headerCy + (isExpanded2Row ? 9.5f : 7.2f) * scale;
+        drawCenteredTextY(cv, loveDDay, titleX, ddayCy, ddayTp);
+
+        if (meetupBadge != null && !meetupBadge.isEmpty()) {
+            float ddayW = ddayTp.measureText(loveDDay);
+            TextPaint mpTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            mpTp.setTypeface(tfBold);
+            mpTp.setColor(skin.btnTextColor);
+            mpTp.setTextSize((isExpanded2Row ? 10f : 8.8f) * scale);
+            float mpTxtW = mpTp.measureText(meetupBadge);
+            float mpPadH = 6.5f * scale;
+            float mpH = (isExpanded2Row ? 18f : 15f) * scale;
+            float mpLeft = titleX + ddayW + 6f * scale;
+            if (mpLeft + mpTxtW + mpPadH * 2f < pokeLeft - 4f * scale) {
+                RectF mpRect = new RectF(mpLeft, ddayCy - mpH * 0.5f, mpLeft + mpTxtW + mpPadH * 2f, ddayCy + mpH * 0.5f);
+                Paint mpBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+                mpBg.setColor(skin.subPillBgColor);
+                cv.drawRoundRect(mpRect, mpH * 0.5f, mpH * 0.5f, mpBg);
+                drawCenteredTextY(cv, meetupBadge, mpLeft + mpPadH, ddayCy, mpTp);
+            }
+        }
+
+        // 4. Lower Silk Partner-Action Lounge (100% Partner Behavior & Status!)
+        float loungeGap = (isExpanded2Row ? 10f : 5f) * scale;
+        float lTop = padTop + headerH + loungeGap;
+        float lBot = bmpH - padBot;
+        RectF lRect = new RectF(padX, lTop, bmpW - padX, lBot);
+        float lRad = (isExpanded2Row ? 17f : 14f) * scale;
+
+        Paint lFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lFill.setColor(skin.msgBgColor);
+        cv.drawRoundRect(lRect, lRad, lRad, lFill);
+
+        Paint lStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        lStroke.setStyle(Paint.Style.STROKE);
+        lStroke.setStrokeWidth(1.0f * scale);
+        lStroke.setColor(skin.msgBorderColor);
+        cv.drawRoundRect(lRect, lRad, lRad, lStroke);
+
+        float inPadX = (isExpanded2Row ? 14f : 11.5f) * scale;
+        float lHeight = lBot - lTop;
+        float statusCy = isExpanded2Row ? (lTop + 17f * scale) : (lTop + lHeight * 0.31f);
+
+        float curX = padX + inPadX;
+        float dotR = (isExpanded2Row ? 3.5f : 3.0f) * scale;
+        Paint pDot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pDot.setColor(ringColor);
+        cv.drawCircle(curX + dotR, statusCy, dotR, pDot);
+        curX += dotR * 2f + 4.5f * scale;
+
+        boolean isOnline = (pres.stateKind == 1);
+        int presTxtColor = isOnline
+                ? (skin.isDark ? Color.parseColor("#6EE7B7") : Color.parseColor("#059669"))
+                : (pres.stateKind == 2
+                    ? (skin.isDark ? Color.parseColor("#C4B5FD") : Color.parseColor("#6D28D9"))
+                    : skin.subColor);
+
+        TextPaint presTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        presTp.setTypeface(tfBold);
+        presTp.setFakeBoldText(needFakeBold);
+        presTp.setColor(presTxtColor);
+        presTp.setTextSize((isExpanded2Row ? 11f : 9.8f) * scale);
+        drawCenteredTextY(cv, pres.text, curX, statusCy, presTp);
+        curX += presTp.measureText(pres.text) + 5.5f * scale;
+
+        float rightEdge = bmpW - padX - inPadX;
+        if (unreadCnt > 0) {
+            String unrTxt = (isJc ? "未读 " : "안읽음 ") + unreadCnt;
+            TextPaint uTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            uTp.setTypeface(tfBold);
+            uTp.setColor(Color.WHITE);
+            uTp.setTextSize((isExpanded2Row ? 9.5f : 8.5f) * scale);
+            float uW = uTp.measureText(unrTxt) + 11f * scale;
+            float uH = (isExpanded2Row ? 16f : 14f) * scale;
+            RectF uRect = new RectF(rightEdge - uW, statusCy - uH * 0.5f, rightEdge, statusCy + uH * 0.5f);
+            Paint uBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            uBg.setColor(Color.parseColor("#F43F5E"));
+            cv.drawRoundRect(uRect, uH * 0.5f, uH * 0.5f, uBg);
+            drawCenteredTextY(cv, unrTxt, rightEdge - uW + 5.5f * scale, statusCy, uTp);
+            rightEdge -= (uW + 5f * scale);
+        }
+
+        if (updatedTime != null && !updatedTime.isEmpty()) {
+            TextPaint tmTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            tmTp.setTypeface(tfReg);
+            tmTp.setColor(skin.timeColor);
+            tmTp.setTextSize((isExpanded2Row ? 10f : 9.2f) * scale);
+            float tmW = tmTp.measureText(updatedTime);
+            drawCenteredTextY(cv, updatedTime, rightEdge - tmW, statusCy, tmTp);
+            rightEdge -= (tmW + 6f * scale);
+        }
+
+        float moodIcoSz = (isExpanded2Row ? 13f : 11.5f) * scale;
+        if (curX + moodIcoSz + 20f * scale < rightEdge) {
+            Bitmap moodBmp = getCachedIconBitmap(context, moodIconRes);
+            if (moodBmp != null) {
+                RectF mDst = new RectF(curX, statusCy - moodIcoSz * 0.5f, curX + moodIcoSz, statusCy + moodIcoSz * 0.5f);
+                cv.drawBitmap(moodBmp, null, mDst, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+                curX += moodIcoSz + 3.5f * scale;
+            }
+            TextPaint stTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            stTp.setTypeface(tfReg);
+            stTp.setColor(skin.subColor);
+            stTp.setTextSize((isExpanded2Row ? 10.8f : 9.8f) * scale);
+            String safeSub = TextUtils.ellipsize(subMetaLine, stTp, Math.max(10f, rightEdge - curX), TextUtils.TruncateAt.END).toString();
+            drawCenteredTextY(cv, safeSub, curX, statusCy, stTp);
+        }
+
+        TextPaint msgTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        msgTp.setTypeface(tfBold);
+        msgTp.setFakeBoldText(needFakeBold);
+        msgTp.setColor(skin.msgColor);
+        msgTp.setTextSize((isExpanded2Row ? 14.2f : 12.6f) * scale);
+
+        float msgLeft = padX + inPadX;
+        float msgMaxW = Math.max(40f, (bmpW - padX - inPadX) - msgLeft);
+        String cleanAction = normalizeSingleLine(partnerActionLine);
+
+        if (!isExpanded2Row) {
+            String oneLine = TextUtils.ellipsize(cleanAction, msgTp, msgMaxW, TextUtils.TruncateAt.END).toString();
+            drawCenteredTextY(cv, oneLine, msgLeft, lTop + lHeight * 0.71f, msgTp);
+        } else {
+            float lineH = 19.5f * scale;
+            float startY = statusCy + 24f * scale;
+            int pos = 0;
+            int len = cleanAction.length();
+            for (int lineIdx = 0; lineIdx < 3 && pos < len; lineIdx++) {
+                if (lineIdx == 2) {
+                    String rem = TextUtils.ellipsize(cleanAction.substring(pos).trim(), msgTp, msgMaxW, TextUtils.TruncateAt.END).toString();
+                    drawCenteredTextY(cv, rem, msgLeft, startY + lineIdx * lineH, msgTp);
+                    break;
+                }
+                int cnt = msgTp.breakText(cleanAction, pos, len, true, msgMaxW, null);
+                if (cnt <= 0) break;
+                drawCenteredTextY(cv, cleanAction.substring(pos, pos + cnt).trim(), msgLeft, startY + lineIdx * lineH, msgTp);
+                pos += cnt;
+            }
+        }
+
         return out;
     }
 
@@ -247,33 +804,49 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        if (context == null || appWidgetManager == null || appWidgetIds == null) return;
-        for (int appWidgetId : appWidgetIds) {
-            updateSingleWidget(context, appWidgetManager, appWidgetId);
-        }
+        if (context == null || appWidgetIds == null || appWidgetIds.length == 0) return;
+        final Context appCtx = context.getApplicationContext();
+        final int[] copyIds = appWidgetIds.clone();
+        WIDGET_BG_EXEC.execute(() -> {
+            try {
+                AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
+                if (mgr == null) return;
+                for (int appWidgetId : copyIds) {
+                    updateSingleWidget(appCtx, mgr, appWidgetId);
+                }
+            } catch (Throwable ignored) {}
+        });
     }
 
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions);
-        if (context == null || appWidgetManager == null) return;
-        updateSingleWidget(context, appWidgetManager, appWidgetId);
+        if (context == null) return;
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
+            try {
+                AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
+                if (mgr != null) updateSingleWidget(appCtx, mgr, appWidgetId);
+            } catch (Throwable ignored) {}
+        });
     }
 
     public static void updateAllWidgets(Context context) {
         if (context == null) return;
-        try {
-            Context appCtx = context.getApplicationContext();
-            AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
-            if (mgr == null) return;
-            ComponentName cn = new ComponentName(appCtx, ChanwanCoupleWidgetProvider.class);
-            int[] ids = mgr.getAppWidgetIds(cn);
-            if (ids != null && ids.length > 0) {
-                for (int id : ids) {
-                    updateSingleWidget(appCtx, mgr, id);
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
+            try {
+                AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
+                if (mgr == null) return;
+                ComponentName cn = new ComponentName(appCtx, ChanwanCoupleWidgetProvider.class);
+                int[] ids = mgr.getAppWidgetIds(cn);
+                if (ids != null && ids.length > 0) {
+                    for (int id : ids) {
+                        updateSingleWidget(appCtx, mgr, id);
+                    }
                 }
-            }
-        } catch (Throwable ignored) {}
+            } catch (Throwable ignored) {}
+        });
     }
 
     public static int getActiveWidgetCount(Context context) {
@@ -317,11 +890,22 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         } catch (Throwable ignored) {}
     }
 
-    public static void saveAndSyncFromWebJson(Context context, String rawJson) {
+    private static String nowKoreaTimeShort() {
+        SimpleDateFormat sdf = new SimpleDateFormat("a h:mm", Locale.KOREA);
+        sdf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
+        return sdf.format(new Date());
+    }
+
+    public static void saveAndSyncFromWebJson(Context context, final String rawJson) {
         if (context == null || rawJson == null || rawJson.isEmpty()) return;
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
         try {
             JSONObject obj = new JSONObject(rawJson);
-            SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            String myRole = prefs.getString("role", "suwan");
+            boolean isJc = "jingchan".equals(myRole);
+
             SharedPreferences.Editor ed = prefs.edit();
             if (obj.has("coupleTitle")) ed.putString("widget_couple_title", obj.optString("coupleTitle", "수완 ♥ 靖灿"));
             if (obj.has("startDate")) ed.putString("widget_start_date", obj.optString("startDate", ""));
@@ -329,10 +913,22 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("meetupDate")) ed.putString("widget_meetup_date", obj.optString("meetupDate", ""));
             if (obj.has("meetupTag")) ed.putString("widget_meetup_tag", obj.optString("meetupTag", ""));
             if (obj.has("partnerStatus")) ed.putString("widget_partner_status", obj.optString("partnerStatus", ""));
-            if (obj.has("lastMsg")) ed.putString("widget_last_msg", obj.optString("lastMsg", ""));
+            if (obj.has("lastMsg")) {
+                String cand = obj.optString("lastMsg", "").trim();
+                if (!cand.isEmpty() && !isSelfAuthoredLine(cand, isJc)) {
+                    ed.putString("widget_last_msg", cand);
+                } else if (isSelfAuthoredLine(cand, isJc)) {
+                    ed.putString("widget_last_msg", "");
+                }
+            }
             if (obj.has("updatedTime")) ed.putString("widget_updated_time", obj.optString("updatedTime", ""));
             if (obj.has("themeId")) ed.putString("widget_theme_id", obj.optString("themeId", "velvet-dusk"));
             if (obj.has("iconMode")) ed.putString("widget_icon_mode", obj.optString("iconMode", "pastel"));
+            if (obj.has("fontId")) {
+                String fid = obj.optString("fontId", "sans");
+                ed.putString("widget_font_id", fid);
+                triggerAsyncFontDownloadIfNeeded(appCtx, fid);
+            }
             if (obj.has("partnerOnline")) ed.putBoolean("widget_partner_online", obj.optBoolean("partnerOnline", false));
             if (obj.has("partnerInChat")) ed.putBoolean("widget_partner_in_chat", obj.optBoolean("partnerInChat", false));
             if (obj.has("partnerSleeping")) ed.putBoolean("widget_partner_sleeping", obj.optBoolean("partnerSleeping", false));
@@ -353,29 +949,85 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             }
             ed.putLong("widget_synced_at", System.currentTimeMillis());
             ed.apply();
-            updateAllWidgets(context);
+            AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
+            if (mgr != null) {
+                int[] ids = mgr.getAppWidgetIds(new ComponentName(appCtx, ChanwanCoupleWidgetProvider.class));
+                if (ids != null) {
+                    for (int id : ids) updateSingleWidget(appCtx, mgr, id);
+                }
+            }
         } catch (Throwable ignored) {}
+        });
     }
 
     public static void onBackgroundSignalFromPartner(Context context, JSONObject ep) {
         if (context == null || ep == null) return;
         try {
             SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            String myRole = prefs.getString("role", "suwan");
+            boolean isJc = "jingchan".equals(myRole);
+            String sigSender = ep.optString("myRole", ep.optString("sender", ep.optString("role", ""))).trim();
+            if (!sigSender.isEmpty() && sigSender.equals(myRole)) {
+                return;
+            }
+
+            String pName = isJc ? "秀完" : "징찬";
             String kind = ep.optString("kind", "");
             long nowMs = System.currentTimeMillis();
             SharedPreferences.Editor ed = prefs.edit();
+
             if ("presence".equals(kind)) {
+                boolean wasOn = prefs.getBoolean("widget_partner_online", false);
                 boolean isOn = ep.optBoolean("online", true);
                 boolean inChat = isOn && ep.optBoolean("inChatNow", false);
                 ed.putBoolean("widget_partner_online", isOn);
                 ed.putBoolean("widget_partner_in_chat", inChat);
                 ed.putLong("widget_partner_last_seen_ms", nowMs);
-            } else if ("typing".equals(kind) || "read".equals(kind) || "chat_msg_fast".equals(kind) || "partner_event_push".equals(kind)) {
-                ed.putBoolean("widget_partner_online", true);
-                if ("typing".equals(kind) || "chat_msg_fast".equals(kind)) {
-                    ed.putBoolean("widget_partner_in_chat", true);
+                if (isOn && !wasOn && (nowMs - prefs.getLong("widget_partner_action_ts", 0L)) > 90000L) {
+                    ed.putString("widget_last_msg", isJc
+                            ? ("✨ " + pName + (inChat ? "刚进入聊天室" : "刚刚上线了"))
+                            : ("✨ " + pName + (inChat ? "이가 방금 대화방에 들어왔어요" : "이가 방금 앱에 접속했어요")));
+                    ed.putString("widget_updated_time", nowKoreaTimeShort());
                 }
+            } else if ("typing".equals(kind)) {
+                boolean active = ep.optBoolean("active", true);
+                ed.putBoolean("widget_partner_online", true);
+                ed.putBoolean("widget_partner_in_chat", true);
                 ed.putLong("widget_partner_last_seen_ms", nowMs);
+                ed.putLong("widget_partner_typing_ms", active ? nowMs : 0L);
+                if (active) {
+                    ed.putString("widget_last_msg", isJc ? ("✍️ " + pName + "正在输入消息...") : ("✍️ " + pName + "이가 지금 메시지를 입력 중이에요..."));
+                    ed.putString("widget_updated_time", isJc ? "刚刚" : "방금");
+                }
+            } else if ("read".equals(kind)) {
+                ed.putBoolean("widget_partner_online", true);
+                ed.putBoolean("widget_partner_in_chat", true);
+                ed.putLong("widget_partner_last_seen_ms", nowMs);
+                ed.putLong("widget_partner_typing_ms", 0L);
+                ed.putLong("widget_partner_action_ts", nowMs);
+                ed.putString("widget_last_msg", isJc ? ("👀 " + pName + "刚刚读了你的消息") : ("👀 " + pName + "이가 방금 내 메시지를 읽었어요"));
+                ed.putString("widget_updated_time", nowKoreaTimeShort());
+            } else if ("react".equals(kind)) {
+                ed.putBoolean("widget_partner_online", true);
+                ed.putLong("widget_partner_last_seen_ms", nowMs);
+                ed.putLong("widget_partner_action_ts", nowMs);
+                ed.putString("widget_last_msg", isJc ? ("💗 " + pName + "给你的消息点了爱心") : ("💗 " + pName + "이가 내 메시지에 공감했어요"));
+                ed.putString("widget_updated_time", nowKoreaTimeShort());
+            } else if ("partner_event_push".equals(kind)) {
+                ed.putBoolean("widget_partner_online", true);
+                ed.putLong("widget_partner_last_seen_ms", nowMs);
+                ed.putLong("widget_partner_action_ts", nowMs);
+                String ico = ep.optString("icon", "💜");
+                String body = isJc ? ep.optString("bodyZh", ep.optString("titleZh", "")) : ep.optString("bodyKo", ep.optString("titleKo", ""));
+                if (!body.isEmpty()) {
+                    ed.putString("widget_last_msg", ico + " " + pName + " · " + body);
+                    ed.putString("widget_updated_time", nowKoreaTimeShort());
+                }
+            } else if ("chat_msg_fast".equals(kind)) {
+                ed.putBoolean("widget_partner_online", true);
+                ed.putBoolean("widget_partner_in_chat", true);
+                ed.putLong("widget_partner_last_seen_ms", nowMs);
+                ed.putLong("widget_partner_typing_ms", 0L);
             } else {
                 return;
             }
@@ -389,7 +1041,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         try {
             SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             SharedPreferences.Editor ed = prefs.edit();
-            String partnerRole = "jingchan".equals(myRole) ? "suwan" : "jingchan";
+            boolean isJc = "jingchan".equals(myRole);
+            String partnerRole = isJc ? "suwan" : "jingchan";
+            String pName = isJc ? "秀完" : "징찬";
 
             String sDate = payload.optString("startDate", "");
             if (!sDate.isEmpty()) ed.putString("widget_start_date", sDate);
@@ -419,23 +1073,60 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 }
             }
 
+            // STRICT PARTNER-ONLY SCAN: Find latest partner chat message OR partner notification (NEVER self!)
+            long bestPartnerTs = prefs.getLong("widget_partner_action_ts", 0L);
+            String bestPartnerLine = "";
+            String bestPartnerTime = "";
+
             JSONObject chat = payload.optJSONObject("chat");
             JSONArray msgs = chat != null ? chat.optJSONArray("messages") : null;
-            if (msgs != null && msgs.length() > 0) {
-                JSONObject lm = msgs.optJSONObject(msgs.length() - 1);
-                if (lm != null) {
-                    String sRaw = lm.optString("sender", "");
+            if (msgs != null) {
+                for (int i = msgs.length() - 1; i >= 0; i--) {
+                    JSONObject m = msgs.optJSONObject(i);
+                    if (m == null) continue;
+                    String sRaw = m.optString("sender", "");
                     boolean fromJc = "jingchan".equals(sRaw) || sRaw.contains("靖灿");
-                    String who = "jingchan".equals(myRole) ? (fromJc ? "我" : "秀完") : (fromJc ? "징찬" : "수완");
-                    String tr = lm.optString("translated", "").trim();
-                    String orig = lm.optString("original", "").trim();
+                    boolean fromPartner = isJc ? !fromJc : fromJc;
+                    if (!fromPartner) continue;
+
+                    long mTs = m.optLong("ts", 0L);
+                    String tr = m.optString("translated", "").trim();
+                    String orig = m.optString("original", "").trim();
                     String body = (!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig;
-                    if (!body.isEmpty()) {
-                        ed.putString("widget_last_msg", who + ": " + body);
+                    if (!body.isEmpty() && mTs >= bestPartnerTs) {
+                        bestPartnerTs = mTs;
+                        bestPartnerLine = "💬 " + pName + ": " + body;
+                        bestPartnerTime = m.optString("time", "").trim();
                     }
-                    String tStr = lm.optString("time", "").trim();
-                    if (!tStr.isEmpty()) ed.putString("widget_updated_time", tStr);
+                    break;
                 }
+            }
+
+            JSONArray notifs = payload.optJSONArray("notifications");
+            if (notifs != null) {
+                for (int i = 0; i < Math.min(notifs.length(), 15); i++) {
+                    JSONObject n = notifs.optJSONObject(i);
+                    if (n == null) continue;
+                    String fRole = n.optString("fromRole", "").trim();
+                    if (!partnerRole.equals(fRole)) continue;
+                    long nTs = n.optLong("createdAt", 0L);
+                    if (nTs > bestPartnerTs) {
+                        String ico = n.optString("icon", "💜");
+                        String bTxt = isJc ? n.optString("bodyZh", n.optString("bodyKo", "")).trim() : n.optString("bodyKo", n.optString("bodyZh", "")).trim();
+                        if (!bTxt.isEmpty()) {
+                            bestPartnerTs = nTs;
+                            bestPartnerLine = ico + " " + pName + " · " + bTxt;
+                            bestPartnerTime = n.optString("time", "").trim();
+                        }
+                    }
+                    break;
+                }
+            }
+
+            if (!bestPartnerLine.isEmpty()) {
+                ed.putLong("widget_partner_action_ts", bestPartnerTs);
+                ed.putString("widget_last_msg", bestPartnerLine);
+                if (!bestPartnerTime.isEmpty()) ed.putString("widget_updated_time", bestPartnerTime);
             }
             ed.apply();
             updateAllWidgets(context);
@@ -446,18 +1137,39 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         if (context == null || body == null || body.isEmpty()) return;
         try {
             SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            String myRole = prefs.getString("role", "suwan");
+            boolean isJc = "jingchan".equals(myRole);
+            String pName = isJc ? "秀完" : "징찬";
             String cleanBody = body.trim();
-            String prefix = (title != null && title.contains("징찬")) ? "징찬: " : ((title != null && title.contains("秀完")) ? "秀完: " : "");
-            String preview = cleanBody.startsWith("징찬:") || cleanBody.startsWith("수완:") || cleanBody.startsWith("秀完:") ? cleanBody : (prefix + cleanBody);
+            if (isSelfAuthoredLine(cleanBody, isJc)) return;
+
+            boolean isEventNotif = title != null && (title.contains("하트") || title.contains("공부") || title.contains("학습")
+                    || title.contains("앨범") || title.contains("사진") || title.contains("일기") || title.contains("취침")
+                    || title.contains("기상") || title.contains("상태") || title.contains("기분") || title.contains("心跳") || title.contains("学习"));
+
+            String preview;
+            if (cleanBody.startsWith("징찬") || cleanBody.startsWith("秀完") || cleanBody.startsWith("💬") || cleanBody.startsWith("💓")) {
+                preview = cleanBody;
+            } else if (isEventNotif) {
+                preview = "✨ " + pName + " · " + cleanBody;
+            } else {
+                preview = "💬 " + pName + ": " + cleanBody;
+            }
+
             SimpleDateFormat sdf = new SimpleDateFormat("a h:mm", Locale.KOREA);
             sdf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
-            String timeStr = sdf.format(new Date(whenMs > 0L ? whenMs : System.currentTimeMillis()));
-            int nextUnread = MainActivity.isActivelyVisibleOnScreen() ? 0 : Math.min(99, prefs.getInt("widget_unread_count", 0) + 1);
+            long ts = whenMs > 0L ? whenMs : System.currentTimeMillis();
+            String timeStr = sdf.format(new Date(ts));
+            int curUnread = prefs.getInt("widget_unread_count", 0);
+            int nextUnread = MainActivity.isActivelyVisibleOnScreen() ? 0 : (isEventNotif ? curUnread : Math.min(99, curUnread + 1));
+
             prefs.edit()
                     .putString("widget_last_msg", preview)
                     .putString("widget_updated_time", timeStr)
+                    .putLong("widget_partner_action_ts", ts)
+                    .putLong("widget_partner_typing_ms", 0L)
                     .putBoolean("widget_partner_online", true)
-                    .putBoolean("widget_partner_in_chat", true)
+                    .putBoolean("widget_partner_in_chat", !isEventNotif)
                     .putLong("widget_partner_last_seen_ms", System.currentTimeMillis())
                     .putInt("widget_unread_count", nextUnread)
                     .apply();
@@ -732,22 +1444,6 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         return PendingIntent.getBroadcast(context, reqCode, b, flags);
     }
 
-    private static int resolveLayoutForWidgetHeight(AppWidgetManager mgr, int appWidgetId) {
-        try {
-            Bundle opts = mgr.getAppWidgetOptions(appWidgetId);
-            if (opts != null) {
-                int portraitH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-                if (portraitH <= 0) {
-                    portraitH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 180);
-                }
-                if (portraitH > 0 && portraitH < 118) {
-                    return R.layout.widget_chanwan_couple_compact;
-                }
-            }
-        } catch (Throwable ignored) {}
-        return R.layout.widget_chanwan_couple;
-    }
-
     private static void updateSingleWidget(Context context, AppWidgetManager mgr, int appWidgetId) {
         try {
             SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -755,6 +1451,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             boolean isJc = "jingchan".equals(myRole);
             String themeId = prefs.getString("widget_theme_id", "velvet-dusk");
             String iconMode = prefs.getString("widget_icon_mode", "pastel");
+            String fontId = prefs.getString("widget_font_id", "sans");
+
             WidgetSkin skin = resolveWidgetSkin(themeId);
             int heartIconRes = resolveWidgetHeartIcon(iconMode);
             int moodIconRes = resolveWidgetMoodIcon(iconMode);
@@ -764,75 +1462,52 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String meetupBadge = computeMeetupBadgeOrEmpty(prefs, isJc);
             PresenceRenderInfo pres = computeLivePartnerPresence(prefs, isJc);
             String subMetaLine = computeSubMetaLine(prefs, isJc);
-            String lastMsg = prefs.getString("widget_last_msg", isJc ? "轻触消息直接进入聊天室" : "메시지를 터치하면 바로 대화방으로 들어가요");
+
+            // STRICT PARTNER-ONLY LINE: Immediately purge any legacy self-authored line (e.g. "수완: ...")!
+            long typingMs = prefs.getLong("widget_partner_typing_ms", 0L);
+            String savedAction = prefs.getString("widget_last_msg", "");
+            if (isSelfAuthoredLine(savedAction, isJc)) {
+                savedAction = "";
+            }
+            String partnerActionLine;
+            if (typingMs > 0L && (System.currentTimeMillis() - typingMs) < 10000L) {
+                partnerActionLine = isJc ? "✍️ 秀完正在输入消息..." : "✍️ 징찬이가 지금 메시지를 입력 중이에요...";
+            } else if (savedAction != null && !savedAction.trim().isEmpty()) {
+                partnerActionLine = savedAction.trim();
+            } else {
+                partnerActionLine = computeFallbackPartnerBehaviorLine(prefs, pres, isJc);
+            }
+
             String updatedTime = prefs.getString("widget_updated_time", "");
             int unreadCnt = prefs.getInt("widget_unread_count", 0);
             int heartCnt = prefs.getInt("widget_heart_count", 0);
-
-            int layoutRes = resolveLayoutForWidgetHeight(mgr, appWidgetId);
-            RemoteViews views = new RemoteViews(context.getPackageName(), layoutRes);
-
-            // 1. Overlapping Couple Medallions (Custom Photos or 完/灿 Monograms) + 8-Mode Artisan Icons
-            Bitmap duoBmp = buildCoupleAvatarDuoBitmap(prefs, skin, pres.stateKind);
-            views.setImageViewBitmap(R.id.widgetAvatarDuo, duoBmp);
-            views.setImageViewResource(R.id.widgetIcoPoke, heartIconRes);
-            views.setImageViewResource(R.id.widgetIcoMood, moodIconRes);
-
-            // 2. Apply Proportion-Locked Couture Card & Snug Silk Lounge Surfaces
-            views.setInt(R.id.widgetRootCard, "setBackgroundResource", skin.cardRes);
-            views.setInt(R.id.widgetMessageBox, "setBackgroundResource", skin.msgRes);
-            views.setInt(R.id.widgetMeetupPill, "setBackgroundResource", skin.subPillRes);
-            views.setInt(R.id.widgetHeartPokeBtn, "setBackgroundResource", skin.jewelRes);
-
-            views.setTextColor(R.id.widgetCoupleNames, skin.subColor);
-            views.setTextColor(R.id.widgetDDayBadge, skin.titleColor);
-            views.setTextColor(R.id.widgetMeetupPill, skin.btnTextColor);
-            views.setTextColor(R.id.widgetPartnerStatus, skin.subColor);
-            views.setTextColor(R.id.widgetLastMsg, skin.msgColor);
-            views.setTextColor(R.id.widgetUpdatedTime, skin.timeColor);
-            views.setTextColor(R.id.widgetHeartPokeTxt, skin.btnTextColor);
-
-            // 3. Live Partner Presence Dot & Status Color
-            boolean isOnline = (pres.stateKind == 1);
-            int dotRes = isOnline
-                    ? R.drawable.dot_cw_online
-                    : (pres.stateKind == 2 ? R.drawable.dot_cw_sleep : R.drawable.dot_cw_offline);
-            int presTxtColor = isOnline
-                    ? (skin.isDark ? Color.parseColor("#6EE7B7") : Color.parseColor("#059669"))
-                    : (pres.stateKind == 2
-                        ? (skin.isDark ? Color.parseColor("#C4B5FD") : Color.parseColor("#6D28D9"))
-                        : skin.subColor);
-            views.setImageViewResource(R.id.widgetPresenceDot, dotRes);
-            views.setTextColor(R.id.widgetPresenceText, presTxtColor);
-            views.setTextViewText(R.id.widgetPresenceText, pres.text);
-
-            // 4. Meetup D- Pill & Unread Counter Pill
-            if (!meetupBadge.isEmpty()) {
-                views.setViewVisibility(R.id.widgetMeetupPill, View.VISIBLE);
-                views.setTextViewText(R.id.widgetMeetupPill, meetupBadge);
-            } else {
-                views.setViewVisibility(R.id.widgetMeetupPill, View.GONE);
-            }
-
-            if (unreadCnt > 0) {
-                views.setViewVisibility(R.id.widgetUnreadBadge, View.VISIBLE);
-                views.setTextViewText(R.id.widgetUnreadBadge, (isJc ? "未读 " : "안읽음 ") + unreadCnt);
-            } else {
-                views.setViewVisibility(R.id.widgetUnreadBadge, View.GONE);
-            }
-
-            // 5. Populate Text Fields
-            views.setTextViewText(R.id.widgetCoupleNames, coupleTitle != null && !coupleTitle.isEmpty() ? coupleTitle : "수완 ♥ 靖灿");
-            views.setTextViewText(R.id.widgetDDayBadge, loveDDay);
-            views.setTextViewText(R.id.widgetPartnerStatus, subMetaLine);
-            views.setTextViewText(R.id.widgetLastMsg, lastMsg != null && !lastMsg.isEmpty() ? lastMsg : "메시지를 터치하면 바로 대화방으로 들어가요");
-            views.setTextViewText(R.id.widgetUpdatedTime, updatedTime != null ? updatedTime : "");
             String pokeLbl = isJc
                     ? (heartCnt > 0 ? ("心动 " + heartCnt) : "戳爱心")
                     : (heartCnt > 0 ? ("하트콕 " + heartCnt) : "하트콕");
-            views.setTextViewText(R.id.widgetHeartPokeTxt, pokeLbl);
 
-            // 6. Bind Click Zones: Left -> Home, Lower Silk Lounge -> CW Talk, Upper-Right Capsule -> Heart Poke!
+            float wDp = 358f;
+            float hDp = 94f;
+            try {
+                Bundle opts = mgr.getAppWidgetOptions(appWidgetId);
+                if (opts != null) {
+                    int minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                    int maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                    if (maxH <= 0) maxH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+                    if (minW > 120) wDp = (float) minW;
+                    if (maxH > 55) hDp = (float) maxH;
+                }
+            } catch (Throwable ignored) {}
+
+            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_chanwan_couple);
+            views.setInt(R.id.widgetRootCard, "setBackgroundResource", skin.cardRes);
+
+            Bitmap cardBmp = renderFullCoutureWidgetBitmap(
+                    context, prefs, skin, fontId, heartIconRes, moodIconRes,
+                    coupleTitle, loveDDay, meetupBadge, pres, subMetaLine,
+                    partnerActionLine, updatedTime, unreadCnt, pokeLbl, isJc, wDp, hDp
+            );
+            views.setImageViewBitmap(R.id.widgetCanvasSurface, cardBmp);
+
             int slot = appWidgetId % 100;
             PendingIntent homePi = buildTabPendingIntent(context, "home", "", 9100 + slot);
             PendingIntent talkPi = buildTabPendingIntent(context, "translator", "messenger", 9300 + slot);

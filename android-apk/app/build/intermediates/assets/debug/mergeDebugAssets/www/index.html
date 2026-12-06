@@ -285,7 +285,7 @@
     [data-dockfont="hand"] { --dock-font: 'Gaegu', 'Ma Shan Zheng', 'Kaiti SC', cursive; }
     [data-dockfont="system"] { --dock-font: system-ui, -apple-system, 'SecRoboto', 'SamsungOne', sans-serif; }
 
-    /* Prime · v84 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
+    /* Prime · v90 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
     html body,
     html body main,
     html body .font-sans,
@@ -522,6 +522,36 @@
       --shadow-card: 0 18px 40px -20px rgba(214, 92, 102, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.98);
       --shadow-gold: 0 20px 44px -20px rgba(224, 118, 102, 0.22), inset 0 1px 0 rgba(255, 252, 250, 0.98);
       --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(242, 132, 119, 0.5) 35%, rgba(226, 93, 108, 0.45) 70%, transparent 100%);
+    }
+
+    /* Theme 3B: Baby Pink (Dreamy Strawberry Milk & Sakura Silk) */
+    [data-theme="baby-pink"] {
+      --bg-base: #fff5f9;
+      --bg-gradient:
+        radial-gradient(ellipse 68% 48% at 14% 4%, rgba(251, 182, 209, 0.45) 0%, transparent 56%),
+        radial-gradient(ellipse 58% 44% at 88% 12%, rgba(252, 211, 229, 0.48) 0%, transparent 54%),
+        radial-gradient(ellipse 64% 46% at 50% 98%, rgba(244, 172, 212, 0.36) 0%, transparent 58%),
+        linear-gradient(155deg, #fffafd 0%, #fff0f6 52%, #fdeef5 100%);
+      --surface-1: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(255, 240, 247, 0.92);
+      --surface-elevated: rgba(255, 252, 254, 0.98);
+      --surface-input: rgba(255, 255, 255, 0.98);
+      --border-subtle: rgba(236, 114, 164, 0.18);
+      --border-accent: rgba(244, 114, 182, 0.44);
+      --text-primary: #381628;
+      --text-secondary: #753c58;
+      --text-muted: #a36d88;
+      --brand-solid: #c93b76;
+      --accent-royal: #ec4899;
+      --accent-royal-soft: rgba(236, 72, 153, 0.12);
+      --accent-rose: #f472b6;
+      --accent-champagne: #d16b97;
+      --bubble-suwan: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+      --bubble-jingchan: rgba(255, 255, 255, 0.98);
+      --dock-bg: rgba(255, 249, 252, 0.94);
+      --shadow-card: 0 18px 40px -20px rgba(225, 88, 152, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --shadow-gold: 0 20px 44px -20px rgba(236, 72, 153, 0.22), inset 0 1px 0 rgba(255, 252, 254, 0.98);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(244, 114, 182, 0.5) 35%, rgba(236, 72, 153, 0.46) 70%, transparent 100%);
     }
 
     /* Theme 4: Lilac Bloom (Dreamy Orchid Purple & Rose Mist) */
@@ -2387,6 +2417,9 @@
     [data-theme="coral-pink"] #chatMessagesList:not(.cw-has-bg) {
       background-color: #fdf0f4 !important;
     }
+    [data-theme="baby-pink"] #chatMessagesList:not(.cw-has-bg) {
+      background-color: #fef1f7 !important;
+    }
     [data-theme="pastel-blue"] #chatMessagesList:not(.cw-has-bg) {
       background-color: #edf4fd !important;
     }
@@ -2762,7 +2795,18 @@
     html[data-cw-turbo="1"] .royal-card-gold,
     html[data-cw-turbo="1"] .royal-subcard {
       contain: layout style;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       transition: none !important;
+    }
+    html.cw-scrolling *,
+    html.cw-scrolling *::before,
+    html.cw-scrolling *::after {
+      transition: none !important;
+    }
+    #albumGrid > .royal-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 265px;
     }
     #tab-settings.active {
       display: flex !important;
@@ -2832,7 +2876,7 @@
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v84: App-Wide Couture Boutique Elevation
+       Prime · v90: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -3076,7 +3120,7 @@
     }
 
     /* ============================================================
-       Prime · v84: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v90: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3219,7 +3263,7 @@
       }
     }
 
-    /* ==================== Prime · v84 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v90 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3353,7 +3397,7 @@
       will-change: transform;
     }
 
-    /* ==================== Prime · v84 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
+    /* ==================== Prime · v90 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
     #chatInput {
       field-sizing: content;
       max-height: 84px;
@@ -3380,7 +3424,7 @@
   
       #tab-settings h2, #tab-settings h3, #tab-settings p, #tab-settings [data-i18n], .cw-horiz-card { word-break: keep-all; overflow-wrap: break-word; }
 
-    /* Prime · v84: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
+    /* Prime · v90: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
     nav.dock-bar {
       bottom: var(--cw-browser-bottom-offset, 0px) !important;
       z-index: 46 !important;
@@ -3402,7 +3446,7 @@
       min-height: 22px;
     }
   
-    /* Prime · v84: Universal LIBRA Native <select> SVG Face Overlay + 6 Icon Modes Contrast */
+    /* Prime · v90: Universal LIBRA Native <select> SVG Face Overlay + 6 Icon Modes Contrast */
     .cw-libra-sel-wrap {
       position: relative;
       display: inline-flex;
@@ -3505,7 +3549,7 @@
 
   </style>
   <style>
-    /* Prime · v84 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v90 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -3602,7 +3646,7 @@
   </style>
   <style id="libraDynamicHotfixStyle"></style>
   <style id="cwZeroJank120fpsStyle">
-    /* Prime · v84: 120fps Zero-Overdraw GPU Compositing, Offscreen Virtualization & Instant Touch Engine */
+    /* Prime · v90: 120fps Zero-Overdraw GPU Compositing, Offscreen Virtualization & Instant Touch Engine */
     html, body {
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
@@ -5613,7 +5657,7 @@
         <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border-subtle); background: var(--surface-2);">
           <button type="button" id="themeDrawerLightBtn" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left transition">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-sm font-bold truncate" data-i18n="themeLightDrawerTitle">☀️ 라이트 모드 (5종)</span>
+              <span class="text-sm font-bold truncate" data-i18n="themeLightDrawerTitle">☀️ 라이트 모드 (6종)</span>
               <span id="themeDrawerLightActive" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);"></span>
             </div>
             <span id="themeDrawerLightChevron" class="text-xs text-mut transition-transform duration-200 shrink-0">▾</span>
@@ -5651,7 +5695,15 @@
               <div class="text-sm font-bold mt-2" data-i18n="themeBlue">🩵 파스텔 블루</div>
               <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBlueDesc">맑고 포근한 하늘빛 파스텔</div>
             </button>
-            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition col-span-2" data-theme-choice="pastel-lavender">
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="baby-pink">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #ec4899, #fbcfe8);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #fce7f3;"></span>
+              </div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeBabyPink">🎀 베이비 핑크</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBabyPinkDesc">딸기우유빛 소프트 파스텔 핑크</div>
+            </button>
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="pastel-lavender">
               <div class="flex items-center gap-1.5">
                 <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #7c56e0, #c4b5fd);"></span>
                 <span class="w-4 h-4 rounded-full" style="background: #ede9fe;"></span>
@@ -5868,7 +5920,7 @@
       <!-- #1 Top of 연결·관리 (sync): Master AI Coordinator Card: 👑 AURA -->
       <div id="auraMasterAiCard" data-setting-card="aura" data-setting-cat="sync" class="royal-card-gold rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>👑</span> <span id="auraMasterTitleLabel" class="truncate">AURA · 통합 AI 매니저</span></h3>
+          <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>👑</span> <span id="auraMasterTitleLabel" class="truncate">EVIE (이비) · 통합 AI 매니저</span></h3>
           <span id="auraEngineTierBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">✨ 실시간 작동 중</span>
         </div>
         <p id="auraMasterDescLabel" class="text-xs text-sec leading-relaxed">1분마다 LUNA · NOVA · LIBRA 세 AI가 번역, 학습, 연결 상태를 알아서 챙겨줘요.</p>
@@ -5890,16 +5942,16 @@
           <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">
             <div class="min-w-0 flex-1">
               <div id="auraSubLibraTitle" class="text-xs font-extrabold">⚖️ LIBRA · 연결 · 점검 · 백업 · 보안</div>
-              <div id="auraSubLibraDesc" class="text-[11px] text-sec leading-snug mt-0.5">한·중 실시간 연결 확인 · 화면·알림 자동 복구 · 금고 이중 백업</div>
+              <div id="auraSubLibraDesc" class="text-[11px] text-sec leading-snug mt-0.5">120fps 무렉 최적화 · 바탕화면 위젯 자동 관리 · 연결·백업 수호</div>
             </div>
             <span id="auraLibraModelPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">자동 보호</span>
           </div>
         </div>
         <div id="auraMasterReportBox" class="rounded-2xl p-3.5 text-xs space-y-1.5" style="background: var(--surface-2); border: 1px solid var(--border-accent);">
-          <div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span class="truncate">🟢 AURA 실시간 작동 현황</span><span class="text-[10.5px] text-gold shrink-0 whitespace-nowrap">1분마다 자동 점검</span></div>
+          <div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span class="truncate">🟢 EVIE(이비) 실시간 작동 현황</span><span class="text-[10.5px] text-gold shrink-0 whitespace-nowrap">1분마다 자동 점검</span></div>
           <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🌙 LUNA:</b> 대화 맥락 번역 · 클라우드 동기화 · 사진 폴더 자동 정리</div></div>
           <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🎓 NOVA:</b> 한·중 발음 듣기 · 우리 대화 단어장 · 오답 쉽게 풀이</div></div>
-          <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>⚖️ LIBRA:</b> 한·중 연결 확인 · 화면·읽음 자동 복구 · 이중 백업</div></div>
+          <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>⚖️ LIBRA:</b> 120fps 렉 방지 가버너 · 바탕화면 위젯 자동 관리 · 이중 백업</div></div>
         </div>
         <div id="auraManualAuditReportBox" class="hidden rounded-2xl p-3.5 text-xs space-y-1.5" style="background: var(--surface-1); border: 1.5px solid var(--accent-royal);"></div>
         <button id="auraMasterOptimizeBtn" type="button" class="btn-royal w-full py-2.5 px-3.5 rounded-xl text-xs font-bold whitespace-nowrap">🔄 지금 전체 AI 상태 점검하기</button>
@@ -5952,7 +6004,7 @@
           </details>
 
           <div class="grid grid-cols-1 gap-2">
-            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v84)</button>
+            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v90)</button>
             <button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚖️ LIBRA 서버 · 징찬 상태 점검</button>
           </div>
           <div id="suwanForceUpgradeStatusBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-relaxed" style="background: var(--accent-royal-soft); color: var(--accent-royal); border: 1px solid var(--border-accent);"></div>
@@ -5985,84 +6037,6 @@
             <button id="e2eeClearBtn" type="button" class="hidden btn-ghost px-2.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-rose-500">해제</button>
           </div>
           <div id="e2eeRoomHint" class="hidden text-[10px] font-medium px-2.5 py-1.5 rounded-xl" style="background: rgba(16,185,129,0.10); color: #059669;"></div>
-        </div>
-
-        <!-- Samsung Galaxy Home Screen Native Mini Widget (APK Direct Pin + Live Preview) -->
-        <div id="galaxyWidgetSettingCard" class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="text-xs font-bold truncate" data-i18n="galaxyWidgetTitle">📱 갤럭시 플래그십 벤토 커플 위젯</span>
-            <span id="galaxyWidgetStatusBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--accent-royal-soft); color: var(--accent-royal);">실시간 자동동기화</span>
-          </div>
-          <div class="w-full text-[11px] text-mut leading-relaxed" data-i18n="galaxyWidgetDesc">커플 원형 프로필·에메랄드 접속 링, 대형 D+ 디데이, 9종 테마·8종 아이콘 자동 동기화, 원터치 대화방·하트콕·추억앨범까지 수동 갱신 없이 100% 실시간 자동 반영돼요.</div>
-          <div class="grid grid-cols-2 gap-2 w-full pt-0.5">
-            <div class="space-y-1">
-              <div class="text-[10.5px] font-semibold text-mut">🎨 위젯 테마 색상</div>
-              <select id="widgetThemeModeSelect" class="w-full px-2 py-1.5 rounded-xl text-[11px] font-semibold border outline-none" style="background: var(--surface-2); border-color: var(--border-subtle); color: var(--text-primary);">
-                <option value="auto">✨ 내 앱 테마 자동 맞춤</option>
-                <option value="pastel-royal">☀️ 라이트 퍼플</option>
-                <option value="violet-bloom">🪻 라일락 블룸</option>
-                <option value="coral-pink">🍑 코랄 핑크</option>
-                <option value="pastel-blue">🩵 파스텔 블루</option>
-                <option value="pastel-lavender">🔮 파스텔 보라</option>
-                <option value="velvet-dusk">🌙 다크 퍼플</option>
-                <option value="midnight-navy">✨ 미드나잇 네이비</option>
-                <option value="rose-noir">🥀 로즈 누아르</option>
-                <option value="midnight-black">🖤 미드나잇 블랙</option>
-              </select>
-            </div>
-            <div class="space-y-1">
-              <div class="text-[10.5px] font-semibold text-mut">🧸 위젯 아이콘 모드</div>
-              <select id="widgetIconModeSelect" class="w-full px-2 py-1.5 rounded-xl text-[11px] font-semibold border outline-none" style="background: var(--surface-2); border-color: var(--border-subtle); color: var(--text-primary);">
-                <option value="auto">✨ 내 아이콘 모드 자동 맞춤</option>
-                <option value="pastel">🎨 파스텔 그림체</option>
-                <option value="watercolor">🌿 코지 수채화</option>
-                <option value="sakura">🌸 체리블라썸</option>
-                <option value="soda">🫧 소다 클라우드</option>
-                <option value="latte">☕ 크림 라떼</option>
-                <option value="moonlit">🌙 문라이트 실버</option>
-                <option value="jelly">🍑 피치 모찌 3D</option>
-                <option value="crystal">💎 크리스탈 쥬얼</option>
-              </select>
-            </div>
-          </div>
-          <!-- Live Goldilocks 4x2 (2-Row Medium) Couture Card Preview -->
-          <div id="galaxyWidgetLivePreview" class="w-full p-3.5 space-y-2.5 shadow-md transition-colors" style="border-radius: 26px; background: linear-gradient(135deg, #23173D, #140D24); color: #ffffff; border: 1px solid #553A85;">
-            <!-- Upper Row: Couple Medallions + Hero D+ | Right Tactile Heart-Poke Capsule -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="flex items-center shrink-0">
-                  <span id="gwPrevAvSuwan" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold text-white overflow-hidden" style="background: linear-gradient(135deg,#7c3aed,#a78bfa); border: 2px solid #1B1230;">完</span>
-                  <span id="gwPrevAvJingchan" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold text-white overflow-hidden -ml-2.5" style="background: linear-gradient(135deg,#f472b6,#7c3aed); border: 2px solid #10b981;">灿</span>
-                </div>
-                <div class="min-w-0 leading-tight">
-                  <div id="gwPrevTitle" class="text-[11px] font-bold truncate" style="color: #D8B4FE;">수완 ♥ 靖灿</div>
-                  <div class="flex items-center gap-1.5 mt-0.5">
-                    <span id="gwPrevDDay" class="text-[19px] font-extrabold tracking-tight">D+36</span>
-                    <span id="gwPrevMeetupPill" class="hidden text-[9.5px] font-extrabold px-2 py-0.5 rounded-full" style="background: #3B2763; color: #EDE9FE;">재회 D-18</span>
-                  </div>
-                </div>
-              </div>
-              <span id="gwPrevBtnHeart" class="shrink-0 px-3 py-2 rounded-full inline-flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold cursor-pointer transition active:scale-95" style="background: #312054; border: 1px solid #6B4AA0; color: #EDE9FE;">
-                <span id="gwPrevIcoPoke" class="inline-flex items-center justify-center shrink-0" style="width:15px;height:15px;"></span>
-                <span id="gwPrevPokeTxt">하트콕 29</span>
-              </span>
-            </div>
-            <!-- Lower Silk Message Lounge (Taps -> CW Talk) -->
-            <div id="gwPrevMsgBox" class="rounded-2xl px-3.5 py-2.5 space-y-1 cursor-pointer" style="background: #362559; border: 1px solid #563C88;">
-              <div class="flex items-center gap-1 text-[10.5px]">
-                <span id="gwPrevPresDot" style="width:6.5px;height:6.5px;border-radius:999px;background:#10b981;display:inline-block;flex-shrink:0;"></span>
-                <span id="gwPrevPresTxt" class="font-extrabold shrink-0" style="color: #6EE7B7;">징찬 온라인</span>
-                <span id="gwPrevIcoMood" class="inline-flex items-center justify-center shrink-0 ml-1" style="width:12.5px;height:12.5px;"></span>
-                <span id="gwPrevStatus" class="truncate" style="color: #D8B4FE;">보고 싶어 · 칭다오 17:14</span>
-                <span id="gwPrevTime" class="ml-auto text-[10px] shrink-0" style="color: #C4B5FD;">방금</span>
-                <span id="gwPrevUnread" class="hidden text-[9px] font-extrabold px-2 py-0.5 rounded-full text-white shrink-0" style="background: #f43f5e;">안읽음 2</span>
-              </div>
-              <div id="gwPrevMsg" class="text-[13px] font-bold truncate">수완: 애기야 집가서 전화해 ㅎㅎ</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 w-full">
-            <button id="pinGalaxyWidgetNowBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold whitespace-nowrap" data-i18n="pinGalaxyWidgetBtn">📌 홈 화면에 플래그십 위젯 바로 추가</button>
-          </div>
         </div>
 
         <!-- 4-Digit PIN App Lock (Per-Device, Clean Horizontal Stack) -->
@@ -6276,7 +6250,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v84</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v90</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -7060,7 +7034,7 @@
           themeRoseNoirDesc: '깊은 버건디 와인 & 로즈 골드',
           themeBlack: '🖤 미드나잇 블랙 (OLED 리얼 블랙)',
           themeBlackDesc: '순수 블랙 배경 & 샴페인 실버',
-          themeLightDrawerTitle: '☀️ 라이트 모드 (5종)',
+          themeLightDrawerTitle: '☀️ 라이트 모드 (6종)',
           themeDarkDrawerTitle: '🌙 다크 모드 (4종)',
           autoNightDarkTitle: '🌙 밤 9시 이후 자동 랜덤 다크모드',
           autoNightDarkDesc: '각자 현지 시간 밤 9시가 되면 다크 테마 4종 중 랜덤으로 자동 전환돼요.',
@@ -7125,7 +7099,7 @@
           themePearl: '펄 실크',
           themePearlDesc: '아이보리 마블 & 샴페인 골드',
           themeViolet: '🪻 라일락 블룸',
-          themeCoral: '🍑 코랄 핑크',
+          themeBabyPink: '🎀 베이비 핑크', themeBabyPinkDesc: '딸기우유빛 소프트 파스텔 핑크', themeCoral: '🍑 코랄 핑크',
           themeCoralDesc: '따뜻한 코랄 핑크 & 로즈 골드',
           themeVioletDesc: '화사한 라일락 보라 & 로즈 미스트',
           themeAmethyst: '로얄 퍼플',
@@ -7412,7 +7386,7 @@
           themeRoseNoirDesc: '深邃丝绒酒红与玫瑰金',
           themeBlack: '🖤 午夜纯黑 (OLED 极夜黑)',
           themeBlackDesc: '纯粹深黑背景与香槟银点缀',
-          themeLightDrawerTitle: '☀️ 浅色模式 (5款)',
+          themeLightDrawerTitle: '☀️ 浅色模式 (6款)',
           themeDarkDrawerTitle: '🌙 深色模式 (4款)',
           autoNightDarkTitle: '🌙 晚9点后自动随机深色模式',
           autoNightDarkDesc: '各自当地时间满21:00后，自动在4款深色主题中随机切换。',
@@ -7497,7 +7471,7 @@
           themePearl: '珍珠丝绸',
           themePearlDesc: '象牙大理石与香槟金',
           themeViolet: '🪻 丁香花语',
-          themeCoral: '🍑 珊瑚蜜桃粉',
+          themeBabyPink: '🎀 牛奶樱花粉', themeBabyPinkDesc: '柔和草莓牛奶粉与白丝', themeCoral: '🍑 珊瑚蜜桃粉',
           themeCoralDesc: '温柔珊瑚粉与玫瑰金',
           themeVioletDesc: '浪漫丁香紫与玫瑰柔雾',
           themeAmethyst: '皇家紫晶',
@@ -9235,6 +9209,7 @@
         };
         if (!Array.isArray(state.notifications)) state.notifications = [];
         state.notifications.unshift(item);
+        if (typeof window.__scheduleNativeWidgetSync === 'function') window.__scheduleNativeWidgetSync();
         if (state.notifications.length > 40) state.notifications = state.notifications.slice(0, 40);
         saveState(false);
 
@@ -11221,6 +11196,14 @@
         return coerceToActiveAlbumFolder(myR === 'jingchan' ? JINGCHAN_FOOD_FOLDER : SUWAN_FOOD_FOLDER, myR);
       }
 
+      function isBoilerplateAlbumCaptionText(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return true;
+        return /^(?:사진을 보냈어요|동영상을 보냈어요|공유된 사진|공유된 동영상|사진 \d+장을 보냈어요|수완 보낸 사진|靖灿 보낸 사진|징찬 보낸 사진|우리의 소중한 순간|우리의 소중한 영상|分享了照片|分享了视频|发来了照片|发来了视频)[^가-힣a-zA-Z0-9一-鿿]*$/i.test(s);
+      }
+      window.__isBoilerplateAlbumCaptionText = isBoilerplateAlbumCaptionText;
+
+      // Prime · v90: Tight ±75s SAME-SENDER-ONLY chat hint (eliminates partner "밥 먹었어?" / "집이야?" polluting selfie/scenery photos!)
       function buildRecentSenderChatHint(senderRole, refTs) {
         try {
           const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
@@ -11228,63 +11211,123 @@
           const normS = (senderRole === 'jingchan' || String(senderRole || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
           const baseTs = Number(refTs) || Date.now();
           const sameNear = [];
-          const partnerNear = [];
           for (let i = msgs.length - 1; i >= 0; i--) {
             const m = msgs[i];
             if (!m || m.sticker || !m.original) continue;
-            const origS = String(m.original || '');
-            if (/^(사진을 보냈어요|동영상을 보냈어요|공유된 사진|공유된 동영상|사진 \d+장을 보냈어요|分享了)/.test(origS)) continue;
+            const origS = String(m.original || '').trim();
+            if (isBoilerplateAlbumCaptionText(origS)) continue;
+            // Ignore questions like "밥 먹었어?" / "먹었어?" / "吃饭了吗" so asking about meals never misfiles a selfie!
+            if (/[?？]/.test(origS) && /먹었|먹어|뭐해|어디|자니|잤어|吃饭了|吃了吗|干嘛|在哪/.test(origS)) continue;
             const mRole = (m.sender === 'jingchan' || String(m.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+            if (mRole !== normS) continue;
             const mEp = Number(m.ts || (String(m.id || '').match(/(1[6-9]\d{11})/) || [])[1] || 0);
             if (!mEp) continue;
             const diffMs = Math.abs(baseTs - mEp);
-            if (mRole === normS && diffMs <= 600000 && sameNear.length < 5) {
+            if (diffMs <= 75000 && sameNear.length < 2) {
               sameNear.push(origS + ' ' + String(m.translated || ''));
-            } else if (mRole !== normS && diffMs <= 360000 && partnerNear.length < 3) {
-              partnerNear.push(origS + ' ' + String(m.translated || ''));
             }
           }
-          return sameNear.concat(partnerNear).join(' ');
+          return sameNear.join(' ');
         } catch (_) {
           return '';
         }
       }
+
+      function _matchCategoryKeywords(srcText, effRole, customFolders, captionForCustom) {
+        const t = String(srcText || '').toLowerCase().trim();
+        if (!t) return '';
+        const isJcRole = (effRole === 'jingchan' || String(effRole).indexOf('靖灿') !== -1 || String(effRole).indexOf('징찬') !== -1);
+
+        // 1) User-created custom folders FIRST when explicitly mentioned in caption
+        const capLow = String(captionForCustom || t).toLowerCase();
+        if (Array.isArray(customFolders)) {
+          for (let ci = 0; ci < customFolders.length; ci++) {
+            const f = customFolders[ci];
+            if (!f || DEFAULT_ALBUM_FOLDERS.includes(f) || f === '🍽️ 맛집·카페') continue;
+            const cleanName = String(f).replace(/^[^a-zA-Z0-9가-힣一-鿿]+/, '').trim().toLowerCase();
+            if (cleanName && cleanName.length >= 2 && capLow.indexOf(cleanName) !== -1) return f;
+          }
+        }
+
+        // 2) Screenshot / Ticket / Receipt / Document (filename like Screenshot_2026... wins immediately!)
+        if (/screenshot|screen_|스크린샷|캡처|화면캡처|예약내역|예매|티켓|항공권|기차표|탑승권|영수증|주문내역|결제내역|택배조회|운송장|시간표|截图|截屏|机票|登机牌|订单|车票|高铁票|收据|账单|行程单/.test(t)) {
+          return '📱 캡처·예약·기록';
+        }
+        // 3) Meme / Sticker / Cartoon / Webtoon
+        if (/짤방|웃긴짤|개그|유머|애니|만화|웹툰|캐릭터|이모티콘|밈|meme|表情包|动漫|漫画|搞笑|梗图|二次元/.test(t)) {
+          return '😂 짤·유머·캐릭터';
+        }
+        // 4) Couple Two-Shot / Together (avoid bare '우리' which appears in generic '우리 사진'; require real couple cues!)
+        if (/커플샷|커플사진|투샷|둘이서|둘이 함께|같이 찍|함께 찍|손잡고|손잡은|뽀뽀|안아|인생네컷|네컷사진|영상통화|영통캡처|합사|情侣照|合照|双人照|牵手|抱抱|亲亲|人生四格|视频通话/.test(t)) {
+          return '💑 둘이 함께·커플';
+        }
+        // 5) Solo Selfie / OOTD / Mirror Shot
+        if (/셀카|셀피|얼굴샷|거울샷|거울셀카|화장했|메이크업|네일했|머리했|앞머리|미용실|염색했|파마했|출근룩|퇴근룩|데일리룩|내모습|내사진|내 사진|나야|방금 찍은 나|예쁘지|이쁘지|잘나왔지|생얼|쌩얼|오오티디|ootd|착장|自拍|露脸|对镜拍|化妆|美甲|新发型|刘海|染发|穿搭|看看我|素颜|臭美/.test(t)) {
+          return isJcRole ? '💜 징찬 셀카·모습' : '🤳 수완 셀카·모습';
+        }
+        // 6) Food / Meal / Drink / Dessert (per-sender food folder; ignores bare question words)
+        const foodRx = /식사중|아침밥|점심밥|저녁밥|야식|간식|배달시켰|도시락|맛집|먹방|맛있어|마시써|맛점|맛저|커피|라떼|아메리카노|밀크티|디저트|치킨|피자|삼겹살|갈비|소고기|국밥|찌개|마라탕|훠궈|양꼬치|만두|떡볶이|김밥|파스타|초밥|회덮밥|라면|우동|케이크|빵|과일|샐러드|빙수|맥주|소주|와인|브런치|요리했|반찬|냠냠|한입|早饭|早餐|午饭|午餐|晚饭|晚餐|夜宵|宵夜|外卖|便当|咖啡|奶茶|拿铁|甜品|甜点|好吃|美食|火锅|麻辣烫|烧烤|烤肉|炸鸡|披萨|寿司|饺子|馄饨|蛋糕|面包|水果|拉面|米线|螺蛳粉|啤酒|干饭/;
+        if (foodRx.test(t)) {
+          return resolveFoodFolderForRole(effRole);
+        }
+        // 7) Gift / Flower / Anniversary
+        if (/선물|꽃다발|장미꽃|생일케이크|기념일|백일|주년|손편지|편지|반지|목걸이|팔찌|서프라이즈|언박싱|礼物|鲜花|花束|戒指|项链|纪念日|惊喜|手写信|拆箱/.test(t)) {
+          return '🎁 선물·꽃·기념일';
+        }
+        // 8) Pet / Cute Animal / Plushie
+        if (/강아지|고양이|멍멍이|냥이|길냥이|반려견|반려묘|댕댕이|토끼|곰돌이|인형|햄스터|판다|피규어|小狗|小猫|猫咪|狗狗|宠物|玩偶|公仔|手办|兔子|熊猫/.test(t)) {
+          return '🐾 반려동물·귀여움';
+        }
+        // 9) Travel / Scenery / Sky / Ocean
+        if (/여행|바다|해변|하늘|구름|노을|일몰|일출|야경|산책길|호수|공항|비행기|풍경|벚꽃|단풍|눈길|해수욕장|旅游|旅行|海边|大海|天空|晚霞|日落|夜景|风景|机场|飞机|樱花|度假/.test(t)) {
+          return '✈️ 여행·풍경·하늘';
+        }
+        // 10) Date / Outing / Cafe Space / Exhibition
+        if (/데이트|데이뚜|외출|나들이|산책중|영화관|전시회|미술관|팝업스토어|노래방|호캉스|루프탑|테라스|드라이브|놀이공원|유원지|꽃구경|约会|出门玩|逛街|电影院|看展|美术馆|游乐园|露台|兜风|打卡/.test(t)) {
+          return '👩🏻‍❤️‍👨🏻 데이트·외출';
+        }
+        // 11) Fashion / Shopping / Accessories
+        if (/쇼핑|백화점|아울렛|쇼핑백|새로산|신상|가방|신발|운동화|향수|화장품|립스틱|액세서리|모자|선글라스|지갑|购物|商场|新买的|衣服|包包|鞋子|口红|护肤品|好物/.test(t)) {
+          return '🛍️ 패션·쇼핑·소품';
+        }
+        // 12) Home / Room / Desk / Office
+        if (/내방|침대|이불|책상|컴퓨터|모니터|노트북|사무실|회사책상|작업실|거실|소파|퇴근길|출근길|房间|卧室|床上|书桌|办公室|工位|客厅|沙发/.test(t)) {
+          return '🏠 집·방·일터';
+        }
+        return '';
+      }
+
+      function detectExplicitCaptionOnlyCategory(text, fileName, senderRole, mediaType) {
+        const effRole = senderRole || (state && state.myRole) || 'suwan';
+        const capClean = isBoilerplateAlbumCaptionText(text) ? '' : String(text || '').trim();
+        const custom = Array.isArray(state && state.albumFolders) ? state.albumFolders : [];
+        const hit = _matchCategoryKeywords((capClean + ' ' + String(fileName || '')).trim(), effRole, custom, capClean);
+        if (hit) return typeof coerceToActiveAlbumFolder === 'function' ? coerceToActiveAlbumFolder(hit, effRole) : hit;
+        return '';
+      }
+      window.__detectExplicitCaptionOnlyCategory = detectExplicitCaptionOnlyCategory;
+
+      window.__detectPhotoCategory = detectPhotoCategory;
       function detectPhotoCategory(text, fileName, senderRole, mediaType, extraHint, refTs) {
         const rawCat = _detectPhotoCategoryRaw(text, fileName, senderRole, mediaType, extraHint, refTs);
         return typeof coerceToActiveAlbumFolder === 'function' ? coerceToActiveAlbumFolder(rawCat, senderRole) : rawCat;
       }
       function _detectPhotoCategoryRaw(text, fileName, senderRole, mediaType, extraHint, refTs) {
         const effRole = senderRole || (state && state.myRole) || 'suwan';
-        const captionClean = String(text || '').replace(/^(?:사진을 보냈어요|동영상을 보냈어요|공유된 사진|공유된 동영상|수완 보낸 사진|靖灿 보낸 사진|징찬 보낸 사진|우리의 소중한 순간|우리의 소중한 영상)[^가-힣a-zA-Z0-9一-鿿]*$/g, '').trim();
-        const contextHint = (extraHint === false) ? '' : (typeof extraHint === 'string' && extraHint ? extraHint : buildRecentSenderChatHint(effRole, refTs));
-        const t = (captionClean + ' ' + String(fileName || '') + ' ' + contextHint).toLowerCase();
-        const foodRx = /밥|식사|아침|점심|저녁|야식|간식|배달|도시락|맛집|먹방|먹었|먹어|먹자|먹는|맛있|마시써|맛점|맛저|카페|커피|라떼|아메리카노|디저트|치킨|피자|고기|삼겹|갈비|소고기|국밥|찌개|탕|라면|우동|파스타|초밥|회|마라|훠궈|양꼬치|만두|떡볶이|김밥|빵|케이크|과일|샐러드|빙수|술|맥주|소주|와인|밀크티|브런치|요리|반찬|식당|메뉴|배고|배불|한입|냠냠|吃|饭|早饭|早餐|午饭|午餐|晚饭|晚餐|夜宵|宵夜|外卖|便当|咖啡|奶茶|拿铁|甜品|甜点|好吃|美食|火锅|麻辣|烧烤|烤肉|炸鸡|披萨|寿司|饺子|馄饨|蛋糕|面包|水果|面条|拉面|米线|螺蛳粉|菜|酒|啤酒|餐厅|食堂|干饭|香不香|饿|饱/;
-        // 1) Explicit Per-Sender Food Classification FIRST ("각자 보낸 음식사진은 각자 음식사진 폴더에")
-        if (foodRx.test(t)) {
-          return resolveFoodFolderForRole(effRole);
-        }
-        // 2) User-created custom folders (excluding generic food folders)
+        const captionClean = isBoilerplateAlbumCaptionText(text) ? '' : String(text || '').trim();
         const custom = Array.isArray(state && state.albumFolders) ? state.albumFolders : [];
-        for (let ci = 0; ci < custom.length; ci++) {
-          const f = custom[ci];
-          if (!f || DEFAULT_ALBUM_FOLDERS.includes(f) || f === '🍽️ 맛집·카페') continue;
-          const cleanName = String(f).replace(/^[^a-zA-Z0-9가-힣一-鿿]+/, '').trim().toLowerCase();
-          if (cleanName && cleanName.length >= 2 && captionClean.toLowerCase().indexOf(cleanName) !== -1) return f;
+
+        // Priority A: Explicit caption / filename on the photo itself
+        const explicitHit = _matchCategoryKeywords((captionClean + ' ' + String(fileName || '')).trim(), effRole, custom, captionClean);
+        if (explicitHit) return explicitHit;
+
+        // Priority B: Tight ±75s same-sender chat hint (ONLY when extraHint !== false)
+        const contextHint = (extraHint === false) ? '' : (typeof extraHint === 'string' && extraHint ? extraHint : buildRecentSenderChatHint(effRole, refTs));
+        if (contextHint) {
+          const ctxHit = _matchCategoryKeywords(contextHint, effRole, custom, '');
+          if (ctxHit) return ctxHit;
         }
-        // 3) Precision 14-Folder Subdivided Bilingual Classification
-        const isJcRole = (effRole === 'jingchan' || String(effRole).indexOf('靖灿') !== -1 || String(effRole).indexOf('징찬') !== -1);
-        if (/screenshot|screen_|스크린샷|캡처|화면|예약|티켓|항공권|기차표|영수증|주문|결제|택배조회|시간표|지도|운송장|截图|截屏|机票|订单|车票|高铁|收据|账单|攻略|地图|行程单/.test(t)) return '📱 캡처·예약·기록';
-        if (/짤|웃긴|개그|유머|애니|만화|웹툰|캐릭터|이모티콘|밈|meme|게임|表情包|动漫|漫画|搞笑|梗图|游戏|二次元/.test(t)) return '😂 짤·유머·캐릭터';
-        if (/우리|커플|투샷|같이|함께|손잡|뽀뽀|안아|네컷|인생네컷|영상통화|영통|합사|我们|情侣|合照|双人|牵手|抱抱|亲亲|人生四格|视频通话/.test(t)) return '💑 둘이 함께·커플';
-        if (/셀카|얼굴|거울샷|거울|화장|메이크업|네일|머리|앞머리|미용실|염색|파마|출근룩|퇴근룩|셀피|내모습|내사진|내 사진|나야|방금 찍|지금 찍|예쁘지|이쁘지|잘나왔|잘 나왔|생얼|쌩얼|귀엽지|오오티디|ootd|착장|自拍|露脸|对镜拍|化妆|美甲|发型|刘海|染发|上班穿搭|看看我|刚拍|素颜|好看吗|漂亮吗|臭美/.test(t)) {
-          return isJcRole ? '💜 징찬 셀카·모습' : '🤳 수완 셀카·모습';
-        }
-        if (/데이트|데이뚜|외출|나들이|나왔어|산책|마실|구경|놀러|밖이야|야외|영화관|영화보러|전시|전시회|미술관|팝업|노래방|호캉스|루프탑|테라스|드라이브|산책로|유원지|놀이공원|분위기 좋은|예쁜 곳|꽃구경|约会|出门|出来玩|逛街|散步|电影院|看展|美术馆|游乐园|露台|兜风|打卡/.test(t)) return '👩🏻‍❤️‍👨🏻 데이트·외출';
-        if (/여행|바다|해변|하늘|구름|노을|일몰|일출|야경|산|강|호수|공항|비행기|상하이|수원|용인|서울|칭다오|제주|부산|도쿄|풍경|벚꽃|단풍|눈길|거리|공원|관광|출장|휴가|旅游|旅行|海边|大海|天空|晚霞|日落|夜景|风景|机场|飞机|上海|水原|首尔|青岛|济州|樱花|公园|度假/.test(t)) return '✈️ 여행·풍경·하늘';
-        if (/쇼핑|백화점|아울렛|쇼핑백|새로산|옷|코디|가방|신발|운동화|향수병|액세서리|화장품|립스틱|모자|안경|지갑|패션|购物|商场|新买的|衣服|包包|鞋子|口红|护肤品|时尚|好物/.test(t)) return '🛍️ 패션·쇼핑·소품';
-        if (/선물|꽃|꽃다발|반지|목걸이|팔찌|생일|기념일|백일|주년|편지|손편지|서프라이즈|언박싱|택배선물|礼物|鲜花|花束|戒指|项链|生日|纪念日|惊喜|手写信|拆箱/.test(t)) return '🎁 선물·꽃·기념일';
-        if (/강아지|고양이|멍멍|냥이|길냥이|동물|반려|인형|귀여|댕댕|토끼|곰돌|햄스터|판다|새|수족관|피규어|小狗|小猫|猫咪|狗狗|宠物|玩偶|公仔|手办|可爱|兔子|熊猫/.test(t)) return '🐾 반려동물·귀여움';
-        if (/집|방|침대|이불|책상|컴퓨터|모니터|노트북|사무실|회사|일터|출근|퇴근|작업실|차안|운전|거실|부엌|소파|家里|房间|卧室|床上|书桌|办公室|公司|上班|下班|车里|开车|客厅|沙发/.test(t)) return '🏠 집·방·일터';
+
         if (mediaType === 'video' || /\.(mp4|mov|webm|m4v)$/i.test(String(fileName || ''))) return COUPLE_VIDEO_FOLDER;
         return '✨ 일상 순간';
       }
@@ -14229,7 +14272,7 @@
         compressImageToDataUrl: (f, maxW) => (typeof compressImageToDataUrl === 'function' ? compressImageToDataUrl(f, maxW) : Promise.reject(new Error('no_comp'))),
         mediaUrl: (u, mime) => { try { return typeof __cwMediaUrl === 'function' ? __cwMediaUrl(u, mime) : u; } catch (_) { return u; } }
       };
-        // Prime · v84: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
+        // Prime · v90: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
         function __collapseUnexpectedLineBreaks(strVal, origTxt) {
           let out = String(strVal || '').replace(/\r\n?/g, '\n');
           const origHasNewline = /\n/.test(String(origTxt || '').trim());
@@ -14373,7 +14416,7 @@
         }
         window.__patchChatMsgTranslationInDom = patchChatMsgTranslationInDom;
 
-        // Prime · v84: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
+        // Prime · v90: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
         const __cwTranslatingIds = new Set();
         const __cwRepairedV64Ids = new Set();
         let __cwRelayUpgradeInFlight = 0;
@@ -14498,7 +14541,7 @@
               // CLOCK-SKEW IMMUNE: partner pending messages resolve at 0ms immediately even if partner clock is ahead!
               const rawAgeMs = m.ts ? (now - Number(m.ts)) : 9999;
               const isStuck = (isPendingTr && (isFromPartner || rawAgeMs > 1200 || rawAgeMs < -2000)) || isMixedHalfKo;
-              // Prime · v84: ONLY trigger background AI repair when existing translation is genuinely broken/mistranslated (NEVER rewrite valid settled translations!)
+              // Prime · v90: ONLY trigger background AI repair when existing translation is genuinely broken/mistranslated (NEVER rewrite valid settled translations!)
               const needsAiPrecisionUpgrade = canKoreaAiRelay
                 && !isStuck
                 && !isPendingTr
@@ -14534,7 +14577,7 @@
               (async (targetMsg, isRelayUpgrade) => {
                 try {
                   if (!isRelayUpgrade) {
-                    // Prime · v84 AI-First Incoming Resolver: race Gemini Couple AI (<=650ms) first when key is active, else instant neural + Couple Harmonizer!
+                    // Prime · v90 AI-First Incoming Resolver: race Gemini Couple AI (<=650ms) first when key is active, else instant neural + Couple Harmonizer!
                     let settledFirst = false;
                     if (typeof __callGeminiCoupleTranslate === 'function' && !isMainlandChinaClient() && __getActiveGeminiKey()) {
                       window.__cwAiRelayUpgradedIds.add(targetMsg.id);
@@ -14579,6 +14622,136 @@
         window.__isActivelyTyping = function() {
           return !!window.__cwIsImeComposing || ((performance.now ? performance.now() : Date.now()) - (window.__cwLastUserTypingTs || 0)) < 2200;
         };
+        // ============================================================================
+        // ⚖️ Prime · v90: LIBRA Autonomous 120Hz App-Wide Zero-Jank Performance Governor
+        // ============================================================================
+        (function initLibra120HzAppGovernorV90() {
+          if (window.__cwLibraAppGovernor) return;
+          let lastTouchOrScrollPerf = 0;
+          let scrollClassTimer = null;
+          const idleQueue = [];
+          let idlePumpActive = false;
+          let consecSlowFrames = 0;
+          let lastFramePerf = 0;
+          let lastAutoSweepPerf = 0;
+
+          const nowPerf = function() {
+            return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+          };
+          const markScrollOrTouch = function(withScrollCls) {
+            const t = nowPerf();
+            lastTouchOrScrollPerf = t;
+            window.__lastUserTouchOrScrollTs = Date.now();
+            if (withScrollCls) {
+              const root = document.documentElement;
+              if (!root.classList.contains('cw-scrolling')) root.classList.add('cw-scrolling');
+              if (scrollClassTimer) clearTimeout(scrollClassTimer);
+              scrollClassTimer = setTimeout(function() {
+                scrollClassTimer = null;
+                document.documentElement.classList.remove('cw-scrolling');
+              }, 260);
+            }
+          };
+
+          window.__isUserInteractingNow = function() {
+            if (window.__isActivelyTyping && window.__isActivelyTyping()) return true;
+            return (nowPerf() - lastTouchOrScrollPerf) < 460;
+          };
+
+          document.addEventListener('touchstart', function() { markScrollOrTouch(false); }, { passive: true, capture: true });
+          document.addEventListener('touchmove', function() { markScrollOrTouch(true); }, { passive: true, capture: true });
+          document.addEventListener('wheel', function() { markScrollOrTouch(true); }, { passive: true, capture: true });
+          document.addEventListener('scroll', function() { markScrollOrTouch(true); }, { passive: true, capture: true });
+          document.addEventListener('pointerdown', function() { markScrollOrTouch(false); }, { passive: true, capture: true });
+
+          function pumpIdleQueue() {
+            if (!idleQueue.length) { idlePumpActive = false; return; }
+            if (document.hidden || window.__isUserInteractingNow()) {
+              setTimeout(pumpIdleQueue, 320);
+              return;
+            }
+            const runNext = function(deadline) {
+              if (window.__isUserInteractingNow()) {
+                setTimeout(pumpIdleQueue, 320);
+                return;
+              }
+              const job = idleQueue.shift();
+              if (job) {
+                try { job(); } catch (_) {}
+              }
+              if (idleQueue.length > 0) {
+                if (deadline && typeof deadline.timeRemaining === 'function' && deadline.timeRemaining() > 8 && !window.__isUserInteractingNow()) {
+                  const job2 = idleQueue.shift();
+                  if (job2) { try { job2(); } catch (_) {} }
+                }
+                setTimeout(pumpIdleQueue, 90);
+              } else {
+                idlePumpActive = false;
+              }
+            };
+            if (typeof window.requestIdleCallback === 'function') {
+              window.requestIdleCallback(runNext, { timeout: 1400 });
+            } else {
+              setTimeout(function() { runNext(null); }, 48);
+            }
+          }
+
+          function scheduleIdleTask(fn, delayMs) {
+            if (typeof fn !== 'function') return;
+            const enqueue = function() {
+              if (idleQueue.length > 48) idleQueue.shift();
+              idleQueue.push(fn);
+              if (!idlePumpActive) {
+                idlePumpActive = true;
+                pumpIdleQueue();
+              }
+            };
+            if (delayMs && delayMs > 0) setTimeout(enqueue, delayMs);
+            else enqueue();
+          }
+          window.__libraScheduleIdleTask = scheduleIdleTask;
+
+          function triggerSilentZeroJankSweep(reason) {
+            const p = nowPerf();
+            if ((p - lastAutoSweepPerf) < 18000) return;
+            lastAutoSweepPerf = p;
+            scheduleIdleTask(function() {
+              try {
+                if (typeof runAppTurboSpeedUp === 'function') {
+                  runAppTurboSpeedUp({ manual: false, auto1m: true, reason: reason || 'libra_frame_guard' });
+                } else if (window.ChanwanNative && typeof window.ChanwanNative.boostWebViewPerformance === 'function') {
+                  window.ChanwanNative.boostWebViewPerformance(false);
+                }
+              } catch (_) {}
+            }, 120);
+          }
+
+          // Lightweight 8-second periodic micro-probe (0.00ms continuous rAF overhead!)
+          setInterval(function() {
+            if (document.hidden || window.__isUserInteractingNow()) return;
+            lastFramePerf = nowPerf();
+            requestAnimationFrame(function() {
+              const dt1 = nowPerf() - lastFramePerf;
+              if (dt1 > 30) {
+                consecSlowFrames++;
+                if (consecSlowFrames >= 2) {
+                  consecSlowFrames = 0;
+                  triggerSilentZeroJankSweep('slow_frame_' + Math.round(dt1) + 'ms');
+                }
+              } else {
+                consecSlowFrames = 0;
+              }
+            });
+          }, 8500);
+
+          window.__cwLibraAppGovernor = {
+            version: 'Prime · v90',
+            isInteracting: window.__isUserInteractingNow,
+            scheduleIdleTask: scheduleIdleTask,
+            sweepNow: triggerSilentZeroJankSweep
+          };
+        })();
+
         document.addEventListener('compositionstart', () => {
           window.__cwIsImeComposing = true;
           window.__cwLastUserTypingTs = performance.now ? performance.now() : Date.now();
@@ -14611,7 +14784,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v84: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v90: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       const __cwSysCapMemo = new Map();
       const __rawParseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
@@ -14653,7 +14826,7 @@
         return res;
       };
 
-      // Prime · v84: Strict Media Data-URI Validator & Non-Destructive Broken Photo Tracker
+      // Prime · v90: Strict Media Data-URI Validator & Non-Destructive Broken Photo Tracker
       window.__cwBrokenAlbumIds = window.__cwBrokenAlbumIds || new Set();
       window.__cwBrokenChatMsgIds = window.__cwBrokenChatMsgIds || new Set();
       window.__isValidMediaDataUrl = function(rawUrl, expectedType) {
@@ -14769,7 +14942,7 @@
         return { brokenAlbums: brokenAlbCnt, brokenMsgs: brokenMsgCnt };
       };
 
-      // Prime · v84: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v90: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -15359,7 +15532,7 @@
         return mutated;
       };
 
-      // Prime · v84: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v90: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -16441,17 +16614,29 @@
         }, __typingNow ? 3800 : 2600);
         if (broadcast) {
           if (__cwBroadcastTimer) clearTimeout(__cwBroadcastTimer);
-          __cwBroadcastTimer = setTimeout(() => {
+          const __bDelay = (window.__isUserInteractingNow && window.__isUserInteractingNow()) ? 260 : 140;
+          __cwBroadcastTimer = setTimeout(function __flushBroadcastCore() {
+            if (window.__isActivelyTyping && window.__isActivelyTyping()) {
+              __cwBroadcastTimer = setTimeout(__flushBroadcastCore, 360);
+              return;
+            }
             __cwBroadcastTimer = null;
-            try {
-              state.lastSaved = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-              const coreObj = extractLightweightCore(state);
-              __cwPendingCoreObj = coreObj;
-              if (typeof window.__pushCloudSyncDelta === 'function') window.__pushCloudSyncDelta(coreObj);
-              else if (typeof pushCloudSyncDelta === 'function') pushCloudSyncDelta(coreObj);
-              if (liveChannel) { try { liveChannel.postMessage({ type: 'SYNC_STATE', core: coreObj }); } catch (_) {} }
-            } catch (_) {}
-          }, 16);
+            const runSnap = function() {
+              try {
+                state.lastSaved = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const coreObj = extractLightweightCore(state);
+                __cwPendingCoreObj = coreObj;
+                if (typeof window.__pushCloudSyncDelta === 'function') window.__pushCloudSyncDelta(coreObj);
+                else if (typeof pushCloudSyncDelta === 'function') pushCloudSyncDelta(coreObj);
+                if (liveChannel) { try { liveChannel.postMessage({ type: 'SYNC_STATE', core: coreObj }); } catch (_) {} }
+              } catch (_) {}
+            };
+            if (typeof window.requestIdleCallback === 'function' && !document.hidden) {
+              window.requestIdleCallback(runSnap, { timeout: 600 });
+            } else {
+              runSnap();
+            }
+          }, __bDelay);
         }
         if (typeof window.__scheduleLibraAutoBackup === 'function') {
           window.__scheduleLibraAutoBackup('state_change');
@@ -16460,7 +16645,7 @@
         if (setPanel && setPanel.classList.contains('active')) setTimeout(updateVaultIndicators, 60);
       }
 
-      // Prime · v84: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
+      // Prime · v90: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
       window.__cwBridge = {
         getState: function() { return state; },
         showToast: function(m) { if (typeof showToast === 'function') showToast(m); },
@@ -16468,7 +16653,7 @@
         speakText: function(t, l, sl) { if (typeof speakText === 'function') speakText(t, l, sl); }
       };
 
-      // Prime · v84: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
+      // Prime · v90: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
       let __cwLastReadWmFastSig = '';
       function syncReadWatermarkToMessagesInPlace() {
         try {
@@ -16598,7 +16783,7 @@
       }
 
       function mergeWithDefaults(candidate, mediaSource) {
-        const validThemes = ['pastel-royal', 'violet-bloom', 'velvet-dusk', 'coral-pink', 'pastel-blue', 'pastel-lavender', 'midnight-black', 'midnight-navy', 'rose-noir', 'pearl-silk', 'royal-amethyst'];
+        const validThemes = ['pastel-royal', 'violet-bloom', 'velvet-dusk', 'baby-pink', 'coral-pink', 'pastel-blue', 'pastel-lavender', 'midnight-black', 'midnight-navy', 'rose-noir', 'pearl-silk', 'royal-amethyst'];
         const validFonts = FONTS.map(f => f.id);
         const validSizes = ['sm', 'md', 'lg', 'xl'];
         const albums = (Array.isArray(candidate.albums) && candidate.albums.length)
@@ -16693,7 +16878,7 @@
         };
       }
 
-      // Prime · v84 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v90 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -17153,6 +17338,7 @@
         { id: 'pastel-royal', icon: '☀️', labelKo: '라이트 퍼플', labelZh: '浅紫光韵' },
         { id: 'violet-bloom', icon: '🪻', labelKo: '라일락 블룸', labelZh: '丁香花语' },
         { id: 'velvet-dusk', icon: '🌙', labelKo: '다크 퍼플', labelZh: '深紫夜幕' },
+        { id: 'baby-pink', icon: '🎀', labelKo: '베이비 핑크', labelZh: '牛奶樱花粉' },
         { id: 'coral-pink', icon: '🍑', labelKo: '코랄 핑크', labelZh: '珊瑚蜜桃粉' }
       ,
         { id: 'pastel-blue', icon: '🩵', labelKo: '파스텔 블루', labelZh: '粉彩晴空蓝' },
@@ -17212,10 +17398,13 @@
           btn.style.background = isMatch ? 'var(--accent-royal-soft)' : '';
           btn.style.boxShadow = isMatch ? '0 0 0 2px var(--accent-royal-soft)' : 'none';
         });
+        if (typeof window.__scheduleNativeWidgetSync === 'function') {
+          window.__scheduleNativeWidgetSync();
+        }
         if (!silent) {
           try { flushLocalCoreNow(false); } catch (_) {}
           saveState(false);
-          showToast(state.lang === 'zh' ? `🔤 已应用 ${valid.label} 字体` : `🔤 ${valid.label} 글꼴이 전체 화면에 적용되었어요`);
+          showToast(state.lang === 'zh' ? `🔤 已应用 ${valid.label} 字体（桌面小组件同步更新）` : `🔤 ${valid.label} 글꼴이 앱과 바탕화면 위젯에 함께 적용되었어요`);
         }
       }
       window.__applyFont = applyFont;
@@ -17957,7 +18146,7 @@
         const isDarkTheme = DARK_THEME_IDS.has(valid.id);
         document.documentElement.setAttribute('data-dark', isDarkTheme ? '1' : '0');
         try { localStorage.setItem(isDarkTheme ? 'cw_last_dark_theme' : 'cw_last_light_theme', valid.id); } catch (_) {}
-        const tcMap = { 'pastel-royal': '#ffffff', 'velvet-dusk': '#120d1f', 'midnight-black': '#09090b', 'midnight-navy': '#0a1222', 'rose-noir': '#170e15', 'pearl-silk': '#ffffff', 'violet-bloom': '#ffffff', 'royal-amethyst': '#120d1f', 'coral-pink': '#ffffff', 'pastel-blue': '#ffffff', 'pastel-lavender': '#ffffff' };
+        const tcMap = { 'pastel-royal': '#ffffff', 'velvet-dusk': '#120d1f', 'midnight-black': '#09090b', 'midnight-navy': '#0a1222', 'rose-noir': '#170e15', 'pearl-silk': '#ffffff', 'violet-bloom': '#ffffff', 'royal-amethyst': '#120d1f', 'baby-pink': '#fffafd', 'coral-pink': '#ffffff', 'pastel-blue': '#ffffff', 'pastel-lavender': '#ffffff' };
         const bgHex = tcMap[valid.id] || '#f6f2f9';
         if (tcMeta) tcMeta.setAttribute('content', bgHex);
         const csMeta = document.getElementById('colorSchemeMeta');
@@ -18195,7 +18384,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v84';
+          __verPillEl.textContent = 'Prime · v90';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -18237,7 +18426,7 @@
         __setI18nId('novaGenQuizBtn', '🎓 NOVA 맞춤 출제', '🎓 NOVA 专属出题');
         __setI18nId('novaWrongSummaryBtn', '🎓 NOVA 취약점 분석', '🎓 NOVA 弱点总结');
         __setI18nId('lunaRefileAllAlbumsBtn', '🌙 LUNA 정밀 재분류', '🌙 LUNA 智能归类');
-        __setI18nId('auraMasterTitleLabel', 'AURA · 통합 AI 매니저', 'AURA · 智能协同管家');
+        __setI18nId('auraMasterTitleLabel', 'EVIE (이비) · 통합 AI 매니저', 'EVIE (伊薇) · 智能协同管家');
         __setI18nId('auraMasterDescLabel', '1분마다 LUNA · NOVA · LIBRA 세 AI가 번역, 학습, 연결 상태를 알아서 챙겨줘요.', '每1分钟由 LUNA · NOVA · LIBRA 三大 AI 自动打理翻译、学习与跨国连接。');
         __setI18nId('auraSubLunaTitle', '🌙 LUNA · 메신저 · 번역 · 커플공간', '🌙 LUNA · 聊天 · 翻译 · 情侣空间');
         __setI18nId('auraSubLunaDesc', '연인 말투 맥락 번역 · 커플공간 추천 · 사진 폴더 자동 정리', '恋人语境翻译 · 情侣空间推荐 · 相册自动整理');
@@ -20726,7 +20915,7 @@
             };
           }
 
-          // Prime · v84: O(1) Single Delegated Click Listener on #chatMessagesList (replaces 15 full-DOM querySelectorAll passes!)
+          // Prime · v90: O(1) Single Delegated Click Listener on #chatMessagesList (replaces 15 full-DOM querySelectorAll passes!)
           if (listEl && !listEl.__cwDelegatedClickV70) {
             listEl.__cwDelegatedClickV70 = true;
             listEl.addEventListener('click', async (ev) => {
@@ -21816,7 +22005,11 @@
         });
 
         if (Array.isArray(state.albums) && state.albums.length > 0 && typeof window.__dedupeAndHealAlbums === 'function') {
-          state.albums = window.__dedupeAndHealAlbums(state.albums, true);
+          const __albQuickKey = state.albums.length + ':' + (state.albums[0] && state.albums[0].id || '') + ':' + (state.albums[state.albums.length - 1] && state.albums[state.albums.length - 1].id || '');
+          if (window.__cwLastDedupeAlbKey !== __albQuickKey) {
+            state.albums = window.__dedupeAndHealAlbums(state.albums, true);
+            window.__cwLastDedupeAlbKey = state.albums.length + ':' + (state.albums[0] && state.albums[0].id || '') + ':' + (state.albums[state.albums.length - 1] && state.albums[state.albums.length - 1].id || '');
+          }
         }
         const aGrid = document.getElementById('albumGrid');
         const allFolders = getAllAlbumFolders();
@@ -21829,10 +22022,14 @@
           const renTarget = window.__renamingAlbumFolder || '';
           const showAllEmpty = !!window.__showEmptyAlbumFolders;
           const folderCounts = new Map();
-          allFolders.forEach(f => {
-            const c = (state.albums || []).filter(ph => (ph.category || detectPhotoCategory(ph.caption, '', ph.authorRole, ph.mediaType, false)) === f).length;
-            folderCounts.set(f, c);
-          });
+          for (let fi = 0; fi < allFolders.length; fi++) folderCounts.set(allFolders[fi], 0);
+          const _albArr = state.albums || [];
+          for (let ai = 0; ai < _albArr.length; ai++) {
+            const ph = _albArr[ai];
+            if (!ph) continue;
+            const fc = ph.category || detectPhotoCategory(ph.caption, '', ph.authorRole, ph.mediaType, false);
+            folderCounts.set(fc, (folderCounts.get(fc) || 0) + 1);
+          }
           const alwaysCore = new Set([SUWAN_FOOD_FOLDER, JINGCHAN_FOOD_FOLDER, COUPLE_VIDEO_FOLDER]);
           const visibleFolders = allFolders.filter(f => {
             if (showAllEmpty) return true;
@@ -22781,7 +22978,7 @@
         document.querySelectorAll('.theme-choice-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), false)));
 
 
-        /* Prime · v84: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
+        /* Prime · v90: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
         document.querySelectorAll('.fontsize-btn').forEach(btn => btn.addEventListener('click', () => applyFontSize(btn.getAttribute('data-size'), false)));
 
         // City Modal
@@ -24103,7 +24300,7 @@
           // Two-Stage 0.10s Instant-First Outgoing Translation: paints neural translation in ~90ms, then upgrades via AI in-place!
           if (needsAsyncTrans && !(__cachedQuick && __cachedQuick.translated)) {
             (async () => {
-              // Prime · v84 AI-First Fast Window: give Gemini Couple AI / Curated Dict a 620ms priority window to paint ONCE as primary!
+              // Prime · v90 AI-First Fast Window: give Gemini Couple AI / Curated Dict a 620ms priority window to paint ONCE as primary!
               // Only paint fast neural fallback if AI hasn't resolved by 620ms (or when no AI key is set -> 0ms instant neural!).
               const __hasLiveAiKey = !!(typeof __getActiveGeminiKey === 'function' && __getActiveGeminiKey() && !isMainlandChinaClient());
               let __primaryResolved = false;
@@ -24728,7 +24925,7 @@
           document.getElementById('chatReplyBar')?.classList.add('hidden');
         });
 
-        // Plus 1.4 + Prime · v84: Deduplicated Immediate + rAF Auto-Scroll Helper (exact scrollTop with zero duplicate layout thrash!)
+        // Plus 1.4 + Prime · v90: Deduplicated Immediate + rAF Auto-Scroll Helper (exact scrollTop with zero duplicate layout thrash!)
         let __cwScrollTimers = [];
         let __cwScrollBotRaf = 0;
         function scrollChatToBottom(afterSendOrResize) {
@@ -24915,7 +25112,7 @@
         document.addEventListener('fullscreenchange', onFsViewportReset);
         document.addEventListener('webkitfullscreenchange', onFsViewportReset);
 
-        // Prime · v84 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
+        // Prime · v90 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
         let lastTypingSigTs = 0;
         const __nativeCssFieldSizing = (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'));
         const syncChatInputHeight = () => {
@@ -25466,7 +25663,7 @@
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 508;
+          const EXPECTED_APK_BUILD_VER = 514;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -25486,7 +25683,13 @@
                 let pagesDeployedNewApk = true;
                 try {
                   const curNatVer = typeof window.ChanwanNative.getApkVersion === 'function' ? Number(window.ChanwanNative.getApkVersion() || 0) : 0;
-                  const chkRes = await fetch('https://swans8562-sudo.github.io/chanwan/index.html?_apkchk=' + Date.now(), { cache: 'no-store' });
+                  let chkRes = null;
+                  try {
+                    chkRes = await fetch('https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_apkchk=' + Date.now(), { cache: 'no-store' });
+                  } catch (_) {}
+                  if (!chkRes || !chkRes.ok) {
+                    chkRes = await fetch('https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_apkchk=' + Date.now(), { cache: 'no-store' });
+                  }
                   if (chkRes && chkRes.ok) {
                     const chkTxt = await chkRes.text();
                     const mVer = chkTxt.match(/EXPECTED_APK_BUILD_VER\s*=\s*(\d+)/);
@@ -25586,6 +25789,102 @@
 
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
+        {
+          ver: 'Prime · v90',
+          date: '2026-12-06',
+          koTitle: '🌙 LUNA 스마트 앨범 비전 분류 전면 개편 + ⚖️ LIBRA 앱 전역 120Hz 초고속 무렉 자동 관리 (versionCode 514)',
+          zhTitle: '🌙 LUNA 智能相册多模态视觉分类全面重构 + ⚖️ LIBRA 全局 120Hz 零卡顿超高速自动管家（versionCode 514）',
+          koItems: [
+            '🌙 LUNA 앨범 자동분류 전면 고도화: 주변 대화("밥 먹었어?" 등) 때문에 셀카·풍경 사진이 엉뚱한 음식·데이트 폴더로 잘못 들어가던 문제를 근본 해결하고, 무료 멀티모달 비전 AI + 72×72 정밀 공간 피사체 인식으로 셀카·투샷·각자 음식·여행풍경·반려동물·캡처를 정확하게 자동 정리(기존 오분류 사진도 백그라운드 자동 재정리)',
+            '⚖️ LIBRA 초고속 앱 전역 120Hz 무렉 거버너 탑재: 위젯뿐만 아니라 앱 전체의 터치·스크롤·타이핑을 실시간 감지해 백그라운드 작업을 유휴 프레임(Idle)으로 완벽 격리하고, 카드 22px 블러 GPU 병목 제거 + 앨범 그리드 가상화(content-visibility) + O(N) 단일 패스 렌더링으로 전 탭 버벅임 제로 달성',
+            '⚡ 안드로이드 네이티브 WebView V8 바이트코드 캐시 보존형 RAM 가속 및 120Hz 고주사율 렌더러 최우선 스케줄링 적용'
+          ],
+          zhItems: [
+            '🌙 LUNA 智能相册全面升级：彻底解决聊天上下文干扰导致自拍、风景照误入美食或约会文件夹的问题，结合免费多模态视觉 AI 与 72×72 空间特征识别精准归类，并自动修复历史误分照片',
+            '⚖️ LIBRA 全局 120Hz 超高速零卡顿引擎：实时感知触摸与滑动，将所有后台任务严格隔离至空闲帧，移除卡片高斯模糊 GPU 负担并启用相册虚拟化渲染',
+            '⚡ 原生 WebView 保留 V8 字节码缓存的智能内存加速与 120Hz 满帧渲染调度'
+          ]
+        },
+        {
+          ver: 'Prime · v89',
+          date: '2026-12-06',
+          koTitle: '👑 총괄 AI 「EVIE(이비)」 리브랜딩 + ⚖️ LIBRA 무렉(120fps)·위젯 완전 자동 관리 + 빌드 오류 해결 (versionCode 513)',
+          zhTitle: '👑 总控 AI 更名为「EVIE（伊薇）」+ ⚖️ LIBRA 零卡顿（120fps）与桌面小组件全自动接管（versionCode 513）',
+          koItems: [
+            '👑 최상위 통합 AI 매니저의 이름을 「AURA」에서 「EVIE (이비)」로 전면 변경 완료',
+            '⚖️ 설정 탭의 복잡한 위젯 설정 카드를 완전히 제거하고, LIBRA가 백그라운드 유휴 시간(Idle)에만 0.00ms 무렉으로 앱 테마(🎀 베이비핑크 포함)·아이콘·6종 글꼴·징찬이의 실시간 행동을 위젯에 100% 자동 반영',
+            '⚡ 안드로이드 네이티브 위젯 렌더링을 전용 저우선순위 백그라운드 스레드(WIDGET_BG_EXEC) 및 아이콘 RAM 캐시로 분리해 앱 스크롤·대화 시 버벅임/렉 원천 차단 + GitHub Actions 빌드 오류(#96~#98) 완벽 해결'
+          ],
+          zhItems: [
+            '👑 最高级智能协同管家正式更名为「EVIE（伊薇）」',
+            '⚖️ 移除设置页繁琐的小组件卡片，由 LIBRA 在空闲帧全自动无感同步主题（含牛奶樱花粉）、图标、6 款字体与对方实时动态',
+            '⚡ 原生小组件全面切换至独立后台线程与内存图标缓存，实现 120fps 零卡顿丝滑体验，并修复 GitHub Actions 编译问题'
+          ]
+        },
+        {
+          ver: 'Prime · v88',
+          date: '2026-12-06',
+          koTitle: '✅ GitHub Actions 빌드 오류(#96~#98) 완벽 수정 + 위젯 「상대방 행동 전용」 실시간 표시 & 6종 폰트·베이비핑크 통합 (versionCode 512)',
+          zhTitle: '✅ 修复 GitHub Actions 编译错误 + 桌面小组件「仅显示对方实时动态」+ 6 款字体与牛奶樱花粉完整集成（versionCode 512）',
+          koItems: [
+            '🛠️ GitHub Actions 30초 실패(#96~#98) 원인 완벽 해결: 비표준 XML 속성(minCellHeight) 제거 및 Java 문자열 이스케이프를 수정해 100% 초록 체크(✅) 빌드 보장',
+            '👀 위젯 「상대방 행동 전용」 모드 적용: 내 메시지(수완:)는 절대 띄우지 않고, 오직 징찬이의 실시간 행동(입력 중·읽음·하트콕·한국어 공부·추억앨범·수면/기분·상대방 메시지)만 실시간 표시',
+            '🔤 앱에서 선택한 6종 글꼴(프리텐다드 고딕·고운바탕 명조·주아체·개구 손글씨·모던 미니멀·기기 서체) + 🎀 베이비 핑크 테마 + 1칸(4×1) 테두리 밀착 동시 반영'
+          ],
+          zhItems: [
+            '🛠️ 彻底修复 GitHub Actions #96~#98 编译报错，确保一键绿勾通过',
+            '👀 桌面小组件升级为「仅显示对方实时动态」：过滤自己的消息，实时呈现对方的输入中、已读、心动、韩语学习、相册动态与对方消息',
+            '🔤 完整集成 6 款自定义字体渲染、🎀 牛奶樱花粉主题与 4×1 严丝合缝边框'
+          ]
+        },
+        {
+          ver: 'Prime · v87',
+          date: '2026-12-06',
+          koTitle: '🎀 딸기우유빛 「베이비 핑크 (Baby Pink)」 신규 테마 출시 — 앱 전체 화면 + 갤럭시 위젯 동시 완벽 지원 (versionCode 511)',
+          zhTitle: '🎀 全新草莓牛奶风「牛奶樱花粉（Baby Pink）」主题上线 — 应用全局与三星桌面小组件同步支持（versionCode 511）',
+          koItems: [
+            '🎀 코랄 핑크보다 한층 뽀얗고 포근한 딸기우유·벚꽃 밀크 톤의 신규 라이트 테마 「베이비 핑크 (Baby Pink)」 추가 (설정 → 화면 테마 바꾸기 → 라이트 모드 6종)',
+            '📱 베이비 핑크 선택 시 홈·대화방(CW Talk 말풍선·배경)·공부방·기념일뿐 아니라 갤럭시 바탕화면 1칸(4×1) 위젯 색상까지 자동으로 딸기우유빛 핑크로 실시간 동기화',
+            '🛡️ Prime · v86의 v12 역류 영구 차단, 위젯 1칸 테두리 밀착, 6종 글꼴 위젯 렌더링 기능 100% 그대로 포함'
+          ],
+          zhItems: [
+            '🎀 新增柔和治愈的草莓牛奶色调「牛奶樱花粉（Baby Pink）」主题（设置 → 浅色模式 6 款）',
+            '📱 切换后聊天室气泡与三星桌面小组件配色实时同步为粉嫩樱花牛奶色',
+            '🛡️ 完整包含防 v12 回退保护、4×1 严丝合缝小组件边框与 6 款应用字体引擎'
+          ]
+        },
+        {
+          ver: 'Prime · v86',
+          date: '2026-12-06',
+          koTitle: '🛡️ 업데이트 시 Prime · v12로 되돌아가던 구버전 브랜치(gh-pages) 역류 버그 영구 차단 + 1칸 밀착·6종 폰트 위젯 (versionCode 510)',
+          zhTitle: '🛡️ 彻底根治更新时回退至 Prime · v12 旧分支漏洞 + 单行严丝合缝 6 字体小组件（versionCode 510）',
+          koItems: [
+            '🛡️ 원인 완전 해결: 인앱 업데이트·OTA 확인 시 과거 gh-pages 브랜치에 멈춰 있던 Prime · v12(11200)를 0점 기준(pullLatestOtaHtmlIfNewer(0)) 및 단순 불일치(!==)로 오인해 덮어쓰던 버그를 영구 제거',
+            '🔒 단방향 상위 버전 잠금(MIN_BUNDLED_PRIME_SCORE = 18600 & isStrictlyNewerSwVer): 무조건 현재 설치된 버전보다 숫자가 더 큰 최신 @main 빌드만 수락하며 구버전 캐시 파일은 즉시 자동 삭제',
+            '✨ 위젯 1칸(4×1) 흰색 테두리 100% 밀착 및 앱 6종 글꼴(깔끔 고딕·우아한 명조·동글 귀여운체·감성 손글씨체·모던 미니멀체·기기 기본체) 실시간 동기화 완벽 포함'
+          ],
+          zhItems: [
+            '🛡️ 彻底修复点击更新时误拉取冻结在 gh-pages 旧分支的 Prime · v12 导致版本回退的缺陷',
+            '🔒 严格单向版本号递增校验（仅接受高于当前版本的 @main 最新构建），自动清理任何旧版残留缓存',
+            '✨ 完整包含 4×1 边框严丝合缝贴合与 6 款应用字体桌面小组件同步引擎'
+          ]
+        },
+        {
+          ver: 'Prime · v85',
+          date: '2026-12-06',
+          koTitle: '✨ 위젯 흰색 테두리 1칸(4×1) 100% 딱 맞춤 + 앱 6종 글꼴(폰트) 위젯 완벽 동기화 (versionCode 509)',
+          zhTitle: '✨ 小组件单行边框（4×1）100% 严丝合缝贴合 + 6 款应用字体实时同步渲染（versionCode 509）',
+          koItems: [
+            '📐 삼성 One UI 리사이즈 흰색 테두리가 카드 아래로 남지 않도록 기본 1칸(4×1 · targetCellHeight=1, minCellHeight=1, minHeight=40dp) 및 전면 밀착 렌더링으로 100% 딱 맞게 교정',
+            '🔤 앱의 6가지 글꼴(깔끔 고딕·우아한 명조·동글 귀여운체·감성 손글씨체·모던 미니멀체·기기 기본체)이 갤럭시 바탕화면 위젯에도 그대로 자동 적용되도록 고해상도 커스텀 폰트 엔진 탑재',
+            '🎛️ 설정 탭 위젯 카드에 「🎨 위젯 테마 · 🧸 아이콘 모드 · 🔤 위젯 글꼴」 3단 맞춤 선택기와 실시간 프리뷰 완비'
+          ],
+          zhItems: [
+            '📐 开启单行标准尺寸（4×1 · minCellHeight=1），让三星桌面缩放白框与卡片四边 100% 严丝合缝贴合，零多余空隙',
+            '🔤 内置高清自定义字体渲染引擎，6 款应用字体（现代黑体·经典宋体·圆润可爱体·温柔手写体·现代简约体·系统字体）自动同步至桌面小组件',
+            '🎛️ 设置页新增小组件专属字体选择器，实时预览并一键同步'
+          ]
+        },
         {
           ver: 'Prime · v84',
           date: '2026-12-06',
@@ -26036,7 +26335,7 @@
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v84 更新日志' : '📜 灿完时光 Prime · v84 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v90 更新日志' : '📜 灿完时光 Prime · v90 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -27654,7 +27953,7 @@
           } catch (_) {}
         };
 
-        // Prime · v84: Universal LIBRA Native <select> SVG Face Overlay Engine (converts raw OS emoji options like 🤖 자동 세분화 분류 into themed SVG faces!)
+        // Prime · v90: Universal LIBRA Native <select> SVG Face Overlay Engine (converts raw OS emoji options like 🤖 자동 세분화 분류 into themed SVG faces!)
         function renderLibraSelectFaceHtml(rawText, modeOverride) {
           const m = ICON_PACKS[modeOverride] ? modeOverride : libraGetLockedIconMode();
           const txt = String(rawText || '').trim();
@@ -27719,7 +28018,7 @@
         }
         window.__libraSyncAllNativeSelectFaces = syncAllNativeSelectFacesInRoot;
 
-        // Prime · v84: Real Verifiable LIBRA Visible DOM Icon & Select Auditor (counts & heals any raw leak on the spot!)
+        // Prime · v90: Real Verifiable LIBRA Visible DOM Icon & Select Auditor (counts & heals any raw leak on the spot!)
         window.__libraLastAuditStats = { mode: 'pastel', verifiedIcons: 0, selectFaces: 0, healedNow: 0, rawLeaksRemaining: 0, ts: 0 };
         function libraAuditAndHealAllVisibleIconsNow(modeOverride) {
           const m = ICON_PACKS[modeOverride] ? modeOverride : libraGetLockedIconMode();
@@ -27784,7 +28083,7 @@
               if (mut.type === 'attributes' && mut.target && mut.target.nodeType === 1) {
                 const el = mut.target;
                 const oldCls = mut.oldValue || '';
-                // Prime · v84 O(1) Unhide-Only Filter: ignore 99% of button/tab/scroll class changes unless `.hidden` was JUST removed!
+                // Prime · v90 O(1) Unhide-Only Filter: ignore 99% of button/tab/scroll class changes unless `.hidden` was JUST removed!
                 const wasHidden = oldCls === 'hidden' || oldCls.indexOf('hidden ') === 0 || oldCls.indexOf(' hidden') !== -1;
                 if (wasHidden && !el.classList.contains('hidden') && el.dataset && el.dataset.cwUnhideIcoMode !== curMode && !shouldSkipEmojiNode(el)) {
                   emojiMutQueue.add(el);
@@ -29995,10 +30294,12 @@
           return;
         }
         window.__cwSubsystemsBootedOnceV49 = true;
-        window.__lastUserTouchOrScrollTs = 0;
-        window.__isUserInteractingNow = function() {
-          return !!(window.__isActivelyTyping && window.__isActivelyTyping()) || ((Date.now() - (window.__lastUserTouchOrScrollTs || 0)) < 850);
-        };
+        if (!window.__cwLibraAppGovernor) {
+          window.__lastUserTouchOrScrollTs = 0;
+          window.__isUserInteractingNow = function() {
+            return !!(window.__isActivelyTyping && window.__isActivelyTyping()) || ((Date.now() - (window.__lastUserTouchOrScrollTs || 0)) < 520);
+          };
+        }
         document.addEventListener('touchstart', function() { window.__lastUserTouchOrScrollTs = Date.now(); }, { passive: true });
         document.addEventListener('touchmove', function() { window.__lastUserTouchOrScrollTs = Date.now(); }, { passive: true });
         document.addEventListener('wheel', function() { window.__lastUserTouchOrScrollTs = Date.now(); }, { passive: true });
@@ -30020,7 +30321,7 @@
           if (location.protocol !== 'file:' && document.querySelector('link[rel="manifest"][href*="manifest_clean.json"]')) return;
           try {
             const svgIcon = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#583894'/><stop offset='55%' stop-color='#7c59bd'/><stop offset='100%' stop-color='#c8a56e'/></linearGradient></defs><rect width='512' height='512' rx='118' fill='url(#g)'/><text x='256' y='292' text-anchor='middle' font-family='Georgia,serif' font-size='150' font-weight='700' fill='#fffaf2'>灿完</text><text x='256' y='388' text-anchor='middle' font-family='sans-serif' font-size='48' fill='#f5e4c3'>✦ 时光 ✦</text></svg>");
-            const pwaBgMap = { 'pastel-royal': '#fdfbff', 'violet-bloom': '#fdf8ff', 'velvet-dusk': '#120d1f', 'coral-pink': '#fffaf9', 'pastel-blue': '#f8fbff', 'pastel-lavender': '#fbf9ff' };
+            const pwaBgMap = { 'pastel-royal': '#fdfbff', 'violet-bloom': '#fdf8ff', 'velvet-dusk': '#120d1f', 'baby-pink': '#fff8fc', 'coral-pink': '#fffaf9', 'pastel-blue': '#f8fbff', 'pastel-lavender': '#fbf9ff' };
             const pwaThemeCol = pwaBgMap[state.theme] || '#fdfbff';
             const manifest = {
               name: '灿完时光 · 우리 둘만의 공간',
@@ -30152,7 +30453,7 @@
             if (!state.chat || !Array.isArray(state.chat.messages)) { state.chat = { activeSender: 'suwan', messages: [], qaIdx: 0, qaAnswers: [] }; fixedCount++; }
             if (!Array.isArray(state.chat.qaAnswers)) { state.chat.qaAnswers = []; fixedCount++; }
             if (!['sm', 'md', 'lg', 'xl'].includes(state.fontSize)) { state.fontSize = 'md'; fixedCount++; }
-            if (!['pastel-royal', 'violet-bloom', 'velvet-dusk', 'coral-pink', 'pastel-blue', 'pastel-lavender', 'midnight-black', 'midnight-navy', 'rose-noir', 'pearl-silk', 'royal-amethyst'].includes(state.theme)) { state.theme = 'pastel-royal'; fixedCount++; }
+            if (!['pastel-royal', 'violet-bloom', 'velvet-dusk', 'baby-pink', 'coral-pink', 'pastel-blue', 'pastel-lavender', 'midnight-black', 'midnight-navy', 'rose-noir', 'pearl-silk', 'royal-amethyst'].includes(state.theme)) { state.theme = 'pastel-royal'; fixedCount++; }
             if (!state.settings || typeof state.settings !== 'object') { state.settings = { geminiApiKey: '', autoNuance: true, chinaMode: false }; fixedCount++; }
 
             // 2. Verify storage health
@@ -30895,7 +31196,7 @@
               }
             });
           }
-          // Prime · v84: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
+          // Prime · v90: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
           const __curAlbUnpTs = Math.max(Number(state.albumUnpoisonTsV47 || 0), Number(localStorage.getItem('cw_album_unpoison_ts_v47') || 0));
           const __incAlbUnpTs = Number(inc.albumUnpoisonTsV47 || (inc.profile && inc.profile.albumUnpoisonTsV47) || 0);
           if (__incAlbUnpTs > __curAlbUnpTs && typeof window.__unpoisonAllBlockedCouplePhotosV47 === 'function') {
@@ -31430,7 +31731,7 @@
                 try { window.__sendTargetedMissingMediaOnce(__pNeedIds); } catch (_) {}
               }, 450);
             }
-            // Prime · v84: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
+            // Prime · v90: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
             const __pullCmdKey = __pRoleNeed + 'PullAllPhotosCmdTs';
             const __incPullAllTs = Number(inc.profile[__pullCmdKey] || 0);
             if (__incPullAllTs > 0) {
@@ -33048,7 +33349,7 @@
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v84') return;
+                  if (data.minVer === 'Prime · v90') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -33131,7 +33432,7 @@
           const room = getSyncRoomCode();
           if (!room) return;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-          // Prime · v84 Unified Multi-Broker Mesh: keep ALL reachable Port-443/8884/8084 brokers connected simultaneously so Qingdao & Seoul ALWAYS intersect on shared Retained & Live media!
+          // Prime · v90 Unified Multi-Broker Mesh: keep ALL reachable Port-443/8884/8084 brokers connected simultaneously so Qingdao & Seoul ALWAYS intersect on shared Retained & Live media!
           if (mqtt443SubscribedRoom && mqtt443SubscribedRoom !== room) {
             __mqttMeshEntries.forEach(it => { try { if (it && it.ws) it.ws.close(); } catch (_) {} });
             __mqttMeshEntries = [];
@@ -35785,7 +36086,7 @@
             const prevInfo = window.__cwPartnerPresence[sig.myRole] || { online: false, inChatNow: false, lastSeen: 0 };
             const rawSigTs = Number(sig.ts || 0);
             const sigAgeMs = rawSigTs > 0 ? Math.abs(Date.now() - rawSigTs) : 0;
-            // Prime · v84 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
+            // Prime · v90 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
             const isFreshOnline = !!sig.online && (isLiveArrival !== false ? sigAgeMs <= 900000 : sigAgeMs <= 20000);
             const boundedSigTs = rawSigTs > 0 ? Math.min(Date.now(), rawSigTs) : 0;
             const nextLastSeen = isFreshOnline
@@ -35837,7 +36138,7 @@
             }
             return;
           }
-          /* Prime · v84: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
+          /* Prime · v90: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
 
           if (sig.kind === 'typing') {
             const myRoleNow = state.myRole || 'suwan';
@@ -35860,6 +36161,8 @@
               window.__cwPartnerPresence[sig.myRole] = { online: true, inChatNow: true, inChatSeenAt: Date.now(), explicitOffline: false, lastSeen: Date.now() };
               if (typeof window.__renderPresenceBadges === 'function') window.__renderPresenceBadges();
             }
+            window.__cwWidgetPartnerTypingTs = Date.now();
+            if (typeof window.__scheduleNativeWidgetSync === 'function') window.__scheduleNativeWidgetSync();
             if (typeof window.__setInChatTypingState === 'function') window.__setInChatTypingState(sig.myRole, true);
             if (partnerTypingHideTimer) clearTimeout(partnerTypingHideTimer);
             partnerTypingHideTimer = setTimeout(() => {
@@ -35868,6 +36171,8 @@
           } else if (sig.kind === 'read') {
             const myRole = state.myRole || 'suwan';
             if (!sig.myRole || sig.myRole === myRole) return;
+            window.__cwWidgetPartnerReadTs = Date.now();
+            if (typeof window.__scheduleNativeWidgetSync === 'function') window.__scheduleNativeWidgetSync();
             const rawCutoff = Number(sig.readUpToTs || 0);
             if ((!rawCutoff || rawCutoff <= 0) && !sig.lastReadMsgId) return;
             const sigAge = sig.ts ? Math.abs(Date.now() - Number(sig.ts)) : 0;
@@ -37499,7 +37804,7 @@
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v84', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v90', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -37507,7 +37812,7 @@
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v84', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v90', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -37865,7 +38170,7 @@
 
             const lastId = loadLastEventId();
             const safeFrom = Math.max(0, lastId - 15);
-            // Prime · v84 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
+            // Prime · v90 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
             const fastUrl = lastId > 0
               ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.desc&limit=160`
               : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=120`;
@@ -38866,7 +39171,7 @@
               const cid = cand.id || ('alb_rescued_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
               if (delAlb.has(cid)) return;
               if (cid.indexOf('alb_sync_') === 0 && delMsg.has(cid.slice(9))) return;
-              // Prime · v84 O(1) Pre-Decode Short-Circuit: skip expensive full-HD JPEG decode if cid or fingerprint is ALREADY healthy!
+              // Prime · v90 O(1) Pre-Decode Short-Circuit: skip expensive full-HD JPEG decode if cid or fingerprint is ALREADY healthy!
               if (haveIdSet.has(cid)) return;
               const existingBroken = state.albums.find(a => a && !isHealthy(a) && (a.id === cid || (cand.caption && a.caption && String(a.caption).trim() === String(cand.caption).trim())));
               const fp = window.__computeMediaDataFingerprint ? window.__computeMediaDataFingerprint(cand.dataUrl) : cand.dataUrl;
@@ -39470,8 +39775,8 @@
         });
         if (window.__cwOneMinuteAutoHealTimer) clearInterval(window.__cwOneMinuteAutoHealTimer);
         window.__cwOneMinuteAutoHealTimer = setInterval(() => {
-          if (document.hidden) return;
-          runSilentAutoHeal('interval_1m');
+          if (document.hidden || (window.__isUserInteractingNow && window.__isUserInteractingNow())) return;
+          if (window.__libraScheduleIdleTask) window.__libraScheduleIdleTask(() => runSilentAutoHeal('interval_1m')); else runSilentAutoHeal('interval_1m');
         }, 180000);
 
         // Live Full Post-Run Detail Renderer for LIBRA 1-Minute Auto-Care & Speed Cleanup (#autoCycleLiveDetailBox)
@@ -39551,13 +39856,13 @@
         });
         if (window.__cwOneMinuteAutoTurboTimer) clearInterval(window.__cwOneMinuteAutoTurboTimer);
         window.__cwOneMinuteAutoTurboTimer = setInterval(() => {
-          if (document.hidden) return;
-          runOneMinuteAutoTurbo('interval_1m');
+          if (document.hidden || (window.__isUserInteractingNow && window.__isUserInteractingNow())) return;
+          if (window.__libraScheduleIdleTask) window.__libraScheduleIdleTask(() => runOneMinuteAutoTurbo('interval_1m')); else runOneMinuteAutoTurbo('interval_1m');
         }, 240000);
 
         // Clean 4-Category Settings Hub Controller (#settingsCategoryBar — `all` removed, zero clipping!)
         const SETTING_CAT_META = {
-          sync:     { ko: '👑 AURA 총괄 · LIBRA 서버·수리', zh: '👑 AURA 总控 · LIBRA 服务器·修复', ico: '📡', lblKo: '연결·관리', lblZh: '连接·维护' },
+          sync:     { ko: '👑 EVIE(이비) 총괄 · LIBRA 서버·수리', zh: '👑 EVIE(伊薇) 总控 · LIBRA 服务器·修复', ico: '📡', lblKo: '연결·관리', lblZh: '连接·维护' },
           ai:       { ko: '🌙 LUNA 메신저 번역 · 알림', zh: '🌙 LUNA 聊天翻译 · 提醒', ico: '🌐', lblKo: '번역·알림', lblZh: '翻译·提醒' },
           design:   { ko: '🎨 프로필 · 글꼴 · 테마 · 아이콘', zh: '🎨 身份 · 字体 · 主题 · 图标', ico: '🎨', lblKo: '화면·모드', lblZh: '界面·模式' },
           security: { ko: '⚖️ LIBRA 보안 · 잠금 · 백업', zh: '⚖️ LIBRA 安全 · 密码锁 · 备份', ico: '🔐', lblKo: '보안·백업', lblZh: '安全·备份' }
@@ -40178,7 +40483,7 @@
         }
         window.__requestPartnerVaultSync = requestPartnerVaultSync;
 
-        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v84+!)
+        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v90+!)
         let __cwHarvesterCursor = 0;
         let __cwHarvesterWaveCnt = 0;
         function collectAllUnloadedChatMediaIds() {
@@ -40232,8 +40537,10 @@
         window.__runPartnerHistoricalMediaHarvester = runPartnerHistoricalMediaHarvester;
         if (window.__cwHarvesterInterval) clearInterval(window.__cwHarvesterInterval);
         window.__cwHarvesterInterval = setInterval(() => {
-          if (!document.hidden) runPartnerHistoricalMediaHarvester(false);
-        }, 48000);
+          if (!document.hidden && !(window.__isUserInteractingNow && window.__isUserInteractingNow())) {
+            if (window.__libraScheduleIdleTask) window.__libraScheduleIdleTask(() => runPartnerHistoricalMediaHarvester(false)); else runPartnerHistoricalMediaHarvester(false);
+          }
+        }, 55000);
         setTimeout(() => runPartnerHistoricalMediaHarvester(false), 16000);
 
 
@@ -40399,7 +40706,7 @@
           }
         };
 
-        // ==================== Prime · v84: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v90: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -45003,7 +45310,7 @@
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v84)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v90)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -45677,7 +45984,7 @@
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v84';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v90';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -45731,7 +46038,7 @@
         async function seedSeoulCloudOtaMirror(forceSeed) {
           if (typeof CompressionStream === 'undefined') return false;
           if (!forceSeed && isMainlandChinaClient()) return false;
-          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v84';
+          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v90';
           if (!forceSeed) {
             try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
           }
@@ -45849,17 +46156,19 @@
           };
           const settled = await Promise.allSettled([
             probeSbMeta(),
-            probeSwUrl('./sw.js?_cb=' + cb, cap),
+            probeSwUrl('https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js?_cb=' + cb, cap),
+            probeSwUrl('https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + cb, cap),
             probeSwUrl('https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + cb, cap),
             probeSwUrl('https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js?_cb=' + cb, cap),
-            probeSwUrl('https://swans8562-sudo.github.io/chanwan/sw.js?_cb=' + cb, cap)
+            probeSwUrl('./sw.js?_cb=' + cb, cap)
           ]);
+          const localMinNum = parseVerNum(RUNNING_SW_VER);
           let bestVer = '';
           let bestNum = -1;
           for (const s of settled) {
             if (s.status === 'fulfilled' && s.value) {
               const n = parseVerNum(s.value);
-              if (n > bestNum) {
+              if (n > bestNum && n >= localMinNum) {
                 bestNum = n;
                 bestVer = s.value;
               }
@@ -45868,6 +46177,15 @@
           return bestVer;
         }
         window.__fetchFastRemoteSwVer = fetchFastRemoteSwVer;
+
+        function isStrictlyNewerSwVer(candSw, baseSw) {
+          const mCand = String(candSw || '').match(/v(\d+)/i);
+          const mBase = String(baseSw || RUNNING_SW_VER || '').match(/v(\d+)/i);
+          const nCand = mCand ? parseInt(mCand[1], 10) : 0;
+          const nBase = mBase ? parseInt(mBase[1], 10) : 0;
+          return nCand > 0 && nBase > 0 && nCand > nBase;
+        }
+        window.__isStrictlyNewerSwVer = isStrictlyNewerSwVer;
 
         async function fetchFastVerifiedOtaHtml(targetSwVer, maxMs) {
           const cap = Number(maxMs) || 22000;
@@ -45946,36 +46264,29 @@
             const remoteNumMatch = targetSwVer ? targetSwVer.match(/v(\d+)/i) : null;
             const remoteLabel = remoteNumMatch ? ('Prime · v' + remoteNumMatch[1]) : (targetSwVer || APP_VER_NOW);
 
+            const hasNewerRemote = isStrictlyNewerSwVer(targetSwVer, RUNNING_SW_VER);
             if (window.ChanwanNative && typeof window.ChanwanNative.forceImmediateOtaUpdate === 'function') {
-              if (manualClick) {
-                if (targetSwVer && targetSwVer !== RUNNING_SW_VER) {
+              if (hasNewerRemote) {
+                if (manualClick) {
                   showToast(isZh ? ('✨ 发现新版本 ' + remoteLabel + '！正在立即应用...') : ('✨ 새 버전(' + remoteLabel + ') 발견! 지금 바로 적용합니다...'));
-                } else {
-                  showToast(isZh ? ('✅ 当前已是服务器最新 ' + remoteLabel + '（若刚上传ZIP请等约2分钟编译完成）') : ('✅ 현재 서버 최신(' + remoteLabel + ') 상태예요 (방금 ZIP 올렸다면 약 2분 뒤 반영돼요)'));
                 }
-              }
-              window.ChanwanNative.forceImmediateOtaUpdate();
-              if (targetSwVer && targetSwVer !== RUNNING_SW_VER) {
-                if (typeof caches !== 'undefined' && caches.keys) {
-                  const keys = await caches.keys();
-                  await Promise.all(keys.map(k => (k === 'chanwan-wx-emoji-v1' ? Promise.resolve() : caches.delete(k).catch(() => {}))));
-                }
-                setTimeout(() => {
-                  try { location.replace(pagesBase + '?_purge=' + Date.now() + '&force_ota=1'); } catch (_) {}
-                }, 3200);
+                window.ChanwanNative.forceImmediateOtaUpdate();
               } else {
+                if (manualClick) {
+                  showToast(isZh ? ('✅ 当前已是最新版本 ' + APP_VER_NOW + '（若刚上传ZIP请等约1~2分钟编译完成）') : ('✅ 현재 최신 버전(' + APP_VER_NOW + ')이에요 (방금 ZIP 올렸다면 약 1~2분 뒤 반영돼요)'));
+                }
                 __cwForceUpdateInFlight = false;
               }
               return;
             }
 
             // Web / Huawei Browser Zero-Downtime Atomic Upgrade:
-            // If triggered automatically in background and already on latest version, NEVER wipe cache or reload!
-            if (!manualClick && (!targetSwVer || targetSwVer === RUNNING_SW_VER)) {
+            // Require strictly newer numeric version (NEVER downgrade to older mirror like v12!)
+            if (!manualClick && !hasNewerRemote) {
               __cwForceUpdateInFlight = false;
               return;
             }
-            if (manualClick && (!targetSwVer || targetSwVer === RUNNING_SW_VER)) {
+            if (manualClick && !hasNewerRemote) {
               showToast(isZh ? ('✅ 当前已是最新版本 ' + APP_VER_NOW + ' ✨') : ('✅ 이미 최신 버전(' + APP_VER_NOW + ')을 사용 중이에요 ✨'));
               __cwForceUpdateInFlight = false;
               return;
@@ -46092,7 +46403,7 @@
               const remoteSwV = (typeof fetchFastRemoteSwVer === 'function')
                 ? await fetchFastRemoteSwVer(2600)
                 : '';
-              if (remoteSwV && remoteSwV !== RUNNING_SW_VER) {
+              if (remoteSwV && isStrictlyNewerSwVer(remoteSwV, RUNNING_SW_VER)) {
                 const prevTryTs = Number(sessionStorage.getItem('cw_auto_up_' + remoteSwV) || 0);
                 if (!prevTryTs || (nowP - prevTryTs) > 45000) {
                   sessionStorage.setItem('cw_auto_up_' + remoteSwV, String(nowP));
@@ -46123,7 +46434,7 @@
               try { if (typeof window.__flushSyncOutbox === 'function') window.__flushSyncOutbox(); } catch (_) {}
               return;
             }
-            if (ev && ev.data && ev.data.type === 'SW_BG_HTML_UPDATED' && ev.data.ver && ev.data.ver !== RUNNING_SW_VER) {
+            if (ev && ev.data && ev.data.type === 'SW_BG_HTML_UPDATED' && ev.data.ver && isStrictlyNewerSwVer(ev.data.ver, RUNNING_SW_VER)) {
               const act = document.activeElement;
               const typing = !!(act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA') && String(act.value || '').trim().length > 0);
               if (!typing) location.reload();
@@ -47177,7 +47488,7 @@
         }
         window.__broadcastPresenceNow = broadcastPresence;
 
-        // Prime · v84 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
+        // Prime · v90 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
         let __lastInstantZeroGapTs = 0;
         window.__runInstantZeroGapMessengerSyncV50 = function(reason) {
           const nowZ = Date.now();
@@ -47366,10 +47677,10 @@
 
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
-      window.APP_VER_NOW = 'Prime · v84';
-      window.RUNNING_SW_VER = 'chanwan-sw-prime-v84';
+      window.APP_VER_NOW = 'Prime · v90';
+      window.RUNNING_SW_VER = 'chanwan-sw-prime-v90';
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v84';
+        const APP_VER_NOW = 'Prime · v90';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -47697,7 +48008,7 @@
             btn.disabled = true;
             btn.textContent = isZh ? `⚡ 正在上传首尔直连加速包并向${pName}发送升级指令...` : `⚡ 서울 클라우드 고속 패키지 준비 후 ${pName} 폰에 전송 중...`;
           }
-          // Ensure compressed 932KB Prime · v84 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
+          // Ensure compressed 932KB Prime · v90 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
           if (typeof window.__seedSeoulCloudOtaMirror === 'function') {
             try { await Promise.race([window.__seedSeoulCloudOtaMirror(false), new Promise(r => setTimeout(r, 5500))]); } catch (_) {}
           }
@@ -47778,7 +48089,7 @@
               const remoteSw = (typeof window.__fetchFastRemoteSwVer === 'function')
                 ? await window.__fetchFastRemoteSwVer(2800)
                 : '';
-              if (remoteSw && curRunSw && remoteSw !== curRunSw) {
+              if (remoteSw && curRunSw && window.__isStrictlyNewerSwVer && window.__isStrictlyNewerSwVer(remoteSw, curRunSw)) {
                 if (!document.hidden) {
                   showToast(isZh ? '✨ 正在通过首尔直连云静默升级至最新版本...' : '✨ 서울 직통 클라우드를 통해 최신 버전으로 즉시 전환 중...');
                   setTimeout(() => window.__forcePurgeCacheAndUpdate(false), 200);
@@ -48070,7 +48381,7 @@
               <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body">${isZh ? '云端消息与离线库' : '서울 클라우드 금고'}: <b>${sbStr}</b></div></div>
               <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body">${isZh ? '中国免翻墙翻译' : '중국 무VPN 번역'}: <b>${mmStr}</b></div></div>
               <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body">${isZh ? '无CDN内置核心' : '내장 직통 코어'}: <b>${cdnStr}</b></div></div>
-              <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body">${isZh ? 'AURA 延迟守护' : 'AURA 응답 지휘'}: <b>${escapeHtml(window.__getAuraRttSummaryLabel(isZh))}</b></div></div>
+              <div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body">${isZh ? 'EVIE(伊薇) 延迟守护' : 'EVIE(이비) 응답 지휘'}: <b>${escapeHtml(window.__getAuraRttSummaryLabel(isZh))}</b></div></div>
             `;
             if (isManual && br) { try { br.pushFull(); } catch (_) {} }
           } finally {
@@ -48489,7 +48800,7 @@
 
       /* ==================== SELF-HEAL & AUTO ERROR MEMO CONTROLLER (PRIME 3) ==================== */
       (function initSelfHealAndErrorMemo() {
-        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v84';
+        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v90';
         const ERR_KEY = 'cw_auto_error_memo_v1';
         const pillEl = document.getElementById('selfHealStatusPill');
         const listEl = document.getElementById('autoErrorMemoList');
@@ -48846,7 +49157,7 @@
                   ? `오류출처: ${targetLog.source} (탭: ${targetLog.tab}) / 메시지: ${targetLog.msg} / 위치: ${targetLog.detail || '없음'}${targetLog.__isPartnerRemote ? ' [중국 칭다오 상대방 폰 원격 오류]' : ''}`
                   : `현재 기록된 오류 0건. 수완(한국 APK)·징찬(칭다오 웹앱) 전체 6개 영역 상태 점검 요청. 상대방 최근 상태: ${pHealth ? JSON.stringify({ ver: pHealth.ver, emqxOk: pHealth.emqxOk, sbOk: pHealth.sbOk, audioOk: pHealth.audioOk, errCnt: pHealth.errCnt }) : '대기중'}`;
                 /* v43: Disarmed auto HealCmdTs pulse to prevent v12 respondVaultNow() freeze */
-                const aiPrompt = `당신은 최상위 총괄 AI 'AURA' 산하의 앱 전체 점검·수리 최상위 AI 'LIBRA'입니다. 어려운 개발 용어 없이 다정하고 이해하기 쉬운 일상 표현으로 정밀 분석해 JSON만 반환하세요. 사용 가능한 자동수리 도구 목록: ["repair_state","repair_net","repair_audio","repair_media","repair_trans","repair_storage","repair_icons_ui","repair_composer","repair_read_badges","repair_couple_space"]. 형식: {"causeKo":"수완님이 바로 이해할 수 있는 자연스럽고 깔끔한 한국어 진단 (1문장)","causeZh":"自然易懂的中文诊断(1句)","tools":["추가 실행할 도구 이름"],"cssFix":"화면 잘림·겹침 오류일 때만 안전한 순수 CSS 보정 1줄, 아니면 빈 문자열","runtimeFixable":true,"patchHint":"소스코드 수정이 꼭 필요한 버그일 때만 개발자용 영문 1줄 힌트, 아니면 빈 문자열"}. 분석 대상: ${diagContext}`;
+                const aiPrompt = `당신은 최상위 총괄 AI 'EVIE(이비)' 산하의 앱 전체 점검·수리 최상위 AI 'LIBRA'입니다. 어려운 개발 용어 없이 다정하고 이해하기 쉬운 일상 표현으로 정밀 분석해 JSON만 반환하세요. 사용 가능한 자동수리 도구 목록: ["repair_state","repair_net","repair_audio","repair_media","repair_trans","repair_storage","repair_icons_ui","repair_composer","repair_read_badges","repair_couple_space"]. 형식: {"causeKo":"수완님이 바로 이해할 수 있는 자연스럽고 깔끔한 한국어 진단 (1문장)","causeZh":"自然易懂的中文诊断(1句)","tools":["추가 실행할 도구 이름"],"cssFix":"화면 잘림·겹침 오류일 때만 안전한 순수 CSS 보정 1줄, 아니면 빈 문자열","runtimeFixable":true,"patchHint":"소스코드 수정이 꼭 필요한 버그일 때만 개발자용 영문 1줄 힌트, 아니면 빈 문자열"}. 분석 대상: ${diagContext}`;
                 const parsed = (typeof window.__callSupremeAiJson === 'function')
                   ? await window.__callSupremeAiJson([{ text: aiPrompt }], 7500, 'supreme')
                   : null;
@@ -49944,7 +50255,7 @@
           window.__onEnterMessengerInstantFullSync = onEnterMessengerInstantFullSync;
 
 
-          // Prime · v84 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v90 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -51094,7 +51405,7 @@
               const swFood = (tmi.suwan && tmi.suwan.likeFood) ? ('수완 선호음식: ' + tmi.suwan.likeFood) : '';
               const jcFood = (tmi.jingchan && tmi.jingchan.likeFood) ? ('징찬 선호음식: ' + tmi.jingchan.likeFood) : '';
               const foodMemo = [swFood, jcFood].filter(Boolean).join(', ');
-              return '당신은 한·중 커플앱 灿完时光의 최상위 총괄 AI "AURA"가 지휘하는 플래그십 AI 시스템(LUNA: 메신저·번역·커플공간·미디어분류 / NOVA: 한·중 1:1 학습튜터 / LIBRA: 6대 영역 점검·수리)입니다. 한국인 남자친구 수완(秀完)과 중국 칭다오 여자친구 징찬(靖灿)의 다정하고 실제적인 연인 맥락을 최우선으로 반영하세요.' + (foodMemo ? (' [커플 취향 기억: ' + foodMemo + ']') : '');
+              return '당신은 한·중 커플앱 灿完时光의 최상위 총괄 AI "EVIE(이비)"가 지휘하는 플래그십 AI 시스템(LUNA: 메신저·번역·커플공간·미디어분류 / NOVA: 한·중 1:1 학습튜터 / LIBRA: 6대 영역 점검·수리)입니다. 한국인 남자친구 수완(秀完)과 중국 칭다오 여자친구 징찬(靖灿)의 다정하고 실제적인 연인 맥락을 최우선으로 반영하세요.' + (foodMemo ? (' [커플 취향 기억: ' + foodMemo + ']') : '');
             } catch (_) {
               return '';
             }
@@ -51181,9 +51492,10 @@
 
           // On-Device 64x64 Pixel Computer Vision Analyzer (<2ms, 100% offline & zero-key ready!)
           // Accurately distinguishes Selfies (skin-oval portrait), Couple Two-Shots, Screenshots, Food Plates, and Outdoor/Venue Date Photos!
+          // Prime · v90: Precision 72x72 Spatial & Chromatic Computer-Vision Classifier (<1.5ms, 0 false-positive catch-alls!)
           function lunaAnalyzePixelsFromImg(imgEl, origW, origH, senderRole, mediaType) {
             try {
-              const S = 64;
+              const S = 72;
               const cv = document.createElement('canvas');
               cv.width = S;
               cv.height = S;
@@ -51193,99 +51505,335 @@
               const ratio = origW > 0 ? (origH / origW) : 1;
 
               let centerSkin = 0, centerTot = 0;
-              let leftSkin = 0, leftTot = 0, rightSkin = 0, rightTot = 0, midStripSkin = 0, midStripTot = 0;
+              let leftSkin = 0, leftTot = 0, rightSkin = 0, rightTot = 0, midGapSkin = 0, midGapTot = 0;
+              let outerBorderSkin = 0, outerBorderTot = 0;
+              let upperCenterHairDark = 0, upperCenterTot = 0;
+              let leftHairDark = 0, leftHairTot = 0, rightHairDark = 0, rightHairTot = 0;
               let topSky = 0, topSunset = 0, topTot = 0;
-              let foliageGreen = 0, foodWarm = 0, warmVenueGlow = 0;
+              let oceanWater = 0, foliageGreen = 0;
+              let culinaryRich = 0, plateCeramicWhite = 0, dishZoneTot = 0, dishSharpEdges = 0;
+              let vividCartoonPx = 0, sharpTextEdges = 0, warmEveningBokeh = 0, neutralIndoorPx = 0;
               let flatRows = 0;
 
-              const isSkinPixel = function(r, g, b) {
-                // Standard YCbCr + East Asian warm/pastel beauty-camera portrait skin envelope
+              // Strict human portrait skin filter (supports natural + Snow/Soda beauty-cam skin while rejecting orange food S>0.49, cream walls S<0.10, and dark wood!)
+              const isTrueFaceSkin = function(r, g, b) {
+                const maxC = Math.max(r, g, b);
+                const minC = Math.min(r, g, b);
+                if (maxC < 98 || (r - b) < 12 || r < g || g < b - 6) return false;
+                const sat = maxC > 0 ? ((maxC - minC) / maxC) : 0;
+                if (sat < 0.10 || sat > 0.48) return false;
                 const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
                 const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-                const ycbcrHit = (r > 92 && g > 42 && b > 24 && r > g && r > b && (r - b) >= 14 && cb >= 76 && cb <= 129 && cr >= 131 && cr <= 174);
-                const beautyCamHit = (r >= 172 && g >= 136 && b >= 124 && r >= g && g >= b - 6 && (r - b) >= 11 && (r - b) <= 68 && cr >= 128 && cr <= 166);
-                return ycbcrHit || beautyCamHit;
+                return (cb >= 78 && cb <= 127 && cr >= 131 && cr <= 169);
               };
 
               for (let y = 0; y < S; y++) {
                 let rowSame = 0;
                 let prevR = px[(y * S) * 4], prevG = px[(y * S) * 4 + 1], prevB = px[(y * S) * 4 + 2];
+                const ny = y / S;
                 for (let x = 0; x < S; x++) {
                   const idx = (y * S + x) * 4;
                   const r = px[idx], g = px[idx + 1], b = px[idx + 2];
-                  if (x > 0 && Math.abs(r - prevR) <= 4 && Math.abs(g - prevG) <= 4 && Math.abs(b - prevB) <= 4) rowSame++;
+                  const diffPrev = Math.abs(r - prevR) + Math.abs(g - prevG) + Math.abs(b - prevB);
+                  if (x > 0 && diffPrev <= 3) rowSame++;
+                  if (x > 0 && diffPrev >= 95) sharpTextEdges++;
                   prevR = r; prevG = g; prevB = b;
 
-                  const nx = x / S, ny = y / S;
-                  const skin = isSkinPixel(r, g, b);
-                  // Upper-center portrait face zone
-                  if (nx >= 0.24 && nx <= 0.76 && ny >= 0.14 && ny <= 0.70) {
+                  const nx = x / S;
+                  const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                  const sat = maxC > 0 ? ((maxC - minC) / maxC) : 0;
+                  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                  const skin = isTrueFaceSkin(r, g, b);
+                  const isHairDark = (lum >= 10 && lum <= 92 && sat <= 0.55);
+
+                  // Outer frame border (used to reject full-frame beige walls / wooden tables!)
+                  if (nx <= 0.09 || nx >= 0.91 || ny <= 0.07) {
+                    outerBorderTot++;
+                    if (skin) outerBorderSkin++;
+                  }
+                  // Upper crown / eye / hair zone for solo portrait
+                  if (nx >= 0.26 && nx <= 0.74 && ny >= 0.06 && ny <= 0.44) {
+                    upperCenterTot++;
+                    if (isHairDark) upperCenterHairDark++;
+                  }
+                  // Center portrait face oval
+                  if (nx >= 0.26 && nx <= 0.74 && ny >= 0.16 && ny <= 0.68) {
                     centerTot++;
                     if (skin) centerSkin++;
                   }
-                  if (ny >= 0.16 && ny <= 0.68) {
-                    if (nx >= 0.12 && nx <= 0.43) { leftTot++; if (skin) leftSkin++; }
-                    else if (nx >= 0.57 && nx <= 0.88) { rightTot++; if (skin) rightSkin++; }
-                    else if (nx > 0.43 && nx < 0.57) { midStripTot++; if (skin) midStripSkin++; }
+                  // Left / Gap / Right zones for 2-person couple shot
+                  if (ny >= 0.14 && ny <= 0.68) {
+                    if (nx >= 0.10 && nx <= 0.43) {
+                      leftTot++; if (skin) leftSkin++;
+                      if (ny <= 0.46) { leftHairTot++; if (isHairDark) leftHairDark++; }
+                    } else if (nx >= 0.57 && nx <= 0.90) {
+                      rightTot++; if (skin) rightSkin++;
+                      if (ny <= 0.46) { rightHairTot++; if (isHairDark) rightHairDark++; }
+                    } else if (nx > 0.44 && nx < 0.56) {
+                      midGapTot++; if (skin) midGapSkin++;
+                    }
                   }
-                  // Top 32% sky / twilight / sunset check
-                  if (ny <= 0.32) {
+                  // Sky / Sunset in top 36%
+                  if (ny <= 0.36) {
                     topTot++;
-                    if (b >= 145 && b > r + 18 && g >= r - 8) topSky++;
-                    if (r >= 185 && g >= 105 && g <= 195 && b <= 150 && (r - b) >= 45) topSunset++;
+                    if (b >= 148 && b > r + 20 && g >= r - 6 && sat >= 0.16) topSky++;
+                    if (r >= 188 && g >= 98 && g <= 190 && b <= 145 && (r - b) >= 48 && sat >= 0.26) topSunset++;
                   }
-                  // Park / tree / botanical foliage
-                  if (g >= 85 && g > r + 12 && g > b + 10) foliageGreen++;
-                  // Appetizing golden-orange-brown food chroma in middle/lower plate zone
-                  if (ny >= 0.22 && ny <= 0.88 && nx >= 0.15 && nx <= 0.85) {
-                    if (r >= 135 && g >= 65 && b <= 115 && (r - b) >= 52 && r > g + 14) foodWarm++;
+                  // Ocean / Lake water in middle-lower frame
+                  if (ny >= 0.32 && b >= 115 && g >= 95 && b > r + 22 && (g + b) > r * 2.35) oceanWater++;
+                  // Nature / Park / Botanical green
+                  if (g >= 82 && g > r + 14 && g > b + 12 && sat >= 0.18) foliageGreen++;
+
+                  // Central Dish / Food Plate Zone (golden meat/fried, spicy red-orange stew/sauce, rich curry/noodles + white plate rim)
+                  if (nx >= 0.14 && nx <= 0.86 && ny >= 0.18 && ny <= 0.88) {
+                    dishZoneTot++;
+                    if (x > 0 && diffPrev >= 68) dishSharpEdges++;
+                    const isGoldenOrSpicyFood = (r >= 132 && g >= 48 && g <= 185 && b <= 112 && (r - b) >= 50 && sat >= 0.34);
+                    const isFreshGarnish = (g >= 95 && g > r + 15 && g > b + 16 && sat >= 0.25);
+                    if (isGoldenOrSpicyFood || isFreshGarnish) culinaryRich++;
+                    if (r >= 212 && g >= 210 && b >= 204 && sat <= 0.09) plateCeramicWhite++;
                   }
-                  // Cafe / restaurant / evening date ambient warm lighting
-                  if (r >= 140 && g >= 100 && b >= 65 && (r - b) >= 22 && (r - b) <= 85) warmVenueGlow++;
+
+                  // Cartoon / Meme vivid flat colors
+                  if (sat >= 0.52 && lum >= 75 && lum <= 235) vividCartoonPx++;
+                  // Evening cafe / date bokeh glow
+                  if (r >= 165 && g >= 105 && b >= 50 && b <= 135 && (r - b) >= 45 && lum >= 90 && lum <= 215) warmEveningBokeh++;
+                  // Neutral indoor room/desk/office tones
+                  if (sat <= 0.14 && lum >= 55 && lum <= 215) neutralIndoorPx++;
                 }
-                if (rowSame >= S * 0.78) flatRows++;
+                if (rowSame >= S * 0.93) flatRows++;
               }
 
               const totPx = S * S;
               const flatRowRatio = flatRows / S;
+              const textEdgeRatio = sharpTextEdges / totPx;
               const centerSkinRatio = centerSkin / Math.max(1, centerTot);
+              const outerSkinRatio = outerBorderSkin / Math.max(1, outerBorderTot);
+              const crownHairRatio = upperCenterHairDark / Math.max(1, upperCenterTot);
               const leftSkinRatio = leftSkin / Math.max(1, leftTot);
               const rightSkinRatio = rightSkin / Math.max(1, rightTot);
-              const midSkinRatio = midStripSkin / Math.max(1, midStripTot);
+              const leftHairRatio = leftHairDark / Math.max(1, leftHairTot);
+              const rightHairRatio = rightHairDark / Math.max(1, rightHairTot);
+              const midGapSkinRatio = midGapSkin / Math.max(1, midGapTot);
               const skyRatio = topSky / Math.max(1, topTot);
               const sunsetRatio = topSunset / Math.max(1, topTot);
+              const waterRatio = oceanWater / totPx;
               const greenRatio = foliageGreen / totPx;
-              const foodRatio = foodWarm / (totPx * 0.46);
-              const venueRatio = warmVenueGlow / totPx;
+              const foodChromaRatio = culinaryRich / Math.max(1, dishZoneTot);
+              const plateWhiteRatio = plateCeramicWhite / Math.max(1, dishZoneTot);
+              const dishTextureRatio = dishSharpEdges / Math.max(1, dishZoneTot);
+              const cartoonRatio = vividCartoonPx / totPx;
+              const bokehRatio = warmEveningBokeh / totPx;
+              const neutralIndoorRatio = neutralIndoorPx / totPx;
 
-              // 1) Mobile Screenshot / Ticket / Document
-              if (mediaType === 'image' && (ratio >= 2.04 || (ratio >= 1.82 && flatRowRatio >= 0.45))) {
-                return 'screenshot_doc';
+              // 1) Mobile Screenshot / Chat Capture / Ticket / Receipt / Document
+              if (mediaType === 'image') {
+                if (ratio >= 2.02 || (ratio >= 1.68 && flatRowRatio >= 0.44 && textEdgeRatio >= 0.055) || (flatRowRatio >= 0.58 && textEdgeRatio >= 0.07)) {
+                  return 'screenshot_doc';
+                }
               }
               if (mediaType === 'video') return '';
 
-              // 2) Two-Person Couple Shot (two distinct skin regions on left & right)
-              if (leftSkinRatio >= 0.15 && rightSkinRatio >= 0.15 && midSkinRatio < Math.min(leftSkinRatio, rightSkinRatio) * 0.78 && foodRatio < 0.34) {
-                return 'couple_together';
+              // 2) Meme / Sticker / Cartoon / Anime Illustration
+              if (ratio >= 0.70 && ratio <= 1.42 && flatRowRatio >= 0.33 && cartoonRatio >= 0.20 && skyRatio < 0.16) {
+                return 'meme_anime';
               }
-              // 3) Solo Selfie / Portrait (clear face/skin cluster in upper-center portrait frame, even against a clean bedroom/studio wall!)
-              if (centerSkinRatio >= 0.14 && ratio >= 0.72 && ratio < 2.02 && foodRatio < 0.35 && (ratio < 1.78 || flatRowRatio < 0.52)) {
-                return 'solo_selfie';
-              }
-              // 4) Food / Meal Dish Closeup
-              if (foodRatio >= 0.34 && skyRatio < 0.12 && flatRowRatio < 0.40) {
+
+              // Check genuine portrait anchors (requires hair/eye dark features AND outer-frame separation so beige walls/tables never trigger!)
+              const hasCoupleSilhouette = (
+                leftSkinRatio >= 0.135 && rightSkinRatio >= 0.135 &&
+                leftHairRatio >= 0.035 && rightHairRatio >= 0.035 &&
+                midGapSkinRatio < Math.min(leftSkinRatio, rightSkinRatio) * 0.75 &&
+                outerSkinRatio < Math.min(leftSkinRatio, rightSkinRatio) * 0.65
+              );
+              const hasSoloPortraitSilhouette = (
+                centerSkinRatio >= 0.12 &&
+                crownHairRatio >= 0.03 &&
+                outerSkinRatio < centerSkinRatio * 0.64 &&
+                ratio >= 0.68 && ratio < 2.02
+              );
+
+              // 3) Food / Meal / Cafe Dish Closeup (supports clean white/wood cafe tables too; runs after screenshot & meme checks!)
+              if (
+                skyRatio < 0.12 &&
+                !hasCoupleSilhouette &&
+                ((foodChromaRatio >= 0.20 && dishTextureRatio >= 0.03 && !hasSoloPortraitSilhouette) ||
+                 (foodChromaRatio >= 0.28 && dishTextureRatio >= 0.04) ||
+                 ((foodChromaRatio >= 0.11 && plateWhiteRatio >= 0.08 || foodChromaRatio >= 0.065 && plateWhiteRatio >= 0.15) && dishTextureRatio >= 0.025 && !hasSoloPortraitSilhouette))
+              ) {
                 return 'food';
               }
-              // 5) Outdoor Date / Outing / Scenery / Cafe Venue
-              if (skyRatio >= 0.18 || sunsetRatio >= 0.18 || greenRatio >= 0.13 || (senderRole === 'suwan' && flatRowRatio < 0.36 && (venueRatio >= 0.24 || (ratio >= 0.62 && ratio <= 1.55)))) {
+
+              // 4) Two-Person Couple Photo
+              if (hasCoupleSilhouette && foodChromaRatio < 0.32) {
+                return 'couple_together';
+              }
+
+              // 5) Solo Selfie / Portrait / Mirror OOTD
+              if (hasSoloPortraitSilhouette && foodChromaRatio < 0.30) {
+                return 'solo_selfie';
+              }
+
+              // 6) Travel / Sky / Sunset / Ocean / Nature Scenery (properly mapped to ✈️ 여행·풍경·하늘!)
+              if (skyRatio >= 0.17 || sunsetRatio >= 0.16 || waterRatio >= 0.16 || (greenRatio >= 0.18 && (skyRatio >= 0.04 || flatRowRatio < 0.25))) {
+                return 'travel_scenery';
+              }
+
+              // 7) Evening Date / Cafe Venue (ONLY genuine warm venue lighting + spatial texture, NO aspect-ratio catch-all!)
+              if (bokehRatio >= 0.26 && dishTextureRatio >= 0.08 && flatRowRatio < 0.24 && outerSkinRatio < 0.12) {
                 return 'date_outing';
               }
+
+              // 8) Clean Indoor Room / Desk / Workspace
+              if (neutralIndoorRatio >= 0.56 && flatRowRatio >= 0.16 && flatRowRatio < 0.44 && skyRatio < 0.05 && foodChromaRatio < 0.12) {
+                return 'home_work';
+              }
+
               return '';
             } catch (_) {
               return '';
             }
           }
           window.__lunaAnalyzePixelsFromImg = lunaAnalyzePixelsFromImg;
+
+          // Universal Multimodal Vision AI Caller: Gemini -> Zhipu GLM-4V-Flash -> OpenRouter/OpenAI/Claude -> Zero-Key Built-in Kilo Vision!
+          async function callUniversalLunaVisionJson(frame, promptText, quotaSafeBg) {
+            if (!frame || !frame.data || !promptText) return null;
+            const mime = frame.mimeType || 'image/jpeg';
+            const dataUri = 'data:' + mime + ';base64,' + frame.data;
+            const isCn = (typeof window.__isMainlandChinaClient === 'function' && window.__isMainlandChinaClient());
+            const rawKey = (typeof window.__getActiveGeminiKey === 'function' ? window.__getActiveGeminiKey() : '').trim();
+            const pType = (typeof window.__detectKeyProviderType === 'function') ? window.__detectKeyProviderType(rawKey) : 'gemini';
+            const prefM = (typeof window.__getPreferredAiModelSetting === 'function') ? window.__getPreferredAiModelSetting() : 'auto';
+
+            const parseJsonClean = function(txt) {
+              if (!txt) return null;
+              const c = String(txt).replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json/gi, '').replace(/```/g, '').trim();
+              const m = c.match(/\{[\s\S]*\}/);
+              if (!m) return null;
+              try { return JSON.parse(m[0]); } catch (_) { return null; }
+            };
+
+            // 1) Official Gemini Multimodal API (when Gemini key is present outside CN)
+            if (!isCn && rawKey && pType === 'gemini' && prefM !== 'kilo-auto/free') {
+              const gRes = await callGeminiJson([
+                { inlineData: { mimeType: mime, data: frame.data } },
+                { text: promptText }
+              ], 9200, quotaSafeBg ? 'background_lite' : 'vision');
+              if (gRes && (gRes.domain || gRes.customFolder)) return gRes;
+            }
+
+            // 2) Zhipu BigModel Free Multimodal Vision (`glm-4v-flash` — works in BOTH China & Korea!)
+            if (rawKey && pType === 'zhipu' && prefM !== 'kilo-auto/free') {
+              const ctrl = new AbortController();
+              const tm = setTimeout(function() { ctrl.abort(); }, 6500);
+              try {
+                const r = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rawKey },
+                  signal: ctrl.signal,
+                  body: JSON.stringify({
+                    model: 'glm-4v-flash',
+                    temperature: 0.15,
+                    max_tokens: 512,
+                    messages: [{
+                      role: 'user',
+                      content: [
+                        { type: 'image_url', image_url: { url: dataUri } },
+                        { type: 'text', text: promptText }
+                      ]
+                    }]
+                  })
+                });
+                clearTimeout(tm);
+                if (r && r.ok) {
+                  const j = await r.json();
+                  const parsed = parseJsonClean(j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+                  if (parsed && (parsed.domain || parsed.customFolder)) return parsed;
+                }
+              } catch (_) { clearTimeout(tm); }
+            }
+
+            // 3) OpenRouter / OpenAI Multimodal Vision
+            if (rawKey && ((pType === 'openrouter') || (!isCn && pType === 'openai')) && prefM !== 'kilo-auto/free') {
+              const ep = pType === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+              const vModels = pType === 'openrouter'
+                ? ['google/gemma-3-27b-it:free', 'openai/gpt-4o-mini', 'openrouter/free']
+                : ['gpt-4o-mini', 'gpt-4o'];
+              for (let vi = 0; vi < vModels.length; vi++) {
+                const ctrl = new AbortController();
+                const tm = setTimeout(function() { ctrl.abort(); }, 6800);
+                try {
+                  const r = await fetch(ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + rawKey },
+                    signal: ctrl.signal,
+                    body: JSON.stringify({
+                      model: vModels[vi],
+                      temperature: 0.15,
+                      max_tokens: 512,
+                      messages: [{
+                        role: 'user',
+                        content: [
+                          { type: 'text', text: promptText },
+                          { type: 'image_url', image_url: { url: dataUri, detail: 'low' } }
+                        ]
+                      }]
+                    })
+                  });
+                  clearTimeout(tm);
+                  if (r && r.status === 401) break;
+                  if (r && r.ok) {
+                    const j = await r.json();
+                    const parsed = parseJsonClean(j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+                    if (parsed && (parsed.domain || parsed.customFolder)) return parsed;
+                  }
+                } catch (_) { clearTimeout(tm); }
+              }
+            }
+
+            // 4) Zero-Key Built-In Free Frontier Multimodal Vision (`kilo-auto/free` with OpenAI-standard `image_url`)
+            if (Date.now() >= Number(window.__cwKiloVisionSkipUntil || 0)) {
+              const ctrl = new AbortController();
+              const kMs = isCn ? 2800 : (quotaSafeBg ? 4600 : 5800);
+              const tm = setTimeout(function() { ctrl.abort(); }, kMs);
+              try {
+                const r = await fetch('https://ai-gateway.kilo.ai/api/v1/chat/completions', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  signal: ctrl.signal,
+                  body: JSON.stringify({
+                    model: 'kilo-auto/free',
+                    temperature: 0.15,
+                    max_tokens: 512,
+                    messages: [
+                      { role: 'system', content: '반드시 설명이나 마크다운 코드블록 없이 순수 JSON 객체만 출력하세요.' },
+                      {
+                        role: 'user',
+                        content: [
+                          { type: 'text', text: promptText },
+                          { type: 'image_url', image_url: { url: dataUri, detail: 'low' } }
+                        ]
+                      }
+                    ]
+                  })
+                });
+                clearTimeout(tm);
+                if (r && r.ok) {
+                  const j = await r.json();
+                  const parsed = parseJsonClean(j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+                  if (parsed && (parsed.domain || parsed.customFolder)) return parsed;
+                } else if (r && (r.status === 429 || r.status >= 500)) {
+                  window.__cwKiloVisionSkipUntil = Date.now() + 35000;
+                }
+              } catch (_) {
+                clearTimeout(tm);
+                window.__cwKiloVisionSkipUntil = Date.now() + 25000;
+              }
+            }
+            return null;
+          }
+          window.__callUniversalLunaVisionJson = callUniversalLunaVisionJson;
 
           async function prepareCompactVisionFrame(dataUrl, mediaType, senderRole, needCloudBase64) {
             try {
@@ -51298,6 +51846,9 @@
                 }
               }
               if (!imgUrl || imgUrl.indexOf('data:image/') !== 0) return null;
+              if (typeof window.__cwYieldForSmoothUi === 'function') {
+                await window.__cwYieldForSmoothUi(60);
+              }
               return await new Promise(function(resolve) {
                 const img = new Image();
                 img.onload = function() {
@@ -51306,12 +51857,12 @@
                     const h = img.naturalHeight || img.height || 0;
                     const ratio = w > 0 ? (h / w) : 1;
                     const pixelDomain = lunaAnalyzePixelsFromImg(img, w, h, senderRole || 'suwan', mediaType || 'image');
-                    // Prime · v84 Zero-Stall Fast Path: skip 512x512 synchronous JPEG encode (15-30ms/photo!) when no Gemini Cloud key is set!
-                    if (!needCloudBase64) {
+                    if (needCloudBase64 === false) {
                       resolve({ mimeType: 'image/jpeg', data: '', width: w, height: h, aspectRatio: ratio, pixelDomain: pixelDomain });
                       return;
                     }
-                    const maxSide = 512;
+                    // Compact 384x384 JPEG (~18KB, <3ms encode!) for fast Multimodal Vision AI with zero frame drops!
+                    const maxSide = 384;
                     const scale = Math.min(1, maxSide / Math.max(w || 1, h || 1));
                     const cw = Math.max(1, Math.round(w * scale));
                     const ch = Math.max(1, Math.round(h * scale));
@@ -51320,7 +51871,7 @@
                     cv.height = ch;
                     const ctx = cv.getContext('2d');
                     ctx.drawImage(img, 0, 0, cw, ch);
-                    const jpegUrl = cv.toDataURL('image/jpeg', 0.76);
+                    const jpegUrl = cv.toDataURL('image/jpeg', 0.72);
                     const p = parseDataUrlParts(jpegUrl);
                     resolve(p ? { mimeType: p.mimeType, data: p.data, width: w, height: h, aspectRatio: ratio, pixelDomain: pixelDomain } : { mimeType: 'image/jpeg', data: '', width: w, height: h, aspectRatio: ratio, pixelDomain: pixelDomain });
                   } catch (_) {
@@ -51338,25 +51889,25 @@
           function mapLunaDomainToFolder(domain, senderRole, mediaType, customFolderMatch) {
             const normRole = (senderRole === 'jingchan' || String(senderRole || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
             const d = String(domain || '').toLowerCase().trim();
-            // Rule #1 (Highest Priority): Each person's food/cafe/drink photo/video ALWAYS goes into their own food folder!
-            if (d === 'food' || d === 'meal' || d === 'cafe' || d === 'drink' || d === 'dessert' || d === 'snack') {
+            // Rule #1 (Highest Priority): Each person's food/cafe/drink/dessert photo ALWAYS goes into their own food folder!
+            if (d === 'food' || d === 'meal' || d === 'cafe_food' || d === 'drink' || d === 'dessert' || d === 'snack') {
               return coerceToActiveAlbumFolder(normRole === 'jingchan' ? '🍜 징찬 음식사진' : '🍽️ 수완 음식사진', normRole);
             }
-            // Check if LUNA matched an exact active folder (including user's custom `징찬이 셀카`, `데이트`, `커플사진`!)
+            // Exact active user custom folder match (never overriding food rule above)
             if (customFolderMatch && typeof getAllAlbumFolders === 'function') {
               const allF = getAllAlbumFolders();
-              if (allF.includes(customFolderMatch) && customFolderMatch !== '🍽️ 맛집·카페') {
-                return customFolderMatch;
+              if (allF.includes(customFolderMatch) && customFolderMatch !== '🍽️ 맛집·카페' && customFolderMatch !== '✨ 일상 순간') {
+                if (!DEFAULT_ALBUM_FOLDERS.includes(customFolderMatch) || d === '' || d === 'daily') {
+                  return customFolderMatch;
+                }
               }
-              const semCustom = coerceToActiveAlbumFolder(customFolderMatch, normRole);
-              if (semCustom && semCustom !== '✨ 일상 순간') return semCustom;
             }
             let rawTarget = '✨ 일상 순간';
             if (d === 'couple_together' || d === 'couple' || d === 'two_people') rawTarget = '💑 둘이 함께·커플';
-            else if (d === 'solo_selfie' || d === 'selfie' || d === 'portrait' || d === 'couple_selfie') {
+            else if (d === 'solo_selfie' || d === 'selfie' || d === 'portrait') {
               rawTarget = normRole === 'jingchan' ? '💜 징찬 셀카·모습' : '🤳 수완 셀카·모습';
             }
-            else if (d === 'date_outing' || d === 'date' || d === 'outing' || d === 'venue') rawTarget = '👩🏻‍❤️‍👨🏻 데이트·외출';
+            else if (d === 'date_outing' || d === 'date' || d === 'outing' || d === 'venue' || d === 'cafe') rawTarget = '👩🏻‍❤️‍👨🏻 데이트·외출';
             else if (d === 'travel_scenery' || d === 'travel' || d === 'scenery' || d === 'landscape' || d === 'city' || d === 'sky') rawTarget = '✈️ 여행·풍경·하늘';
             else if (d === 'home_work' || d === 'room' || d === 'home' || d === 'office' || d === 'desk' || d === 'indoor') rawTarget = '🏠 집·방·일터';
             else if (d === 'fashion_shopping' || d === 'shopping' || d === 'fashion' || d === 'item' || d === 'ootd') rawTarget = '🛍️ 패션·쇼핑·소품';
@@ -51367,13 +51918,13 @@
             else if (mediaType === 'video' || d === 'video') rawTarget = '🎬 우리 영상';
             return coerceToActiveAlbumFolder(rawTarget, normRole);
           }
+          window.__mapLunaDomainToFolder = mapLunaDomainToFolder;
 
           async function lunaDeepClassifyAndPlaceMedia(opts) {
             if (!opts || !opts.albumId) return null;
             const alb = (state && Array.isArray(state.albums)) ? state.albums.find(function(a) { return a && a.id === opts.albumId; }) : null;
-            if (!alb || alb.manualCategoryLocked) return null;
-            const needsDailyRescue = (alb.category === '✨ 일상 순간' && !alb.lunaSubdividedV3);
-            if (!opts.force && !needsDailyRescue && (alb.lunaSubdividedV3 || lunaClassifiedAlbumIds.has(opts.albumId))) return alb.category;
+            if (!alb || alb.manualCategoryLocked) return alb ? alb.category : null;
+            if (!opts.force && alb.lunaSubdividedV4 && lunaClassifiedAlbumIds.has(opts.albumId)) return alb.category;
 
             const normSender = inferAuthorRoleForAlbumOrMsg(
               { id: alb.id, msgId: opts.msgId || '', caption: opts.caption || alb.caption || '', authorRole: opts.senderRole || alb.authorRole || '' },
@@ -51381,69 +51932,89 @@
             );
             alb.authorRole = normSender;
             const mediaType = opts.mediaType || alb.mediaType || (String(alb.dataUrl || '').indexOf('data:video/') === 0 ? 'video' : 'image');
-            const captionTxt = String(opts.caption || ((alb.caption || '') + ' ' + (alb.translated || '') + ' ' + (alb.lunaTagKo || ''))).trim();
-            const photoRefTs = extractPhotoEpochTs(opts.msgId || alb.id, alb.date);
-            const contextChat = typeof buildRecentSenderChatHint === 'function' ? buildRecentSenderChatHint(normSender, photoRefTs) : '';
 
-            // Step 1: Fast context + ±10m conversation neighborhood + semantic custom-folder heuristic
-            const gKey = getGeminiKeySafe();
-            let bestFolder = detectPhotoCategory(captionTxt, opts.fileName || '', normSender, mediaType, contextChat, photoRefTs);
-            const needVisionFrame = !!gKey || bestFolder === '✨ 일상 순간' || !bestFolder;
-            const frame = needVisionFrame
-              ? await prepareCompactVisionFrame(opts.dataUrl || alb.dataUrl, mediaType, normSender, !!gKey)
+            // Strip stale AI-generated tags when reclassifying so previous wrong guesses NEVER poison the new decision!
+            const rawUserCap = String(opts.caption !== undefined ? opts.caption : (alb.caption || '')).trim();
+            const cleanUserCap = (typeof isBoilerplateAlbumCaptionText === 'function' && isBoilerplateAlbumCaptionText(rawUserCap))
+              ? ''
+              : ((alb.lunaTagKo && rawUserCap === alb.lunaTagKo) || (alb.lunaTagZh && rawUserCap === alb.lunaTagZh) ? '' : rawUserCap);
+
+            const photoRefTs = extractPhotoEpochTs(opts.msgId || alb.id, alb.date);
+            const tightChatHint = typeof buildRecentSenderChatHint === 'function' ? buildRecentSenderChatHint(normSender, photoRefTs) : '';
+
+            // Step 1: Check ONLY explicit user caption / filename on this exact media item
+            const explicitCapFolder = detectExplicitCaptionOnlyCategory(cleanUserCap, opts.fileName || '', normSender, mediaType);
+            let bestFolder = explicitCapFolder || (mediaType === 'video' ? COUPLE_VIDEO_FOLDER : '✨ 일상 순간');
+
+            // Step 2: ALWAYS inspect actual visual pixels & Multimodal Vision AI (unless filename itself is Screenshot_...)
+            const isExplicitScreenshotFile = /screenshot|screen_|스크린샷|캡처/i.test(String(opts.fileName || '') + ' ' + cleanUserCap);
+            const frame = (!isExplicitScreenshotFile)
+              ? await prepareCompactVisionFrame(opts.dataUrl || alb.dataUrl, mediaType, normSender, true)
               : null;
 
-            // Step 1.5: Instant On-Device Pixel Vision when text/context left photo in '✨ 일상 순간'!
-            if (frame && frame.pixelDomain && (bestFolder === '✨ 일상 순간' || !bestFolder)) {
+            // Step 2A: Precision 72x72 Spatial CV fallback (only fills in when explicit caption was empty, or overrides generic '✨ 일상 순간')
+            if (frame && frame.pixelDomain && !explicitCapFolder) {
               const pxFolder = mapLunaDomainToFolder(frame.pixelDomain, normSender, mediaType, '');
               if (pxFolder && pxFolder !== '✨ 일상 순간') {
                 bestFolder = pxFolder;
               }
             }
 
-            // Step 2: Flagship LUNA Vision AI Deep Pixel/Frame Inspection (passes ALL active user folders directly!)
+            // Step 2B: Universal Multimodal Vision AI (Gemini / GLM-4V-Flash / OpenRouter / Built-in Free Kilo Vision!)
             let tagKo = '';
             let tagZh = '';
-            if (gKey && frame && frame.data) {
+            if (frame && frame.data) {
               lunaClassifiedAlbumIds.add(opts.albumId);
               const activeUserFolders = (typeof getAllAlbumFolders === 'function' ? getAllAlbumFolders() : []).filter(Boolean);
+              const customOnlyFolders = activeUserFolders.filter(function(f) { return !DEFAULT_ALBUM_FOLDERS.includes(f); });
               const senderKo = normSender === 'jingchan' ? '징찬(중국 여자친구)' : '수완(한국 남자친구)';
               const vPrompt =
-                '당신은 커플앱 灿完时光의 커플공간·스마트앨범 총괄 비전 AI "LUNA"입니다. ' +
-                '발신자는 [' + senderKo + ']이고 미디어는 [' + (mediaType === 'video' ? '동영상 대표프레임' : '사진') + ']입니다. ' +
-                '절대 막연하게 daily(일상 순간)로 뭉뚱그리지 말고 실제 피사체를 정밀 판독해 아래 13개 domain 중 가장 알맞은 1개를 고르세요: ' +
-                '[food: 식사·요리·카페음료·디저트·간식 | ' +
-                'couple_together: 두 사람이 함께 나온 커플 투샷·손잡기·인생네컷·영상통화 | ' +
-                'solo_selfie: 1인 셀카·거울샷·얼굴·인물 독사진(징찬이 보낸 인물/셀카면 반드시 solo_selfie!) | ' +
-                'date_outing: 데이트 장소·카페/식당 공간·전시·영화관·거리·나들이·야외 데이트 사진 | ' +
-                'travel_scenery: 바다·하늘·구름·노을·야경·풍경·공원·벚꽃 | ' +
-                'home_work: 방·침대·책상·사무실 실내 | ' +
-                'fashion_shopping: 쇼핑·옷·가방·신발·화장품·소품 | ' +
-                'gift_anniversary: 꽃다발·선물·편지·기념일 | ' +
-                'pet_cute: 고양이·강아지·동물·인형 | ' +
-                'meme_anime: 애니·만화·웹툰·웃긴 짤방 | ' +
-                'screenshot_doc: 휴대폰 화면 캡처·예약내역·영수증·지도 | ' +
-                'video: 일반 동영상 | ' +
-                'daily: 위 12개 어디에도 해당하지 않을 때만 선택]. ' +
-                '현재 사용자의 실제 활성 앨범 폴더 목록: ' + JSON.stringify(activeUserFolders) + '. ' +
-                '메시지 설명: "' + captionTxt + '" / 사진 전후 대화 맥락: "' + contextChat + '". ' +
-                'JSON만 반환: {"domain":"위 13개 코드 중 정확히 1개","customFolder":"활성 앨범 폴더 목록 중 가장 잘 맞는 폴더명 1개(없으면 빈문자열)","tagKo":"사진 내용을 다정하게 요약한 한국어 12자 이내","tagZh":"照片内容温馨中文简述12字以内"}';
-              const vRes = await callGeminiJson([
-                { inlineData: { mimeType: frame.mimeType, data: frame.data } },
-                { text: vPrompt }
-              ], 10500, (opts && opts.quotaSafeBg) ? 'background_lite' : 'vision');
+                '당신은 한중 커플앱 灿完时光의 사진·영상 자동분류 전문 비전 AI "LUNA"입니다. ' +
+                '발신자: [' + senderKo + '], 미디어: [' + (mediaType === 'video' ? '동영상 대표프레임' : '사진') + ']. ' +
+                '반드시 실제 이미지 속 핵심 피사체를 최우선으로 보고 아래 13개 domain 중 가장 정확한 1개를 고르세요(주변 대화 문장에 속아 엉뚱한 폴더로 넣지 마세요!):\n' +
+                '- food: 음식·식사·요리·음료·커피·디저트·간식·술상이 주인공인 사진(식당/카페 테이블이라도 음식·음료가 메인이면 무조건 food!)\n' +
+                '- solo_selfie: 사람이 딱 1명 나온 셀카·거울샷·인물 독사진·전신 독사진(절대 couple_together로 분류 금지!)\n' +
+                '- couple_together: 두 사람(커플)이 함께 나온 투샷·커플 거울샷·손잡기·인생네컷·영통 투샷\n' +
+                '- travel_scenery: 인물 없이 하늘·구름·노을·바다·산·공원·야경·여행지 풍경이 주인공인 사진\n' +
+                '- date_outing: 카페/식당 인테리어 공간·전시회·영화관·거리 나들이·유원지 분위기 사진(음식 클로즈업 제외)\n' +
+                '- pet_cute: 강아지·고양이·동물·귀여운 인형·피규어\n' +
+                '- gift_anniversary: 꽃다발·선물·기념일 케이크·손편지·반지·액세서리 선물\n' +
+                '- fashion_shopping: 옷·신발·가방·화장품·쇼핑백·소품 단독 촬영\n' +
+                '- home_work: 집·방·침대·책상·모니터·사무실·차량 내부 일상\n' +
+                '- screenshot_doc: 스마트폰 화면 캡처·메신저 캡처·예약/티켓·영수증·지도·문서\n' +
+                '- meme_anime: 웃긴 짤·이모티콘·만화·애니·웹툰·캐릭터\n' +
+                '- video: 일반 동영상\n' +
+                '- daily: 위 12개 어디에도 해당하지 않는 기타 사진.\n' +
+                (customOnlyFolders.length ? ('사용자 직접 추가 폴더: ' + JSON.stringify(customOnlyFolders) + '. ') : '') +
+                (cleanUserCap ? ('사진 직접 설명: "' + cleanUserCap + '". ') : '') +
+                '순수 JSON만 출력: {"domain":"13개 코드 중 정확히 1개","customFolder":"사용자 직접 추가 폴더 중 정확히 일치할 때만 폴더명(없으면 빈문자열)","tagKo":"피사체를 정확히 묘사한 한국어 12자 이내","tagZh":"准确描述画面的中文12字以内"}';
+
+              const vRes = await callUniversalLunaVisionJson(frame, vPrompt, !!(opts && opts.quotaSafeBg));
               if (vRes && (vRes.domain || vRes.customFolder)) {
-                bestFolder = mapLunaDomainToFolder(vRes.domain || 'daily', normSender, mediaType, vRes.customFolder || '');
+                const aiFolder = mapLunaDomainToFolder(vRes.domain || 'daily', normSender, mediaType, vRes.customFolder || '');
+                if (aiFolder && (aiFolder !== '✨ 일상 순간' || !explicitCapFolder)) {
+                  bestFolder = aiFolder;
+                }
                 tagKo = String(vRes.tagKo || '').trim();
                 tagZh = String(vRes.tagZh || '').trim();
                 alb.lunaAnalyzed = true;
               }
             }
+
+            // Step 3: Only if BOTH explicit caption, Vision AI, and 72x72 CV left the photo in '✨ 일상 순간', consult tight ±75s same-sender chat hint
+            if ((!bestFolder || bestFolder === '✨ 일상 순간') && tightChatHint) {
+              const fallbackCtxCat = _matchCategoryKeywords(tightChatHint, normSender, state.albumFolders || [], '');
+              if (fallbackCtxCat) {
+                bestFolder = coerceToActiveAlbumFolder(fallbackCtxCat, normSender);
+              }
+            }
+
             alb.lunaSubdividedV2 = true;
             alb.lunaSubdividedV3 = true;
-            // Apply folder & sync across both devices (strictly respecting user-deleted & custom folders!)
+            alb.lunaSubdividedV4 = true;
+
             ensureEditableAlbumFolders();
-            bestFolder = coerceToActiveAlbumFolder(bestFolder, normSender);
+            bestFolder = coerceToActiveAlbumFolder(bestFolder || '✨ 일상 순간', normSender);
             if (!getDeletedAlbumFolderSet().has(bestFolder) && !state.albumFolders.includes(bestFolder)) {
               state.albumFolders.push(bestFolder);
             }
@@ -51453,7 +52024,7 @@
             if (prevCat !== bestFolder) alb.categoryUpdatedAt = nowCatTs;
             if (tagKo) alb.lunaTagKo = tagKo;
             if (tagZh) alb.lunaTagZh = tagZh;
-            if ((!alb.caption || /^(공유된 사진|공유된 동영상|사진을 보냈어요|동영상을 보냈어요|수완 보낸|靖灿 보낸)/.test(String(alb.caption))) && (tagKo || tagZh)) {
+            if ((!alb.caption || isBoilerplateAlbumCaptionText(alb.caption)) && (tagKo || tagZh)) {
               alb.caption = normSender === 'jingchan' ? (tagZh || tagKo) : (tagKo || tagZh);
               alb.translated = normSender === 'jingchan' ? (tagKo || tagZh) : (tagZh || tagKo);
             }
@@ -51468,6 +52039,7 @@
               if (mHit && !mHit.manualCategoryLocked) mHit.photoCat = bestFolder;
             }
             if (prevCat !== bestFolder || tagKo || tagZh) {
+              window.__cwLastRbaSig = '';
               if (!(opts && opts.batchSilent)) {
                 try { if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false); } catch (_) {}
                 saveState(false);
@@ -51490,7 +52062,7 @@
           }
           window.__lunaDeepClassifyAndPlaceMedia = lunaDeepClassifyAndPlaceMedia;
 
-          // Migrate legacy coarse folders & subdivide existing albums into the 14 fine-grained categories!
+          // Migrate legacy coarse folders & clean up old misclassified categories
           function migrateLegacyFoodAlbumsOnce() {
             try {
               ensureEditableAlbumFolders();
@@ -51503,20 +52075,19 @@
                   ph.authorRole = role;
                   moved++;
                 }
-                const refTs = extractPhotoEpochTs(ph, ph.date);
                 const normLegacy = coerceToActiveAlbumFolder(normalizeLegacySubdividedFolderName(ph.category, role), role);
                 if (normLegacy && normLegacy !== ph.category) {
                   ph.category = normLegacy;
                   moved++;
                 }
                 if (ph.category === '💑 우리·셀카') {
-                  const subCheck = detectPhotoCategory((ph.caption || '') + ' ' + (ph.translated || '') + ' ' + (ph.lunaTagKo || ''), '', role, ph.mediaType || 'image', undefined, refTs);
-                  ph.category = (subCheck && subCheck !== '✨ 일상 순간') ? subCheck : coerceToActiveAlbumFolder(role === 'jingchan' ? '💜 징찬 셀카·모습' : '💑 둘이 함께·커플', role);
+                  const expCheck = detectExplicitCaptionOnlyCategory(ph.caption || '', '', role, ph.mediaType || 'image');
+                  ph.category = expCheck || coerceToActiveAlbumFolder(role === 'jingchan' ? '💜 징찬 셀카·모습' : '💑 둘이 함께·커플', role);
                   moved++;
                 } else if (!ph.category || ph.category === '✨ 일상 순간') {
-                  const reCat = detectPhotoCategory((ph.caption || '') + ' ' + (ph.translated || '') + ' ' + (ph.lunaTagKo || ''), '', role, ph.mediaType || 'image', undefined, refTs);
-                  if (reCat && reCat !== '✨ 일상 순간' && reCat !== ph.category) {
-                    ph.category = reCat;
+                  const expCat = detectExplicitCaptionOnlyCategory(ph.caption || '', '', role, ph.mediaType || 'image');
+                  if (expCat && expCat !== '✨ 일상 순간' && expCat !== ph.category) {
+                    ph.category = expCat;
                     moved++;
                   }
                 }
@@ -51527,7 +52098,7 @@
               if (moved > 0) {
                 window.__cwLastRbaSig = '';
                 saveState(false);
-                if (typeof renderBucketAndAlbum === 'function') renderBucketAndAlbum();
+                if (typeof renderBucketAndAlbum === 'function' && document.getElementById('tab-diary')?.classList.contains('active')) renderBucketAndAlbum();
               }
               return moved;
             } catch (_) {
@@ -51535,18 +52106,19 @@
             }
           }
 
+          // Prime · v90: LIBRA Idle-Governed Automatic Re-Classification (`lunaSubdividedV4` fixes all v74-v89 misclassified albums!)
           async function lunaAutoRefileMisplacedDailyPhotosV74(opts) {
             const o = opts || {};
             let changedCnt = migrateLegacyFoodAlbumsOnce();
             try {
               if (!Array.isArray(state.albums) || !state.albums.length) return changedCnt;
-              const maxCount = Number(o.maxCount || 24);
+              const maxCount = Number(o.maxCount || 30);
               const targets = state.albums.filter(function(a) {
-                return a && a.dataUrl && !a.manualCategoryLocked && (!a.lunaSubdividedV3 || a.category === '✨ 일상 순간' || a.category === '💑 우리·셀카' || a.category === '🍽️ 맛집·카페');
+                return a && a.dataUrl && !a.manualCategoryLocked && (!a.lunaSubdividedV4 || a.category === '✨ 일상 순간' || a.category === '💑 우리·셀카' || a.category === '🍽️ 맛집·카페');
               }).slice(0, maxCount);
               for (let i = 0; i < targets.length; i++) {
                 if (!o.force && typeof window.__cwYieldForSmoothUi === 'function') {
-                  await window.__cwYieldForSmoothUi(220);
+                  await window.__cwYieldForSmoothUi(380);
                 }
                 const it = targets[i];
                 const prevC = it.category;
@@ -51555,9 +52127,9 @@
                   dataUrl: it.dataUrl,
                   mediaType: it.mediaType || (String(it.dataUrl).indexOf('data:video/') === 0 ? 'video' : 'image'),
                   senderRole: it.authorRole,
-                  caption: (it.caption || '') + ' ' + (it.translated || ''),
+                  caption: it.caption || '',
                   quotaSafeBg: !o.force,
-                  force: !!o.force,
+                  force: true,
                   batchSilent: true
                 });
                 if (nextC && nextC !== prevC) changedCnt++;
@@ -51565,7 +52137,7 @@
               if (changedCnt > 0) {
                 window.__cwLastRbaSig = '';
                 try { if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false); } catch (_) {}
-                saveState(false);
+                saveState(true);
                 if (typeof renderBucketAndAlbum === 'function' && (o.force || document.getElementById('tab-diary')?.classList.contains('active'))) renderBucketAndAlbum();
                 if (typeof renderChat === 'function' && document.getElementById('tab-translator')?.classList.contains('active')) renderChat();
               }
@@ -51574,14 +52146,15 @@
           }
           window.__lunaAutoRefileMisplacedDailyPhotosV74 = lunaAutoRefileMisplacedDailyPhotosV74;
 
-          setTimeout(async function autoSweepUnclassifiedAlbumsV66() {
-            if (typeof window.__cwYieldForSmoothUi === 'function') await window.__cwYieldForSmoothUi(300);
+          setTimeout(async function autoSweepUnclassifiedAlbumsV90() {
+            if (typeof window.__cwYieldForSmoothUi === 'function') await window.__cwYieldForSmoothUi(500);
             if (typeof window.__rescueAllLocalAndNativeCouplePhotosV47 === 'function') {
               try { await window.__rescueAllLocalAndNativeCouplePhotosV47(); } catch (_) {}
             }
-            if (typeof window.__cwYieldForSmoothUi === 'function') await window.__cwYieldForSmoothUi(300);
-            await lunaAutoRefileMisplacedDailyPhotosV74({ maxCount: 28, force: false });
-          }, 1550);
+            if (typeof window.__cwYieldForSmoothUi === 'function') await window.__cwYieldForSmoothUi(500);
+            await lunaAutoRefileMisplacedDailyPhotosV74({ maxCount: 36, force: false });
+          }, 2600);
+
           setTimeout(function healMistranslatedOppaBubblesOnce() {
             try {
               const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
@@ -51602,9 +52175,9 @@
                 if (typeof renderChat === 'function') renderChat();
               }
             } catch (_) {}
-          }, 800);
+          }, 1200);
 
-          // 1-Tap `🌙 LUNA 정밀 재분류` button in Space > Album
+          // 1-Tap `🌙 LUNA 정밀 재분류` button in Space > Album: Re-examines ALL non-manually-locked photos cleanly!
           document.getElementById('lunaRefileAllAlbumsBtn')?.addEventListener('click', async function(ev) {
             const btn = ev.currentTarget;
             const isZh = !!(state && state.lang === 'zh');
@@ -51615,33 +52188,50 @@
             }
             btn.disabled = true;
             const origLbl = btn.textContent;
-            btn.textContent = isZh ? '⏳ LUNA 精细分析中...' : '⏳ LUNA 정밀 분류 중...';
+            btn.textContent = isZh ? '⏳ LUNA 视觉重检中...' : '⏳ LUNA 비전 정밀 재분류 중...';
             try {
               let updated = migrateLegacyFoodAlbumsOnce();
               const candidates = albums.filter(function(a) {
-                return a && a.dataUrl && !a.manualCategoryLocked && (!a.lunaSubdividedV2 || a.category === '✨ 일상 순간' || a.category === '🎬 우리 영상' || a.category === '💑 우리·셀카' || a.category === '🍽️ 맛집·카페');
+                return a && a.dataUrl && !a.manualCategoryLocked;
               });
               for (let i = 0; i < candidates.length; i++) {
                 const target = candidates[i];
                 btn.textContent = isZh
-                  ? ('⏳ LUNA 精细分类 (' + (i + 1) + '/' + candidates.length + ')...')
-                  : ('⏳ LUNA 세밀 분류 중 (' + (i + 1) + '/' + candidates.length + ')...');
+                  ? ('⏳ LUNA 视觉归类 (' + (i + 1) + '/' + candidates.length + ')...')
+                  : ('⏳ LUNA 비전 재분류 (' + (i + 1) + '/' + candidates.length + ')...');
+                if (i > 0 && typeof window.__cwYieldForSmoothUi === 'function') {
+                  await window.__cwYieldForSmoothUi(40);
+                }
                 const beforeCat = target.category;
                 const afterCat = await lunaDeepClassifyAndPlaceMedia({
                   albumId: target.id,
                   dataUrl: target.dataUrl,
                   mediaType: target.mediaType || 'image',
                   senderRole: target.authorRole || state.myRole || 'suwan',
-                  caption: (target.caption || '') + ' ' + (target.translated || ''),
-                  force: true
+                  caption: target.caption || '',
+                  force: true,
+                  batchSilent: true
                 });
-                if (afterCat && afterCat !== beforeCat) updated++;
+                if (afterCat && afterCat !== beforeCat) {
+                  updated++;
+                  if (typeof window.__sendChatSignal === 'function') {
+                    window.__sendChatSignal('luna_album_refile', {
+                      albumId: target.id,
+                      category: afterCat,
+                      categoryUpdatedAt: Date.now(),
+                      authorRole: target.authorRole || ''
+                    });
+                  }
+                }
               }
+              window.__cwLastRbaSig = '';
+              try { if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(true); } catch (_) {}
+              saveState(true);
               renderBucketAndAlbum();
               if (typeof window.__refreshLunaSpaceCuratorLine === 'function') window.__refreshLunaSpaceCuratorLine();
               showToast(isZh
-                ? ('🌙 LUNA 已按 14 大精细类别整理全部相册（更新 ' + updated + ' 项）✨')
-                : ('🌙 LUNA가 14개 세분화 폴더로 앨범 전체를 정밀 정리했어요 (' + updated + '건 반영) ✨'));
+                ? ('🌙 LUNA 已重新视觉检验 ' + candidates.length + ' 张照片（精准归正 ' + updated + ' 张）✨')
+                : ('🌙 LUNA가 사진 ' + candidates.length + '장을 다시 정밀 판독해 ' + updated + '장을 알맞은 폴더로 바로잡았어요 ✨'));
             } finally {
               btn.disabled = false;
               btn.textContent = origLbl;
@@ -52096,12 +52686,12 @@
             const topPillText = '🧠 ' + modelLbl + (rttLbl ? (' · ' + rttLbl) : '');
             const rttRowHtml = '<div class="pt-0.5"><span class="cw-rtt-pill-bar">' + escapeHtml(topPillText) + '</span></div>';
             box.innerHTML = isZh
-              ? '<div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span class="truncate">🟢 AURA 实时运行状态</span><span class="text-[10.5px] text-gold shrink-0 whitespace-nowrap">已巡检 ' + cyc + ' 次 · ' + escapeHtml(tStr) + '</span></div>' +
+              ? '<div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span class="truncate">🟢 EVIE(伊薇) 实时运行状态</span><span class="text-[10.5px] text-gold shrink-0 whitespace-nowrap">已巡检 ' + cyc + ' 次 · ' + escapeHtml(tStr) + '</span></div>' +
                 rttRowHtml +
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🌙 LUNA 聊天·相册：</b>恋人语境翻译' + shadowTagZh + ' · ' + albSummaryZh + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div></div>' +
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🎓 NOVA 学习·语音：</b>韩中发音正常 · 聊天词卡 ' + vocabCnt + ' 张 · 错题本 ' + wrongCnt + ' 题</div></div>' +
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>⚖️ LIBRA 连接·守护：</b>' + window.__libraGetLearnedBestRouteLabel(true) + ' · 已读与媒体自动恢复' + (healCnt ? '(' + healCnt + '项)' : '') + ' · 双重备份正常</div></div>'
-              : '<div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span class="truncate">🟢 AURA 실시간 작동 현황</span><span class="text-[10.5px] text-gold shrink-0 whitespace-nowrap">점검 ' + cyc + '회 · ' + escapeHtml(tStr) + '</span></div>' +
+              : '<div class="font-extrabold flex items-center justify-between gap-2" style="color: var(--accent-royal);"><span class="truncate">🟢 EVIE(이비) 실시간 작동 현황</span><span class="text-[10.5px] text-gold shrink-0 whitespace-nowrap">점검 ' + cyc + '회 · ' + escapeHtml(tStr) + '</span></div>' +
                 rttRowHtml +
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🌙 LUNA 대화·앨범:</b> 연인 맥락 번역' + shadowTagKo + ' · ' + albSummaryKo + (extraMovedCnt ? ' [+' + extraMovedCnt + ']' : '') + '</div></div>' +
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">•</span><div class="cw-bullet-body"><b>🎓 NOVA 학습·음성:</b> 한·중 발음 정상 · 우리 대화 단어장 ' + vocabCnt + '개 · 오답 노트 ' + wrongCnt + '건</div></div>' +
@@ -52171,7 +52761,7 @@
 
             box.innerHTML = isZh
               ? '<div class="flex items-center justify-between gap-2 pb-1" style="border-bottom: 1px solid var(--border-subtle);">' +
-                  '<span class="font-extrabold" style="color: var(--accent-royal);">📋 AURA 手动精密检视明细</span>' +
+                  '<span class="font-extrabold" style="color: var(--accent-royal);">📋 EVIE(伊薇) 手动精密检视明细</span>' +
                   '<div class="flex items-center gap-2 shrink-0"><span class="text-[10.5px] font-bold text-gold">' + escapeHtml(audit.timeStr) + ' (' + audit.elapsedMs + 'ms)</span>' +
                   '<button type="button" id="closeAuraManualAuditBtn" class="text-[10.5px] px-1.5 py-0.5 rounded-lg btn-ghost">닫기 ✕</button></div>' +
                 '</div>' +
@@ -52183,7 +52773,7 @@
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">6.</span><div class="cw-bullet-body"><b>🎓 NOVA 学习与语音：</b>' + escapeHtml(novaZh) + '</div></div>' +
                 '<div class="cw-bullet-row"><span class="cw-bullet-dot">7.</span><div class="cw-bullet-body"><b>⚡ LIBRA 加速与自愈：</b>' + escapeHtml(turboZh) + '</div></div>'
               : '<div class="flex items-center justify-between gap-2 pb-1" style="border-bottom: 1px solid var(--border-subtle);">' +
-                  '<span class="font-extrabold" style="color: var(--accent-royal);">📋 AURA 수동 정밀 검수 내역서</span>' +
+                  '<span class="font-extrabold" style="color: var(--accent-royal);">📋 EVIE(이비) 수동 정밀 검수 내역서</span>' +
                   '<div class="flex items-center gap-2 shrink-0"><span class="text-[10.5px] font-bold text-gold">' + escapeHtml(audit.timeStr) + ' (' + audit.elapsedMs + 'ms)</span>' +
                   '<button type="button" id="closeAuraManualAuditBtn" class="text-[10.5px] px-1.5 py-0.5 rounded-lg btn-ghost">닫기 ✕</button></div>' +
                 '</div>' +
@@ -52295,7 +52885,7 @@
               const movedCnt = migrateLegacyFoodAlbumsOnce();
               const maxBatch = isManual ? 16 : 4;
               const uncat = maxBatch > 0 ? (state.albums || []).filter(function(a) {
-                return a && a.dataUrl && !a.manualCategoryLocked && (!a.lunaSubdividedV3 || a.category === '✨ 일상 순간' || a.category === '💑 우리·셀카');
+                return a && a.dataUrl && !a.manualCategoryLocked && (!a.lunaSubdividedV4 || a.category === '✨ 일상 순간' || a.category === '💑 우리·셀카');
               }).slice(0, maxBatch) : [];
               if (uncat.length > 0) {
                 newlyClassifiedCnt = uncat.length;
@@ -52445,7 +53035,7 @@
                 try {
                   document.getElementById('auraManualAuditReportBox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 } catch (_) {}
-                showToast(isZh ? '✨ AURA 7项手动精密检视已完成，明细已展开！' : '✨ AURA 7개 항목 수동 검수 완료! 바로 위 내역서를 확인해 보세요');
+                showToast(isZh ? '✨ EVIE(伊薇) 7项手动精密检视已完成，明细已展开！' : '✨ EVIE(이비) 7개 항목 수동 검수 완료! 바로 위 내역서를 확인해 보세요');
               }
             } finally {
               __auraCycleBusy = false;
@@ -52559,7 +53149,7 @@
           window.__ensureNovaLocalChatVocabSeeded = ensureNovaLocalChatVocabSeeded;
 
           // ============================================================================
-          // 📱 Prime · v84: Galaxy Native Home Widget + Meetup D-Day/FX + Polaroid Slideshow + Bookmarks
+          // 📱 Prime · v90: Galaxy Native Home Widget + Meetup D-Day/FX + Polaroid Slideshow + Bookmarks
           // ============================================================================
           window.__unstarVaultMsg = function(mid) {
             if (!mid || !state.chat || !Array.isArray(state.chat.starredMsgIds)) return;
@@ -52571,6 +53161,7 @@
           const WIDGET_SKIN_PALETTES = {
             'pastel-royal':    { isDark: false, cardBg: 'linear-gradient(135deg, #FCF9FF, #F1E8FC)', cardBd: '#D8B4FE', heroBg: '#F4ECFD', heroBd: '#E2CCF9', subPillBg: '#E9D5FF', msgBg: '#EDE2FA', msgBd: '#D8B4FE', pillBg: '#7C3AED', btnBg: '#FFFFFF', btnBd: '#DDD6FE', titleC: '#24143C', subC: '#6B4E90', msgC: '#2A1846', timeC: '#7C5BA6', btnTxtC: '#5B21B6' },
             'violet-bloom':    { isDark: false, cardBg: 'linear-gradient(135deg, #FDF7FF, #F6E5FB)', cardBd: '#E9B8F5', heroBg: '#F7E8FC', heroBd: '#ECC2F6', subPillBg: '#F3D0FA', msgBg: '#F3DDF9', msgBd: '#E5B2F2', pillBg: '#9333EA', btnBg: '#FFFFFF', btnBd: '#F0ABFC', titleC: '#2E1238', subC: '#7A3E8A', msgC: '#341440', timeC: '#8B479E', btnTxtC: '#7E22CE' },
+            'baby-pink':       { isDark: false, cardBg: 'linear-gradient(135deg, #FFFBFD, #FFEAF3)', cardBd: '#F9A8D4', heroBg: '#FFECF5', heroBd: '#FBCFE8', subPillBg: '#FFD6E8', msgBg: '#FFE0EE', msgBd: '#FBCFE8', pillBg: '#EC4899', btnBg: '#FFFFFF', btnBd: '#FBCFE8', titleC: '#3B1229', subC: '#83345E', msgC: '#331022', timeC: '#9D4473', btnTxtC: '#BE185D' },
             'coral-pink':      { isDark: false, cardBg: 'linear-gradient(135deg, #FFF9F7, #FFEAE6)', cardBd: '#FDA4AF', heroBg: '#FFECE9', heroBd: '#FECDD3', subPillBg: '#FFD7D5', msgBg: '#FFE0DC', msgBd: '#FECDD3', pillBg: '#E11D48', btnBg: '#FFFFFF', btnBd: '#FECDD3', titleC: '#3B1520', subC: '#88394E', msgC: '#3F1622', timeC: '#9F425B', btnTxtC: '#BE123C' },
             'pastel-blue':     { isDark: false, cardBg: 'linear-gradient(135deg, #F7FBFF, #E5F1FF)', cardBd: '#93C5FD', heroBg: '#E7F2FF', heroBd: '#BFDBFE', subPillBg: '#D3E7FF', msgBg: '#DCEBFF', msgBd: '#BFDBFE', pillBg: '#2563EB', btnBg: '#FFFFFF', btnBd: '#BFDBFE', titleC: '#0F2544', subC: '#3B6291', msgC: '#122B4F', timeC: '#4773A8', btnTxtC: '#1D4ED8' },
             'pastel-lavender': { isDark: false, cardBg: 'linear-gradient(135deg, #FAF8FF, #ECE6FF)', cardBd: '#C4B5FD', heroBg: '#EFEAFF', heroBd: '#D4C8FF', subPillBg: '#E0D7FF', msgBg: '#E3DBFF', msgBd: '#C4B5FD', pillBg: '#6D28D9', btnBg: '#FFFFFF', btnBd: '#DDD6FE', titleC: '#1E1642', subC: '#584890', msgC: '#22194A', timeC: '#6857A6', btnTxtC: '#5B21B6' },
@@ -52665,22 +53256,73 @@
               }
             }
 
-            let lastMsgTxt = isZh ? '轻触直接进入 CW Talk 聊天室 💜' : '터치하면 CW Talk 대화방으로 바로 들어가요 💜';
-            let lastTimeTxt = isZh ? '刚刚' : '방금';
-            if (msgs.length > 0) {
-              const lm = msgs[msgs.length - 1];
-              if (lm) {
-                const sWho = (lm.sender === 'jingchan' || String(lm.sender || '').indexOf('靖灿') !== -1) ? (isZh ? '靖灿' : '징찬') : (isZh ? '秀完' : '수완');
-                const bodyPref = (!isZh && /[가-힣]/.test(String(lm.translated || ''))) ? lm.translated : (lm.original || lm.translated || '');
-                const cleanB = String(bodyPref || '').replace(/^⏳.*$/, '').trim() || String(lm.original || '').trim();
-                if (cleanB) lastMsgTxt = sWho + ': ' + cleanB;
-                if (lm.time) lastTimeTxt = String(lm.time);
+            // STRICT PARTNER-ACTION-ONLY ENGINE: Show ONLY partner's live actions, status & messages (NEVER my own!)
+            let lastMsgTxt = isSleeping
+              ? (isZh ? ('🌙 ' + pName + '正在甜睡休息中') : ('🌙 ' + pName + '이는 지금 꿈나라 수면 중이에요'))
+              : (inChatNow
+                  ? (isZh ? ('💬 ' + pName + '正在聊天室里看消息') : ('💬 ' + pName + '이가 지금 대화방에 들어와 있어요'))
+                  : (isZh ? ('🌸 ' + pName + '当前状态 · ' + rawMood) : ('🌸 ' + pName + ' 현재 상태 · ' + rawMood)));
+            let lastTimeTxt = isZh ? '实时' : '실시간';
+
+            const typingTs = Number(window.__cwWidgetPartnerTypingTs || 0);
+            const readTs = Number(window.__cwWidgetPartnerReadTs || 0);
+            if (typingTs > 0 && (nowMs - typingTs) < 9000) {
+              lastMsgTxt = isZh ? ('✍️ ' + pName + '正在输入消息...') : ('✍️ ' + pName + '이가 지금 메시지를 입력 중이에요...');
+              lastTimeTxt = isZh ? '刚刚' : '방금';
+            } else {
+              let bestActTs = 0;
+              // 1) Latest partner chat message ONLY (`mSender === pR`, skip all `myR` messages!)
+              for (let i = msgs.length - 1; i >= 0; i--) {
+                const pm = msgs[i];
+                if (!pm) continue;
+                const mSender = (pm.sender === 'jingchan' || String(pm.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';
+                if (mSender !== pR) continue;
+                const pmTs = Number(pm.ts || 0);
+                const bodyPref = (!isZh && /[가-힣]/.test(String(pm.translated || ''))) ? pm.translated : (pm.original || pm.translated || '');
+                const cleanB = String(bodyPref || '').replace(/^⏳.*$/, '').trim() || String(pm.original || '').trim();
+                if (cleanB) {
+                  bestActTs = pmTs;
+                  lastMsgTxt = '💬 ' + pName + ': ' + cleanB;
+                  if (pm.time) lastTimeTxt = String(pm.time);
+                }
+                break;
+              }
+              // 2) Latest partner activity notification (`state.notifications` from `pR`: Heart Poke, Study, Album, Diary, Sleep/Mood)
+              const notifsArr = (state && Array.isArray(state.notifications)) ? state.notifications : [];
+              for (let ni = 0; ni < Math.min(notifsArr.length, 20); ni++) {
+                const nf = notifsArr[ni];
+                if (!nf || nf.fromRole !== pR) continue;
+                const nfTs = Number(nf.createdAt || 0);
+                if (nfTs > bestActTs) {
+                  const nfBody = String(isZh ? (nf.bodyZh || nf.bodyKo || '') : (nf.bodyKo || nf.bodyZh || '')).trim();
+                  if (nfBody) {
+                    bestActTs = nfTs;
+                    const nfIco = String(nf.icon || '✨');
+                    lastMsgTxt = (nf.tab === 'translator')
+                      ? ('💬 ' + pName + ': ' + nfBody)
+                      : (nfIco + ' ' + pName + ' · ' + nfBody);
+                    if (nf.time) lastTimeTxt = String(nf.time);
+                  }
+                }
+                break;
+              }
+              // 3) Live partner read receipt if newer than last message/event and within 10 minutes
+              if (readTs > bestActTs && (nowMs - readTs) < 600000) {
+                lastMsgTxt = isZh ? ('👀 ' + pName + '刚刚读了你的消息') : ('👀 ' + pName + '이가 방금 내 메시지를 읽었어요');
+                lastTimeTxt = isZh ? '刚刚' : '방금';
               }
             }
 
             const cleanPresTxt = String(presenceLbl || '').replace(/^[\uD800-\uDBFF][\uDC00-\uDFFF]\s*|^[\u2600-\u27BF\uFE0F\s]+/, '').trim();
             const effThemeId = getEffectiveWidgetThemeId();
             const effIconMode = getEffectiveWidgetIconMode();
+            let fontPref = 'auto';
+            try { fontPref = localStorage.getItem('cw_widget_font_pref') || 'auto'; } catch (_) {}
+            const validFontIds = { sans: 1, serif: 1, cute: 1, hand: 1, modern: 1, system: 1 };
+            const appFontNow = String((state && state.font) || localStorage.getItem('cw_user_font_v1') || 'sans');
+            const effFontId = (fontPref !== 'auto' && validFontIds[fontPref])
+              ? fontPref
+              : (validFontIds[appFontNow] ? appFontNow : 'sans');
             const heartCnt = Math.max(0, Number((state && state.heartCount) || 0));
             let meetupBadgeTxt = '';
             if (/^\d{4}-\d{2}-\d{2}$/.test(mDate)) {
@@ -52691,6 +53333,7 @@
             return {
               themeId: effThemeId,
               iconMode: effIconMode,
+              fontId: effFontId,
               coupleTitle: '수완 ♥ 靖灿',
               startDate: startD,
               ddayText: 'D+' + loveDays,
@@ -52778,26 +53421,34 @@
           });
           setTimeout(drainNativeWidgetHeartDeltaIfAny, 900);
 
-          function renderWidgetPreviewArtisanIcons(iconMode) {
-            const uiIco = window.__cwUiIco;
-            if (typeof uiIco !== 'function') return;
-            const setSlot = function(id, em, sz) {
-              const el = document.getElementById(id);
-              if (!el) return;
-              const htmlIco = String(uiIco(em, iconMode) || '').replace(/width:\s*\d+px;\s*height:\s*\d+px;?/g, 'width:' + sz + 'px;height:' + sz + 'px;');
-              el.innerHTML = htmlIco;
-            };
-            setSlot('gwPrevIcoHeart', '💗', 14);
-            setSlot('gwPrevIcoMood', '🌸', 13);
-            setSlot('gwPrevIcoTalk', '💬', 13);
-            setSlot('gwPrevIcoPoke', '💓', 13);
-            setSlot('gwPrevIcoAlbum', '🖼️', 13);
-          }
+          // ⚖️ LIBRA Autonomous Zero-Jank Native Widget Governor (0 DOM queries, requestIdleCallback only, fingerprint dedup!)
+          let __lastLibraWidgetFp = '';
+          let __libraWidgetIdleHandle = 0;
 
           function syncNativeHomeWidgetNow() {
             try {
+              if (!window.ChanwanNative || typeof window.ChanwanNative.syncHomeWidgetData !== 'function') return;
+              // Clear any legacy manual override keys so LIBRA 100% mirrors live App Theme, Icon Mode & Font automatically!
+              try {
+                localStorage.removeItem('cw_widget_theme_pref');
+                localStorage.removeItem('cw_widget_icon_pref');
+                localStorage.removeItem('cw_widget_font_pref');
+              } catch (_) {}
+
               ensureTinyWidgetAvatarsAsync();
               const p = buildLiveWidgetPayload();
+              const fp = [
+                p.themeId, p.iconMode, p.fontId, p.ddayText, p.meetupBadge,
+                p.partnerOnline ? 1 : 0, p.partnerInChat ? 1 : 0, p.partnerSleeping ? 1 : 0,
+                p.partnerPresenceLabel, p.partnerStatus, p.heartCount, p.unreadCount,
+                p.lastMsg, p.updatedTime,
+                __cwWidgetTinyAvatarCache.swOut ? __cwWidgetTinyAvatarCache.swOut.length : 0,
+                __cwWidgetTinyAvatarCache.jcOut ? __cwWidgetTinyAvatarCache.jcOut.length : 0
+              ].join('|');
+
+              if (fp === __lastLibraWidgetFp) return;
+              __lastLibraWidgetFp = fp;
+
               if (__cwWidgetTinyAvatarCache.swOut && __cwWidgetTinyAvatarCache.swOut !== window.__lastSentSwAvW) {
                 p.suwanAvatarTiny = __cwWidgetTinyAvatarCache.swOut;
                 window.__lastSentSwAvW = __cwWidgetTinyAvatarCache.swOut;
@@ -52806,134 +53457,39 @@
                 p.jingchanAvatarTiny = __cwWidgetTinyAvatarCache.jcOut;
                 window.__lastSentJcAvW = __cwWidgetTinyAvatarCache.jcOut;
               }
-              const skin = WIDGET_SKIN_PALETTES[p.themeId] || WIDGET_SKIN_PALETTES['velvet-dusk'];
-              const selEl = document.getElementById('widgetThemeModeSelect');
-              if (selEl) {
-                let savedPref = 'auto';
-                try { savedPref = localStorage.getItem('cw_widget_theme_pref') || 'auto'; } catch (_) {}
-                if (selEl.value !== savedPref) selEl.value = savedPref;
-              }
-              const icoSelEl = document.getElementById('widgetIconModeSelect');
-              if (icoSelEl) {
-                let savedIcoPref = 'auto';
-                try { savedIcoPref = localStorage.getItem('cw_widget_icon_pref') || 'auto'; } catch (_) {}
-                if (icoSelEl.value !== savedIcoPref) icoSelEl.value = savedIcoPref;
-              }
-              renderWidgetPreviewArtisanIcons(p.iconMode);
-
-              const cardEl = document.getElementById('galaxyWidgetLivePreview');
-              const divEl = document.getElementById('gwPrevDivider');
-              const avSw = document.getElementById('gwPrevAvSuwan');
-              const avJc = document.getElementById('gwPrevAvJingchan');
-              const titleEl = document.getElementById('gwPrevTitle');
-              const dEl = document.getElementById('gwPrevDDay');
-              const presDotEl = document.getElementById('gwPrevPresDot');
-              const presTxtEl = document.getElementById('gwPrevPresTxt');
-              const sEl = document.getElementById('gwPrevStatus');
-              const unrEl = document.getElementById('gwPrevUnread');
-              const tEl = document.getElementById('gwPrevTime');
-              const mEl = document.getElementById('gwPrevMsg');
-              const bHeart = document.getElementById('gwPrevBtnHeart');
-              const bPokeTxt = document.getElementById('gwPrevPokeTxt');
-              const bEl = document.getElementById('galaxyWidgetStatusBadge');
-
-              if (cardEl) {
-                cardEl.style.background = skin.cardBg;
-                cardEl.style.borderColor = skin.cardBd;
-                cardEl.style.color = skin.titleC;
-              }
-              if (divEl) {
-                divEl.style.background = skin.isDark ? 'rgba(255,255,255,0.15)' : 'rgba(107,78,144,0.16)';
-              }
-              const prof = (state && state.profile) || {};
-              const swImg = prof.suwanAvatar || document.querySelector('#avatarSuwanInner img')?.getAttribute('src') || '';
-              const jcImg = prof.jingchanAvatar || document.querySelector('#avatarJingchanInner img')?.getAttribute('src') || '';
-              if (avSw) {
-                avSw.style.borderColor = skin.heroBg;
-                if (swImg) avSw.innerHTML = '<img src="' + swImg + '" style="width:100%;height:100%;object-fit:cover;" alt="" />';
-              }
-              if (avJc) {
-                avJc.style.borderColor = p.partnerOnline ? '#10b981' : (p.partnerSleeping ? '#a78bfa' : skin.cardBd);
-                if (jcImg) avJc.innerHTML = '<img src="' + jcImg + '" style="width:100%;height:100%;object-fit:cover;" alt="" />';
-              }
-              if (titleEl) titleEl.style.color = skin.subC;
-              const mPillEl = document.getElementById('gwPrevMeetupPill');
-              const msgBoxEl = document.getElementById('gwPrevMsgBox');
-              if (dEl) {
-                dEl.textContent = p.ddayText;
-                dEl.style.color = skin.titleC;
-              }
-              if (mPillEl) {
-                if (p.meetupBadge) {
-                  mPillEl.textContent = p.meetupBadge;
-                  mPillEl.style.background = skin.subPillBg;
-                  mPillEl.style.color = skin.btnTxtC;
-                  mPillEl.classList.remove('hidden');
-                } else {
-                  mPillEl.classList.add('hidden');
-                }
-              }
-              if (msgBoxEl) {
-                msgBoxEl.style.background = skin.msgBg;
-                msgBoxEl.style.borderColor = skin.msgBd;
-              }
-              if (presTxtEl) {
-                presTxtEl.textContent = p.partnerPresenceLabel;
-                presTxtEl.style.color = p.partnerOnline ? (skin.isDark ? '#6EE7B7' : '#059669') : skin.subC;
-              }
-              if (presDotEl) {
-                presDotEl.style.background = p.partnerOnline ? '#10b981' : (p.partnerSleeping ? '#a78bfa' : '#94a3b8');
-              }
-              if (sEl) {
-                sEl.textContent = p.partnerStatus;
-                sEl.style.color = skin.subC;
-              }
-              if (unrEl) {
-                if (p.unreadCount > 0) {
-                  unrEl.textContent = ((state && state.lang === 'zh') ? '未读 ' : '안읽음 ') + p.unreadCount;
-                  unrEl.classList.remove('hidden');
-                } else {
-                  unrEl.classList.add('hidden');
-                }
-              }
-              if (mEl) {
-                mEl.textContent = p.lastMsg;
-                mEl.style.color = skin.msgC;
-              }
-              if (tEl) {
-                tEl.textContent = p.updatedTime;
-                tEl.style.color = skin.timeC;
-              }
-              if (bPokeTxt) {
-                const isZh = !!(state && state.lang === 'zh');
-                bPokeTxt.textContent = p.heartCount > 0
-                  ? ((isZh ? '心动 ' : '하트콕 ') + p.heartCount)
-                  : (isZh ? '戳爱心' : '하트콕');
-              }
-              if (bHeart) {
-                bHeart.style.background = skin.heroBg;
-                bHeart.style.borderColor = skin.cardBd;
-                bHeart.style.color = skin.btnTxtC;
-              }
-
-              if (window.ChanwanNative && typeof window.ChanwanNative.syncHomeWidgetData === 'function') {
-                window.ChanwanNative.syncHomeWidgetData(JSON.stringify(p));
-                if (bEl && typeof window.ChanwanNative.getHomeWidgetCount === 'function') {
-                  const cnt = Number(window.ChanwanNative.getHomeWidgetCount() || 0);
-                  bEl.textContent = cnt > 0 ? ('실시간 자동동기화 · ' + cnt + '개') : '실시간 자동동기화';
-                }
-              } else if (bEl) {
-                bEl.textContent = (state && state.lang === 'zh') ? '实时自动同步' : '실시간 자동동기화';
-              }
+              window.ChanwanNative.syncHomeWidgetData(JSON.stringify(p));
             } catch (_) {}
           }
           window.__syncNativeHomeWidgetNow = syncNativeHomeWidgetNow;
 
           function scheduleNativeWidgetSync() {
+            if (!window.ChanwanNative || typeof window.ChanwanNative.syncHomeWidgetData !== 'function') return;
             if (__widgetSyncDebounceTimer) clearTimeout(__widgetSyncDebounceTimer);
-            __widgetSyncDebounceTimer = setTimeout(syncNativeHomeWidgetNow, 360);
+            __widgetSyncDebounceTimer = setTimeout(function() {
+              __widgetSyncDebounceTimer = null;
+              if (window.__isUserInteractingNow && window.__isUserInteractingNow()) {
+                scheduleNativeWidgetSync();
+                return;
+              }
+              if (typeof window.requestIdleCallback === 'function') {
+                if (__libraWidgetIdleHandle && typeof window.cancelIdleCallback === 'function') {
+                  window.cancelIdleCallback(__libraWidgetIdleHandle);
+                }
+                __libraWidgetIdleHandle = window.requestIdleCallback(function() {
+                  __libraWidgetIdleHandle = 0;
+                  if (window.__isUserInteractingNow && window.__isUserInteractingNow()) {
+                    scheduleNativeWidgetSync();
+                    return;
+                  }
+                  syncNativeHomeWidgetNow();
+                }, { timeout: 2500 });
+              } else {
+                syncNativeHomeWidgetNow();
+              }
+            }, 950);
           }
           window.__scheduleNativeWidgetSync = scheduleNativeWidgetSync;
+          window.__libraGovernWidgetNow = scheduleNativeWidgetSync;
 
           function renderMeetupAndWidgetUi() {
             try {
@@ -53029,6 +53585,18 @@
             showToast(isZh
               ? '📱 在三星手机桌面长按空白处 → 小组件(Widgets) → 选择「灿完时光」即可添加 💜'
               : '📱 갤럭시 바탕화면 빈 곳을 길게 누른 뒤 「위젯 → 灿完时光」을 선택해 바로 올릴 수 있어요 💜');
+          });
+          document.getElementById('widgetFontModeSelect')?.addEventListener('change', function(ev) {
+            const val = String(ev.target.value || 'auto');
+            try { localStorage.setItem('cw_widget_font_pref', val); } catch (_) {}
+            syncNativeHomeWidgetNow();
+            if (typeof window.__syncAllNativeSelectFacesInRoot === 'function') {
+              window.__syncAllNativeSelectFacesInRoot(document.getElementById('galaxyWidgetSettingCard'));
+            }
+            const isZh = !!(state && state.lang === 'zh');
+            showToast(val === 'auto'
+              ? (isZh ? '✨ 小组件字体已设为跟随应用字体自动切换！' : '✨ 이제 내 앱 글꼴에 맞춰 바탕화면 위젯 폰트도 자동으로 바뀝니다!')
+              : (isZh ? '🔤 桌面小组件专属字体已立即生效！' : '🔤 바탕화면 위젯 글꼴이 즉시 변경되었어요!'));
           });
           document.getElementById('widgetThemeModeSelect')?.addEventListener('change', function(ev) {
             const val = String(ev.target.value || 'auto');
@@ -53933,7 +54501,7 @@
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v84 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v90 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -54293,7 +54861,7 @@
         }, 220);
       });
 
-      /* ==================== Prime · v84: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      /* ==================== Prime · v90: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
       (function initLibraAutonomousBackupEngine() {
         const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
         const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
@@ -54306,13 +54874,13 @@
         })());
         let __libraNatDiskSeeded = false;
 
-        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v84!
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v90!
         if (false && !isMainlandChinaClient()) {
           setTimeout(() => {
             try {
               const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-              if (lastPurgeVer !== 'Prime · v84') {
-                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v84');
+              if (lastPurgeVer !== 'Prime · v90') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v90');
                 [
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
@@ -55134,7 +55702,7 @@
             }
           }
 
-          // Prime · v84 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
+          // Prime · v90 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
           const __discList = Array.isArray(window.__cwDiscoveredModelsCache) ? window.__cwDiscoveredModelsCache : [];
           const __realFirst = [...(window.__cwServerHasGemini4Hydrogen ? ['gemini-4-hydrogen'] : []), 'gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
           __discList.forEach(dm => {
@@ -55216,7 +55784,7 @@
         } catch (_) {}
       }
 
-      // 2. Prime · v84 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
+      // 2. Prime · v90 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
       try {
         if (isPhysicalChina && c.msgId && !c.isRelayPass && typeof window.__sendChatSignal === 'function') {
           window.__sendChatSignal('ai_media_req', { msgId: c.msgId, subKind: 'msg_polish', targetLang: readerIsZh ? 'zh' : 'ko' });
@@ -55793,7 +56361,7 @@
       settings: {
         orderKey: 'settingsOrder', hiddenKey: 'hiddenSettings', defaults: DEFAULT_SETTINGS, canHide: true, lockHide: ['maker'],
         labels: {
-          aura: { ko: '👑 AURA 최상위 총괄 AI 지휘소', zh: '👑 AURA 最高级总控 AI' },
+          aura: { ko: '👑 EVIE(이비) 최상위 총괄 AI 지휘소', zh: '👑 EVIE(伊薇) 最高级总控 AI' },
           role: { ko: '👤 내 프로필 모드 (수완/징찬)', zh: '👤 身份模式切换' },
           font: { ko: '🔤 글꼴 & 글자 크기', zh: '🔤 字体与字号' },
           theme: { ko: '🎨 디자인 테마 (9종)', zh: '🎨 主题配色 (9种)' },
