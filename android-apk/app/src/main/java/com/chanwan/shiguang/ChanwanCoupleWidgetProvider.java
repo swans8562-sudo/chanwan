@@ -65,6 +65,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static final Map<String, Typeface> sTypefaceCache = new HashMap<>();
     private static final Map<Integer, Bitmap> sIconBmpCache = new HashMap<>();
+    private static final Map<String, String> sWidgetTransCache = new HashMap<>();
     private static final Set<String> sDownloadingFonts = new HashSet<>();
     private static final ExecutorService WIDGET_BG_EXEC = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(() -> {
@@ -148,54 +149,54 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static WidgetSkin resolveWidgetSkin(String themeId) {
         String t = themeId != null ? themeId.trim() : "";
-        if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
-                    "#F4EFE6", "#DFCFAF", "#EFE7DA", "#F7F3EC", "#D8C5A3",
-                    "#1F1B16", "#5E5448", "#231D16", "#786B59", "#4A3E31", "#FCF9F4", "#8C6A3E");
-        }
-        if ("violet-bloom".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
-                    "#E8F0EA", "#BDD1C3", "#DFECE3", "#EDF4EF", "#B2C9BA",
-                    "#18241D", "#465C4E", "#16261D", "#587362", "#355844", "#F7FAF7", "#436B53");
-        }
         if ("baby-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
-                    "#FFF0F5", "#F2BDD2", "#FFE4EE", "#FFF5F9", "#EEB2C9",
-                    "#2E1822", "#6E4658", "#2E1620", "#8C586E", "#C95480", "#FFFCFD", "#DF759D");
-        }
-        if ("coral-pink".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
-                    "#FCEBE7", "#E8C3BC", "#F8DDD7", "#FDF1EE", "#E5B9B0",
-                    "#301A19", "#6B4543", "#2D1817", "#855653", "#A64449", "#FFFBFA", "#C4575C");
-        }
-        if ("pastel-blue".equals(t)) {
-            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
-                    "#E6F0FB", "#BDD4F0", "#DCE9F9", "#ECF3FC", "#ACC9EC",
-                    "#15253B", "#435C7D", "#122136", "#567399", "#3563A6", "#F7FAFE", "#3F72BA");
+                    "#FFF0F6", "#F7C6DA", "#FFE3EE", "#FFF5F9", "#F5B8D0",
+                    "#26101B", "#693B50", "#26101B", "#8C546D", "#D64980", "#FFFCFE", "#F06595");
         }
         if ("pastel-lavender".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
-                    "#F3ECFE", "#CEB9F5", "#ECE2FC", "#F7F2FE", "#C4ADF2",
-                    "#211638", "#58467A", "#21153A", "#705C99", "#6947BF", "#FDFAFF", "#7C58D6");
+                    "#F3EEFF", "#D5C4FC", "#EAE2FF", "#F7F4FF", "#CBB6FA",
+                    "#1D1136", "#534178", "#1B1033", "#6E5A99", "#6741D9", "#FCFAFF", "#7950F2");
+        }
+        if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
+                    "#EEF3FB", "#CDDCF5", "#E4ECFA", "#F5F8FD", "#C2D4F2",
+                    "#141E30", "#4A5873", "#121E36", "#64748B", "#3B5BDB", "#FAFBFD", "#4C6EF5");
+        }
+        if ("violet-bloom".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
+                    "#E8FAF3", "#B5EAD6", "#D8F6EA", "#F1FCF8", "#A5E3CB",
+                    "#0E2920", "#3B6657", "#0D261E", "#527D6E", "#129E75", "#F8FEFC", "#20C997");
+        }
+        if ("coral-pink".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
+                    "#FFF0EC", "#FAC7BA", "#FFE4DC", "#FFF6F3", "#F7BAA9",
+                    "#2B130F", "#6E423B", "#2B130F", "#8C5850", "#E05246", "#FFFCFB", "#FF6B6B");
+        }
+        if ("pastel-blue".equals(t)) {
+            return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
+                    "#EAF5FF", "#B8DCFC", "#DCF0FF", "#F2F9FF", "#A8D3FA",
+                    "#0E2238", "#3E5D7D", "#0E2238", "#56789C", "#1C7ED6", "#F9FCFF", "#339AF0");
         }
         if ("midnight-navy".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
-                    "#182436", "#2F486B", "#1D2C42", "#162131", "#3B5982",
-                    "#F0F5FB", "#BECDE0", "#EDF4FB", "#8FA9C7", "#DCEBFB", "#0E1521", "#5889CF");
+                    "#132036", "#253D63", "#182945", "#111B2E", "#2E4C7A",
+                    "#F8FAFC", "#B8CAE0", "#F8FAFC", "#87A1C2", "#93C5FD", "#090F1A", "#3B82F6");
         }
         if ("rose-noir".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
-                    "#291E26", "#6E4357", "#34222D", "#22181F", "#824F67",
-                    "#FCF4F7", "#DFC6D0", "#FCF4F7", "#BA9CA8", "#FCE2EC", "#161014", "#B86684");
+                    "#221720", "#4A2C3B", "#2D1D29", "#1C141B", "#5E364A",
+                    "#FDF4F7", "#DFC2CE", "#FDF4F7", "#B593A1", "#FBCFE8", "#110C10", "#E66493");
         }
         if ("midnight-black".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
-                    "#1D2027", "#453B2C", "#25221C", "#1A1C22", "#5C4D37",
-                    "#F4F1EA", "#C5BFB3", "#F7F3EB", "#A39C8E", "#EBD4A7", "#111317", "#B08E57");
+                    "#161922", "#2A3142", "#1E2330", "#14171F", "#343D52",
+                    "#F8FAFC", "#C2CAD6", "#F8FAFC", "#8E99AB", "#BAC8FF", "#090B0E", "#5C7CFA");
         }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
-                "#241C36", "#5B4485", "#2E2246", "#1E172E", "#6E52A1",
-                "#F7F3FF", "#D3C8EB", "#F7F3FF", "#AC9EC9", "#ECE2FF", "#130F1D", "#8262C7");
+                "#1C172B", "#3B2E5C", "#251E3B", "#171324", "#4C3B75",
+                "#F8F5FF", "#CFC4EB", "#F8F5FF", "#A294C4", "#DDD6FE", "#0D0B14", "#845EF7");
     }
 
     private static boolean isValidFontHeader(byte[] data) {
@@ -488,6 +489,53 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     private static String normalizeSingleLine(String s) {
         if (s == null) return "";
         return s.replace((char) 10, ' ').replace((char) 13, ' ').trim();
+    }
+
+    private static String translateCoreForWidgetRole(String myRole, String rawCore) {
+        if (rawCore == null || rawCore.trim().isEmpty()) return "";
+        String c = rawCore.trim();
+        boolean isJc = "jingchan".equals(myRole);
+        boolean needKo = !isJc && ChanwanPushService.hasCjkNoHangul(c);
+        boolean needZh = isJc && ChanwanPushService.hasHangul(c) && !ChanwanPushService.hasCjkNoHangul(c);
+        if (!needKo && !needZh) return c;
+        String cacheKey = (isJc ? "zh:" : "ko:") + c;
+        synchronized (sWidgetTransCache) {
+            String hit = sWidgetTransCache.get(cacheKey);
+            if (hit != null && !hit.isEmpty()) return hit;
+        }
+        String tr = ChanwanPushService.ensureBodyTranslatedForRole(myRole, c);
+        if (tr != null && !tr.trim().isEmpty() && !tr.trim().equals(c)) {
+            String cleanTr = tr.trim();
+            synchronized (sWidgetTransCache) {
+                if (sWidgetTransCache.size() > 120) sWidgetTransCache.clear();
+                sWidgetTransCache.put(cacheKey, cleanTr);
+            }
+            return cleanTr;
+        }
+        return c;
+    }
+
+    private static String ensureWidgetLineInViewerLanguage(String myRole, String rawLine) {
+        if (rawLine == null || rawLine.trim().isEmpty()) return "";
+        String line = rawLine.trim();
+        boolean isJc = "jingchan".equals(myRole);
+        boolean hasUntranslated = (!isJc && ChanwanPushService.hasCjkNoHangul(line))
+                || (isJc && ChanwanPushService.hasHangul(line) && !ChanwanPushService.hasCjkNoHangul(line));
+        if (!hasUntranslated) return line;
+
+        int colonIdx = line.indexOf(": ");
+        if (colonIdx > 0 && colonIdx < 18) {
+            String prefix = line.substring(0, colonIdx + 2);
+            String core = line.substring(colonIdx + 2).trim();
+            return prefix + translateCoreForWidgetRole(myRole, core);
+        }
+        int dotIdx = line.indexOf(" · ");
+        if (dotIdx > 0 && dotIdx < 18) {
+            String prefix = line.substring(0, dotIdx + 3);
+            String core = line.substring(dotIdx + 3).trim();
+            return prefix + translateCoreForWidgetRole(myRole, core);
+        }
+        return translateCoreForWidgetRole(myRole, line);
     }
 
     private static boolean isSelfAuthoredLine(String line, boolean isJc) {
@@ -916,7 +964,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("lastMsg")) {
                 String cand = obj.optString("lastMsg", "").trim();
                 if (!cand.isEmpty() && !isSelfAuthoredLine(cand, isJc)) {
-                    ed.putString("widget_last_msg", cand);
+                    ed.putString("widget_last_msg", ensureWidgetLineInViewerLanguage(myRole, cand));
                 } else if (isSelfAuthoredLine(cand, isJc)) {
                     ed.putString("widget_last_msg", "");
                 }
@@ -1092,7 +1140,15 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     long mTs = m.optLong("ts", 0L);
                     String tr = m.optString("translated", "").trim();
                     String orig = m.optString("original", "").trim();
-                    String body = (!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig;
+                    String body;
+                    if (!isJc) {
+                        body = (!tr.isEmpty() && !tr.startsWith("⏳") && ChanwanPushService.hasHangul(tr)) ? tr
+                                : (ChanwanPushService.hasHangul(orig) ? orig : ((!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig));
+                    } else {
+                        body = (!tr.isEmpty() && !tr.startsWith("⏳") && !ChanwanPushService.hasHangul(tr)) ? tr
+                                : (!ChanwanPushService.hasHangul(orig) && !orig.isEmpty() ? orig : ((!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig));
+                    }
+                    body = translateCoreForWidgetRole(myRole, body);
                     if (!body.isEmpty() && mTs >= bestPartnerTs) {
                         bestPartnerTs = mTs;
                         bestPartnerLine = "💬 " + pName + ": " + body;
@@ -1133,10 +1189,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         } catch (Throwable ignored) {}
     }
 
-    public static void onBackgroundMessageArrived(Context context, String title, String body, long whenMs) {
+    public static void onBackgroundMessageArrived(Context context, final String title, final String body, final long whenMs) {
         if (context == null || body == null || body.isEmpty()) return;
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
         try {
-            SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             String myRole = prefs.getString("role", "suwan");
             boolean isJc = "jingchan".equals(myRole);
             String pName = isJc ? "秀完" : "징찬";
@@ -1163,8 +1221,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             int curUnread = prefs.getInt("widget_unread_count", 0);
             int nextUnread = MainActivity.isActivelyVisibleOnScreen() ? 0 : (isEventNotif ? curUnread : Math.min(99, curUnread + 1));
 
+            String localizedPreview = ensureWidgetLineInViewerLanguage(myRole, preview);
             prefs.edit()
-                    .putString("widget_last_msg", preview)
+                    .putString("widget_last_msg", localizedPreview)
                     .putString("widget_updated_time", timeStr)
                     .putLong("widget_partner_action_ts", ts)
                     .putLong("widget_partner_typing_ms", 0L)
@@ -1173,8 +1232,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     .putLong("widget_partner_last_seen_ms", System.currentTimeMillis())
                     .putInt("widget_unread_count", nextUnread)
                     .apply();
-            updateAllWidgets(context);
+            updateAllWidgets(appCtx);
         } catch (Throwable ignored) {}
+        });
     }
 
     private static void handleWidgetHeartPoke(final Context appCtx, final PendingResult pr) {
@@ -1468,6 +1528,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String savedAction = prefs.getString("widget_last_msg", "");
             if (isSelfAuthoredLine(savedAction, isJc)) {
                 savedAction = "";
+            } else if (savedAction != null && !savedAction.isEmpty()) {
+                String healedAction = ensureWidgetLineInViewerLanguage(myRole, savedAction);
+                if (!healedAction.equals(savedAction)) {
+                    savedAction = healedAction;
+                    prefs.edit().putString("widget_last_msg", savedAction).apply();
+                }
             }
             String partnerActionLine;
             if (typingMs > 0L && (System.currentTimeMillis() - typingMs) < 10000L) {

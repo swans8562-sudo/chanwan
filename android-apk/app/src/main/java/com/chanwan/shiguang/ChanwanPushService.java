@@ -432,7 +432,7 @@ public class ChanwanPushService extends Service {
         saveSeenIds(prefs, "seen_sb_msg_ids", s2, null, 0L);
     }
 
-    private String preNormalizeChineseSlangForKo(String raw) {
+    public static String preNormalizeChineseSlangForKo(String raw) {
         if (raw == null) return "";
         String s = raw.trim();
         if ("520".equals(s)) return "我爱你";
@@ -446,7 +446,7 @@ public class ChanwanPushService extends Service {
         return s;
     }
 
-    private String instantCouplePhraseTranslate(String text, boolean toChinese) {
+    public static String instantCouplePhraseTranslate(String text, boolean toChinese) {
         if (text == null) return "";
         String t = text.trim();
         if (t.isEmpty()) return "";
@@ -495,7 +495,10 @@ public class ChanwanPushService extends Service {
                 case "好困": mapped = "너무 졸려"; break;
                 case "困了": mapped = "졸려"; break;
                 case "好累": mapped = "너무 피곤해"; break;
+                case "累": mapped = "피곤해"; break;
                 case "累了": mapped = "피곤해"; break;
+                case "到家啦": mapped = "집 도착했어"; break;
+                case "健身房不远": mapped = "헬스장 안 멀어"; break;
                 case "辛苦了": mapped = "고생 많았어"; break;
                 case "晚安": mapped = "잘 자"; break;
                 case "早安": mapped = "좋은 아침"; break;
@@ -575,7 +578,7 @@ public class ChanwanPushService extends Service {
         return "";
     }
 
-    private String ensureBodyTranslatedForRole(String role, String body) {
+    public static String ensureBodyTranslatedForRole(String role, String body) {
         if (body == null || body.trim().isEmpty()) return body;
         String clean = body.trim();
         if (!"jingchan".equals(role) && hasCjkNoHangul(clean)) {
@@ -694,7 +697,7 @@ public class ChanwanPushService extends Service {
         return b.build();
     }
 
-    private static boolean hasHangul(String s) {
+    public static boolean hasHangul(String s) {
         if (s == null) return false;
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -703,7 +706,7 @@ public class ChanwanPushService extends Service {
         return false;
     }
 
-    private static boolean hasCjkNoHangul(String s) {
+    public static boolean hasCjkNoHangul(String s) {
         if (s == null || hasHangul(s)) return false;
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -763,23 +766,32 @@ public class ChanwanPushService extends Service {
             return;
         }
 
-        try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(this, title, body, whenMs); } catch (Throwable ignoredW) {}
+        boolean needsBgTranslate = (!"jingchan".equals(role) && hasCjkNoHangul(body))
+                || ("jingchan".equals(role) && hasHangul(body) && !hasCjkNoHangul(body));
         if (MainActivity.isActivelyVisibleOnScreen()) {
             MainActivity.deliverIncomingFromService(title, body, rawPro2Json);
+            final String fgTitle = title;
+            final String fgBody = body;
+            new Thread(() -> {
+                try {
+                    String wBody = needsBgTranslate ? ensureBodyTranslatedForRole(role, fgBody) : fgBody;
+                    ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(ChanwanPushService.this, fgTitle, wBody, whenMs);
+                } catch (Throwable ignoredW) {}
+            }, "ChanwanFgWidgetTrans").start();
             return;
         }
 
         acquireShortDozeWakeLock(4500L);
-        // Guarantee notification text is translated into recipient's language (Suwan = Korean, Jingchan = Chinese)!
-        boolean needsBgTranslate = (!"jingchan".equals(role) && hasCjkNoHangul(body))
-                || ("jingchan".equals(role) && hasHangul(body) && !hasCjkNoHangul(body));
+        // Guarantee BOTH widget & notification text are translated into recipient's language (Suwan = Korean, Jingchan = Chinese)!
         if (needsBgTranslate) {
             new Thread(() -> {
                 acquireShortDozeWakeLock(4500L);
                 String translatedBody = ensureBodyTranslatedForRole(role, body);
+                try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(ChanwanPushService.this, title, translatedBody, whenMs); } catch (Throwable ignoredW) {}
                 finalizeAndPostNotif(prefs, role, title, translatedBody, whenMs, targetTab, targetSub);
             }, "ChanwanNotifTrans").start();
         } else {
+            try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(this, title, body, whenMs); } catch (Throwable ignoredW) {}
             finalizeAndPostNotif(prefs, role, title, body, whenMs, targetTab, targetSub);
         }
     }
@@ -1781,7 +1793,7 @@ public class ChanwanPushService extends Service {
         if (nm != null) nm.notify(notifId, b.build());
     }
 
-    private String quickTranslateForReply(String text, boolean toChinese) {
+    public static String quickTranslateForReply(String text, boolean toChinese) {
         String instant = instantCouplePhraseTranslate(text, toChinese);
         if (!instant.isEmpty()) return instant;
         HttpURLConnection conn = null;
@@ -1822,11 +1834,11 @@ public class ChanwanPushService extends Service {
         return translateViaMyMemoryFallback(text, toChinese);
     }
 
-    private String translateViaMyMemoryFallback(String text, boolean toChinese) {
+    public static String translateViaMyMemoryFallback(String text, boolean toChinese) {
         HttpURLConnection conn = null;
         try {
             String pair = toChinese ? "ko|zh-CN" : "zh-CN|ko";
-            String u = "https://api.mymemory.translated.net/get?q=" + URLEncoder.encode(text, "UTF-8") + "&langpair=" + URLEncoder.encode(pair, "UTF-8");
+            String u = "https://api.mymemory.translated.net/get?q=" + URLEncoder.encode(text, "UTF-8") + "&mt=1&langpair=" + URLEncoder.encode(pair, "UTF-8");
             conn = (HttpURLConnection) new URL(u).openConnection();
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
             conn.setConnectTimeout(1900);
