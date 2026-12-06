@@ -150,13 +150,13 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         String t = themeId != null ? themeId.trim() : "";
         if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
-                    "#EFEAF8", "#D5C8EB", "#E8E0F6", "#F2EEF9", "#D5C8EB",
-                    "#211932", "#564A6E", "#1F1730", "#6B5B8A", "#5C4099", "#FAF8FD", "#6548A3");
+                    "#F4EFE6", "#DFCFAF", "#EFE7DA", "#F7F3EC", "#D8C5A3",
+                    "#1F1B16", "#5E5448", "#231D16", "#786B59", "#4A3E31", "#FCF9F4", "#8C6A3E");
         }
         if ("violet-bloom".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
-                    "#F4EAF9", "#DEC3EE", "#EEDCF7", "#F5ECFA", "#D8B6EC",
-                    "#261636", "#5C4375", "#241434", "#725291", "#7642B0", "#FCF8FE", "#7D47B8");
+                    "#E8F0EA", "#BDD1C3", "#DFECE3", "#EDF4EF", "#B2C9BA",
+                    "#18241D", "#465C4E", "#16261D", "#587362", "#355844", "#F7FAF7", "#436B53");
         }
         if ("baby-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,

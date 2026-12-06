@@ -38,6 +38,7 @@ import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -71,9 +72,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 517;
-    private static final String APK_VER_NAME = "Prime · v93";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 19300;
+    private static final int APK_BUILD_VER = 518;
+    private static final String APK_VER_NAME = "Prime · v94";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 19400;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -110,6 +111,7 @@ public class MainActivity extends Activity {
     private volatile boolean nativeTtsReady = false;
     private volatile boolean jsBootHealthy = false;
     private volatile boolean loadedFromOtaFile = false;
+    private volatile boolean useBundledAssets = false;
     private long nativeDialogStartMs = 0L;
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private Runnable dialogTimerRunnable = null;
@@ -125,7 +127,7 @@ public class MainActivity extends Activity {
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
         nativeFullscreenEnabled = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("native_fullscreen", false);
-        root.setBackgroundColor(Color.parseColor("#120d1f"));
+        root.setBackgroundColor(Color.parseColor("#121110"));
         root.setFitsSystemWindows(!nativeFullscreenEnabled);
         webView = new WebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
@@ -143,10 +145,10 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         splashOverlay = new FrameLayout(this);
-        splashOverlay.setBackgroundColor(Color.parseColor("#120d1f"));
+        splashOverlay.setBackgroundColor(Color.parseColor("#121110"));
         TextView splashText = new TextView(this);
         splashText.setText("✨ 灿完时光 ✨");
-        splashText.setTextColor(Color.parseColor("#f5e6ff"));
+        splashText.setTextColor(Color.parseColor("#F5EBD6"));
         splashText.setTextSize(22f);
         splashText.setGravity(Gravity.CENTER);
         splashOverlay.addView(splashText, new FrameLayout.LayoutParams(
@@ -165,8 +167,15 @@ public class MainActivity extends Activity {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
-                ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setAllowContentAccess(true);
-                ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setAllowFileAccess(true);
+                ServiceWorkerController swCtrl = ServiceWorkerController.getInstance();
+                swCtrl.getServiceWorkerWebSettings().setAllowContentAccess(true);
+                swCtrl.getServiceWorkerWebSettings().setAllowFileAccess(true);
+                swCtrl.setServiceWorkerClient(new ServiceWorkerClient() {
+                    @Override
+                    public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                        return interceptChanwanWebRequest(request);
+                    }
+                });
             } catch (Exception ignored) {}
         }
 
@@ -207,126 +216,6 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new NativeBridge(), "ChanwanNative");
         webView.setWebViewClient(new WebViewClient() {
-            private volatile boolean useBundledAssets = false;
-
-            private String guessMime(String name) {
-                if (name.endsWith(".html")) return "text/html";
-                if (name.endsWith(".js")) return "application/javascript";
-                if (name.endsWith(".json")) return "application/json";
-                if (name.endsWith(".png")) return "image/png";
-                return "application/octet-stream";
-            }
-
-            private byte[] readAssetBytes(String assetName) {
-                InputStream is = null;
-                try {
-                    is = getAssets().open("www/" + assetName);
-                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                    byte[] buf = new byte[8192];
-                    int n;
-                    while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
-                    return bos.toByteArray();
-                } catch (Exception e) {
-                    return null;
-                } finally {
-                    if (is != null) { try { is.close(); } catch (Exception ignored) {} }
-                }
-            }
-
-            private byte[] fetchHtmlBytes(String urlStr, int connTimeout, int readTimeout) {
-                return fetchHtmlBytesStatic(urlStr, connTimeout, readTimeout);
-            }
-
-            private byte[] fetchSmallBytes(String urlStr, int connTimeout, int readTimeout) {
-                HttpURLConnection conn = null;
-                try {
-                    URL netUrl = new URL(urlStr);
-                    conn = (HttpURLConnection) netUrl.openConnection();
-                    conn.setConnectTimeout(connTimeout);
-                    conn.setReadTimeout(readTimeout);
-                    conn.setRequestProperty("Cache-Control", "no-cache, no-store");
-                    if (conn.getResponseCode() == 200) {
-                        InputStream in = conn.getInputStream();
-                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                        byte[] buf = new byte[4096];
-                        int n;
-                        int total = 0;
-                        while ((n = in.read(buf)) != -1) {
-                            bos.write(buf, 0, n);
-                            total += n;
-                            if (total > 65536) break;
-                        }
-                        return bos.toByteArray();
-                    }
-                } catch (Exception ignored) {
-                } finally {
-                    if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
-                }
-                return null;
-            }
-
-            private int scanAsciiMarkerVer(byte[] bytes, byte[] pat) {
-                if (bytes == null || pat == null || bytes.length <= pat.length) return 0;
-                int limit = bytes.length - pat.length;
-                for (int i = 0; i < limit; i++) {
-                    if (bytes[i] != pat[0]) continue;
-                    boolean match = true;
-                    for (int j = 1; j < pat.length; j++) {
-                        if (bytes[i + j] != pat[j]) {
-                            match = false;
-                            break;
-                        }
-                    }
-                    if (match) {
-                        int p = i + pat.length;
-                        int num = 0;
-                        boolean found = false;
-                        while (p < bytes.length) {
-                            int b = bytes[p] & 0xFF;
-                            if (b >= '0' && b <= '9') {
-                                num = num * 10 + (b - '0');
-                                found = true;
-                                p++;
-                            } else {
-                                break;
-                            }
-                        }
-                        if (found) return num;
-                    }
-                }
-                return 0;
-            }
-
-            private int extractPrimeVer(byte[] bytes) {
-                if (bytes == null || bytes.length == 0) return 0;
-                try {
-                    int newSwBuild = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v1b".getBytes("UTF-8"));
-                    if (newSwBuild > 0) return 10100 + newSwBuild;
-                    int newSwVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v".getBytes("UTF-8"));
-                    if (newSwVer > 0) return 10000 + newSwVer * 100;
-                    byte[] newUtf8Marker = new byte[]{'P','r','i','m','e',' ',(byte)0xC2,(byte)0xB7,' ','v'};
-                    int newHtmlVer = scanAsciiMarkerVer(bytes, newUtf8Marker);
-                    if (newHtmlVer > 0) return 10000 + newHtmlVer * 100;
-                    int swVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime4-v".getBytes("UTF-8"));
-                    if (swVer > 0) return swVer;
-                    byte[] utf8Marker = new byte[]{'P','r','i','m','e',' ','4',' ',(byte)0xC2,(byte)0xB7,' ','v'};
-                    return scanAsciiMarkerVer(bytes, utf8Marker);
-                } catch (Exception e) {
-                    return 0;
-                }
-            }
-
-            private WebResourceResponse openAssetResp(String assetName) {
-                try {
-                    InputStream is = getAssets().open("www/" + assetName);
-                    String mime = guessMime(assetName);
-                    String enc = (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json")) ? "UTF-8" : null;
-                    return new WebResourceResponse(mime, enc, is);
-                } catch (Exception e) {
-                    return null;
-                }
-            }
-
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (request != null && request.getUrl() != null) {
@@ -341,140 +230,7 @@ public class MainActivity extends Activity {
 
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) return null;
-                Uri u = request.getUrl();
-                if (u != null && "res.wx.qq.com".equalsIgnoreCase(u.getHost())) {
-                    String wxPath = u.getPath();
-                    if (wxPath != null && wxPath.startsWith("/t/wx_fed/we-emoji/") && wxPath.endsWith(".png")) {
-                        try {
-                            File wxDir = new File(getFilesDir(), "wx_emoji_v1");
-                            if (!wxDir.exists()) wxDir.mkdirs();
-                            String safeKey = wxPath.substring("/t/wx_fed/we-emoji/".length()).replaceAll("[^a-zA-Z0-9._-]", "_");
-                            File cachedPng = new File(wxDir, safeKey);
-                            if (cachedPng.exists() && cachedPng.length() > 64) {
-                                return new WebResourceResponse("image/png", null, new FileInputStream(cachedPng));
-                            }
-                            HttpURLConnection conn = (HttpURLConnection) new URL(u.toString()).openConnection();
-                            conn.setConnectTimeout(3500);
-                            conn.setReadTimeout(3500);
-                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
-                            conn.setRequestProperty("Accept", "image/png,image/*,*/*;q=0.8");
-                            if (conn.getResponseCode() == 200) {
-                                InputStream in = conn.getInputStream();
-                                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                                byte[] buf = new byte[8192];
-                                int r;
-                                while ((r = in.read(buf)) != -1) bos.write(buf, 0, r);
-                                in.close();
-                                conn.disconnect();
-                                byte[] pngBytes = bos.toByteArray();
-                                if (pngBytes.length > 64) {
-                                    File tmp = new File(wxDir, safeKey + ".tmp");
-                                    FileOutputStream fos = new FileOutputStream(tmp);
-                                    fos.write(pngBytes);
-                                    fos.flush();
-                                    fos.close();
-                                    tmp.renameTo(cachedPng);
-                                    return new WebResourceResponse("image/png", null, new ByteArrayInputStream(pngBytes));
-                                }
-                            } else {
-                                conn.disconnect();
-                            }
-                        } catch (Throwable ignored) {}
-                    }
-                    return null;
-                }
-                if (u == null || !"swans8562-sudo.github.io".equalsIgnoreCase(u.getHost())) return null;
-                String path = u.getPath();
-                if (path == null) path = "/chanwan/";
-                if (path.endsWith(".apk")) return null;
-                String rel = path.startsWith("/chanwan/") ? path.substring("/chanwan/".length()) : (path.equals("/chanwan") ? "" : null);
-                if (rel == null) return null;
-                if (rel.isEmpty() || rel.equals("/")) rel = "index.html";
-
-                if ("sw.js".equals(rel)) {
-                    // Inside Native APK, prevent ServiceWorker CacheStorage from ever trapping WebView on an older HTML version!
-                    String unregSw = "self.addEventListener('install',function(){self.skipWaiting();});"
-                            + "self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).then(function(){return self.registration.unregister();}));});";
-                    try {
-                        return new WebResourceResponse("application/javascript", "UTF-8", new ByteArrayInputStream(unregSw.getBytes("UTF-8")));
-                    } catch (Exception ignored) {}
-                }
-
-                boolean isIndex = "index.html".equals(rel);
-                boolean isBundleAsset = isIndex || rel.startsWith("cw-app-") || rel.equals("manifest_clean.json") || rel.endsWith(".png");
-                if (!isBundleAsset) return null;
-
-                if (!isIndex && useBundledAssets) {
-                    WebResourceResponse local = openAssetResp(rel);
-                    if (local != null) return local;
-                }
-
-                if (isIndex) {
-                    String qStr = u.getQuery();
-                    boolean forcePurgeReq = qStr != null && (qStr.contains("_purge=") || qStr.contains("force_ota=1"));
-                    if (forcePurgeReq) {
-                        sCachedBestHtmlBytes = null;
-                        sCachedBestHtmlVer = 0;
-                        sLastOtaCheckMs = 0L;
-                    }
-                    // 0.005s Zero-GC Launch: Serve from RAM cache after first read, check both GitHub Pages & Raw sw.js with 28s gzip OTA!
-                    byte[] bestBytes = sCachedBestHtmlBytes;
-                    int bestVer = sCachedBestHtmlVer;
-                    if (bestBytes == null || bestVer <= 0) {
-                        byte[] bundledBytes = readAssetBytes("index.html");
-                        bestVer = extractPrimeVer(bundledBytes);
-                        bestBytes = bundledBytes;
-                        File otaFile = new File(getFilesDir(), "ota_latest_index.html");
-                        if (otaFile.exists() && otaFile.length() > 100000) {
-                            InputStream fis = null;
-                            try {
-                                fis = new FileInputStream(otaFile);
-                                ByteArrayOutputStream fbos = new ByteArrayOutputStream();
-                                byte[] fbuf = new byte[16384];
-                                int fn;
-                                while ((fn = fis.read(fbuf)) != -1) fbos.write(fbuf, 0, fn);
-                                byte[] otaBytes = fbos.toByteArray();
-                                int otaVer = extractPrimeVer(otaBytes);
-                                if (otaBytes != null && otaVer > bestVer && otaVer >= MIN_BUNDLED_PRIME_SCORE) {
-                                    bestBytes = otaBytes;
-                                    bestVer = otaVer;
-                                    loadedFromOtaFile = true;
-                                } else {
-                                    try { otaFile.delete(); } catch (Exception ignoredDel) {}
-                                }
-                            } catch (Exception ignored) {
-                            } finally {
-                                if (fis != null) { try { fis.close(); } catch (Exception ignored) {} }
-                            }
-                        }
-                        if (bestBytes != null && bestVer > 0) {
-                            sCachedBestHtmlBytes = bestBytes;
-                            sCachedBestHtmlVer = bestVer;
-                        }
-                    }
-
-                    final int loadedVerNow = bestVer;
-                    long nowOtaMs = System.currentTimeMillis();
-                    if (forcePurgeReq || (nowOtaMs - sLastOtaCheckMs) > 35000L) {
-                        sLastOtaCheckMs = nowOtaMs;
-                        final boolean immediatePull = forcePurgeReq;
-                        new Thread(() -> {
-                            try {
-                                if (!immediatePull) Thread.sleep(12000L);
-                                pullLatestOtaHtmlIfNewer(loadedVerNow, immediatePull);
-                            } catch (Exception ignored) {}
-                        }, "ChanwanBgOta").start();
-                    }
-
-                    useBundledAssets = true;
-                    if (bestBytes != null) {
-                        return new WebResourceResponse("text/html", "UTF-8", new ByteArrayInputStream(bestBytes));
-                    }
-                    WebResourceResponse fallback = openAssetResp("index.html");
-                    if (fallback != null) return fallback;
-                }
-                return null;
+                return interceptChanwanWebRequest(request);
             }
 
             @Override
@@ -483,7 +239,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v94';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_518')){sessionStorage.setItem('cw_apk_sw_purged_518','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=518_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -665,6 +421,264 @@ public class MainActivity extends Activity {
                 splashOverlay.animate().alpha(0f).setDuration(140).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
             }
         }, 850L);
+    }
+
+    
+
+            private String guessMime(String name) {
+                if (name.endsWith(".html")) return "text/html";
+                if (name.endsWith(".js")) return "application/javascript";
+                if (name.endsWith(".json")) return "application/json";
+                if (name.endsWith(".png")) return "image/png";
+                return "application/octet-stream";
+            }
+
+            private byte[] readAssetBytes(String assetName) {
+                InputStream is = null;
+                try {
+                    is = getAssets().open("www/" + assetName);
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+                    return bos.toByteArray();
+                } catch (Exception e) {
+                    return null;
+                } finally {
+                    if (is != null) { try { is.close(); } catch (Exception ignored) {} }
+                }
+            }
+
+            private byte[] fetchHtmlBytes(String urlStr, int connTimeout, int readTimeout) {
+                return fetchHtmlBytesStatic(urlStr, connTimeout, readTimeout);
+            }
+
+            private byte[] fetchSmallBytes(String urlStr, int connTimeout, int readTimeout) {
+                HttpURLConnection conn = null;
+                try {
+                    URL netUrl = new URL(urlStr);
+                    conn = (HttpURLConnection) netUrl.openConnection();
+                    conn.setConnectTimeout(connTimeout);
+                    conn.setReadTimeout(readTimeout);
+                    conn.setRequestProperty("Cache-Control", "no-cache, no-store");
+                    if (conn.getResponseCode() == 200) {
+                        InputStream in = conn.getInputStream();
+                        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                        byte[] buf = new byte[4096];
+                        int n;
+                        int total = 0;
+                        while ((n = in.read(buf)) != -1) {
+                            bos.write(buf, 0, n);
+                            total += n;
+                            if (total > 65536) break;
+                        }
+                        return bos.toByteArray();
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+                }
+                return null;
+            }
+
+            private int scanAsciiMarkerVer(byte[] bytes, byte[] pat) {
+                if (bytes == null || pat == null || bytes.length <= pat.length) return 0;
+                int limit = bytes.length - pat.length;
+                for (int i = 0; i < limit; i++) {
+                    if (bytes[i] != pat[0]) continue;
+                    boolean match = true;
+                    for (int j = 1; j < pat.length; j++) {
+                        if (bytes[i + j] != pat[j]) {
+                            match = false;
+                            break;
+                        }
+                    }
+                    if (match) {
+                        int p = i + pat.length;
+                        int num = 0;
+                        boolean found = false;
+                        while (p < bytes.length) {
+                            int b = bytes[p] & 0xFF;
+                            if (b >= '0' && b <= '9') {
+                                num = num * 10 + (b - '0');
+                                found = true;
+                                p++;
+                            } else {
+                                break;
+                            }
+                        }
+                        if (found) return num;
+                    }
+                }
+                return 0;
+            }
+
+            private int extractPrimeVer(byte[] bytes) {
+                if (bytes == null || bytes.length == 0) return 0;
+                try {
+                    int newSwBuild = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v1b".getBytes("UTF-8"));
+                    if (newSwBuild > 0) return 10100 + newSwBuild;
+                    int newSwVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v".getBytes("UTF-8"));
+                    if (newSwVer > 0) return 10000 + newSwVer * 100;
+                    byte[] newUtf8Marker = new byte[]{'P','r','i','m','e',' ',(byte)0xC2,(byte)0xB7,' ','v'};
+                    int newHtmlVer = scanAsciiMarkerVer(bytes, newUtf8Marker);
+                    if (newHtmlVer > 0) return 10000 + newHtmlVer * 100;
+                    int swVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime4-v".getBytes("UTF-8"));
+                    if (swVer > 0) return swVer;
+                    byte[] utf8Marker = new byte[]{'P','r','i','m','e',' ','4',' ',(byte)0xC2,(byte)0xB7,' ','v'};
+                    return scanAsciiMarkerVer(bytes, utf8Marker);
+                } catch (Exception e) {
+                    return 0;
+                }
+            }
+
+            private WebResourceResponse openAssetResp(String assetName) {
+                try {
+                    InputStream is = getAssets().open("www/" + assetName);
+                    String mime = guessMime(assetName);
+                    String enc = (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json")) ? "UTF-8" : null;
+                    return new WebResourceResponse(mime, enc, is);
+                } catch (Exception e) {
+                    return null;
+                }
+            }
+
+            
+    private WebResourceResponse interceptChanwanWebRequest(WebResourceRequest request) {
+                if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) return null;
+                Uri u = request.getUrl();
+                if (u != null && "res.wx.qq.com".equalsIgnoreCase(u.getHost())) {
+                    String wxPath = u.getPath();
+                    if (wxPath != null && wxPath.startsWith("/t/wx_fed/we-emoji/") && wxPath.endsWith(".png")) {
+                        try {
+                            File wxDir = new File(getFilesDir(), "wx_emoji_v1");
+                            if (!wxDir.exists()) wxDir.mkdirs();
+                            String safeKey = wxPath.substring("/t/wx_fed/we-emoji/".length()).replaceAll("[^a-zA-Z0-9._-]", "_");
+                            File cachedPng = new File(wxDir, safeKey);
+                            if (cachedPng.exists() && cachedPng.length() > 64) {
+                                return new WebResourceResponse("image/png", null, new FileInputStream(cachedPng));
+                            }
+                            HttpURLConnection conn = (HttpURLConnection) new URL(u.toString()).openConnection();
+                            conn.setConnectTimeout(3500);
+                            conn.setReadTimeout(3500);
+                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+                            conn.setRequestProperty("Accept", "image/png,image/*,*/*;q=0.8");
+                            if (conn.getResponseCode() == 200) {
+                                InputStream in = conn.getInputStream();
+                                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                                byte[] buf = new byte[8192];
+                                int r;
+                                while ((r = in.read(buf)) != -1) bos.write(buf, 0, r);
+                                in.close();
+                                conn.disconnect();
+                                byte[] pngBytes = bos.toByteArray();
+                                if (pngBytes.length > 64) {
+                                    File tmp = new File(wxDir, safeKey + ".tmp");
+                                    FileOutputStream fos = new FileOutputStream(tmp);
+                                    fos.write(pngBytes);
+                                    fos.flush();
+                                    fos.close();
+                                    tmp.renameTo(cachedPng);
+                                    return new WebResourceResponse("image/png", null, new ByteArrayInputStream(pngBytes));
+                                }
+                            } else {
+                                conn.disconnect();
+                            }
+                        } catch (Throwable ignored) {}
+                    }
+                    return null;
+                }
+                if (u == null || !"swans8562-sudo.github.io".equalsIgnoreCase(u.getHost())) return null;
+                String path = u.getPath();
+                if (path == null) path = "/chanwan/";
+                if (path.endsWith(".apk")) return null;
+                String rel = path.startsWith("/chanwan/") ? path.substring("/chanwan/".length()) : (path.equals("/chanwan") ? "" : null);
+                if (rel == null) return null;
+                if (rel.isEmpty() || rel.equals("/")) rel = "index.html";
+
+                if ("sw.js".equals(rel)) {
+                    // Inside Native APK, prevent ServiceWorker CacheStorage from ever trapping WebView on an older HTML version!
+                    String unregSw = "self.addEventListener('install',function(){self.skipWaiting();});"
+                            + "self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).then(function(){return self.registration.unregister();}));});";
+                    try {
+                        return new WebResourceResponse("application/javascript", "UTF-8", new ByteArrayInputStream(unregSw.getBytes("UTF-8")));
+                    } catch (Exception ignored) {}
+                }
+
+                boolean isIndex = "index.html".equals(rel);
+                boolean isBundleAsset = isIndex || rel.startsWith("cw-app-") || rel.equals("manifest_clean.json") || rel.endsWith(".png");
+                if (!isBundleAsset) return null;
+
+                if (!isIndex && useBundledAssets) {
+                    WebResourceResponse local = openAssetResp(rel);
+                    if (local != null) return local;
+                }
+
+                if (isIndex) {
+                    String qStr = u.getQuery();
+                    boolean forcePurgeReq = qStr != null && (qStr.contains("_purge=") || qStr.contains("force_ota=1"));
+                    if (forcePurgeReq) {
+                        sCachedBestHtmlBytes = null;
+                        sCachedBestHtmlVer = 0;
+                        sLastOtaCheckMs = 0L;
+                    }
+                    // 0.005s Zero-GC Launch: Serve from RAM cache after first read, check both GitHub Pages & Raw sw.js with 28s gzip OTA!
+                    byte[] bestBytes = sCachedBestHtmlBytes;
+                    int bestVer = sCachedBestHtmlVer;
+                    if (bestBytes == null || bestVer <= 0) {
+                        byte[] bundledBytes = readAssetBytes("index.html");
+                        bestVer = extractPrimeVer(bundledBytes);
+                        bestBytes = bundledBytes;
+                        File otaFile = new File(getFilesDir(), "ota_latest_index.html");
+                        if (otaFile.exists() && otaFile.length() > 100000) {
+                            InputStream fis = null;
+                            try {
+                                fis = new FileInputStream(otaFile);
+                                ByteArrayOutputStream fbos = new ByteArrayOutputStream();
+                                byte[] fbuf = new byte[16384];
+                                int fn;
+                                while ((fn = fis.read(fbuf)) != -1) fbos.write(fbuf, 0, fn);
+                                byte[] otaBytes = fbos.toByteArray();
+                                int otaVer = extractPrimeVer(otaBytes);
+                                if (otaBytes != null && otaVer > bestVer && otaVer >= MIN_BUNDLED_PRIME_SCORE) {
+                                    bestBytes = otaBytes;
+                                    bestVer = otaVer;
+                                    loadedFromOtaFile = true;
+                                } else {
+                                    try { otaFile.delete(); } catch (Exception ignoredDel) {}
+                                }
+                            } catch (Exception ignored) {
+                            } finally {
+                                if (fis != null) { try { fis.close(); } catch (Exception ignored) {} }
+                            }
+                        }
+                        if (bestBytes != null && bestVer > 0) {
+                            sCachedBestHtmlBytes = bestBytes;
+                            sCachedBestHtmlVer = bestVer;
+                        }
+                    }
+
+                    final int loadedVerNow = bestVer;
+                    long nowOtaMs = System.currentTimeMillis();
+                    if (forcePurgeReq || (nowOtaMs - sLastOtaCheckMs) > 35000L) {
+                        sLastOtaCheckMs = nowOtaMs;
+                        final boolean immediatePull = forcePurgeReq;
+                        new Thread(() -> {
+                            try {
+                                if (!immediatePull) Thread.sleep(12000L);
+                                pullLatestOtaHtmlIfNewer(loadedVerNow, immediatePull);
+                            } catch (Exception ignored) {}
+                        }, "ChanwanBgOta").start();
+                    }
+
+                    useBundledAssets = true;
+                    if (bestBytes != null) {
+                        return new WebResourceResponse("text/html", "UTF-8", new ByteArrayInputStream(bestBytes));
+                    }
+                    WebResourceResponse fallback = openAssetResp("index.html");
+                    if (fallback != null) return fallback;
+                }
+                return null;
     }
 
     private static byte[] fetchHtmlBytesStatic(String urlStr, int connTimeout, int readTimeout) {
