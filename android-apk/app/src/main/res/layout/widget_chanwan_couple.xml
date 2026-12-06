@@ -3,118 +3,342 @@
     android:id="@+id/widgetRootCard"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_chanwan_widget_card"
+    android:background="@drawable/bg_cw_wcard_velvet_dusk"
     android:orientation="vertical"
-    android:padding="13dp">
+    android:paddingStart="12dp"
+    android:paddingTop="11dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
 
+    <!-- Upper Split-Bento Zone: Left Couple Avatar & Hero D-Day | Right Live Status & Chat Bubble -->
     <LinearLayout
-        android:id="@+id/widgetHeaderBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@string/app_name"
-            android:src="@mipmap/ic_launcher" />
-
-        <TextView
-            android:id="@+id/widgetCoupleNames"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="수완 ♥ 靖灿"
-            android:textColor="#FFFFFF"
-            android:textSize="13.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widgetDDayBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_chanwan_widget_pill"
-            android:paddingStart="9dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="3dp"
-            android:text="D+1"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/widgetPartnerStatus"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="💜 징찬 상태 실시간 연결 중"
-            android:textColor="#E9D5FF"
-            android:textSize="11.5sp" />
-
-        <TextView
-            android:id="@+id/widgetUpdatedTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="방금"
-            android:textColor="#C4B5FD"
-            android:textSize="10.5sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/widgetMessageBox"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="7dp"
         android:layout_weight="1"
-        android:background="@drawable/bg_chanwan_widget_msg"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="11dp"
-        android:paddingTop="7dp"
-        android:paddingEnd="9dp"
-        android:paddingBottom="7dp">
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/widgetLastMsg"
+        <!-- Left Bento Tile: Overlapping Couple Avatars + Editorial Hero D+ + Meetup D- -->
+        <LinearLayout
+            android:id="@+id/widgetHeaderBox"
+            android:layout_width="112dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_cw_whero_velvet_dusk"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/widgetAvatarDuo"
+                    android:layout_width="46dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="fitStart" />
+
+                <ImageView
+                    android:id="@+id/widgetIcoHeart"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@string/app_name"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ico_w_pastel_heart" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/widgetCoupleNames"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="수완 ♥ 靖灿"
+                android:textColor="#E2CEFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widgetDDayBadge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="D+421"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widgetMeetupPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_cw_wsubpill_velvet_dusk"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingStart="6.5dp"
+                android:paddingTop="1.5dp"
+                android:paddingEnd="6.5dp"
+                android:paddingBottom="1.5dp"
+                android:text="재회 D-18"
+                android:textColor="#E2CEFF"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Right Bento Zone: Live Presence Bar + Latest Message Card -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- Top Live Presence & Partner Local Clock Strip -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/widgetPresencePill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_cw_wpres_online_dark"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2.5dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2.5dp">
+
+                    <ImageView
+                        android:id="@+id/widgetPresenceDot"
+                        android:layout_width="6.5dp"
+                        android:layout_height="6.5dp"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/dot_cw_online" />
+
+                    <TextView
+                        android:id="@+id/widgetPresenceText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4.5dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="징찬 접속중"
+                        android:textColor="#6EE7B7"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:text="" />
+
+                <TextView
+                    android:id="@+id/widgetUnreadBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_cw_wunread_pill"
+                    android:paddingStart="6.5dp"
+                    android:paddingTop="1.5dp"
+                    android:paddingEnd="6.5dp"
+                    android:paddingBottom="1.5dp"
+                    android:text="2"
+                    android:textColor="#FFFFFF"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Inner Bento Chat & Mood Card -->
+            <LinearLayout
+                android:id="@+id/widgetMessageBox"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="5dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_cw_wmsg_velvet_dusk"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/widgetIcoMood"
+                        android:layout_width="12.5dp"
+                        android:layout_height="12.5dp"
+                        android:contentDescription="@string/app_name"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ico_w_pastel_sparkle" />
+
+                    <TextView
+                        android:id="@+id/widgetPartnerStatus"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="기분 최고 · 칭다오 15:30"
+                        android:textColor="#E2CEFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/widgetUpdatedTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="방금"
+                        android:textColor="#C4B5FD"
+                        android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/widgetLastMsg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:lineSpacingExtra="1.5dp"
+                    android:maxLines="2"
+                    android:text="터치하면 CW Talk 대화방으로 바로 들어가요"
+                    android:textColor="#F8FAFC"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom Sleek 3-Capsule Major Flagship Dock (대화방 · 하트콕 · 추억앨범 — 100% Real-Time Auto Sync, Zero Manual Refresh!) -->
+    <LinearLayout
+        android:id="@+id/widgetQuickActionsRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/widgetTalkActionBtn"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:lineSpacingExtra="2dp"
-            android:maxLines="2"
-            android:text="터치하면 CW Talk 대화방으로 바로 들어가요 💜"
-            android:textColor="#F8FAFC"
-            android:textSize="12sp" />
+            android:layout_weight="1.08"
+            android:background="@drawable/bg_cw_wpill_velvet_dusk"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="5.5dp"
+            android:paddingBottom="5.5dp">
 
-        <TextView
-            android:id="@+id/widgetTalkActionBtn"
-            android:layout_width="wrap_content"
+            <ImageView
+                android:id="@+id/widgetIcoTalk"
+                android:layout_width="13.5dp"
+                android:layout_height="13.5dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ico_w_pastel_chat" />
+
+            <TextView
+                android:id="@+id/widgetTalkActionTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4.5dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="대화방"
+                android:textColor="#FFFFFF"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widgetHeartPokeBtn"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_chanwan_widget_pill"
-            android:paddingStart="9dp"
-            android:paddingTop="5dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="5dp"
-            android:text="대화방 ›"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:layout_marginStart="6dp"
+            android:layout_weight="1.08"
+            android:background="@drawable/bg_cw_wbtn_velvet_dusk"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="5.5dp"
+            android:paddingBottom="5.5dp">
+
+            <ImageView
+                android:id="@+id/widgetIcoPoke"
+                android:layout_width="13.5dp"
+                android:layout_height="13.5dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ico_w_pastel_heart" />
+
+            <TextView
+                android:id="@+id/widgetHeartPokeTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4.5dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="하트콕"
+                android:textColor="#EDE9FE"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/widgetAlbumActionBtn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1.0"
+            android:background="@drawable/bg_cw_wbtn_velvet_dusk"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="5.5dp"
+            android:paddingBottom="5.5dp">
+
+            <ImageView
+                android:id="@+id/widgetIcoAlbum"
+                android:layout_width="13.5dp"
+                android:layout_height="13.5dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ico_w_pastel_album" />
+
+            <TextView
+                android:id="@+id/widgetAlbumActionTxt"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4.5dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="추억앨범"
+                android:textColor="#EDE9FE"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

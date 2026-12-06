@@ -95,12 +95,22 @@ public class ChanwanPushService extends Service {
             screenOffReceiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
+                    String act = intent != null ? intent.getAction() : "";
+                    if (Intent.ACTION_TIME_TICK.equals(act)) {
+                        try { ChanwanCoupleWidgetProvider.updateAllWidgets(ChanwanPushService.this); } catch (Throwable ignoredT) {}
+                        return;
+                    }
                     wakeBackgroundPollNow();
+                    if (Intent.ACTION_SCREEN_ON.equals(act) || Intent.ACTION_USER_PRESENT.equals(act)) {
+                        try { ChanwanCoupleWidgetProvider.triggerSilentAutoRefresh(ChanwanPushService.this, null); } catch (Throwable ignoredR) {}
+                    }
                 }
             };
             IntentFilter f = new IntentFilter();
             f.addAction(Intent.ACTION_SCREEN_OFF);
+            f.addAction(Intent.ACTION_SCREEN_ON);
             f.addAction(Intent.ACTION_USER_PRESENT);
+            f.addAction(Intent.ACTION_TIME_TICK);
             registerReceiver(screenOffReceiver, f);
         } catch (Throwable ignored) {}
     }
@@ -1562,6 +1572,9 @@ public class ChanwanPushService extends Service {
                                     }
                                 } else if ("react".equals(ek) || "edit".equals(ek) || "delete".equals(ek) || "read".equals(ek)) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
+                                    try { ChanwanCoupleWidgetProvider.onBackgroundSignalFromPartner(this, ep); } catch (Throwable ignoredW) {}
+                                } else if ("presence".equals(ek) || "typing".equals(ek)) {
+                                    try { ChanwanCoupleWidgetProvider.onBackgroundSignalFromPartner(this, ep); } catch (Throwable ignoredW) {}
                                 }
                             }
                         }
@@ -1604,6 +1617,7 @@ public class ChanwanPushService extends Service {
                     continue;
                 }
 
+                try { ChanwanCoupleWidgetProvider.onBackgroundStateSnapshot(this, role, payload); } catch (Throwable ignoredWs) {}
                 int curHeart = payload.optInt("heartCount", 0);
                 String writerRole = payload.optString("myRole", "");
                 if (baselineSeeded && lastHeartCount >= 0 && curHeart > lastHeartCount && !writerRole.isEmpty() && !writerRole.equals(role)

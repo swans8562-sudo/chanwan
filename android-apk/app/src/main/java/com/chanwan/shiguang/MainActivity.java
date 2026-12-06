@@ -71,8 +71,8 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 502;
-    private static final String APK_VER_NAME = "Prime · v78";
+    private static final int APK_BUILD_VER = 505;
+    private static final String APK_VER_NAME = "Prime · v81";
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -1281,6 +1281,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
         if (inFg) {
             ChanwanPushService.cancelAllMessageNotifs(this);
+        try { ChanwanCoupleWidgetProvider.clearUnreadCountOnAppOpen(this); } catch (Throwable ignoredWu) {}
         } else {
             ChanwanPushService.wakeBackgroundPollNow();
         }
@@ -1426,6 +1427,7 @@ public class MainActivity extends Activity {
         long nWhen = intent.getLongExtra("notif_when", System.currentTimeMillis());
         intent.removeExtra("from_notif");
         ChanwanPushService.cancelAllMessageNotifs(this);
+        try { ChanwanCoupleWidgetProvider.clearUnreadCountOnAppOpen(this); } catch (Throwable ignoredWu) {}
         String drainedArrJson = ChanwanPushService.drainPendingWebViewPackets(this);
 
         final String safeTitle = JSONObject.quote(nTitle != null ? nTitle : "");
@@ -1451,6 +1453,19 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {}
             }, 300);
         }
+    }
+
+    public static boolean triggerWebViewHeartPokeFromWidget() {
+        final MainActivity inst = activeInstance;
+        if (inst == null || inst.webView == null) return false;
+        inst.runOnUiThread(() -> {
+            try {
+                if (inst.webView != null) {
+                    inst.webView.evaluateJavascript("(function(){var b=document.getElementById('heartbeatBtn');if(b){b.click();return true;}return false;})();", null);
+                }
+            } catch (Throwable ignored) {}
+        });
+        return true;
     }
 
     public static boolean isActivelyVisibleOnScreen() {
@@ -2502,6 +2517,20 @@ public class MainActivity extends Activity {
                 return ChanwanCoupleWidgetProvider.requestPinToHomeScreen(MainActivity.this);
             } catch (Throwable ignored) {
                 return "manual_guide";
+            }
+        }
+
+        @JavascriptInterface
+        public int consumePendingWidgetHeartDelta() {
+            try {
+                SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                int d = prefs.getInt("pending_widget_heart_delta", 0);
+                if (d > 0) {
+                    prefs.edit().putInt("pending_widget_heart_delta", 0).apply();
+                }
+                return Math.max(0, d);
+            } catch (Throwable ignored) {
+                return 0;
             }
         }
 
