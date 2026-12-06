@@ -148,54 +148,54 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static WidgetSkin resolveWidgetSkin(String themeId) {
         String t = themeId != null ? themeId.trim() : "";
-        if ("pastel-royal".equals(t)) {
+        if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
-                    "#EDE2FA", "#D8B4FE", "#E9D5FF", "#EFE4FC", "#D8B4FE",
-                    "#24143C", "#6B4E90", "#1E1035", "#7C5BA6", "#5B21B6", "#F8F3FE", "#7C3AED");
+                    "#EFEAF8", "#D5C8EB", "#E8E0F6", "#F2EEF9", "#D5C8EB",
+                    "#211932", "#564A6E", "#1F1730", "#6B5B8A", "#5C4099", "#FAF8FD", "#6548A3");
         }
         if ("violet-bloom".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
-                    "#F5DFEC", "#F0ABFC", "#F3D6F9", "#F7E2FB", "#E879F9",
-                    "#2E1238", "#7A3E8A", "#2A0F33", "#8B479E", "#7E22CE", "#FAF0FD", "#9333EA");
+                    "#F4EAF9", "#DEC3EE", "#EEDCF7", "#F5ECFA", "#D8B6EC",
+                    "#261636", "#5C4375", "#241434", "#725291", "#7642B0", "#FCF8FE", "#7D47B8");
         }
         if ("baby-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
-                    "#FFE0EE", "#FBCFE8", "#FFD6E8", "#FFE4F0", "#F472B6",
-                    "#3B1229", "#83345E", "#331022", "#9D4473", "#BE185D", "#FFF4F9", "#EC4899");
+                    "#FCEAF2", "#E8BFD1", "#F8DCE8", "#FDF0F5", "#E5B5CA",
+                    "#301724", "#6B4257", "#2D1521", "#85526B", "#A63A67", "#FFFBFD", "#C24B7B");
         }
         if ("coral-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
-                    "#FFE0DC", "#FECDD3", "#FFD7D5", "#FFE2DF", "#FDA4AF",
-                    "#3B1520", "#88394E", "#33101A", "#9F425B", "#BE123C", "#FFF4F2", "#E11D48");
+                    "#FCEBE7", "#E8C3BC", "#F8DDD7", "#FDF1EE", "#E5B9B0",
+                    "#301A19", "#6B4543", "#2D1817", "#855653", "#A64449", "#FFFBFA", "#C4575C");
         }
         if ("pastel-blue".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
-                    "#DCEBFF", "#BFDBFE", "#D3E7FF", "#DFEEFF", "#93C5FD",
-                    "#0F2544", "#3B6291", "#0C1E38", "#4773A8", "#1D4ED8", "#F0F7FF", "#2563EB");
+                    "#E6F0FB", "#BDD4F0", "#DCE9F9", "#ECF3FC", "#ACC9EC",
+                    "#15253B", "#435C7D", "#122136", "#567399", "#3563A6", "#F7FAFE", "#3F72BA");
         }
         if ("pastel-lavender".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
-                    "#E8E0FA", "#C4B5FD", "#E2D8FA", "#EAE2FD", "#C4B5FD",
-                    "#1E1642", "#584890", "#191238", "#6857A6", "#5B21B6", "#F5F1FF", "#6D28D9");
+                    "#ECE9FA", "#CCC5EE", "#E3DFF8", "#F0EEFB", "#BEB6EA",
+                    "#1E1938", "#4D4575", "#1B1633", "#635991", "#5243A8", "#F9F8FE", "#6352BF");
         }
         if ("midnight-navy".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
-                    "#172544", "#2E4878", "#1B2E52", "#18294B", "#385A94",
-                    "#F8FAFC", "#BAE6FD", "#F1F5F9", "#7DD3FC", "#E0F2FE", "#0D172B", "#0284C7");
+                    "#182436", "#2F486B", "#1D2C42", "#162131", "#3B5982",
+                    "#F0F5FB", "#BECDE0", "#EDF4FB", "#8FA9C7", "#DCEBFB", "#0E1521", "#5889CF");
         }
         if ("rose-noir".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
-                    "#3D1D33", "#6B2D50", "#441B34", "#381A2F", "#8C3B66",
-                    "#FFF1F2", "#FBCFE8", "#FFF1F2", "#F9A8D4", "#FCE7F3", "#200E1B", "#DB2777");
+                    "#281E24", "#593843", "#30222A", "#231A1F", "#704553",
+                    "#FAF2F4", "#D8C2C8", "#F8EEF1", "#B899A2", "#F5DCE2", "#171115", "#A6586C");
         }
         if ("midnight-black".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
-                    "#24242C", "#3A3A46", "#272732", "#23232B", "#454552",
-                    "#FAFAFA", "#D4D4D8", "#F4F4F5", "#A1A1AA", "#E4E4E7", "#121216", "#6366F1");
+                    "#1D2027", "#453B2C", "#25221C", "#1A1C22", "#5C4D37",
+                    "#F4F1EA", "#C5BFB3", "#F7F3EB", "#A39C8E", "#EBD4A7", "#111317", "#B08E57");
         }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
-                "#362559", "#563C88", "#3B2763", "#312054", "#6B4AA0",
-                "#FFFFFF", "#E2CEFF", "#F8FAFC", "#C4B5FD", "#EDE9FE", "#1D1333", "#7C3AED");
+                "#231F2E", "#4A3F5E", "#2B2538", "#1F1B29", "#5E4F78",
+                "#F5F2F9", "#CBC3D9", "#F7F4FB", "#A89EBB", "#E8DEFA", "#15131C", "#7D65AB");
     }
 
     private static boolean isValidFontHeader(byte[] data) {
