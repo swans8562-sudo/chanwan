@@ -479,7 +479,9 @@ public class ChanwanPushService extends Service {
              .replace("木有", "没有")
              .replace("酱紫", "这样子")
              .replace("表生气", "不要生气")
-             .replace("贴贴", "抱抱亲亲");
+             .replace("贴贴", "抱抱亲亲")
+             .replace("中医刮痧", "한방 괄사")
+             .replace("刮痧", "괄사");
         return s;
     }
 
@@ -537,6 +539,12 @@ public class ChanwanPushService extends Service {
                 case "累了": mapped = "피곤해"; break;
                 case "到家啦": mapped = "집 도착했어"; break;
                 case "健身房不远": mapped = "헬스장 안 멀어"; break;
+                case "我做了中医刮痧": mapped = "한방 괄사 받았어"; break;
+                case "做了中医刮痧": mapped = "한방 괄사 받았어"; break;
+                case "我做了刮痧": mapped = "괄사 마사지 받았어"; break;
+                case "我去刮痧了": mapped = "괄사 받으러 갔어"; break;
+                case "我做了拔罐": mapped = "부항 떴어"; break;
+                case "我做了美甲": mapped = "네일아트 받았어"; break;
                 case "辛苦了": mapped = "고생 많았어"; break;
                 case "晚安": mapped = "잘 자"; break;
                 case "早安": mapped = "좋은 아침"; break;
@@ -1523,7 +1531,7 @@ public class ChanwanPushService extends Service {
             try {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgNow ? 18000L : 1100L);
+                    sbSleepLock.wait(fgNow ? 1400L : 1100L);
                 }
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
@@ -1564,7 +1572,7 @@ public class ChanwanPushService extends Service {
                 try {
                     long lastEvId = prefs.getLong("sb_bg_last_ev_id", 0L);
                     boolean noKindCol = prefs.getBoolean("sb_no_kind_col", false);
-                    String tailParams = (lastEvId > 0L && !fgNow ? ("&id=gt." + lastEvId + "&order=id.asc&limit=20") : "&order=id.desc&limit=5") + "&select=id,payload";
+                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=25") : "&order=id.desc&limit=5") + "&select=id,payload";
                     String evUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
                             + URLEncoder.encode(room, "UTF-8")
                             + (noKindCol ? "" : "&kind=neq.media")
@@ -1599,11 +1607,16 @@ public class ChanwanPushService extends Service {
                             if (erow == null) continue;
                             long eid = erow.optLong("id", 0L);
                             if (eid > maxEvId) maxEvId = eid;
-                            if (lastEvId <= 0L || fgNow) continue;
+                            if (lastEvId <= 0L) continue;
                             JSONObject ep = erow.optJSONObject("payload");
-                            if (ep == null || ep.optInt("__e2ee", 0) == 1) continue;
+                            if (ep == null) continue;
                             String eRole = ep.optString("myRole", "");
                             if (!eRole.isEmpty() && eRole.equals(role)) continue;
+                            if (fgNow) {
+                                MainActivity.deliverIncomingFromService("", "", ep.toString());
+                                continue;
+                            }
+                            if (ep.optInt("__e2ee", 0) == 1) continue;
                             String evVer = ep.optString("v", "");
                             if ("pro2_signal".equals(evVer)) {
                                 String rawEpStr = ep.toString();
