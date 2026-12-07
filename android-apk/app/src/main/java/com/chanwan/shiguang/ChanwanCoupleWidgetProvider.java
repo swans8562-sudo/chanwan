@@ -126,7 +126,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static int resolveWidgetHeartIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("blossom".equals(m)) return R.drawable.ico_w_crystal_heart;
+        if ("cherry".equals(m) || "blossom".equals(m)) return R.drawable.ico_w_sakura_heart;
         if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_heart;
         if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m)) return R.drawable.ico_w_jelly_heart;
         return R.drawable.ico_w_pastel_heart;
@@ -134,7 +134,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static int resolveWidgetMoodIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("blossom".equals(m)) return R.drawable.ico_w_crystal_sparkle;
+        if ("cherry".equals(m) || "blossom".equals(m)) return R.drawable.ico_w_sakura_sparkle;
         if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_sparkle;
         if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m)) return R.drawable.ico_w_jelly_sparkle;
         return R.drawable.ico_w_pastel_sparkle;
