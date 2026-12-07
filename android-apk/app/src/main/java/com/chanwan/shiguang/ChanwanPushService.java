@@ -480,9 +480,30 @@ public class ChanwanPushService extends Service {
              .replace("酱紫", "这样子")
              .replace("表生气", "不要生气")
              .replace("贴贴", "抱抱亲亲")
+             .replace("我现打扫", "我现在正在打扫")
+             .replace("给你答复宝贝", "给你答复，宝贝")
              .replace("中医刮痧", "한방 괄사")
              .replace("刮痧", "괄사");
         return s;
+    }
+
+    public static String polishTranslatedKoreanForNotif(String origZh, String koRaw) {
+        if (koRaw == null || koRaw.trim().isEmpty()) return "";
+        String out = convertChineseBracketEmojis(koRaw).trim();
+        String orig = origZh == null ? "" : origZh;
+        if (orig.contains("晚上之前") || orig.contains("今晚之前")) {
+            out = out.replace("밤이 되기 전에", "저녁 되기 전에").replace("밤 전에", "저녁 전에");
+        }
+        if (orig.contains("给你答复") || orig.contains("答复你")) {
+            out = out.replace("대답해줄게", "답해줄게").replace("대답해 줄게", "답해줄게");
+        }
+        if ((orig.contains("宝贝") || orig.contains("宝宝") || orig.contains("亲爱的"))
+                && !orig.contains("婴儿") && !orig.contains("海绵宝宝") && !orig.contains("充电宝") && !orig.contains("支付宝")) {
+            out = out.replaceAll("(?i)[,，]?\\s*\\b(baby|babe|darling|honey)\\b", ", 자기야")
+                     .replace("친애하는", "자기야")
+                     .replaceFirst("^,\\s*", "");
+        }
+        return out.trim();
     }
 
     public static String instantCouplePhraseTranslate(String text, boolean toChinese) {
@@ -679,11 +700,11 @@ public class ChanwanPushService extends Service {
             if (!instantNormKo.isEmpty() && !hasAnyCjk(instantNormKo)) return instantNormKo;
             String ko = quickTranslateForReply(norm, false);
             if (ko != null && !ko.isEmpty() && (hasHangul(ko) || !hasAnyCjk(ko))) {
-                return convertChineseBracketEmojis(ko);
+                return polishTranslatedKoreanForNotif(clean, ko);
             }
             String mmKo = translateViaMyMemoryFallback(norm, false);
             if (mmKo != null && !mmKo.isEmpty() && (hasHangul(mmKo) || !hasAnyCjk(mmKo))) {
-                return convertChineseBracketEmojis(mmKo);
+                return polishTranslatedKoreanForNotif(clean, mmKo);
             }
             return norm;
         } else if ("jingchan".equals(role) && hasHangul(clean) && !hasCjkNoHangul(clean)) {

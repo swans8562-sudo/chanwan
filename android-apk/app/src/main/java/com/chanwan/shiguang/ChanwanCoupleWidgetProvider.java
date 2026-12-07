@@ -187,6 +187,16 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     "#262133", "#664563", "#3B2438", "#1B1926", "#785275",
                     "#FAF6F9", "#DFD4DE", "#FFFFFF", "#B8A8BA", "#FFD9EA", "#121118", "#B84B7C");
         }
+        if ("pure-obsidian".equals(t)) {
+            return new WidgetSkin(true, R.drawable.bg_cw_wcard_pure_obsidian,
+                    "#171920", "#383F4F", "#222630", "#101217", "#434C5E",
+                    "#F8FAFC", "#CBD5E1", "#FFFFFF", "#94A3B8", "#F1F5F9", "#060608", "#3B4252");
+        }
+        if ("imperial-violet".equals(t)) {
+            return new WidgetSkin(true, R.drawable.bg_cw_wcard_imperial_violet,
+                    "#1F143D", "#8C68C9", "#2E1A59", "#150D2A", "#A88764",
+                    "#FAF7FF", "#E2D8F7", "#FFFFFF", "#CBBCEB", "#F6DCA8", "#0C0718", "#6328C7");
+        }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
                 "#281F47", "#5D4599", "#362763", "#1E1736", "#6A50AD",
                 "#F8F5FF", "#DED6F5", "#FFFFFF", "#B6A8DC", "#EADFFF", "#130F24", "#7B52E6");
