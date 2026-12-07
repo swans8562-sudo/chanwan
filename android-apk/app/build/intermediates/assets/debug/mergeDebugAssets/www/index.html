@@ -285,7 +285,7 @@
     [data-dockfont="hand"] { --dock-font: 'Gaegu', 'Ma Shan Zheng', 'Kaiti SC', cursive; }
     [data-dockfont="system"] { --dock-font: system-ui, -apple-system, 'SecRoboto', 'SamsungOne', sans-serif; }
 
-    /* Prime · v100 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
+    /* Prime · v101 Full-App Font & Dock-Font Inheritance Enforcement (prevents .font-sans / .font-royal / button resets from blocking user font!) */
     html body,
     html body main,
     html body .font-sans,
@@ -317,528 +317,568 @@
     html[data-fontsize="xl"] { font-size: 19.5px; }
 
     /* ==========================================================================
-       Prime · v100 (v91 Edition): 10 Couture Quiet-Luxury Themes (6 Silk Light + 4 Nocturnal Dark)
-       Zero-Glare Eye-Comfort Chat Bubbles + WCAG AAA High-Contrast Typography
+       Prime · v101: 10 Romantic Aurora & Twotone Satin Themes (6 Vivid Pastel + 4 Starlight Dark)
+       Heart-Fluttering Color Presence ("확 이쁘다!") + Silky Two-Tone Bubbles + Original Crisp Typography
        ========================================================================== */
 
-    /* Light 1: Silk Ivory & Haute Lavender (실크 라벤더 — Default) */
+    /* Light 1 (Couple Signature #1): Cotton-Candy Pink & Lilac Ombré (코튼캔디 핑크·퍼플 — 수완 핑크 ♥ 징찬 보라 투톤!) */
     [data-theme="pastel-royal"], [data-theme="pearl-silk"] {
-      --bg-base: #f7f5fa;
+      --bg-base: #f9eaf6;
       --bg-gradient:
-        radial-gradient(ellipse 68% 46% at 10% 0%, rgba(212, 198, 238, 0.28) 0%, transparent 58%),
-        radial-gradient(ellipse 58% 42% at 92% 8%, rgba(236, 220, 194, 0.26) 0%, transparent 56%),
-        linear-gradient(165deg, #fcfbfd 0%, #f6f3fa 52%, #f9f6f8 100%);
-      --surface-1: #ffffff;
-      --surface-2: #f3eff8;
+        radial-gradient(ellipse 75% 50% at 8% 0%, rgba(255, 168, 212, 0.42) 0%, transparent 60%),
+        radial-gradient(ellipse 72% 50% at 95% 12%, rgba(186, 158, 255, 0.40) 0%, transparent 60%),
+        linear-gradient(160deg, #fff0f7 0%, #f3e9fe 52%, #edf0ff 100%);
+      --surface-1: rgba(255, 255, 255, 0.96);
+      --surface-2: #f8ebfa;
       --surface-elevated: #ffffff;
       --surface-input: #ffffff;
-      --border-subtle: rgba(108, 86, 156, 0.15);
-      --border-accent: rgba(178, 146, 98, 0.36);
-      --text-primary: #211932;
-      --text-secondary: #564a6e;
-      --text-muted: #867a9e;
-      --brand-solid: #3d2866;
-      --brand-gradient: linear-gradient(125deg, #4b327a 0%, #7d58a6 52%, #ad8752 100%);
-      --accent-royal: #6548a3;
-      --accent-royal-soft: rgba(101, 72, 163, 0.10);
-      --accent-rose: #b87395;
-      --accent-champagne: #9a7947;
-      --btn-primary-bg: linear-gradient(135deg, #5c4099 0%, #7456b5 100%);
-      --btn-primary-shadow: rgba(92, 64, 153, 0.28);
-      --chat-canvas-bg: #f4f0f9;
-      --bubble-suwan: linear-gradient(145deg, #ece4fa 0%, #e3d8f6 100%);
-      --bubble-mine-border: rgba(128, 98, 194, 0.26);
-      --bubble-mine-text: #221738;
-      --bubble-mine-muted: #4f3d73;
-      --bubble-mine-pill-bg: rgba(98, 68, 166, 0.12);
-      --bubble-mine-pill-text: #4c3285;
-      --bubble-mine-divider: rgba(114, 84, 180, 0.16);
-      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(176, 96, 204, 0.24);
+      --border-accent: rgba(214, 92, 168, 0.48);
+      --text-primary: #211030;
+      --text-secondary: #56386e;
+      --text-muted: #82629c;
+      --brand-solid: #9c3688;
+      --brand-gradient: linear-gradient(120deg, #e03e84 0%, #8b47e0 55%, #6358e6 100%);
+      --accent-royal: #963ca8;
+      --accent-royal-soft: rgba(174, 72, 196, 0.14);
+      --accent-rose: #e84f90;
+      --accent-champagne: #b5489a;
+      --btn-primary-bg: linear-gradient(135deg, #e0488c 0%, #8850df 100%);
+      --btn-primary-shadow: rgba(176, 68, 178, 0.30);
+      --chat-canvas-bg: #f5e4f7;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 12% 14%, rgba(255, 176, 216, 0.48) 0%, transparent 48%),
+        radial-gradient(circle at 88% 82%, rgba(192, 168, 255, 0.46) 0%, transparent 50%),
+        linear-gradient(165deg, #fdeaf4 0%, #f1e6fc 55%, #eaeefe 100%);
+      --bubble-suwan: linear-gradient(135deg, #ffcbe2 0%, #dec4ff 100%);
+      --bubble-mine-border: rgba(194, 118, 224, 0.56);
+      --bubble-mine-text: #220e33;
+      --bubble-mine-muted: #52296e;
+      --bubble-mine-pill-bg: rgba(255, 255, 255, 0.86);
+      --bubble-mine-pill-text: #74228c;
+      --bubble-mine-divider: rgba(164, 78, 192, 0.20);
+      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.94);
       --bubble-jingchan: #ffffff;
-      --bubble-jingchan-border: rgba(120, 96, 168, 0.18);
-      --dock-bg: #fbf9fd;
-      --dock-active-bg: linear-gradient(180deg, #ffffff 0%, #f3edfc 100%);
-      --shadow-card: 0 12px 30px -18px rgba(58, 38, 98, 0.14), 0 2px 6px -2px rgba(58, 38, 98, 0.04);
-      --shadow-gold: 0 14px 34px -18px rgba(124, 92, 54, 0.16), 0 2px 8px -3px rgba(72, 48, 122, 0.06);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(182, 148, 98, 0.38) 32%, rgba(128, 98, 190, 0.36) 68%, transparent 100%);
-      --ico-stroke: #563d8c;
-      --ico-fill-primary: #e9d8fd;
-      --ico-fill-rose: #f6d5e8;
-      --ico-fill-gold: #faecc8;
-      --ico-fill-sky: #dfecfa;
-      --ico-fill-mint: #dcf2e9;
-      --ico-fill-coral: #f8dad8;
-      --avatar-suwan-bg: linear-gradient(135deg, #6548a3 0%, #8b6ec9 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #c25680 0%, #de7ba2 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #5c4099 0%, #9b7dd4 100%);
+      --bubble-jingchan-border: rgba(186, 118, 208, 0.28);
+      --dock-bg: #fffaff;
+      --dock-active-bg: linear-gradient(135deg, #ffe3f1 0%, #ece0ff 100%);
+      --shadow-card: 0 10px 26px -12px rgba(148, 56, 168, 0.18), 0 2px 6px rgba(148, 56, 168, 0.06);
+      --shadow-gold: 0 12px 28px -12px rgba(196, 66, 148, 0.22);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(232, 79, 144, 0.52) 32%, rgba(136, 80, 223, 0.50) 68%, transparent 100%);
+      --ico-stroke: #7a2985;
+      --ico-fill-primary: #f2d4fc;
+      --ico-fill-rose: #ffc8e2;
+      --ico-fill-gold: #ffe9b5;
+      --ico-fill-sky: #d4eaff;
+      --ico-fill-mint: #ccf5e4;
+      --ico-fill-coral: #ffd0ca;
+      --avatar-suwan-bg: linear-gradient(135deg, #ec4890 0%, #f57ab0 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #7c4dff 0%, #a47dff 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #e8488e 0%, #8c52e6 100%);
     }
 
-    /* Light 2: Milk Rose Silk (밀크 로즈 핑크 — Soft Couture Strawberry-Milk, ZERO Neon Glare!) */
+    /* Light 2 (Suwan Pick): Cherry-Blossom Berry Pink (체리블라썸 핑크 — 생기 가득 화사한 벚꽃 딸기우유!) */
     [data-theme="baby-pink"] {
-      --bg-base: #fcf6f8;
+      --bg-base: #ffe8f1;
       --bg-gradient:
-        radial-gradient(ellipse 68% 46% at 12% 2%, rgba(244, 198, 218, 0.30) 0%, transparent 58%),
-        radial-gradient(ellipse 58% 42% at 90% 10%, rgba(248, 218, 228, 0.28) 0%, transparent 56%),
-        linear-gradient(165deg, #fffcfd 0%, #fcf4f7 52%, #faf1f5 100%);
-      --surface-1: #ffffff;
-      --surface-2: #faedf3;
+        radial-gradient(ellipse 72% 48% at 12% 2%, rgba(255, 158, 198, 0.44) 0%, transparent 58%),
+        radial-gradient(ellipse 64% 46% at 90% 14%, rgba(255, 192, 212, 0.42) 0%, transparent 58%),
+        linear-gradient(165deg, #fff2f7 0%, #ffe6f0 54%, #fde4f2 100%);
+      --surface-1: rgba(255, 255, 255, 0.96);
+      --surface-2: #ffebf3;
       --surface-elevated: #ffffff;
       --surface-input: #ffffff;
-      --border-subtle: rgba(196, 112, 148, 0.16);
-      --border-accent: rgba(208, 122, 158, 0.36);
-      --text-primary: #301724;
-      --text-secondary: #6b4257;
-      --text-muted: #9c7388;
-      --brand-solid: #9e3963;
-      --brand-gradient: linear-gradient(125deg, #9c3862 0%, #c45b86 54%, #b8846e 100%);
-      --accent-royal: #c24b7b;
-      --accent-royal-soft: rgba(194, 75, 123, 0.10);
-      --accent-rose: #d46a94;
-      --accent-champagne: #b5776c;
-      --btn-primary-bg: linear-gradient(135deg, #c24d7c 0%, #d66894 100%);
-      --btn-primary-shadow: rgba(194, 77, 124, 0.26);
-      --chat-canvas-bg: #faf1f5;
-      --bubble-suwan: linear-gradient(145deg, #fce6ef 0%, #f7d7e5 100%);
-      --bubble-mine-border: rgba(212, 132, 168, 0.32);
-      --bubble-mine-text: #341625;
-      --bubble-mine-muted: #69364f;
-      --bubble-mine-pill-bg: rgba(186, 68, 118, 0.12);
-      --bubble-mine-pill-text: #852952;
-      --bubble-mine-divider: rgba(194, 92, 136, 0.17);
-      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(224, 92, 144, 0.25);
+      --border-accent: rgba(236, 72, 138, 0.50);
+      --text-primary: #260d19;
+      --text-secondary: #662e48;
+      --text-muted: #965674;
+      --brand-solid: #cc2968;
+      --brand-gradient: linear-gradient(125deg, #d6286b 0%, #f05490 55%, #ff789e 100%);
+      --accent-royal: #d42c6d;
+      --accent-royal-soft: rgba(232, 62, 128, 0.14);
+      --accent-rose: #f05692;
+      --accent-champagne: #d9487e;
+      --btn-primary-bg: linear-gradient(135deg, #e03878 0%, #f5649a 100%);
+      --btn-primary-shadow: rgba(224, 56, 120, 0.30);
+      --chat-canvas-bg: #fde0ec;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 14% 12%, rgba(255, 168, 206, 0.48) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(255, 196, 224, 0.50) 0%, transparent 50%),
+        linear-gradient(165deg, #ffebf3 0%, #fce0ed 56%, #fae2f2 100%);
+      --bubble-suwan: linear-gradient(135deg, #ffc4dc 0%, #ffadd0 100%);
+      --bubble-mine-border: rgba(232, 112, 162, 0.60);
+      --bubble-mine-text: #260b18;
+      --bubble-mine-muted: #5e203d;
+      --bubble-mine-pill-bg: rgba(255, 255, 255, 0.88);
+      --bubble-mine-pill-text: #94194b;
+      --bubble-mine-divider: rgba(204, 66, 122, 0.20);
+      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.94);
       --bubble-jingchan: #ffffff;
-      --bubble-jingchan-border: rgba(204, 142, 170, 0.22);
-      --dock-bg: #fefbfd;
-      --dock-active-bg: linear-gradient(180deg, #ffffff 0%, #fdedf4 100%);
-      --shadow-card: 0 12px 30px -18px rgba(156, 68, 108, 0.13), 0 2px 6px -2px rgba(156, 68, 108, 0.04);
-      --shadow-gold: 0 14px 34px -18px rgba(176, 84, 124, 0.16);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(216, 136, 170, 0.42) 35%, rgba(198, 146, 132, 0.36) 70%, transparent 100%);
-      --ico-stroke: #852952;
-      --ico-fill-primary: #fadce8;
-      --ico-fill-rose: #f8cadc;
-      --ico-fill-gold: #faecc8;
-      --ico-fill-sky: #dfeefb;
-      --ico-fill-mint: #dcf2e7;
-      --ico-fill-coral: #f9d8d2;
-      --avatar-suwan-bg: linear-gradient(135deg, #c24d7c 0%, #de769e 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #7456b5 0%, #967ad4 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #c24d7c 0%, #e381a8 100%);
+      --bubble-jingchan-border: rgba(224, 118, 160, 0.28);
+      --dock-bg: #fffafd;
+      --dock-active-bg: linear-gradient(135deg, #ffdbe9 0%, #ffcce2 100%);
+      --shadow-card: 0 10px 26px -12px rgba(204, 52, 112, 0.18), 0 2px 6px rgba(204, 52, 112, 0.06);
+      --shadow-gold: 0 12px 28px -12px rgba(218, 62, 124, 0.22);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(240, 84, 144, 0.52) 50%, transparent 100%);
+      --ico-stroke: #8c1d4b;
+      --ico-fill-primary: #ffd1e4;
+      --ico-fill-rose: #ffb8d4;
+      --ico-fill-gold: #ffe9b5;
+      --ico-fill-sky: #d6ecff;
+      --ico-fill-mint: #ccf5e4;
+      --ico-fill-coral: #ffc8c2;
+      --avatar-suwan-bg: linear-gradient(135deg, #e6397a 0%, #f76ea1 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #7c4dff 0%, #a27bff 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #e03878 0%, #ff7aa8 100%);
     }
 
-    /* Light 3: Peach Cashmere & Rose Gold (피치 캐시미어) */
-    [data-theme="coral-pink"] {
-      --bg-base: #fcf7f5;
-      --bg-gradient:
-        radial-gradient(ellipse 68% 46% at 12% 4%, rgba(246, 194, 182, 0.28) 0%, transparent 58%),
-        radial-gradient(ellipse 58% 42% at 90% 10%, rgba(246, 214, 192, 0.28) 0%, transparent 56%),
-        linear-gradient(165deg, #fffcfb 0%, #fbf3f0 52%, #faf2f3 100%);
-      --surface-1: #ffffff;
-      --surface-2: #faeeea;
-      --surface-elevated: #ffffff;
-      --surface-input: #ffffff;
-      --border-subtle: rgba(198, 118, 108, 0.16);
-      --border-accent: rgba(208, 130, 116, 0.36);
-      --text-primary: #301a19;
-      --text-secondary: #6b4543;
-      --text-muted: #9c7573;
-      --brand-solid: #9e4248;
-      --brand-gradient: linear-gradient(125deg, #9e4248 0%, #c96864 55%, #b8845c 100%);
-      --accent-royal: #c4575c;
-      --accent-royal-soft: rgba(196, 87, 92, 0.10);
-      --accent-rose: #d97670;
-      --accent-champagne: #b57856;
-      --btn-primary-bg: linear-gradient(135deg, #c2565b 0%, #d8746c 100%);
-      --btn-primary-shadow: rgba(194, 86, 91, 0.25);
-      --chat-canvas-bg: #faf1ee;
-      --bubble-suwan: linear-gradient(145deg, #fce8e3 0%, #f7dad3 100%);
-      --bubble-mine-border: rgba(212, 138, 126, 0.32);
-      --bubble-mine-text: #341a18;
-      --bubble-mine-muted: #6b3d39;
-      --bubble-mine-pill-bg: rgba(188, 78, 74, 0.12);
-      --bubble-mine-pill-text: #85332f;
-      --bubble-mine-divider: rgba(196, 102, 94, 0.17);
-      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.88);
-      --bubble-jingchan: #ffffff;
-      --bubble-jingchan-border: rgba(204, 146, 138, 0.22);
-      --dock-bg: #fffbfa;
-      --dock-active-bg: linear-gradient(180deg, #ffffff 0%, #fdefec 100%);
-      --shadow-card: 0 12px 30px -18px rgba(156, 76, 72, 0.13), 0 2px 6px -2px rgba(156, 76, 72, 0.04);
-      --shadow-gold: 0 14px 34px -18px rgba(176, 96, 82, 0.16);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(218, 140, 126, 0.42) 35%, rgba(196, 142, 108, 0.36) 70%, transparent 100%);
-      --ico-stroke: #85332f;
-      --ico-fill-primary: #f9dfd9;
-      --ico-fill-rose: #f7d4d6;
-      --ico-fill-gold: #faecc6;
-      --ico-fill-sky: #dfedf9;
-      --ico-fill-mint: #dcf0e6;
-      --ico-fill-coral: #f7cfc2;
-      --avatar-suwan-bg: linear-gradient(135deg, #c2565b 0%, #de7b74 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #c24d7c 0%, #de769e 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #c2565b 0%, #e38878 100%);
-    }
-
-    /* Light 4: Orchid Mist & Peony (오키드 블룸) */
-    [data-theme="violet-bloom"] {
-      --bg-base: #f9f4fc;
-      --bg-gradient:
-        radial-gradient(ellipse 68% 46% at 14% 4%, rgba(208, 176, 240, 0.28) 0%, transparent 58%),
-        radial-gradient(ellipse 58% 42% at 88% 12%, rgba(238, 198, 224, 0.26) 0%, transparent 56%),
-        linear-gradient(165deg, #fdfafe 0%, #f7effc 52%, #faf1f8 100%);
-      --surface-1: #ffffff;
-      --surface-2: #f4eaf9;
-      --surface-elevated: #ffffff;
-      --surface-input: #ffffff;
-      --border-subtle: rgba(142, 96, 196, 0.16);
-      --border-accent: rgba(168, 116, 216, 0.36);
-      --text-primary: #261636;
-      --text-secondary: #5c4375;
-      --text-muted: #8c73a6;
-      --brand-solid: #5c2d91;
-      --brand-gradient: linear-gradient(125deg, #5c2d91 0%, #9456bd 54%, #ba789e 100%);
-      --accent-royal: #7d47b8;
-      --accent-royal-soft: rgba(125, 71, 184, 0.10);
-      --accent-rose: #c76fa2;
-      --accent-champagne: #9e6b92;
-      --btn-primary-bg: linear-gradient(135deg, #7642b0 0%, #925ec9 100%);
-      --btn-primary-shadow: rgba(118, 66, 176, 0.26);
-      --chat-canvas-bg: #f5edf9;
-      --bubble-suwan: linear-gradient(145deg, #f2e4fa 0%, #e8d4f5 100%);
-      --bubble-mine-border: rgba(164, 118, 212, 0.30);
-      --bubble-mine-text: #2a163d;
-      --bubble-mine-muted: #5d3b78;
-      --bubble-mine-pill-bg: rgba(126, 68, 184, 0.12);
-      --bubble-mine-pill-text: #622d94;
-      --bubble-mine-divider: rgba(148, 96, 198, 0.17);
-      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.88);
-      --bubble-jingchan: #ffffff;
-      --bubble-jingchan-border: rgba(160, 124, 198, 0.20);
-      --dock-bg: #fcf9fe;
-      --dock-active-bg: linear-gradient(180deg, #ffffff 0%, #f6ebfc 100%);
-      --shadow-card: 0 12px 30px -18px rgba(96, 52, 148, 0.14), 0 2px 6px -2px rgba(96, 52, 148, 0.04);
-      --shadow-gold: 0 14px 34px -18px rgba(118, 66, 172, 0.17);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(168, 118, 216, 0.42) 35%, rgba(208, 146, 186, 0.38) 70%, transparent 100%);
-      --ico-stroke: #622d94;
-      --ico-fill-primary: #eedcf7;
-      --ico-fill-rose: #f8d4eb;
-      --ico-fill-gold: #faecc8;
-      --ico-fill-sky: #dfecfa;
-      --ico-fill-mint: #dcf2e9;
-      --ico-fill-coral: #f8dad8;
-      --avatar-suwan-bg: linear-gradient(135deg, #7642b0 0%, #9d68d4 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #c24d7c 0%, #de769e 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #7642b0 0%, #b576cf 100%);
-    }
-
-    /* Light 5: Serenity Mist Blue & Porcelain (세레니티 블루) */
-    [data-theme="pastel-blue"] {
-      --bg-base: #f4f8fd;
-      --bg-gradient:
-        radial-gradient(ellipse 68% 46% at 14% 4%, rgba(176, 208, 246, 0.30) 0%, transparent 58%),
-        radial-gradient(ellipse 58% 42% at 88% 12%, rgba(198, 224, 248, 0.28) 0%, transparent 56%),
-        linear-gradient(165deg, #fafcff 0%, #f1f6fc 52%, #f4f8fd 100%);
-      --surface-1: #ffffff;
-      --surface-2: #eaf2fb;
-      --surface-elevated: #ffffff;
-      --surface-input: #ffffff;
-      --border-subtle: rgba(78, 126, 192, 0.16);
-      --border-accent: rgba(88, 140, 212, 0.36);
-      --text-primary: #15253b;
-      --text-secondary: #435c7d;
-      --text-muted: #758ead;
-      --brand-solid: #28528f;
-      --brand-gradient: linear-gradient(125deg, #28528f 0%, #4879bd 55%, #6b8fae 100%);
-      --accent-royal: #3f72ba;
-      --accent-royal-soft: rgba(63, 114, 186, 0.10);
-      --accent-rose: #6499db;
-      --accent-champagne: #4d78ab;
-      --btn-primary-bg: linear-gradient(135deg, #3c6db5 0%, #5889cf 100%);
-      --btn-primary-shadow: rgba(60, 109, 181, 0.25);
-      --chat-canvas-bg: #eef4fb;
-      --bubble-suwan: linear-gradient(145deg, #e3effc 0%, #d5e6f8 100%);
-      --bubble-mine-border: rgba(116, 162, 222, 0.32);
-      --bubble-mine-text: #13253e;
-      --bubble-mine-muted: #39567a;
-      --bubble-mine-pill-bg: rgba(52, 104, 178, 0.12);
-      --bubble-mine-pill-text: #214c87;
-      --bubble-mine-divider: rgba(86, 136, 204, 0.17);
-      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.88);
-      --bubble-jingchan: #ffffff;
-      --bubble-jingchan-border: rgba(124, 162, 212, 0.22);
-      --dock-bg: #fafcff;
-      --dock-active-bg: linear-gradient(180deg, #ffffff 0%, #eaf3fd 100%);
-      --shadow-card: 0 12px 30px -18px rgba(48, 92, 158, 0.13), 0 2px 6px -2px rgba(48, 92, 158, 0.04);
-      --shadow-gold: 0 14px 34px -18px rgba(58, 108, 182, 0.16);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(104, 154, 224, 0.42) 35%, rgba(148, 188, 236, 0.38) 70%, transparent 100%);
-      --ico-stroke: #214c87;
-      --ico-fill-primary: #dae8f9;
-      --ico-fill-rose: #f6d8e4;
-      --ico-fill-gold: #faecc8;
-      --ico-fill-sky: #cbe2fc;
-      --ico-fill-mint: #daf0e8;
-      --ico-fill-coral: #f6dcd6;
-      --avatar-suwan-bg: linear-gradient(135deg, #3c6db5 0%, #6495db 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #c24d7c 0%, #de769e 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #3c6db5 0%, #6ea0e3 100%);
-    }
-
-    /* Light 6: Lavender Fog & Silver Pearl (라벤더 포그) */
+    /* Light 3 (Jingchan Pick): Dreamy Lilac Violet (드림 라일락 퍼플 — 영롱하고 화사한 라일락 보라!) */
     [data-theme="pastel-lavender"] {
-      --bg-base: #f6f5fc;
+      --bg-base: #ece4ff;
       --bg-gradient:
-        radial-gradient(ellipse 68% 46% at 16% 4%, rgba(192, 182, 244, 0.28) 0%, transparent 58%),
-        radial-gradient(ellipse 58% 42% at 86% 12%, rgba(212, 202, 248, 0.26) 0%, transparent 56%),
-        linear-gradient(165deg, #fbfaff 0%, #f3f0fc 52%, #f6f4fc 100%);
-      --surface-1: #ffffff;
-      --surface-2: #eeebfa;
+        radial-gradient(ellipse 72% 48% at 14% 2%, rgba(182, 152, 255, 0.44) 0%, transparent 58%),
+        radial-gradient(ellipse 64% 46% at 88% 14%, rgba(228, 176, 255, 0.38) 0%, transparent 58%),
+        linear-gradient(165deg, #f5f0ff 0%, #ebe2ff 54%, #f1e6ff 100%);
+      --surface-1: rgba(255, 255, 255, 0.96);
+      --surface-2: #f1ebff;
       --surface-elevated: #ffffff;
       --surface-input: #ffffff;
-      --border-subtle: rgba(112, 98, 192, 0.16);
-      --border-accent: rgba(126, 110, 214, 0.36);
-      --text-primary: #1e1938;
-      --text-secondary: #4d4575;
-      --text-muted: #7e76a6;
-      --brand-solid: #493b99;
-      --brand-gradient: linear-gradient(125deg, #493b99 0%, #6f5ec4 55%, #8c7eb8 100%);
-      --accent-royal: #6352bf;
-      --accent-royal-soft: rgba(99, 82, 191, 0.10);
-      --accent-rose: #8f80d9;
-      --accent-champagne: #6e63ad;
-      --btn-primary-bg: linear-gradient(135deg, #5c4bb8 0%, #7868cf 100%);
-      --btn-primary-shadow: rgba(92, 75, 184, 0.25);
-      --chat-canvas-bg: #f1effa;
-      --bubble-suwan: linear-gradient(145deg, #e8e5fa 0%, #ddd8f6 100%);
-      --bubble-mine-border: rgba(132, 118, 214, 0.30);
-      --bubble-mine-text: #1d173b;
-      --bubble-mine-muted: #494078;
-      --bubble-mine-pill-bg: rgba(88, 72, 184, 0.12);
-      --bubble-mine-pill-text: #42338f;
-      --bubble-mine-divider: rgba(114, 98, 198, 0.17);
-      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.88);
+      --border-subtle: rgba(124, 86, 224, 0.25);
+      --border-accent: rgba(126, 76, 240, 0.50);
+      --text-primary: #190e30;
+      --text-secondary: #483475;
+      --text-muted: #755ea6;
+      --brand-solid: #5e35cc;
+      --brand-gradient: linear-gradient(125deg, #5e32cf 0%, #8b5cf6 56%, #c066e8 100%);
+      --accent-royal: #6438d9;
+      --accent-royal-soft: rgba(116, 72, 232, 0.14);
+      --accent-rose: #d45ce0;
+      --accent-champagne: #7e52e0;
+      --btn-primary-bg: linear-gradient(135deg, #6b3fe0 0%, #9266f7 100%);
+      --btn-primary-shadow: rgba(107, 63, 224, 0.30);
+      --chat-canvas-bg: #e5dbff;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 14% 12%, rgba(186, 156, 255, 0.46) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(228, 182, 255, 0.46) 0%, transparent 50%),
+        linear-gradient(165deg, #f0e9ff 0%, #e4d9ff 56%, #eedfff 100%);
+      --bubble-suwan: linear-gradient(135deg, #d7c4ff 0%, #c1adff 100%);
+      --bubble-mine-border: rgba(138, 102, 236, 0.58);
+      --bubble-mine-text: #180c33;
+      --bubble-mine-muted: #3f2873;
+      --bubble-mine-pill-bg: rgba(255, 255, 255, 0.88);
+      --bubble-mine-pill-text: #4c22b0;
+      --bubble-mine-divider: rgba(112, 72, 214, 0.20);
+      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.94);
       --bubble-jingchan: #ffffff;
-      --bubble-jingchan-border: rgba(136, 124, 204, 0.21);
-      --dock-bg: #fbfaff;
-      --dock-active-bg: linear-gradient(180deg, #ffffff 0%, #efecfc 100%);
-      --shadow-card: 0 12px 30px -18px rgba(72, 58, 156, 0.13), 0 2px 6px -2px rgba(72, 58, 156, 0.04);
-      --shadow-gold: 0 14px 34px -18px rgba(88, 72, 178, 0.16);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(138, 122, 222, 0.42) 35%, rgba(178, 168, 236, 0.38) 70%, transparent 100%);
-      --ico-stroke: #42338f;
-      --ico-fill-primary: #e3dff8;
-      --ico-fill-rose: #f5d8ec;
-      --ico-fill-gold: #faecc8;
-      --ico-fill-sky: #dfecfa;
-      --ico-fill-mint: #dcf2e9;
-      --ico-fill-coral: #f8dad8;
-      --avatar-suwan-bg: linear-gradient(135deg, #5c4bb8 0%, #8273d6 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #c24d7c 0%, #de769e 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #5c4bb8 0%, #8f80d9 100%);
+      --bubble-jingchan-border: rgba(136, 102, 224, 0.28);
+      --dock-bg: #fcfaff;
+      --dock-active-bg: linear-gradient(135deg, #e5d9ff 0%, #d8c8ff 100%);
+      --shadow-card: 0 10px 26px -12px rgba(98, 56, 204, 0.18), 0 2px 6px rgba(98, 56, 204, 0.06);
+      --shadow-gold: 0 12px 28px -12px rgba(112, 64, 224, 0.22);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.52) 50%, transparent 100%);
+      --ico-stroke: #4c249e;
+      --ico-fill-primary: #dfd1ff;
+      --ico-fill-rose: #f8c8eb;
+      --ico-fill-gold: #ffe9b5;
+      --ico-fill-sky: #d4eaff;
+      --ico-fill-mint: #ccf5e4;
+      --ico-fill-coral: #ffd0d0;
+      --avatar-suwan-bg: linear-gradient(135deg, #6b3fe0 0%, #9670f7 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #e6397a 0%, #f76ea1 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #6b3fe0 0%, #a67df9 100%);
     }
 
-    /* Dark 1 (Flagship Luxury Dark): Onyx & Brushed Champagne Gold (오닉스 샴페인) */
+    /* Light 4: Peony Berry Orchid (피오니 로즈 베리 — 화사한 작약 마젠타 & 오키드!) */
+    [data-theme="violet-bloom"] {
+      --bg-base: #fae6f8;
+      --bg-gradient:
+        radial-gradient(ellipse 72% 48% at 14% 4%, rgba(238, 152, 226, 0.42) 0%, transparent 58%),
+        radial-gradient(ellipse 62% 44% at 88% 12%, rgba(204, 158, 250, 0.38) 0%, transparent 56%),
+        linear-gradient(165deg, #fff0fc 0%, #f9e2f6 52%, #f3e2fc 100%);
+      --surface-1: rgba(255, 255, 255, 0.96);
+      --surface-2: #fbeafa;
+      --surface-elevated: #ffffff;
+      --surface-input: #ffffff;
+      --border-subtle: rgba(192, 82, 184, 0.24);
+      --border-accent: rgba(204, 72, 188, 0.48);
+      --text-primary: #260f29;
+      --text-secondary: #633269;
+      --text-muted: #925b99;
+      --brand-solid: #a82b9a;
+      --brand-gradient: linear-gradient(125deg, #b8299e 0%, #d94ec2 54%, #9c52e0 100%);
+      --accent-royal: #b02ea1;
+      --accent-royal-soft: rgba(196, 62, 180, 0.14);
+      --accent-rose: #e052be;
+      --accent-champagne: #b845a8;
+      --btn-primary-bg: linear-gradient(135deg, #c234ad 0%, #a34ee0 100%);
+      --btn-primary-shadow: rgba(194, 52, 173, 0.28);
+      --chat-canvas-bg: #f7ddf5;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 14% 12%, rgba(244, 168, 228, 0.46) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(212, 168, 252, 0.46) 0%, transparent 50%),
+        linear-gradient(165deg, #fdebf9 0%, #f6dcf4 56%, #eedcfa 100%);
+      --bubble-suwan: linear-gradient(135deg, #f9c2ec 0%, #e5bdfc 100%);
+      --bubble-mine-border: rgba(204, 108, 204, 0.58);
+      --bubble-mine-text: #260d29;
+      --bubble-mine-muted: #5c2463;
+      --bubble-mine-pill-bg: rgba(255, 255, 255, 0.88);
+      --bubble-mine-pill-text: #851d7d;
+      --bubble-mine-divider: rgba(182, 68, 176, 0.20);
+      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.94);
+      --bubble-jingchan: #ffffff;
+      --bubble-jingchan-border: rgba(196, 112, 192, 0.28);
+      --dock-bg: #fffaff;
+      --dock-active-bg: linear-gradient(135deg, #fad8f4 0%, #ecd4fc 100%);
+      --shadow-card: 0 10px 26px -12px rgba(168, 48, 156, 0.18), 0 2px 6px rgba(168, 48, 156, 0.06);
+      --shadow-gold: 0 12px 28px -12px rgba(184, 52, 168, 0.22);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(217, 78, 194, 0.50) 50%, transparent 100%);
+      --ico-stroke: #7d1e75;
+      --ico-fill-primary: #f7ccf0;
+      --ico-fill-rose: #ffc4e4;
+      --ico-fill-gold: #ffe9b5;
+      --ico-fill-sky: #d6ecff;
+      --ico-fill-mint: #ccf5e4;
+      --ico-fill-coral: #ffc8d0;
+      --avatar-suwan-bg: linear-gradient(135deg, #c234ad 0%, #e062cc 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #7c4dff 0%, #a47dff 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #c234ad 0%, #b562e8 100%);
+    }
+
+    /* Light 5: Sunset Juicy Peach Coral (선셋 피치 코랄 — 상큼하고 따뜻한 과즙 피치!) */
+    [data-theme="coral-pink"] {
+      --bg-base: #ffebe4;
+      --bg-gradient:
+        radial-gradient(ellipse 72% 48% at 12% 4%, rgba(255, 168, 146, 0.44) 0%, transparent 58%),
+        radial-gradient(ellipse 62% 44% at 90% 12%, rgba(255, 198, 162, 0.42) 0%, transparent 56%),
+        linear-gradient(165deg, #fff4ef 0%, #ffe8df 52%, #ffe4e6 100%);
+      --surface-1: rgba(255, 255, 255, 0.96);
+      --surface-2: #ffefe9;
+      --surface-elevated: #ffffff;
+      --surface-input: #ffffff;
+      --border-subtle: rgba(224, 104, 84, 0.25);
+      --border-accent: rgba(238, 92, 72, 0.50);
+      --text-primary: #29100c;
+      --text-secondary: #69362d;
+      --text-muted: #995d52;
+      --brand-solid: #cc3d2b;
+      --brand-gradient: linear-gradient(125deg, #d63c2b 0%, #f26852 55%, #f58c62 100%);
+      --accent-royal: #d6402e;
+      --accent-royal-soft: rgba(232, 82, 62, 0.14);
+      --accent-rose: #f26b59;
+      --accent-champagne: #d95a45;
+      --btn-primary-bg: linear-gradient(135deg, #e04a38 0%, #f57662 100%);
+      --btn-primary-shadow: rgba(224, 74, 56, 0.28);
+      --chat-canvas-bg: #fde2d9;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 14% 12%, rgba(255, 178, 156, 0.48) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(255, 198, 176, 0.48) 0%, transparent 50%),
+        linear-gradient(165deg, #ffefe9 0%, #fde2d8 56%, #fde0e2 100%);
+      --bubble-suwan: linear-gradient(135deg, #ffcab8 0%, #ffb5aa 100%);
+      --bubble-mine-border: rgba(232, 126, 106, 0.58);
+      --bubble-mine-text: #290e09;
+      --bubble-mine-muted: #61281d;
+      --bubble-mine-pill-bg: rgba(255, 255, 255, 0.88);
+      --bubble-mine-pill-text: #942616;
+      --bubble-mine-divider: rgba(204, 82, 62, 0.20);
+      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.94);
+      --bubble-jingchan: #ffffff;
+      --bubble-jingchan-border: rgba(224, 128, 110, 0.28);
+      --dock-bg: #fffbfa;
+      --dock-active-bg: linear-gradient(135deg, #ffe0d4 0%, #ffd2cc 100%);
+      --shadow-card: 0 10px 26px -12px rgba(196, 68, 52, 0.18), 0 2px 6px rgba(196, 68, 52, 0.06);
+      --shadow-gold: 0 12px 28px -12px rgba(214, 76, 58, 0.22);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(242, 104, 82, 0.50) 50%, transparent 100%);
+      --ico-stroke: #8c2919;
+      --ico-fill-primary: #ffd4c4;
+      --ico-fill-rose: #ffc4cc;
+      --ico-fill-gold: #ffe9b5;
+      --ico-fill-sky: #d6ecff;
+      --ico-fill-mint: #ccf5e4;
+      --ico-fill-coral: #ffb8a8;
+      --avatar-suwan-bg: linear-gradient(135deg, #e04a38 0%, #f57c67 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #e6397a 0%, #f76ea1 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #e04a38 0%, #fa8c6e 100%);
+    }
+
+    /* Light 6: Soda Aqua Sky (소다 스카이 블루 — 청량하고 맑은 하늘빛 소다 투톤!) */
+    [data-theme="pastel-blue"] {
+      --bg-base: #e3f1ff;
+      --bg-gradient:
+        radial-gradient(ellipse 72% 48% at 14% 4%, rgba(142, 198, 255, 0.44) 0%, transparent 58%),
+        radial-gradient(ellipse 62% 44% at 88% 12%, rgba(168, 226, 255, 0.42) 0%, transparent 56%),
+        linear-gradient(165deg, #f0f7ff 0%, #e1f0ff 52%, #e4ecff 100%);
+      --surface-1: rgba(255, 255, 255, 0.96);
+      --surface-2: #eaf4ff;
+      --surface-elevated: #ffffff;
+      --surface-input: #ffffff;
+      --border-subtle: rgba(56, 128, 218, 0.25);
+      --border-accent: rgba(52, 126, 232, 0.50);
+      --text-primary: #0d1c30;
+      --text-secondary: #315075;
+      --text-muted: #587aa3;
+      --brand-solid: #1e60b8;
+      --brand-gradient: linear-gradient(125deg, #1d5eb8 0%, #3b86eb 55%, #56a8f5 100%);
+      --accent-royal: #2266c4;
+      --accent-royal-soft: rgba(46, 122, 228, 0.14);
+      --accent-rose: #eb5e96;
+      --accent-champagne: #3478d4;
+      --btn-primary-bg: linear-gradient(135deg, #296fd1 0%, #4b94f2 100%);
+      --btn-primary-shadow: rgba(41, 111, 209, 0.28);
+      --chat-canvas-bg: #d9ecff;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 14% 12%, rgba(156, 208, 255, 0.48) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(178, 224, 255, 0.48) 0%, transparent 50%),
+        linear-gradient(165deg, #ebf5ff 0%, #d9ecff 56%, #dde8ff 100%);
+      --bubble-suwan: linear-gradient(135deg, #bfe0ff 0%, #add1ff 100%);
+      --bubble-mine-border: rgba(96, 158, 236, 0.58);
+      --bubble-mine-text: #0b192e;
+      --bubble-mine-muted: #22446e;
+      --bubble-mine-pill-bg: rgba(255, 255, 255, 0.88);
+      --bubble-mine-pill-text: #164b96;
+      --bubble-mine-divider: rgba(52, 118, 204, 0.20);
+      --bubble-mine-subbox-bg: rgba(255, 255, 255, 0.94);
+      --bubble-jingchan: #ffffff;
+      --bubble-jingchan-border: rgba(104, 162, 228, 0.28);
+      --dock-bg: #fafdff;
+      --dock-active-bg: linear-gradient(135deg, #d6ebff 0%, #c8e0ff 100%);
+      --shadow-card: 0 10px 26px -12px rgba(38, 102, 196, 0.17), 0 2px 6px rgba(38, 102, 196, 0.06);
+      --shadow-gold: 0 12px 28px -12px rgba(42, 114, 214, 0.21);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(59, 134, 235, 0.50) 50%, transparent 100%);
+      --ico-stroke: #194d94;
+      --ico-fill-primary: #cbe4ff;
+      --ico-fill-rose: #ffcce0;
+      --ico-fill-gold: #ffe9b5;
+      --ico-fill-sky: #b8dcff;
+      --ico-fill-mint: #ccf5ea;
+      --ico-fill-coral: #ffd0c8;
+      --avatar-suwan-bg: linear-gradient(135deg, #296fd1 0%, #569cf5 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #e6397a 0%, #f76ea1 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #296fd1 0%, #5ea8fa 100%);
+    }
+
+    /* Dark 1: Chic Onyx & Rose-Gold Mauve (시크 블랙 로즈골드 — 칙칙한 갈색 대신 영롱한 로즈골드&모브 나이트!) */
     [data-theme="midnight-black"] {
-      --bg-base: #0e0f12;
+      --bg-base: #121118;
       --bg-gradient:
-        radial-gradient(ellipse 62% 40% at 16% 4%, rgba(214, 186, 136, 0.08) 0%, transparent 56%),
-        radial-gradient(ellipse 52% 36% at 88% 12%, rgba(255, 255, 255, 0.04) 0%, transparent 52%),
-        linear-gradient(165deg, #0e0f12 0%, #13151a 54%, #0e0f12 100%);
-      --surface-1: #17191f;
-      --surface-2: #20232b;
-      --surface-elevated: #1c1f26;
-      --surface-input: #171a21;
-      --border-subtle: rgba(255, 248, 236, 0.14);
-      --border-accent: rgba(214, 186, 136, 0.36);
-      --text-primary: #f4f1ea;
-      --text-secondary: #c5bfb3;
-      --text-muted: #9c9589;
-      --brand-solid: #efe4cf;
-      --brand-gradient: linear-gradient(125deg, #f5ecd9 0%, #dfc28f 52%, #c9a66b 100%);
-      --accent-royal: #dbc08e;
-      --accent-royal-soft: rgba(219, 192, 142, 0.14);
-      --accent-rose: #dfa8b4;
-      --accent-champagne: #e3c896;
-      --btn-primary-bg: linear-gradient(135deg, #9c7e4c 0%, #7d6238 100%);
+        radial-gradient(ellipse 68% 44% at 14% 4%, rgba(236, 152, 188, 0.16) 0%, transparent 56%),
+        radial-gradient(ellipse 58% 40% at 88% 12%, rgba(182, 148, 236, 0.14) 0%, transparent 54%),
+        linear-gradient(165deg, #111017 0%, #181622 54%, #121118 100%);
+      --surface-1: #1e1c29;
+      --surface-2: #292638;
+      --surface-elevated: #242131;
+      --surface-input: #252233;
+      --border-subtle: rgba(255, 224, 240, 0.18);
+      --border-accent: rgba(244, 172, 202, 0.46);
+      --text-primary: #faf6f9;
+      --text-secondary: #dfd4de;
+      --text-muted: #b0a2b2;
+      --brand-solid: #fce4ee;
+      --brand-gradient: linear-gradient(125deg, #fff0f6 0%, #f7b5d0 50%, #d4b2fc 100%);
+      --accent-royal: #f5b3ce;
+      --accent-royal-soft: rgba(245, 179, 206, 0.18);
+      --accent-rose: #f79ac0;
+      --accent-champagne: #f5c6d8;
+      --btn-primary-bg: linear-gradient(135deg, #b84b7c 0%, #7d4ca8 100%);
       --btn-primary-shadow: rgba(0, 0, 0, 0.48);
-      --chat-canvas-bg: #111317;
-      --bubble-suwan: linear-gradient(145deg, #2b251d 0%, #221d17 100%);
-      --bubble-mine-border: rgba(214, 186, 136, 0.32);
-      --bubble-mine-text: #f7f3eb;
-      --bubble-mine-muted: #d4cbbd;
-      --bubble-mine-pill-bg: #1a1611;
-      --bubble-mine-pill-text: #ebd4a7;
-      --bubble-mine-divider: rgba(219, 192, 142, 0.18);
-      --bubble-mine-subbox-bg: rgba(14, 15, 18, 0.82);
-      --bubble-jingchan: #1b1d24;
-      --bubble-jingchan-border: rgba(255, 248, 236, 0.14);
-      --dock-bg: #111216;
-      --dock-active-bg: linear-gradient(165deg, #27231c 0%, #1d1a15 100%);
-      --shadow-card: 0 16px 36px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 248, 236, 0.05);
-      --shadow-gold: 0 18px 40px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(219, 192, 142, 0.12);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(219, 192, 142, 0.38) 50%, transparent 100%);
-      --ico-stroke: #ebd4a7;
-      --ico-fill-primary: rgba(219, 192, 142, 0.22);
-      --ico-fill-rose: rgba(223, 168, 180, 0.22);
-      --ico-fill-gold: rgba(227, 200, 150, 0.26);
-      --ico-fill-sky: rgba(157, 197, 240, 0.20);
-      --ico-fill-mint: rgba(142, 204, 178, 0.20);
-      --ico-fill-coral: rgba(228, 172, 160, 0.22);
-      --avatar-suwan-bg: linear-gradient(135deg, #8f7244 0%, #b59461 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #9e526b 0%, #bf718a 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #9c7e4c 0%, #dbc08e 100%);
+      --chat-canvas-bg: #14121c;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 16% 12%, rgba(236, 142, 184, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(168, 132, 236, 0.14) 0%, transparent 50%),
+        linear-gradient(165deg, #13111a 0%, #191624 100%);
+      --bubble-suwan: linear-gradient(135deg, #5e2e50 0%, #442b5e 100%);
+      --bubble-mine-border: rgba(244, 172, 206, 0.44);
+      --bubble-mine-text: #ffffff;
+      --bubble-mine-muted: #f5e1ec;
+      --bubble-mine-pill-bg: #2b1728;
+      --bubble-mine-pill-text: #ffd9ea;
+      --bubble-mine-divider: rgba(245, 179, 206, 0.20);
+      --bubble-mine-subbox-bg: rgba(16, 13, 22, 0.86);
+      --bubble-jingchan: #221f2e;
+      --bubble-jingchan-border: rgba(255, 226, 240, 0.18);
+      --dock-bg: #16141f;
+      --dock-active-bg: linear-gradient(135deg, #3b2438 0%, #2e2242 100%);
+      --shadow-card: 0 14px 32px -14px rgba(0, 0, 0, 0.68);
+      --shadow-gold: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(245, 179, 206, 0.48) 38%, rgba(198, 168, 248, 0.44) 72%, transparent 100%);
+      --ico-stroke: #fad4e4;
+      --ico-fill-primary: rgba(245, 179, 206, 0.24);
+      --ico-fill-rose: rgba(247, 154, 192, 0.26);
+      --ico-fill-gold: rgba(250, 218, 156, 0.24);
+      --ico-fill-sky: rgba(158, 202, 248, 0.22);
+      --ico-fill-mint: rgba(142, 218, 190, 0.22);
+      --ico-fill-coral: rgba(246, 172, 176, 0.24);
+      --avatar-suwan-bg: linear-gradient(135deg, #c94e84 0%, #e374a4 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #7652c9 0%, #9875e6 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #d4588c 0%, #9b6ee8 100%);
     }
 
-    /* Dark 2: Smoked Cashmere Mauve & Pearl (캐시미어 모브 — Replaces harsh Dark Purple) */
+    /* Dark 2 (Jingchan Starlight Dark): Starlight Royal Violet (트와일라잇 별빛 퍼플 — 영롱한 밤하늘 보라!) */
     [data-theme="velvet-dusk"], [data-theme="royal-amethyst"] {
-      --bg-base: #131118;
+      --bg-base: #130f24;
       --bg-gradient:
-        radial-gradient(ellipse 64% 42% at 14% 4%, rgba(182, 158, 222, 0.12) 0%, transparent 56%),
-        radial-gradient(ellipse 54% 38% at 88% 12%, rgba(218, 190, 152, 0.09) 0%, transparent 52%),
-        linear-gradient(165deg, #131118 0%, #191621 54%, #131118 100%);
-      --surface-1: #1c1924;
-      --surface-2: #252130;
-      --surface-elevated: #211d2b;
-      --surface-input: #1b1724;
-      --border-subtle: rgba(232, 222, 248, 0.14);
-      --border-accent: rgba(214, 188, 152, 0.34);
-      --text-primary: #f5f2f9;
-      --text-secondary: #cbc3d9;
-      --text-muted: #9e95b0;
-      --brand-solid: #f2e8d9;
-      --brand-gradient: linear-gradient(125deg, #f3ecf9 0%, #d8c6f0 52%, #e0c39a 100%);
-      --accent-royal: #cbb8ed;
-      --accent-royal-soft: rgba(203, 184, 237, 0.14);
-      --accent-rose: #e3b3c9;
-      --accent-champagne: #dfc49b;
-      --btn-primary-bg: linear-gradient(135deg, #685391 0%, #524075 100%);
+        radial-gradient(ellipse 68% 44% at 14% 4%, rgba(164, 122, 255, 0.22) 0%, transparent 56%),
+        radial-gradient(ellipse 58% 40% at 88% 12%, rgba(236, 146, 212, 0.16) 0%, transparent 54%),
+        linear-gradient(165deg, #120e22 0%, #1b1533 54%, #130f24 100%);
+      --surface-1: #211a3a;
+      --surface-2: #2c234d;
+      --surface-elevated: #261f42;
+      --surface-input: #282046;
+      --border-subtle: rgba(224, 208, 255, 0.19);
+      --border-accent: rgba(196, 166, 255, 0.50);
+      --text-primary: #f8f5ff;
+      --text-secondary: #ded6f5;
+      --text-muted: #b0a3d4;
+      --brand-solid: #f2ebff;
+      --brand-gradient: linear-gradient(125deg, #ffffff 0%, #d4beff 50%, #f5b3e0 100%);
+      --accent-royal: #cebaff;
+      --accent-royal-soft: rgba(192, 162, 255, 0.20);
+      --accent-rose: #f5a3d4;
+      --accent-champagne: #dfd0ff;
+      --btn-primary-bg: linear-gradient(135deg, #6e48d6 0%, #9855d9 100%);
       --btn-primary-shadow: rgba(0, 0, 0, 0.48);
-      --chat-canvas-bg: #15131c;
-      --bubble-suwan: linear-gradient(145deg, #2f263e 0%, #241d31 100%);
-      --bubble-mine-border: rgba(203, 184, 237, 0.28);
-      --bubble-mine-text: #f7f4fb;
-      --bubble-mine-muted: #d5cce4;
-      --bubble-mine-pill-bg: #1c1629;
-      --bubble-mine-pill-text: #e8defa;
-      --bubble-mine-divider: rgba(203, 184, 237, 0.17);
-      --bubble-mine-subbox-bg: rgba(16, 13, 24, 0.82);
-      --bubble-jingchan: #201c2a;
-      --bubble-jingchan-border: rgba(232, 222, 248, 0.14);
-      --dock-bg: #15121b;
-      --dock-active-bg: linear-gradient(165deg, #2d253c 0%, #221c2e 100%);
-      --shadow-card: 0 16px 36px -16px rgba(0, 0, 0, 0.70), inset 0 1px 0 rgba(255, 250, 244, 0.05);
-      --shadow-gold: 0 18px 40px -16px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgba(223, 196, 155, 0.11);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(223, 196, 155, 0.36) 38%, rgba(203, 184, 237, 0.34) 70%, transparent 100%);
-      --ico-stroke: #e8defa;
-      --ico-fill-primary: rgba(203, 184, 237, 0.22);
-      --ico-fill-rose: rgba(227, 179, 201, 0.22);
-      --ico-fill-gold: rgba(223, 196, 155, 0.24);
-      --ico-fill-sky: rgba(157, 197, 240, 0.20);
-      --ico-fill-mint: rgba(142, 204, 180, 0.20);
-      --ico-fill-coral: rgba(230, 176, 188, 0.22);
-      --avatar-suwan-bg: linear-gradient(135deg, #685391 0%, #8871b3 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #9e526b 0%, #bf718a 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #685391 0%, #cbb8ed 100%);
+      --chat-canvas-bg: #151029;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 16% 12%, rgba(158, 114, 255, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(232, 136, 206, 0.15) 0%, transparent 50%),
+        linear-gradient(165deg, #130f24 0%, #1c1536 100%);
+      --bubble-suwan: linear-gradient(135deg, #52349c 0%, #3d267a 100%);
+      --bubble-mine-border: rgba(198, 170, 255, 0.48);
+      --bubble-mine-text: #ffffff;
+      --bubble-mine-muted: #ece3ff;
+      --bubble-mine-pill-bg: #261752;
+      --bubble-mine-pill-text: #eadfff;
+      --bubble-mine-divider: rgba(206, 186, 255, 0.20);
+      --bubble-mine-subbox-bg: rgba(15, 11, 30, 0.86);
+      --bubble-jingchan: #241d3f;
+      --bubble-jingchan-border: rgba(224, 208, 255, 0.19);
+      --dock-bg: #17122b;
+      --dock-active-bg: linear-gradient(135deg, #3b2b69 0%, #2f2254 100%);
+      --shadow-card: 0 14px 32px -14px rgba(0, 0, 0, 0.68);
+      --shadow-gold: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(206, 186, 255, 0.50) 40%, rgba(245, 163, 212, 0.44) 75%, transparent 100%);
+      --ico-stroke: #eadfff;
+      --ico-fill-primary: rgba(206, 186, 255, 0.26);
+      --ico-fill-rose: rgba(245, 163, 212, 0.24);
+      --ico-fill-gold: rgba(250, 218, 156, 0.24);
+      --ico-fill-sky: rgba(156, 202, 250, 0.22);
+      --ico-fill-mint: rgba(142, 218, 192, 0.22);
+      --ico-fill-coral: rgba(246, 172, 182, 0.24);
+      --avatar-suwan-bg: linear-gradient(135deg, #744ee0 0%, #9b78f7 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #d94c86 0%, #f075a6 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #7b52e6 0%, #d480f2 100%);
     }
 
-    /* Dark 3: Nordic Sapphire & Moonlight Silver (노르딕 사파이어) */
+    /* Dark 3: Aurora Sapphire Night (오로라 사파이어 — 청량한 밤하늘 별빛 블루!) */
     [data-theme="midnight-navy"] {
-      --bg-base: #0c121c;
+      --bg-base: #0d1526;
       --bg-gradient:
-        radial-gradient(ellipse 64% 42% at 14% 4%, rgba(132, 178, 232, 0.12) 0%, transparent 56%),
-        radial-gradient(ellipse 54% 38% at 88% 12%, rgba(186, 206, 232, 0.08) 0%, transparent 52%),
-        linear-gradient(165deg, #0c121c 0%, #111a28 54%, #0c121c 100%);
-      --surface-1: #141d2b;
-      --surface-2: #1c283a;
-      --surface-elevated: #182334;
-      --surface-input: #141e2e;
-      --border-subtle: rgba(196, 218, 246, 0.15);
-      --border-accent: rgba(154, 194, 238, 0.34);
-      --text-primary: #f0f5fb;
-      --text-secondary: #becde0;
-      --text-muted: #90a4be;
-      --brand-solid: #e4eef9;
-      --brand-gradient: linear-gradient(125deg, #eff6fc 0%, #a8ccf0 54%, #d4dfe9 100%);
-      --accent-royal: #9dc5f0;
-      --accent-royal-soft: rgba(157, 197, 240, 0.14);
-      --accent-rose: #d4b2df;
-      --accent-champagne: #c8d8ea;
-      --btn-primary-bg: linear-gradient(135deg, #385c8a 0%, #2a476e 100%);
+        radial-gradient(ellipse 68% 44% at 14% 4%, rgba(98, 172, 255, 0.20) 0%, transparent 56%),
+        radial-gradient(ellipse 58% 40% at 88% 12%, rgba(142, 148, 255, 0.16) 0%, transparent 54%),
+        linear-gradient(165deg, #0c1424 0%, #132038 54%, #0d1526 100%);
+      --surface-1: #182640;
+      --surface-2: #213454;
+      --surface-elevated: #1d2d4a;
+      --surface-input: #1f3150;
+      --border-subtle: rgba(196, 224, 255, 0.19);
+      --border-accent: rgba(136, 198, 255, 0.48);
+      --text-primary: #f4f9ff;
+      --text-secondary: #d2e3f7;
+      --text-muted: #9eb6d4;
+      --brand-solid: #eaf4ff;
+      --brand-gradient: linear-gradient(125deg, #ffffff 0%, #a3d4ff 52%, #b8c4ff 100%);
+      --accent-royal: #99ceff;
+      --accent-royal-soft: rgba(132, 194, 255, 0.20);
+      --accent-rose: #f29ec4;
+      --accent-champagne: #bce0ff;
+      --btn-primary-bg: linear-gradient(135deg, #2d68b8 0%, #4b5fd1 100%);
       --btn-primary-shadow: rgba(0, 0, 0, 0.48);
-      --chat-canvas-bg: #0e1521;
-      --bubble-suwan: linear-gradient(145deg, #1e314a 0%, #17263b 100%);
-      --bubble-mine-border: rgba(154, 194, 238, 0.30);
-      --bubble-mine-text: #f2f7fc;
-      --bubble-mine-muted: #c6d7eb;
-      --bubble-mine-pill-bg: #111d2e;
-      --bubble-mine-pill-text: #dcebfb;
-      --bubble-mine-divider: rgba(157, 197, 240, 0.17);
-      --bubble-mine-subbox-bg: rgba(10, 16, 26, 0.82);
-      --bubble-jingchan: #172232;
-      --bubble-jingchan-border: rgba(196, 218, 246, 0.15);
-      --dock-bg: #0e1520;
-      --dock-active-bg: linear-gradient(165deg, #1d2e46 0%, #162336 100%);
-      --shadow-card: 0 16px 36px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(220, 236, 255, 0.05);
-      --shadow-gold: 0 18px 40px -16px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(157, 197, 240, 0.11);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(157, 197, 240, 0.38) 50%, transparent 100%);
-      --ico-stroke: #dcebfb;
-      --ico-fill-primary: rgba(157, 197, 240, 0.22);
-      --ico-fill-rose: rgba(212, 178, 223, 0.22);
-      --ico-fill-gold: rgba(223, 196, 155, 0.22);
-      --ico-fill-sky: rgba(132, 188, 240, 0.24);
-      --ico-fill-mint: rgba(136, 204, 182, 0.20);
-      --ico-fill-coral: rgba(228, 172, 172, 0.22);
-      --avatar-suwan-bg: linear-gradient(135deg, #385c8a 0%, #5882b5 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #9e526b 0%, #bf718a 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #385c8a 0%, #9dc5f0 100%);
+      --chat-canvas-bg: #0f182b;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 16% 12%, rgba(96, 172, 255, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(138, 142, 255, 0.14) 0%, transparent 50%),
+        linear-gradient(165deg, #0d1526 0%, #14223b 100%);
+      --bubble-suwan: linear-gradient(135deg, #244d8a 0%, #1d3b70 100%);
+      --bubble-mine-border: rgba(136, 198, 255, 0.46);
+      --bubble-mine-text: #ffffff;
+      --bubble-mine-muted: #e0eeff;
+      --bubble-mine-pill-bg: #12274a;
+      --bubble-mine-pill-text: #dceeff;
+      --bubble-mine-divider: rgba(153, 206, 255, 0.20);
+      --bubble-mine-subbox-bg: rgba(10, 17, 30, 0.86);
+      --bubble-jingchan: #1b2b47;
+      --bubble-jingchan-border: rgba(196, 224, 255, 0.19);
+      --dock-bg: #111b2e;
+      --dock-active-bg: linear-gradient(135deg, #243d66 0%, #1d3154 100%);
+      --shadow-card: 0 14px 32px -14px rgba(0, 0, 0, 0.68);
+      --shadow-gold: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(153, 206, 255, 0.50) 50%, transparent 100%);
+      --ico-stroke: #dceeff;
+      --ico-fill-primary: rgba(153, 206, 255, 0.26);
+      --ico-fill-rose: rgba(242, 158, 196, 0.24);
+      --ico-fill-gold: rgba(250, 218, 156, 0.24);
+      --ico-fill-sky: rgba(126, 198, 255, 0.28);
+      --ico-fill-mint: rgba(136, 220, 192, 0.22);
+      --ico-fill-coral: rgba(244, 172, 172, 0.24);
+      --avatar-suwan-bg: linear-gradient(135deg, #2d68b8 0%, #5290e3 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #d94c86 0%, #f075a6 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #3574cc 0%, #7ec2ff 100%);
     }
 
-    /* Dark 4: Espresso Rosewood & Brushed Rose Gold (벨벳 로즈우드) */
+    /* Dark 4 (Suwan Starlight Dark): Moonlight Berry Rose (문라이트 로즈 베리 — 달빛 로즈 & 베리 글로우!) */
     [data-theme="rose-noir"] {
-      --bg-base: #151013;
+      --bg-base: #1a1018;
       --bg-gradient:
-        radial-gradient(ellipse 64% 42% at 14% 4%, rgba(224, 162, 176, 0.12) 0%, transparent 56%),
-        radial-gradient(ellipse 54% 38% at 88% 12%, rgba(222, 186, 162, 0.09) 0%, transparent 52%),
-        linear-gradient(165deg, #151013 0%, #1d151a 54%, #151013 100%);
-      --surface-1: #20181d;
-      --surface-2: #2a2026;
-      --surface-elevated: #251c22;
-      --surface-input: #1e161b;
-      --border-subtle: rgba(246, 218, 226, 0.14);
-      --border-accent: rgba(228, 174, 184, 0.34);
-      --text-primary: #faf2f4;
-      --text-secondary: #d8c2c8;
-      --text-muted: #ad939b;
-      --brand-solid: #f7e6ea;
-      --brand-gradient: linear-gradient(125deg, #faedf0 0%, #eab6c2 52%, #e0bfa8 100%);
-      --accent-royal: #e6b0bc;
-      --accent-royal-soft: rgba(230, 176, 188, 0.14);
-      --accent-rose: #eea2b3;
-      --accent-champagne: #e2c2af;
-      --btn-primary-bg: linear-gradient(135deg, #87495a 0%, #6c3847 100%);
+        radial-gradient(ellipse 68% 44% at 14% 4%, rgba(244, 118, 168, 0.22) 0%, transparent 56%),
+        radial-gradient(ellipse 58% 40% at 88% 12%, rgba(198, 132, 232, 0.15) 0%, transparent 54%),
+        linear-gradient(165deg, #180e16 0%, #241421 54%, #1a1018 100%);
+      --surface-1: #2b1a27;
+      --surface-2: #392334;
+      --surface-elevated: #321e2d;
+      --surface-input: #362030;
+      --border-subtle: rgba(255, 214, 232, 0.19);
+      --border-accent: rgba(250, 158, 196, 0.50);
+      --text-primary: #fff5f9;
+      --text-secondary: #edd4df;
+      --text-muted: #c29fb0;
+      --brand-solid: #ffe8f1;
+      --brand-gradient: linear-gradient(125deg, #ffffff 0%, #ffadd0 52%, #e2b5fc 100%);
+      --accent-royal: #ffadd0;
+      --accent-royal-soft: rgba(255, 156, 198, 0.20);
+      --accent-rose: #ff8fbd;
+      --accent-champagne: #ffc4dc;
+      --btn-primary-bg: linear-gradient(135deg, #b83b73 0%, #d95690 100%);
       --btn-primary-shadow: rgba(0, 0, 0, 0.48);
-      --chat-canvas-bg: #171115;
-      --bubble-suwan: linear-gradient(145deg, #38222b 0%, #2b1a21 100%);
-      --bubble-mine-border: rgba(230, 176, 188, 0.30);
-      --bubble-mine-text: #fbf3f5;
-      --bubble-mine-muted: #dfc8ce;
-      --bubble-mine-pill-bg: #211319;
-      --bubble-mine-pill-text: #f5dce2;
-      --bubble-mine-divider: rgba(230, 176, 188, 0.17);
-      --bubble-mine-subbox-bg: rgba(18, 12, 15, 0.82);
-      --bubble-jingchan: #22191f;
-      --bubble-jingchan-border: rgba(246, 218, 226, 0.15);
-      --dock-bg: #171115;
-      --dock-active-bg: linear-gradient(165deg, #342029 0%, #27181f 100%);
-      --shadow-card: 0 16px 36px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 240, 244, 0.05);
-      --shadow-gold: 0 18px 40px -16px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(226, 194, 175, 0.11);
-      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(230, 176, 188, 0.38) 45%, rgba(226, 194, 175, 0.34) 75%, transparent 100%);
-      --ico-stroke: #f5dce2;
-      --ico-fill-primary: rgba(230, 176, 188, 0.22);
-      --ico-fill-rose: rgba(238, 162, 179, 0.24);
-      --ico-fill-gold: rgba(226, 194, 175, 0.24);
-      --ico-fill-sky: rgba(157, 197, 240, 0.20);
-      --ico-fill-mint: rgba(142, 204, 180, 0.20);
-      --ico-fill-coral: rgba(234, 172, 170, 0.22);
-      --avatar-suwan-bg: linear-gradient(135deg, #87495a 0%, #a86477 100%);
-      --avatar-jingchan-bg: linear-gradient(135deg, #685391 0%, #8871b3 100%);
-      --progress-lux-gradient: linear-gradient(90deg, #87495a 0%, #e6b0bc 100%);
+      --chat-canvas-bg: #1c111a;
+      --chat-canvas-gradient:
+        radial-gradient(circle at 16% 12%, rgba(244, 116, 168, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(196, 126, 232, 0.15) 0%, transparent 50%),
+        linear-gradient(165deg, #190f17 0%, #261522 100%);
+      --bubble-suwan: linear-gradient(135deg, #782b52 0%, #5c2040 100%);
+      --bubble-mine-border: rgba(252, 164, 202, 0.48);
+      --bubble-mine-text: #ffffff;
+      --bubble-mine-muted: #fce0ec;
+      --bubble-mine-pill-bg: #3b1428;
+      --bubble-mine-pill-text: #ffdbed;
+      --bubble-mine-divider: rgba(255, 173, 208, 0.20);
+      --bubble-mine-subbox-bg: rgba(20, 11, 17, 0.86);
+      --bubble-jingchan: #2e1b29;
+      --bubble-jingchan-border: rgba(255, 214, 232, 0.19);
+      --dock-bg: #1f131c;
+      --dock-active-bg: linear-gradient(135deg, #4d2239 0%, #3d1b2f 100%);
+      --shadow-card: 0 14px 32px -14px rgba(0, 0, 0, 0.68);
+      --shadow-gold: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
+      --hairline-lux: linear-gradient(90deg, transparent 0%, rgba(255, 173, 208, 0.50) 50%, transparent 100%);
+      --ico-stroke: #ffdbed;
+      --ico-fill-primary: rgba(255, 173, 208, 0.26);
+      --ico-fill-rose: rgba(255, 143, 189, 0.28);
+      --ico-fill-gold: rgba(250, 218, 156, 0.24);
+      --ico-fill-sky: rgba(158, 202, 248, 0.22);
+      --ico-fill-mint: rgba(142, 218, 190, 0.22);
+      --ico-fill-coral: rgba(248, 172, 176, 0.24);
+      --avatar-suwan-bg: linear-gradient(135deg, #c9427d 0%, #eb6ca2 100%);
+      --avatar-jingchan-bg: linear-gradient(135deg, #744ee0 0%, #9b78f7 100%);
+      --progress-lux-gradient: linear-gradient(90deg, #cf4682 0%, #ff94c0 100%);
     }
 
     /* Universal Dark Mode Helpers (100% Theme-Variable Driven — Zero Purple Hijack!) */
@@ -2121,7 +2161,7 @@
       min-height: 16px !important;
     }
     .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg { filter: none; }
-    /* Prime · v100: Preserve crisp internal icon strokes on pastel/crystal/sakura/jelly across both Light & Dark bubbles */
+    /* Prime · v101: Preserve crisp internal icon strokes on pastel/crystal/sakura/jelly across both Light & Dark bubbles */
     [data-dark="1"][data-iconstyle="pastel"] .cw-msg-row.mine .cw-msg-bubble .cw-ui-ico svg [stroke="#5b3d8a"] { stroke: #ffffff !important; }
     .btn-royal .cw-ui-ico svg, .btn-royal .cw-ico-slot svg { filter: none; }
     [data-iconstyle="crystal"] .btn-royal .cw-ui-ico svg [stroke="#be185d"],
@@ -2768,7 +2808,7 @@
       display: flex !important;
       align-items: center !important;
     }
-    /* Prime · v100: Let each Dark Theme's solid high-contrast --bubble-mine-pill-bg shine cleanly */
+    /* Prime · v101: Let each Dark Theme's solid high-contrast --bubble-mine-pill-bg shine cleanly */
     html body .cw-msg-row.mine .cw-msg-bubble .cw-mine-pill,
     html body .cw-msg-row.mine .cw-msg-bubble .retrans-msg-btn,
     html body .cw-msg-row.mine .cw-msg-bubble .cw-msg-polish-btn,
@@ -3069,13 +3109,13 @@
     html[data-bubblesize="lg"] .cw-msg-bubble .cw-orig-main,
     html[data-bubblesize="lg"] .cw-msg-bubble .cw-trans-main { font-size: 1.10rem !important; line-height: 1.48 !important; }
 
-    /* Prime · v100: Theme-aware high-contrast polish box (no hardcoded white-on-pastel!) */
+    /* Prime · v101: Theme-aware high-contrast polish box (no hardcoded white-on-pastel!) */
 
     /* Prime 4 v42: Zero layout jump on Native APK adjustResize & scroll-anchoring */
     #chatMessagesList { overflow-anchor: auto; }
 
     /* ============================================================
-       Prime · v100: App-Wide Couture Boutique Elevation
+       Prime · v101: App-Wide Couture Boutique Elevation
        (60fps Zero-Blur Silk Gradients, Pearl Specular Rims & Asymmetric Bubbles)
        ============================================================ */
     .cw-msg-bubble * {
@@ -3319,7 +3359,7 @@
     }
 
     /* ============================================================
-       Prime · v100: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
+       Prime · v101: Complete Zero-CDN CSS Utility Coverage & Pixel Audit Polish
        (Fixes every missing arbitrary [px]/[rem] size, absolute offset, z-index & modal cap)
        ============================================================ */
     .text-\[9px\] { font-size: 9px !important; line-height: 1.25 !important; }
@@ -3462,7 +3502,7 @@
       }
     }
 
-    /* ==================== Prime · v100 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
+    /* ==================== Prime · v101 Crisp WeChat & KakaoTalk Bubble Legibility + Clean Header/Toolbar ==================== */
     #chatFullscreenToggleBtn,
     #headerLiveSyncBtn {
       display: none !important;
@@ -3596,7 +3636,7 @@
       will-change: transform;
     }
 
-    /* ==================== Prime · v100 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
+    /* ==================== Prime · v101 WeChat 120fps Zero-Jank & Zero-Reflow Typing Engine ==================== */
     #chatInput {
       field-sizing: content;
       max-height: 84px;
@@ -3623,7 +3663,7 @@
   
       #tab-settings h2, #tab-settings h3, #tab-settings p, #tab-settings [data-i18n], .cw-horiz-card { word-break: keep-all; overflow-wrap: break-word; }
 
-    /* Prime · v100: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
+    /* Prime · v101: 0ms Guaranteed Bottom Dock Visibility & Mobile Browser Toolbar Guard */
     nav.dock-bar {
       bottom: var(--cw-browser-bottom-offset, 0px) !important;
       z-index: 46 !important;
@@ -3645,7 +3685,7 @@
       min-height: 22px;
     }
   
-    /* Prime · v100: Universal LIBRA Native <select> SVG Face Overlay + 6 Icon Modes Contrast */
+    /* Prime · v101: Universal LIBRA Native <select> SVG Face Overlay + 6 Icon Modes Contrast */
     .cw-libra-sel-wrap {
       position: relative;
       display: inline-flex;
@@ -3748,7 +3788,7 @@
 
   
     /* ==========================================================================
-       Prime · v100: Master Couture Quiet-Luxury Theme & Eye-Comfort Bubble Engine
+       Prime · v101: Master Couture Quiet-Luxury Theme & Eye-Comfort Bubble Engine
        (Eliminates all legacy purple `!important` overrides & neon bubble glare!)
        ========================================================================== */
     html, body {
@@ -4046,9 +4086,9 @@
     }
     html:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) #chatMessagesList:not(.cw-has-bg) {
       background-color: var(--chat-canvas-bg) !important;
-      background-image: none !important;
+      background-image: var(--chat-canvas-gradient, none) !important;
       border: 1px solid var(--border-subtle) !important;
-      border-radius: 20px !important;
+      border-radius: 22px !important;
     }
     .cw-msg-row {
       padding-left: 2px !important;
@@ -4076,13 +4116,13 @@
     html[data-dark="1"]:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) .cw-msg-row.mine .cw-msg-bubble {
       background: var(--bubble-suwan) !important;
       color: var(--bubble-mine-text) !important;
-      border: 1.2px solid var(--bubble-mine-border) !important;
-      border-radius: 18px 18px 4px 18px !important;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+      border: 1px solid var(--bubble-mine-border) !important;
+      border-radius: 19px 19px 5px 19px !important;
+      box-shadow: 0 5px 16px -6px rgba(120, 48, 140, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
       padding: 9px 13px !important;
     }
     html[data-dark="1"]:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) .cw-msg-row.mine .cw-msg-bubble {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32) !important;
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
     }
     html:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) .cw-msg-row.partner .cw-msg-bubble,
     html[data-dark="1"]:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) .cw-msg-row.partner .cw-msg-bubble {
@@ -4318,7 +4358,7 @@
     }
   </style>
   <style>
-    /* Prime · v100 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
+    /* Prime · v101 Full-Audit Utility Completion & Global Typography Rhythm Harmonization */
     .h-\[17px\] { height: 17px; }
     .min-w-\[17px\] { min-width: 17px; }
     .min-w-\[130px\] { min-width: 130px; }
@@ -4415,7 +4455,7 @@
   </style>
   <style id="libraDynamicHotfixStyle"></style>
   <style id="cwZeroJank120fpsStyle">
-    /* Prime · v100: 120fps Zero-Overdraw GPU Compositing, Offscreen Virtualization & Instant Touch Engine */
+    /* Prime · v101: 120fps Zero-Overdraw GPU Compositing, Offscreen Virtualization & Instant Touch Engine */
     html, body {
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
@@ -6420,65 +6460,65 @@
       </div>
 
       <div data-setting-card="theme" data-setting-cat="design" class="royal-card rounded-3xl p-5 space-y-3">
-        <h2 class="text-base font-bold flex items-center gap-2"><span>🎨</span> <span data-i18n="themeStudioTitle">화면 테마 바꾸기</span></h2>
+        <h2 class="text-base font-bold flex items-center gap-2"><span>🎨</span> <span data-i18n="themeStudioTitle">로맨틱 시그니처 테마 스튜디오</span></h2>
 
         <!-- Collapsible Drawer 1: Light Mode Themes (6) -->
         <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border-subtle); background: var(--surface-2);">
           <button type="button" id="themeDrawerLightBtn" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left transition">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-sm font-bold truncate" data-i18n="themeLightDrawerTitle">☀️ 라이트 모드 (6종)</span>
+              <span class="text-sm font-bold truncate" data-i18n="themeLightDrawerTitle">☀️ 화사한 라이트 테마 (6종)</span>
               <span id="themeDrawerLightActive" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);"></span>
             </div>
             <span id="themeDrawerLightChevron" class="text-xs text-mut transition-transform duration-200 shrink-0">▾</span>
           </button>
-          <div id="themeDrawerLightBody" class="hidden px-3 pb-3 pt-1 grid grid-cols-2 gap-2 border-t" style="border-color: var(--border-subtle);">
+          <div id="themeDrawerLightBody" class="px-3 pb-3 pt-1 grid grid-cols-2 gap-2 border-t" style="border-color: var(--border-subtle);">
             <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="pastel-royal">
               <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #7c58c4, #e5d4f7);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #d2b27c;"></span>
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #ff7eb6, #9b6bff);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #ffcbe2, #dec4ff);"></span>
               </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themePastel">☀️ 실크 라벤더</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themePastelDesc">실크 아이보리 & 라벤더 펄</div>
+              <div class="text-sm font-bold mt-2" data-i18n="themePastel">🎀 코튼캔디 핑크·퍼플</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themePastelDesc">수완♥징찬 투톤 그라데이션</div>
             </button>
             <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="baby-pink">
               <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #c24d7c, #f9dce8);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #fce7f3;"></span>
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #ec3e82, #ff9ec4);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #ffadd0;"></span>
               </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeBabyPink">🎀 밀크 로즈 핑크</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBabyPinkDesc">눈이 편안한 딸기우유 로즈 실크</div>
-            </button>
-            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="coral-pink">
-              <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #c2565b, #f9dfd9);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #f5c3a8;"></span>
-              </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeCoral">🍑 피치 캐시미어</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeCoralDesc">따뜻한 피치 캐시미어 & 로즈골드</div>
-            </button>
-            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="violet-bloom">
-              <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #9b64e8, #e6b8f8);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #e692c4;"></span>
-              </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeViolet">🪻 오키드 블룸</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeVioletDesc">화사한 오키드 & 작약 미스트</div>
-            </button>
-            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="pastel-blue">
-              <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #3c6db5, #dae8f9);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #dbeafe;"></span>
-              </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeBlue">🩵 세레니티 블루</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBlueDesc">차분한 미스트 블루 & 포슬린</div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeBabyPink">🌸 체리블라썸 핑크</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBabyPinkDesc">수완 픽 · 생기 가득 벚꽃 핑크</div>
             </button>
             <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="pastel-lavender">
               <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #7c56e0, #c4b5fd);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #ede9fe;"></span>
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #6b3fe0, #b89aff);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #c8b5ff;"></span>
               </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeLav">🔮 라벤더 포그</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeLavDesc">은은한 라벤더 포그 & 실버 펄</div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeLav">💜 드림 라일락 퍼플</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeLavDesc">징찬 픽 · 영롱한 라일락 보라</div>
+            </button>
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="violet-bloom">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #c234ad, #b562e8);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #f2b8eb;"></span>
+              </div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeViolet">🌺 피오니 로즈 베리</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeVioletDesc">화사한 작약 베리 & 오키드</div>
+            </button>
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="coral-pink">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #e04a38, #ff9e85);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #ffbfb0;"></span>
+              </div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeCoral">🍑 선셋 피치 코랄</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeCoralDesc">상큼한 과즙 피치 & 코랄</div>
+            </button>
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="pastel-blue">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #296fd1, #7ec2ff);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #b5d8ff;"></span>
+              </div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeBlue">🩵 소다 스카이 블루</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBlueDesc">청량하고 맑은 아쿠아 스카이</div>
             </button>
           </div>
         </div>
@@ -6487,43 +6527,43 @@
         <div class="rounded-2xl border overflow-hidden" style="border-color: var(--border-subtle); background: var(--surface-2);">
           <button type="button" id="themeDrawerDarkBtn" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left transition">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-sm font-bold truncate" data-i18n="themeDarkDrawerTitle">🌙 다크 모드 (4종)</span>
+              <span class="text-sm font-bold truncate" data-i18n="themeDarkDrawerTitle">🌙 별빛 감성 다크 테마 (4종)</span>
               <span id="themeDrawerDarkActive" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);"></span>
             </div>
             <span id="themeDrawerDarkChevron" class="text-xs text-mut transition-transform duration-200 shrink-0">▾</span>
           </button>
-          <div id="themeDrawerDarkBody" class="hidden px-3 pb-3 pt-1 grid grid-cols-2 gap-2 border-t" style="border-color: var(--border-subtle);">
-            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="midnight-black">
-              <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full border border-white/25" style="background: linear-gradient(135deg, #0e0f12, #2b251d);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #dbc08e;"></span>
-              </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeBlack">🖤 오닉스 샴페인</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBlackDesc">매트 블랙 & 브러시드 샴페인 골드</div>
-            </button>
+          <div id="themeDrawerDarkBody" class="px-3 pb-3 pt-1 grid grid-cols-2 gap-2 border-t" style="border-color: var(--border-subtle);">
             <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="velvet-dusk">
               <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #131118, #524075);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #dfc49b;"></span>
+                <span class="w-4 h-4 rounded-full border border-white/25" style="background: linear-gradient(135deg, #130f24, #52349c);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #cebaff;"></span>
               </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeVelvet">🌙 캐시미어 모브</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeVelvetDesc">스모크 모브 차콜 & 웜 펄</div>
-            </button>
-            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="midnight-navy">
-              <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #0c121c, #385c8a);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #9dc5f0;"></span>
-              </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeNavy">🌌 노르딕 사파이어</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeNavyDesc">딥 슬레이트 사파이어 & 실버 미스트</div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeVelvet">🌙 트와일라잇 퍼플</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeVelvetDesc">징찬 다크 · 별빛 로얄 바이올렛</div>
             </button>
             <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="rose-noir">
               <div class="flex items-center gap-1.5">
-                <span class="w-4 h-4 rounded-full" style="background: linear-gradient(135deg, #151013, #6c3847);"></span>
-                <span class="w-4 h-4 rounded-full" style="background: #e6b0bc;"></span>
+                <span class="w-4 h-4 rounded-full border border-white/25" style="background: linear-gradient(135deg, #1a1018, #782b52);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #ffadd0;"></span>
               </div>
-              <div class="text-sm font-bold mt-2" data-i18n="themeRoseNoir">🥀 벨벳 로즈우드</div>
-              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeRoseNoirDesc">에스프레소 로즈우드 & 로즈 골드</div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeRoseNoir">🩷 문라이트 로즈</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeRoseNoirDesc">수완 다크 · 달빛 플럼 로즈</div>
+            </button>
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="midnight-black">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full border border-white/25" style="background: linear-gradient(135deg, #121118, #5e2e50);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #f5b3ce;"></span>
+              </div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeBlack">🖤 오닉스 로즈골드</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeBlackDesc">시크 블랙 & 핑크 로즈골드</div>
+            </button>
+            <button type="button" class="theme-choice-btn royal-subcard rounded-2xl p-3 text-left border-2 transition" data-theme-choice="midnight-navy">
+              <div class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full border border-white/25" style="background: linear-gradient(135deg, #0d1526, #244d8a);"></span>
+                <span class="w-4 h-4 rounded-full" style="background: #99ceff;"></span>
+              </div>
+              <div class="text-sm font-bold mt-2" data-i18n="themeNavy">🌌 오로라 사파이어</div>
+              <div class="text-[11px] text-mut mt-0.5" data-i18n="themeNavyDesc">밤하늘 별빛 사파이어 블루</div>
             </button>
           </div>
         </div>
@@ -6749,7 +6789,7 @@
           </details>
 
           <div class="grid grid-cols-1 gap-2">
-            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v100)</button>
+            <button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Prime · v101)</button>
             <button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚖️ LIBRA 서버 · 징찬 상태 점검</button>
           </div>
           <div id="suwanForceUpgradeStatusBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-relaxed" style="background: var(--accent-royal-soft); color: var(--accent-royal); border: 1px solid var(--border-accent);"></div>
@@ -6995,7 +7035,7 @@
             <span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 items-center">
-            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v100</span>
+            <span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Prime · v101</span>
             <button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button>
             <button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button>
           </div>
@@ -7769,16 +7809,16 @@
           soundPickerTitle: '🔔 알림음 선택',
           soundPreviewBtn: '🔊 미리듣기',
           subCalendar: '📅 달력',
-          themeBlue: '🩵 세레니티 블루',
-          themeBlueDesc: '차분한 프렌치 미스트 블루 & 포슬린',
-          themeLav: '🔮 라벤더 포그',
-          themeLavDesc: '은은한 페리윙클 라벤더 & 실버 펄',
-          themeNavy: '🌌 노르딕 사파이어',
-          themeNavyDesc: '딥 슬레이트 사파이어 & 실버 미스트',
-          themeRoseNoir: '🥀 벨벳 로즈우드',
-          themeRoseNoirDesc: '에스프레소 로즈우드 & 로즈 골드',
-          themeBlack: '🖤 오닉스 샴페인',
-          themeBlackDesc: '매트 블랙 & 브러시드 샴페인 골드',
+          themeBlue: '🩵 소다 스카이 블루',
+          themeBlueDesc: '청량하고 맑은 아쿠아 스카이',
+          themeLav: '💜 드림 라일락 퍼플',
+          themeLavDesc: '징찬 픽 · 영롱한 라일락 보라',
+          themeNavy: '🌌 오로라 사파이어',
+          themeNavyDesc: '밤하늘 별빛 사파이어 블루',
+          themeRoseNoir: '🩷 문라이트 로즈',
+          themeRoseNoirDesc: '수완 다크 · 달빛 플럼 로즈',
+          themeBlack: '🖤 오닉스 로즈골드',
+          themeBlackDesc: '시크 블랙 & 핑크 로즈골드',
           themeLightDrawerTitle: '☀️ 눈 편한 매트 라이트 컬렉션 (6종)',
           themeDarkDrawerTitle: '🌙 저자극 아이케어 다크 컬렉션 (4종)',
           autoNightDarkTitle: '🌙 밤 9시 이후 자동 랜덤 다크모드',
@@ -7837,16 +7877,16 @@
           rpsRock: '바위',
           rpsScissors: '가위',
           rpsPaper: '보',
-          themePastel: '☀️ 실크 라벤더',
-          themePastelDesc: '실크 아이보리 & 라벤더 펄',
-          themeVelvet: '🌙 캐시미어 모브',
-          themeVelvetDesc: '스모크 모브 차콜 & 웜 펄',
+          themePastel: '🎀 코튼캔디 핑크·퍼플',
+          themePastelDesc: '수완♥징찬 투톤 그라데이션',
+          themeVelvet: '🌙 트와일라잇 퍼플',
+          themeVelvetDesc: '징찬 다크 · 별빛 로얄 바이올렛',
           themePearl: '펄 실크',
           themePearlDesc: '아이보리 마블 & 샴페인 골드',
-          themeViolet: '🪻 오키드 블룸',
-          themeBabyPink: '🎀 밀크 로즈 핑크', themeBabyPinkDesc: '눈이 편안한 딸기우유 로즈 실크', themeCoral: '🍑 피치 캐시미어',
-          themeCoralDesc: '따뜻한 피치 캐시미어 & 로즈골드',
-          themeVioletDesc: '화사한 오키드 & 작약 미스트',
+          themeViolet: '🌺 피오니 로즈 베리',
+          themeBabyPink: '🌸 체리블라썸 핑크', themeBabyPinkDesc: '수완 픽 · 생기 가득 벚꽃 핑크', themeCoral: '🍑 선셋 피치 코랄',
+          themeCoralDesc: '상큼한 과즙 피치 & 코랄',
+          themeVioletDesc: '화사한 작약 베리 & 오키드',
           themeAmethyst: '로얄 퍼플',
           themeAmethystDesc: '깊은 제국 보라 & 은빛 라일락',
           homeStudyCheckTag: '징찬 한국어 공부 체크',
@@ -7948,7 +7988,7 @@
           chatPhotoReady: '📷 사진 첨부됨 · 앨범 자동 분류 저장',
           sendBtn: '전송',
           coupleSpaceTitle: 'LUNA · 우리만의 커플공간',
-          subDiary: '🪶 일기·메모', recModeDiary: '🪶 일기', recModeMemo: '📝 메모', subCalendar: '📅 캘린더', chatVaultBtn: '모아보기', chatVaultTitle: '📦 메신저 사진 · 링크 모아보기', vaultTabMedia: '🖼️ 사진·영상', vaultTabLinks: '🔗 링크', phChatSearch: '대화 검색...', calTodayBtn: '오늘', calLegendShort: '🟣일정 · 🩷기념일 · 🩵일기', phCalSchedule: '일정 추가 (자동 번역)...', addCalBtn: '일정 추가', pinLockTitle: '🔒 4자리 PIN 앱 잠금 (내 기기 전용)', pinLockDesc: '둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.', pinSetBtn: 'PIN 설정', pinOffBtn: '잠금 해제', soundPickerTitle: '🎵 알림음 선택 (누르면 바로 미리듣기)', soundPreviewBtn: '▶️ 미리듣기', toneChime: '🔔 로맨틱 차임', toneBubble: '🫧 톡톡 물방울', toneMusicbox: '🎹 오르골', toneHeart: '💓 두근두근', toneSparkle: '✨ 스파클', uploadSoundBtn: '🎙️ 내 목소리', stTabWechat: '😊 위챗 이모지', stTabStickers: '🎀 커플 스티커', stTabGifs: '🎞️ 우리 움짤', missionTapHint: '눌러서 오늘 미션 뽑기', autoHealTitle: '🛠️ 자동 버그 픽스 & 동기화 복구', autoHealDesc: '실시간 공유가 끊기거나 화면이 멈추면 백그라운드에서 자동 복구하고, 버튼 한 번으로 즉시 점검·재연결할 수 있어요.', autoHealBtn: '🛠️ 원터치 복구', phNewFolder: '새 폴더 이름...', addFolderBtn: '📁 폴더 추가', iconStyleTitle: '⚖️ LIBRA 감성 아이콘 그림체 (4종)', iconStyleDesc: '가장 예쁘고 선명한 4가지 일러스트 아이콘을 앱 전체에 100% 고정 적용해요.', istylePastel: '파스텔 그림체', istyleWatercolor: '코지 수채화', istyleSakura: '체리블라썸', istyleSoda: '소다 클라우드', istyleLatte: '크림 라떼', istyleMoonlit: '문라이트 실버', istyleLine: '크리스탈 쥬얼', istyleJelly: '피치 모찌 3D', themeBlue: '🩵 세레니티 블루', themeBlueDesc: '차분한 프렌치 미스트 블루 & 포슬린', themeLav: '🔮 라벤더 포그', themeLavDesc: '은은한 페리윙클 라벤더 & 실버 펄', chatToneLover: '💜 연인체', chatToneCasual: '☀️ 일상', chatTonePolite: '🎩 존댓말',
+          subDiary: '🪶 일기·메모', recModeDiary: '🪶 일기', recModeMemo: '📝 메모', subCalendar: '📅 캘린더', chatVaultBtn: '모아보기', chatVaultTitle: '📦 메신저 사진 · 링크 모아보기', vaultTabMedia: '🖼️ 사진·영상', vaultTabLinks: '🔗 링크', phChatSearch: '대화 검색...', calTodayBtn: '오늘', calLegendShort: '🟣일정 · 🩷기념일 · 🩵일기', phCalSchedule: '일정 추가 (자동 번역)...', addCalBtn: '일정 추가', pinLockTitle: '🔒 4자리 PIN 앱 잠금 (내 기기 전용)', pinLockDesc: '둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.', pinSetBtn: 'PIN 설정', pinOffBtn: '잠금 해제', soundPickerTitle: '🎵 알림음 선택 (누르면 바로 미리듣기)', soundPreviewBtn: '▶️ 미리듣기', toneChime: '🔔 로맨틱 차임', toneBubble: '🫧 톡톡 물방울', toneMusicbox: '🎹 오르골', toneHeart: '💓 두근두근', toneSparkle: '✨ 스파클', uploadSoundBtn: '🎙️ 내 목소리', stTabWechat: '😊 위챗 이모지', stTabStickers: '🎀 커플 스티커', stTabGifs: '🎞️ 우리 움짤', missionTapHint: '눌러서 오늘 미션 뽑기', autoHealTitle: '🛠️ 자동 버그 픽스 & 동기화 복구', autoHealDesc: '실시간 공유가 끊기거나 화면이 멈추면 백그라운드에서 자동 복구하고, 버튼 한 번으로 즉시 점검·재연결할 수 있어요.', autoHealBtn: '🛠️ 원터치 복구', phNewFolder: '새 폴더 이름...', addFolderBtn: '📁 폴더 추가', iconStyleTitle: '⚖️ LIBRA 감성 아이콘 그림체 (4종)', iconStyleDesc: '가장 예쁘고 선명한 4가지 일러스트 아이콘을 앱 전체에 100% 고정 적용해요.', istylePastel: '파스텔 그림체', istyleWatercolor: '코지 수채화', istyleSakura: '체리블라썸', istyleSoda: '소다 클라우드', istyleLatte: '크림 라떼', istyleMoonlit: '문라이트 실버', istyleLine: '크리스탈 쥬얼', istyleJelly: '피치 모찌 3D', themeBlue: '🩵 소다 스카이 블루', themeBlueDesc: '청량하고 맑은 아쿠아 스카이', themeLav: '💜 드림 라일락 퍼플', themeLavDesc: '징찬 픽 · 영롱한 라일락 보라', chatToneLover: '💜 연인체', chatToneCasual: '☀️ 일상', chatTonePolite: '🎩 존댓말',
           subQa: '💌 문답',
           subCapsule: '⏳ 타임캡슐',
           subMemo: '📝 메모',
@@ -10628,7 +10668,7 @@
           .replace(/发(?:会儿)?呆/g, '静静发呆放空')
           .replace(/追剧/g, '看电视剧')
           .replace(/塞车/g, '堵车')
-          // 6) Prime · v100 Systemic Chinese Polysemy & Slang Disambiguator (blocks '나 끝났어', '큰이모', '카드', '불났다', '다리가 시다', '소'!)
+          // 6) Prime · v101 Systemic Chinese Polysemy & Slang Disambiguator (blocks '나 끝났어', '큰이모', '카드', '불났다', '다리가 시다', '소'!)
           .replace(/我结束了/g, '我已经忙完结束了')
           .replace(/刚结束/g, '刚刚忙完结束')
           .replace(/快结束了/g, '马上就忙完结束了')
@@ -10737,7 +10777,7 @@
           [/(먹엇|머것|입엇|씻엇|찍엇|걸엇|들엇|죽겟|미치겟|모르겟|알겟)(어|어요|네|지|다)/g, function(_, st, ed) {
             return st.replace('머것', '먹었').replace(/엇$/, '었').replace(/겟$/, '겠') + ed;
           }],
-          // Prime · v100 Systemic Korean Typos, False-Friends & 1st-Person '오빠' Disambiguator
+          // Prime · v101 Systemic Korean Typos, False-Friends & 1st-Person '오빠' Disambiguator
           [/(?:됫|됏|되써|돼써)(?=어|어요|네|다|지|[\s,.!?~ㅎㅋㅠㅜ]|$)/g, '됐'],
           [/됐어어+|되써+|돼써+/g, '됐어'],
           [/바빳/g, '바빴'], [/아팟/g, '아팠'], [/예뻣|이뻣/g, '예뻤'], [/슬펏/g, '슬펐'], [/기뻣/g, '기뻤'], [/나빳/g, '나빴'],
@@ -12052,7 +12092,7 @@
       }
       window.__isBoilerplateAlbumCaptionText = isBoilerplateAlbumCaptionText;
 
-      // Prime · v100: Tight ±75s SAME-SENDER-ONLY chat hint (eliminates partner "밥 먹었어?" / "집이야?" polluting selfie/scenery photos!)
+      // Prime · v101: Tight ±75s SAME-SENDER-ONLY chat hint (eliminates partner "밥 먹었어?" / "집이야?" polluting selfie/scenery photos!)
       function buildRecentSenderChatHint(senderRole, refTs) {
         try {
           const msgs = (state && state.chat && Array.isArray(state.chat.messages)) ? state.chat.messages : [];
@@ -15158,7 +15198,7 @@
         compressImageToDataUrl: (f, maxW) => (typeof compressImageToDataUrl === 'function' ? compressImageToDataUrl(f, maxW) : Promise.reject(new Error('no_comp'))),
         mediaUrl: (u, mime) => { try { return typeof __cwMediaUrl === 'function' ? __cwMediaUrl(u, mime) : u; } catch (_) { return u; } }
       };
-        // Prime · v100: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
+        // Prime · v101: O(1) In-Place Bubble Translation Patcher (0.15ms DOM update, zero typing/scroll stutter!)
         function __collapseUnexpectedLineBreaks(strVal, origTxt) {
           let out = String(strVal || '').replace(/\r\n?/g, '\n');
           const origHasNewline = /\n/.test(String(origTxt || '').trim());
@@ -15304,7 +15344,7 @@
         }
         window.__patchChatMsgTranslationInDom = patchChatMsgTranslationInDom;
 
-        // Prime · v100: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
+        // Prime · v101: Clock-Skew-Immune Two-Stage 0.10s Instant-First Translation Resolver (Zero HTTP Stampede!)
         const __cwTranslatingIds = new Set();
         const __cwRepairedV64Ids = new Set();
         let __cwRelayUpgradeInFlight = 0;
@@ -15430,7 +15470,7 @@
               // CLOCK-SKEW IMMUNE: partner pending messages resolve at 0ms immediately even if partner clock is ahead!
               const rawAgeMs = m.ts ? (now - Number(m.ts)) : 9999;
               const isStuck = (isPendingTr && (isFromPartner || rawAgeMs > 1200 || rawAgeMs < -2000)) || isMixedHalfKo;
-              // Prime · v100: ONLY trigger background AI repair when existing translation is genuinely broken/mistranslated (NEVER rewrite valid settled translations!)
+              // Prime · v101: ONLY trigger background AI repair when existing translation is genuinely broken/mistranslated (NEVER rewrite valid settled translations!)
               const needsAiPrecisionUpgrade = canKoreaAiRelay
                 && !isStuck
                 && !isPendingTr
@@ -15466,7 +15506,7 @@
               (async (targetMsg, isRelayUpgrade) => {
                 try {
                   if (!isRelayUpgrade) {
-                    // Prime · v100 AI-First Incoming Resolver: race Gemini Couple AI (<=650ms) first when key is active, else instant neural + Couple Harmonizer!
+                    // Prime · v101 AI-First Incoming Resolver: race Gemini Couple AI (<=650ms) first when key is active, else instant neural + Couple Harmonizer!
                     let settledFirst = false;
                     if (typeof __callGeminiCoupleTranslate === 'function' && !isMainlandChinaClient() && __getActiveGeminiKey()) {
                       window.__cwAiRelayUpgradedIds.add(targetMsg.id);
@@ -15512,7 +15552,7 @@
           return !!window.__cwIsImeComposing || ((performance.now ? performance.now() : Date.now()) - (window.__cwLastUserTypingTs || 0)) < 2200;
         };
         // ============================================================================
-        // ⚖️ Prime · v100: LIBRA Autonomous 120Hz App-Wide Zero-Jank Performance Governor
+        // ⚖️ Prime · v101: LIBRA Autonomous 120Hz App-Wide Zero-Jank Performance Governor
         // ============================================================================
         (function initLibra120HzAppGovernorV90() {
           if (window.__cwLibraAppGovernor) return;
@@ -15634,7 +15674,7 @@
           }, 8500);
 
           window.__cwLibraAppGovernor = {
-            version: 'Prime · v100',
+            version: 'Prime · v101',
             isInteracting: window.__isUserInteractingNow,
             scheduleIdleTask: scheduleIdleTask,
             sweepNow: triggerSilentZeroJankSweep
@@ -15673,7 +15713,7 @@
       let activeCityTarget = 'suwan';
       let activeMoodTarget = 'suwan';
 
-      // Prime · v100: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
+      // Prime · v101: UTF-16 Surrogate-Safe System Media Caption Parser & Multi-Photo Auto-Healer
       const __cwSysCapMemo = new Map();
       const __rawParseSysMediaCaption = function(rawStr) {
         if (!rawStr && rawStr !== 0) return null;
@@ -15715,7 +15755,7 @@
         return res;
       };
 
-      // Prime · v100: Strict Media Data-URI Validator & Non-Destructive Broken Photo Tracker
+      // Prime · v101: Strict Media Data-URI Validator & Non-Destructive Broken Photo Tracker
       window.__cwBrokenAlbumIds = window.__cwBrokenAlbumIds || new Set();
       window.__cwBrokenChatMsgIds = window.__cwBrokenChatMsgIds || new Set();
       window.__isValidMediaDataUrl = function(rawUrl, expectedType) {
@@ -15831,7 +15871,7 @@
         return { brokenAlbums: brokenAlbCnt, brokenMsgs: brokenMsgCnt };
       };
 
-      // Prime · v100: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
+      // Prime · v101: O(1) Zero-Collision Media Content Fingerprint & Couple Album Duplicate Cleaner + Caption Healer
       window.__computeMediaDataFingerprint = function(dataUrl) {
         if (!dataUrl || typeof dataUrl !== 'string') return '';
         const len = dataUrl.length;
@@ -16421,7 +16461,7 @@
         return mutated;
       };
 
-      // Prime · v100: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
+      // Prime · v101: Surgical Twin-Bubble Coalescer & Phantom Push-Preview Purger
       window.__dedupeNearIdenticalChatMessages = function(rawMsgs, recordDeletedTwins) {
         if (!Array.isArray(rawMsgs) || rawMsgs.length === 0) return [];
         const normRole = function(s) {
@@ -17534,7 +17574,7 @@
         if (setPanel && setPanel.classList.contains('active')) setTimeout(updateVaultIndicators, 60);
       }
 
-      // Prime · v100: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
+      // Prime · v101: Register __cwBridge at 0ms top-level so 뜻풀이 / WebFonts / Status Pill NEVER see undefined during boot!
       window.__cwBridge = {
         getState: function() { return state; },
         showToast: function(m) { if (typeof showToast === 'function') showToast(m); },
@@ -17542,7 +17582,7 @@
         speakText: function(t, l, sl) { if (typeof speakText === 'function') speakText(t, l, sl); }
       };
 
-      // Prime · v100: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
+      // Prime · v101: Deterministic Read-Receipt Watermark -> Message Bubble Synchronizer
       let __cwLastReadWmFastSig = '';
       function syncReadWatermarkToMessagesInPlace() {
         try {
@@ -17767,7 +17807,7 @@
         };
       }
 
-      // Prime · v100 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
+      // Prime · v101 Top-Level Hoisted Core Helpers (accessible in loadState, bindEvents, renderAll & Self-Heal)
       function extractMsgTimestamp(m) {
         if (!m) return 0;
         const direct = Number(m.ts || m.createdAt);
@@ -18224,16 +18264,16 @@
          7. THEME, FONT, LANGUAGE, NAVIGATION, CLOCKS & WEATHER
          ============================================================ */
       const THEMES = [
-        { id: 'pastel-royal', icon: '☀️', labelKo: '실크 라벤더', labelZh: '丝绸浅紫' },
-        { id: 'baby-pink', icon: '🎀', labelKo: '밀크 로즈 핑크', labelZh: '牛奶玫瑰粉' },
-        { id: 'coral-pink', icon: '🍑', labelKo: '피치 캐시미어', labelZh: '蜜桃羊绒粉' },
-        { id: 'violet-bloom', icon: '🪻', labelKo: '오키드 블룸', labelZh: '丁香花语' },
-        { id: 'pastel-blue', icon: '🩵', labelKo: '세레니티 블루', labelZh: '雾霭晴空蓝' },
-        { id: 'pastel-lavender', icon: '🔮', labelKo: '라벤더 포그', labelZh: '粉彩薰衣草紫' },
-        { id: 'midnight-black', icon: '🖤', labelKo: '오닉스 샴페인', labelZh: '黑曜香槟金' },
-        { id: 'velvet-dusk', icon: '🌙', labelKo: '캐시미어 모브', labelZh: '羊绒暮紫' },
-        { id: 'midnight-navy', icon: '🌌', labelKo: '노르딕 사파이어', labelZh: '北欧蓝宝石' },
-        { id: 'rose-noir', icon: '🥀', labelKo: '벨벳 로즈우드', labelZh: '丝绒玫瑰木' }
+        { id: 'pastel-royal', icon: '🎀', labelKo: '코튼캔디 핑크·퍼플', labelZh: '棉花糖粉紫渐变' },
+        { id: 'baby-pink', icon: '🌸', labelKo: '체리블라썸 핑크', labelZh: '樱花草莓奶粉' },
+        { id: 'pastel-lavender', icon: '💜', labelKo: '드림 라일락 퍼플', labelZh: '梦幻丁香紫' },
+        { id: 'violet-bloom', icon: '🌺', labelKo: '피오니 로즈 베리', labelZh: '芍药浆果紫粉' },
+        { id: 'coral-pink', icon: '🍑', labelKo: '선셋 피치 코랄', labelZh: '落日蜜桃珊瑚' },
+        { id: 'pastel-blue', icon: '🩵', labelKo: '소다 스카이 블루', labelZh: '气泡晴空蓝' },
+        { id: 'velvet-dusk', icon: '🌙', labelKo: '트와일라잇 퍼플', labelZh: '星夜暮光紫' },
+        { id: 'rose-noir', icon: '🩷', labelKo: '문라이트 로즈', labelZh: '月光玫瑰黑' },
+        { id: 'midnight-black', icon: '🖤', labelKo: '오닉스 로즈골드', labelZh: '黑曜玫瑰金' },
+        { id: 'midnight-navy', icon: '🌌', labelKo: '오로라 사파이어', labelZh: '极光蓝宝石' }
       ];
       const DARK_THEME_IDS = new Set(['velvet-dusk', 'royal-amethyst', 'midnight-black', 'midnight-navy', 'rose-noir']);
 
@@ -19042,7 +19082,7 @@
         const isDarkTheme = DARK_THEME_IDS.has(valid.id);
         document.documentElement.setAttribute('data-dark', isDarkTheme ? '1' : '0');
         try { localStorage.setItem(isDarkTheme ? 'cw_last_dark_theme' : 'cw_last_light_theme', valid.id); } catch (_) {}
-        const tcMap = { 'pastel-royal': '#f7f5fa', 'velvet-dusk': '#131118', 'midnight-black': '#0e0f12', 'midnight-navy': '#0c121c', 'rose-noir': '#151013', 'pearl-silk': '#f7f5fa', 'violet-bloom': '#f9f4fc', 'royal-amethyst': '#131118', 'baby-pink': '#fcf6f8', 'coral-pink': '#fcf7f5', 'pastel-blue': '#f4f8fd', 'pastel-lavender': '#f6f5fc' };
+        const tcMap = { 'pastel-royal': '#f9eaf6', 'velvet-dusk': '#130f24', 'midnight-black': '#121118', 'midnight-navy': '#0d1526', 'rose-noir': '#1a1018', 'pearl-silk': '#f9eaf6', 'violet-bloom': '#fae6f8', 'royal-amethyst': '#130f24', 'baby-pink': '#ffe8f1', 'coral-pink': '#ffebe4', 'pastel-blue': '#e3f1ff', 'pastel-lavender': '#ece4ff' };
         const bgHex = tcMap[valid.id] || '#faf7f2';
         if (tcMeta) tcMeta.setAttribute('content', bgHex);
         const csMeta = document.getElementById('colorSchemeMeta');
@@ -19287,7 +19327,7 @@
         __setI18nId('directApkDownloadBtn', '📲 앱 업데이트', '📲 下载安装包');
         const __verPillEl = document.getElementById('appVersionBadgePill');
         if (__verPillEl) {
-          __verPillEl.textContent = 'Prime · v100';
+          __verPillEl.textContent = 'Prime · v101';
         }
         const __cfrSt = document.getElementById('cloudFullRestoreStatus');
         if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {
@@ -21818,7 +21858,7 @@
             };
           }
 
-          // Prime · v100: O(1) Single Delegated Click Listener on #chatMessagesList (replaces 15 full-DOM querySelectorAll passes!)
+          // Prime · v101: O(1) Single Delegated Click Listener on #chatMessagesList (replaces 15 full-DOM querySelectorAll passes!)
           if (listEl && !listEl.__cwDelegatedClickV70) {
             listEl.__cwDelegatedClickV70 = true;
             listEl.addEventListener('click', async (ev) => {
@@ -23918,7 +23958,7 @@
         document.querySelectorAll('.theme-choice-btn').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice'), false)));
 
 
-        /* Prime · v100: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
+        /* Prime · v101: Handled via unified 0ms delegated listener (__cwDelegatedStyleBtnsBoundV50) */
         document.querySelectorAll('.fontsize-btn').forEach(btn => btn.addEventListener('click', () => applyFontSize(btn.getAttribute('data-size'), false)));
 
         // City Modal
@@ -25240,7 +25280,7 @@
           // Two-Stage 0.10s Instant-First Outgoing Translation: paints neural translation in ~90ms, then upgrades via AI in-place!
           if (needsAsyncTrans && !(__cachedQuick && __cachedQuick.translated)) {
             (async () => {
-              // Prime · v100 AI-First Fast Window: give Gemini Couple AI / Curated Dict a 620ms priority window to paint ONCE as primary!
+              // Prime · v101 AI-First Fast Window: give Gemini Couple AI / Curated Dict a 620ms priority window to paint ONCE as primary!
               // Only paint fast neural fallback if AI hasn't resolved by 620ms (or when no AI key is set -> 0ms instant neural!).
               const __hasLiveAiKey = !!(typeof __getActiveGeminiKey === 'function' && __getActiveGeminiKey() && !isMainlandChinaClient());
               let __primaryResolved = false;
@@ -25865,7 +25905,7 @@
           document.getElementById('chatReplyBar')?.classList.add('hidden');
         });
 
-        // Plus 1.4 + Prime · v100: Deduplicated Immediate + rAF Auto-Scroll Helper (exact scrollTop with zero duplicate layout thrash!)
+        // Plus 1.4 + Prime · v101: Deduplicated Immediate + rAF Auto-Scroll Helper (exact scrollTop with zero duplicate layout thrash!)
         let __cwScrollTimers = [];
         let __cwScrollBotRaf = 0;
         function scrollChatToBottom(afterSendOrResize) {
@@ -26052,7 +26092,7 @@
         document.addEventListener('fullscreenchange', onFsViewportReset);
         document.addEventListener('webkitfullscreenchange', onFsViewportReset);
 
-        // Prime · v100 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
+        // Prime · v101 Zero-Reflow 120fps Typing Pulse (0 layout reflow, 0 saveState/804-msg scan during keystrokes!)
         let lastTypingSigTs = 0;
         const __nativeCssFieldSizing = (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('field-sizing', 'content'));
         const syncChatInputHeight = () => {
@@ -26603,7 +26643,7 @@
             startCmVoiceRecording(true);
             return;
           }
-          const EXPECTED_APK_BUILD_VER = 524;
+          const EXPECTED_APK_BUILD_VER = 525;
           if (t.id === 'cwInAppUpdateModal' || t.closest('#cwInAppUpdCloseBtn') || t.closest('#cwInAppUpdLaterBtn')) {
             document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');
             try { localStorage.setItem('cw_dismiss_apk_upd_v' + EXPECTED_APK_BUILD_VER, '1'); } catch (_) {}
@@ -26730,7 +26770,7 @@
         // Patch Notes (Bilingual Changelog History — updated every release)
         const PATCH_NOTES_HISTORY = [
         {
-          ver: 'Prime · v100',
+          ver: 'Prime · v101',
           date: '2026-12-06',
           koTitle: '🌐 앱 전체 한·중 번역 엔진 근본 개편 + 다의어·줄임말·받침오타·기계직역 전수 교정 (versionCode 517)',
           zhTitle: '🌐 全局韩中翻译引擎架构重构 + 多义词·网络俚语·打字误差·生硬直译全面根治（versionCode 517）',
@@ -27323,7 +27363,7 @@
           const isZh = state.lang === 'zh';
           const titleEl = document.getElementById('patchNotesTitle');
           const bodyEl = document.getElementById('patchNotesBody');
-          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v100 更新日志' : '📜 灿完时光 Prime · v100 업데이트 소식';
+          if (titleEl) titleEl.textContent = isZh ? '📜 灿完时光 Prime · v101 更新日志' : '📜 灿完时光 Prime · v101 업데이트 소식';
           if (!bodyEl) return;
           const latestOnly = PATCH_NOTES_HISTORY.slice(0, 1);
           bodyEl.innerHTML = latestOnly.map((entry) => `
@@ -28940,7 +28980,7 @@
           } catch (_) {}
         };
 
-        // Prime · v100: Universal LIBRA Native <select> SVG Face Overlay Engine (converts raw OS emoji options like 🤖 자동 세분화 분류 into themed SVG faces!)
+        // Prime · v101: Universal LIBRA Native <select> SVG Face Overlay Engine (converts raw OS emoji options like 🤖 자동 세분화 분류 into themed SVG faces!)
         function renderLibraSelectFaceHtml(rawText, modeOverride) {
           const m = ICON_PACKS[modeOverride] ? modeOverride : libraGetLockedIconMode();
           const txt = String(rawText || '').trim();
@@ -29005,7 +29045,7 @@
         }
         window.__libraSyncAllNativeSelectFaces = syncAllNativeSelectFacesInRoot;
 
-        // Prime · v100: Real Verifiable LIBRA Visible DOM Icon & Select Auditor (counts & heals any raw leak on the spot!)
+        // Prime · v101: Real Verifiable LIBRA Visible DOM Icon & Select Auditor (counts & heals any raw leak on the spot!)
         window.__libraLastAuditStats = { mode: 'pastel', verifiedIcons: 0, selectFaces: 0, healedNow: 0, rawLeaksRemaining: 0, ts: 0 };
         function libraAuditAndHealAllVisibleIconsNow(modeOverride) {
           const m = ICON_PACKS[modeOverride] ? modeOverride : libraGetLockedIconMode();
@@ -29070,7 +29110,7 @@
               if (mut.type === 'attributes' && mut.target && mut.target.nodeType === 1) {
                 const el = mut.target;
                 const oldCls = mut.oldValue || '';
-                // Prime · v100 O(1) Unhide-Only Filter: ignore 99% of button/tab/scroll class changes unless `.hidden` was JUST removed!
+                // Prime · v101 O(1) Unhide-Only Filter: ignore 99% of button/tab/scroll class changes unless `.hidden` was JUST removed!
                 const wasHidden = oldCls === 'hidden' || oldCls.indexOf('hidden ') === 0 || oldCls.indexOf(' hidden') !== -1;
                 if (wasHidden && !el.classList.contains('hidden') && el.dataset && el.dataset.cwUnhideIcoMode !== curMode && !shouldSkipEmojiNode(el)) {
                   emojiMutQueue.add(el);
@@ -32185,7 +32225,7 @@
               }
             });
           }
-          // Prime · v100: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
+          // Prime · v101: Sync albumUnpoisonTsV47 & block stale pre-unpoison tombstones from re-hiding rescued couple photos!
           const __curAlbUnpTs = Math.max(Number(state.albumUnpoisonTsV47 || 0), Number(localStorage.getItem('cw_album_unpoison_ts_v47') || 0));
           const __incAlbUnpTs = Number(inc.albumUnpoisonTsV47 || (inc.profile && inc.profile.albumUnpoisonTsV47) || 0);
           if (__incAlbUnpTs > __curAlbUnpTs && typeof window.__unpoisonAllBlockedCouplePhotosV47 === 'function') {
@@ -32720,7 +32760,7 @@
                 try { window.__sendTargetedMissingMediaOnce(__pNeedIds); } catch (_) {}
               }, 450);
             }
-            // Prime · v100: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
+            // Prime · v101: Persistent Partner Full Photo Pull Queue (works even if partner browser was closed when requested!)
             const __pullCmdKey = __pRoleNeed + 'PullAllPhotosCmdTs';
             const __incPullAllTs = Number(inc.profile[__pullCmdKey] || 0);
             if (__incPullAllTs > 0) {
@@ -34338,7 +34378,7 @@
               else if (data.v === 'pro2_signal') {
                 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
                   publishEmqxRetained(room, 'sync', '');
-                  if (data.minVer === 'Prime · v100') return;
+                  if (data.minVer === 'Prime · v101') return;
                 }
                 handleIncomingChatSignal(data, !isRetainedMqtt);
               }
@@ -34421,7 +34461,7 @@
           const room = getSyncRoomCode();
           if (!room) return;
           if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-          // Prime · v100 Unified Multi-Broker Mesh: keep ALL reachable Port-443/8884/8084 brokers connected simultaneously so Qingdao & Seoul ALWAYS intersect on shared Retained & Live media!
+          // Prime · v101 Unified Multi-Broker Mesh: keep ALL reachable Port-443/8884/8084 brokers connected simultaneously so Qingdao & Seoul ALWAYS intersect on shared Retained & Live media!
           if (mqtt443SubscribedRoom && mqtt443SubscribedRoom !== room) {
             __mqttMeshEntries.forEach(it => { try { if (it && it.ws) it.ws.close(); } catch (_) {} });
             __mqttMeshEntries = [];
@@ -37075,7 +37115,7 @@
             const prevInfo = window.__cwPartnerPresence[sig.myRole] || { online: false, inChatNow: false, lastSeen: 0 };
             const rawSigTs = Number(sig.ts || 0);
             const sigAgeMs = rawSigTs > 0 ? Math.abs(Date.now() - rawSigTs) : 0;
-            // Prime · v100 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
+            // Prime · v101 Accurate Real-Time Presence: live arrivals tolerate carrier clock skew; historical/retained checks strict 20s!
             const isFreshOnline = !!sig.online && (isLiveArrival !== false ? sigAgeMs <= 900000 : sigAgeMs <= 20000);
             const boundedSigTs = rawSigTs > 0 ? Math.min(Date.now(), rawSigTs) : 0;
             const nextLastSeen = isFreshOnline
@@ -37127,7 +37167,7 @@
             }
             return;
           }
-          /* Prime · v100: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
+          /* Prime · v101: getMyLatestSentMsgTs & markMyMsgsReadByPartnerUpTo hoisted to sync-engine scope */
 
           if (sig.kind === 'typing') {
             const myRoleNow = state.myRole || 'suwan';
@@ -38793,7 +38833,7 @@
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v100', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v101', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               publishEmqxRetained(rm, 'sync', pkt);
             } catch (_) {}
           },
@@ -38801,7 +38841,7 @@
             try {
               const rm = getSyncRoomCode();
               if (!rm) return;
-              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v100', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+              const pkt = JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Prime · v101', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
               const wire = await e2eeWrapString(pkt);
               await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
                 method: 'POST',
@@ -39159,7 +39199,7 @@
 
             const lastId = loadLastEventId();
             const safeFrom = Math.max(0, lastId - 15);
-            // Prime · v100 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
+            // Prime · v101 Zero-Gap Paginated Delta Engine: 160-row window + automatic gap-bridge fetch BEFORE cursor advance so ZERO messages are ever skipped!
             const fastUrl = lastId > 0
               ? `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&id=gt.${safeFrom}&order=id.desc&limit=160`
               : `${SUPABASE_URL}/rest/v1/couple_sync_events?room_id=eq.${encodeURIComponent(room)}&kind=neq.media&order=id.desc&limit=120`;
@@ -40160,7 +40200,7 @@
               const cid = cand.id || ('alb_rescued_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
               if (delAlb.has(cid)) return;
               if (cid.indexOf('alb_sync_') === 0 && delMsg.has(cid.slice(9))) return;
-              // Prime · v100 O(1) Pre-Decode Short-Circuit: skip expensive full-HD JPEG decode if cid or fingerprint is ALREADY healthy!
+              // Prime · v101 O(1) Pre-Decode Short-Circuit: skip expensive full-HD JPEG decode if cid or fingerprint is ALREADY healthy!
               if (haveIdSet.has(cid)) return;
               const existingBroken = state.albums.find(a => a && !isHealthy(a) && (a.id === cid || (cand.caption && a.caption && String(a.caption).trim() === String(cand.caption).trim())));
               const fp = window.__computeMediaDataFingerprint ? window.__computeMediaDataFingerprint(cand.dataUrl) : cand.dataUrl;
@@ -41472,7 +41512,7 @@
         }
         window.__requestPartnerVaultSync = requestPartnerVaultSync;
 
-        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v100+!)
+        // Multi-Wave All-804-Message Partner Media Harvester (works against BOTH Prime · v12 AND Prime · v101+!)
         let __cwHarvesterCursor = 0;
         let __cwHarvesterWaveCnt = 0;
         function collectAllUnloadedChatMediaIds() {
@@ -41695,7 +41735,7 @@
           }
         };
 
-        // ==================== Prime · v100: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
+        // ==================== Prime · v101: AURA + LIBRA + LUNA Autonomous Missing-Chat Watchdog ====================
         window.__cwAiMediaTryTsMap = window.__cwAiMediaTryTsMap || {};
         window.__cwAiRecoveredMediaTotal = Number(window.__cwAiRecoveredMediaTotal || 0);
         window.__cwAiRuntimeFixesTotal = Number(window.__cwAiRuntimeFixesTotal || 0);
@@ -46299,7 +46339,7 @@
 
       async function init() {
 
-        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v100)
+        // 1-Tap Force Live Update & Automatic Stale-Cache Buster (Prime · v101)
         /* ==================== PRIME · v1 5 CORE MESSENGER ESSENTIALS ==================== */
         (function initFiveMessengerCoreBasics() {
           // 1) 🔴 Live Unread Partner Message Count Badge on Bottom Dock CW Talk Icon
@@ -46973,7 +47013,7 @@
           });
         })();
 
-        const RUNNING_SW_VER = 'chanwan-sw-prime-v100';
+        const RUNNING_SW_VER = 'chanwan-sw-prime-v101';
         window.RUNNING_SW_VER = RUNNING_SW_VER;
         try {
           if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -47027,7 +47067,7 @@
         async function seedSeoulCloudOtaMirror(forceSeed) {
           if (typeof CompressionStream === 'undefined') return false;
           if (!forceSeed && isMainlandChinaClient()) return false;
-          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v100';
+          const curSw = window.RUNNING_SW_VER || 'chanwan-sw-prime-v101';
           if (!forceSeed) {
             try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
           }
@@ -48489,7 +48529,7 @@
         }
         window.__broadcastPresenceNow = broadcastPresence;
 
-        // Prime · v100 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
+        // Prime · v101 Unified Instant Zero-Gap Launch / Resume / Tab-Open Turbo Synchronizer
         let __lastInstantZeroGapTs = 0;
         window.__runInstantZeroGapMessengerSyncV50 = function(reason) {
           const nowZ = Date.now();
@@ -48687,10 +48727,10 @@
 
       
       /* ==================== PARTNER PHONE REMOTE HEALTH MONITOR & CHINA ROUTE DIAGNOSTICS (v88) ==================== */
-      window.APP_VER_NOW = 'Prime · v100';
-      window.RUNNING_SW_VER = 'chanwan-sw-prime-v100';
+      window.APP_VER_NOW = 'Prime · v101';
+      window.RUNNING_SW_VER = 'chanwan-sw-prime-v101';
       (function initPartnerHealthMonitor() {
-        const APP_VER_NOW = 'Prime · v100';
+        const APP_VER_NOW = 'Prime · v101';
         try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: () => (typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
         const getBridge = () => window.__cwSyncDiagBridge || null;
 
@@ -49018,7 +49058,7 @@
             btn.disabled = true;
             btn.textContent = isZh ? `⚡ 正在上传首尔直连加速包并向${pName}发送升级指令...` : `⚡ 서울 클라우드 고속 패키지 준비 후 ${pName} 폰에 전송 중...`;
           }
-          // Ensure compressed 932KB Prime · v100 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
+          // Ensure compressed 932KB Prime · v101 package is seeded in Seoul Supabase BEFORE signaling Jingchan!
           if (typeof window.__seedSeoulCloudOtaMirror === 'function') {
             try { await Promise.race([window.__seedSeoulCloudOtaMirror(false), new Promise(r => setTimeout(r, 5500))]); } catch (_) {}
           }
@@ -49810,7 +49850,7 @@
 
       /* ==================== SELF-HEAL & AUTO ERROR MEMO CONTROLLER (PRIME 3) ==================== */
       (function initSelfHealAndErrorMemo() {
-        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v100';
+        const APP_VER_NOW = window.APP_VER_NOW || 'Prime · v101';
         const ERR_KEY = 'cw_auto_error_memo_v1';
         const pillEl = document.getElementById('selfHealStatusPill');
         const listEl = document.getElementById('autoErrorMemoList');
@@ -51265,7 +51305,7 @@
           window.__onEnterMessengerInstantFullSync = onEnterMessengerInstantFullSync;
 
 
-          // Prime · v100 Fast Zero-Loss Message Auto-Recovery Engine:
+          // Prime · v101 Fast Zero-Loss Message Auto-Recovery Engine:
           // 1) Heals local shadow-core message gaps in 0ms,
           // 2) Auto-resends any outgoing `sending` message stuck >3.5s until confirmed `'sent'`,
           // 3) Re-pulls partner's retained 30-message ring (`recentmsgs_`) + sends `haveMsgIds` exact-diff probe (`chat_gap_fill`)!
@@ -52502,7 +52542,7 @@
 
           // On-Device 64x64 Pixel Computer Vision Analyzer (<2ms, 100% offline & zero-key ready!)
           // Accurately distinguishes Selfies (skin-oval portrait), Couple Two-Shots, Screenshots, Food Plates, and Outdoor/Venue Date Photos!
-          // Prime · v100: Precision 72x72 Spatial & Chromatic Computer-Vision Classifier (<1.5ms, 0 false-positive catch-alls!)
+          // Prime · v101: Precision 72x72 Spatial & Chromatic Computer-Vision Classifier (<1.5ms, 0 false-positive catch-alls!)
           function lunaAnalyzePixelsFromImg(imgEl, origW, origH, senderRole, mediaType) {
             try {
               const S = 72;
@@ -53116,7 +53156,7 @@
             }
           }
 
-          // Prime · v100: LIBRA Idle-Governed Automatic Re-Classification (`lunaSubdividedV4` fixes all v74-v89 misclassified albums!)
+          // Prime · v101: LIBRA Idle-Governed Automatic Re-Classification (`lunaSubdividedV4` fixes all v74-v89 misclassified albums!)
           async function lunaAutoRefileMisplacedDailyPhotosV74(opts) {
             const o = opts || {};
             let changedCnt = migrateLegacyFoodAlbumsOnce();
@@ -54159,7 +54199,7 @@
           window.__ensureNovaLocalChatVocabSeeded = ensureNovaLocalChatVocabSeeded;
 
           // ============================================================================
-          // 📱 Prime · v100: Galaxy Native Home Widget + Meetup D-Day/FX + Polaroid Slideshow + Bookmarks
+          // 📱 Prime · v101: Galaxy Native Home Widget + Meetup D-Day/FX + Polaroid Slideshow + Bookmarks
           // ============================================================================
           window.__unstarVaultMsg = function(mid) {
             if (!mid || !state.chat || !Array.isArray(state.chat.starredMsgIds)) return;
@@ -54169,16 +54209,16 @@
           };
 
           const WIDGET_SKIN_PALETTES = {
-            'pastel-royal':    { isDark: false, cardBg: 'linear-gradient(135deg, #FCF9FF, #F1E8FC)', cardBd: '#D5C8EB', heroBg: '#F2EEF9', heroBd: '#D5C8EB', subPillBg: '#E8E0F6', msgBg: '#EFEAF8', msgBd: '#D5C8EB', pillBg: '#6548A3', btnBg: '#FFFFFF', btnBd: '#D5C8EB', titleC: '#211932', subC: '#564A6E', msgC: '#1F1730', timeC: '#6B5B8A', btnTxtC: '#5C4099' },
-            'violet-bloom':    { isDark: false, cardBg: 'linear-gradient(135deg, #FDF7FF, #F6E5FB)', cardBd: '#DEC3EE', heroBg: '#F5ECFA', heroBd: '#D8B6EC', subPillBg: '#EEDCF7', msgBg: '#F4EAF9', msgBd: '#DEC3EE', pillBg: '#7D47B8', btnBg: '#FFFFFF', btnBd: '#D8B6EC', titleC: '#261636', subC: '#5C4375', msgC: '#241434', timeC: '#725291', btnTxtC: '#7642B0' },
-            'baby-pink':       { isDark: false, cardBg: 'linear-gradient(135deg, #FFFBFD, #FCEAF2)', cardBd: '#E8BFD1', heroBg: '#FDF0F5', heroBd: '#E5B5CA', subPillBg: '#F8DCE8', msgBg: '#FCEAF2', msgBd: '#E8BFD1', pillBg: '#C24B7B', btnBg: '#FFFFFF', btnBd: '#E5B5CA', titleC: '#301724', subC: '#6B4257', msgC: '#2D1521', timeC: '#85526B', btnTxtC: '#A63A67' },
-            'coral-pink':      { isDark: false, cardBg: 'linear-gradient(135deg, #FFFBFA, #FCEBE7)', cardBd: '#E8C3BC', heroBg: '#FDF1EE', heroBd: '#E5B9B0', subPillBg: '#F8DDD7', msgBg: '#FCEBE7', msgBd: '#E8C3BC', pillBg: '#C4575C', btnBg: '#FFFFFF', btnBd: '#E5B9B0', titleC: '#301A19', subC: '#6B4543', msgC: '#2D1817', timeC: '#855653', btnTxtC: '#A64449' },
-            'pastel-blue':     { isDark: false, cardBg: 'linear-gradient(135deg, #F7FAFE, #E6F0FB)', cardBd: '#BDD4F0', heroBg: '#ECF3FC', heroBd: '#ACC9EC', subPillBg: '#DCE9F9', msgBg: '#E6F0FB', msgBd: '#BDD4F0', pillBg: '#3F72BA', btnBg: '#FFFFFF', btnBd: '#ACC9EC', titleC: '#15253B', subC: '#435C7D', msgC: '#122136', timeC: '#567399', btnTxtC: '#3563A6' },
-            'pastel-lavender': { isDark: false, cardBg: 'linear-gradient(135deg, #F9F8FE, #ECE9FA)', cardBd: '#CCC5EE', heroBg: '#F0EEFB', heroBd: '#BEB6EA', subPillBg: '#E3DFF8', msgBg: '#ECE9FA', msgBd: '#CCC5EE', pillBg: '#6352BF', btnBg: '#FFFFFF', btnBd: '#BEB6EA', titleC: '#1E1938', subC: '#4D4575', msgC: '#1B1633', timeC: '#635991', btnTxtC: '#5243A8' },
-            'velvet-dusk':     { isDark: true,  cardBg: 'linear-gradient(135deg, #231F2E, #15131C)', cardBd: '#4A3F5E', heroBg: '#1F1B29', heroBd: '#4A3F5E', subPillBg: '#2B2538', msgBg: '#231F2E', msgBd: '#4A3F5E', pillBg: '#7D65AB', btnBg: '#1F1B29', btnBd: '#5E4F78', titleC: '#F5F2F9', subC: '#CBC3D9', msgC: '#F7F4FB', timeC: '#A89EBB', btnTxtC: '#E8DEFA' },
-            'midnight-navy':   { isDark: true,  cardBg: 'linear-gradient(135deg, #182436, #0E1521)', cardBd: '#2F486B', heroBg: '#162131', heroBd: '#2F486B', subPillBg: '#1D2C42', msgBg: '#182436', msgBd: '#2F486B', pillBg: '#5889CF', btnBg: '#162131', btnBd: '#3B5982', titleC: '#F0F5FB', subC: '#BECDE0', msgC: '#EDF4FB', timeC: '#8FA9C7', btnTxtC: '#DCEBFB' },
-            'rose-noir':       { isDark: true,  cardBg: 'linear-gradient(135deg, #281E24, #171115)', cardBd: '#593843', heroBg: '#231A1F', heroBd: '#593843', subPillBg: '#30222A', msgBg: '#281E24', msgBd: '#593843', pillBg: '#A6586C', btnBg: '#231A1F', btnBd: '#704553', titleC: '#FAF2F4', subC: '#D8C2C8', msgC: '#F8EEF1', timeC: '#B899A2', btnTxtC: '#F5DCE2' },
-            'midnight-black':  { isDark: true,  cardBg: 'linear-gradient(135deg, #1D2027, #111317)', cardBd: '#453B2C', heroBg: '#1A1C22', heroBd: '#453B2C', subPillBg: '#25221C', msgBg: '#1D2027', msgBd: '#453B2C', pillBg: '#B08E57', btnBg: '#1A1C22', btnBd: '#5C4D37', titleC: '#F4F1EA', subC: '#C5BFB3', msgC: '#F7F3EB', timeC: '#A39C8E', btnTxtC: '#EBD4A7' }
+            'pastel-royal':    { isDark: false, cardBg: 'linear-gradient(135deg, #FFF0F7, #ECE4FF)', cardBd: '#DDAEEB', heroBg: '#FBE8F7', heroBd: '#DEB5EE', subPillBg: '#F4D5F7', msgBg: '#F9E4F8', msgBd: '#DFB6EE', pillBg: '#963CA8', btnBg: '#FFFFFF', btnBd: '#E2BAEF', titleC: '#211030', subC: '#56386E', msgC: '#220E33', timeC: '#7A5496', btnTxtC: '#88349E' },
+            'violet-bloom':    { isDark: false, cardBg: 'linear-gradient(135deg, #FFF0FC, #F3DCF9)', cardBd: '#E4A8E6', heroBg: '#FBE4F8', heroBd: '#E4AFE8', subPillBg: '#F7CEF2', msgBg: '#FADDF6', msgBd: '#E4B0E6', pillBg: '#B02EA1', btnBg: '#FFFFFF', btnBd: '#E6B4E8', titleC: '#260F29', subC: '#633269', msgC: '#260D29', timeC: '#884E90', btnTxtC: '#A82B9A' },
+            'baby-pink':       { isDark: false, cardBg: 'linear-gradient(135deg, #FFF2F7, #FFDCEB)', cardBd: '#F5A6C8', heroBg: '#FFE6F0', heroBd: '#F5B0CE', subPillBg: '#FFCEE2', msgBg: '#FFE0EC', msgBd: '#F5B3CF', pillBg: '#D42C6D', btnBg: '#FFFFFF', btnBd: '#F7B8D2', titleC: '#260D19', subC: '#662E48', msgC: '#260B18', timeC: '#8F4868', btnTxtC: '#C42564' },
+            'coral-pink':      { isDark: false, cardBg: 'linear-gradient(135deg, #FFF4EF, #FFE0D6)', cardBd: '#F5B2A2', heroBg: '#FFEAE2', heroBd: '#F5B8A8', subPillBg: '#FFD4C6', msgBg: '#FFE3DA', msgBd: '#F5BBA8', pillBg: '#D6402E', btnBg: '#FFFFFF', btnBd: '#F7C0B2', titleC: '#29100C', subC: '#69362D', msgC: '#290E09', timeC: '#8F5044', btnTxtC: '#C43827' },
+            'pastel-blue':     { isDark: false, cardBg: 'linear-gradient(135deg, #F0F7FF, #D9ECFF)', cardBd: '#9CC8F7', heroBg: '#E3F1FF', heroBd: '#A6CEF7', subPillBg: '#CCE4FF', msgBg: '#DCEEFF', msgBd: '#A6CEF7', pillBg: '#2266C4', btnBg: '#FFFFFF', btnBd: '#AED2F7', titleC: '#0D1C30', subC: '#315075', msgC: '#0B192E', timeC: '#4D7099', btnTxtC: '#1E5BB0' },
+            'pastel-lavender': { isDark: false, cardBg: 'linear-gradient(135deg, #F5F0FF, #E2D6FF)', cardBd: '#BBA6F7', heroBg: '#ECE4FF', heroBd: '#C4B0F7', subPillBg: '#DDD0FF', msgBg: '#E6DCFF', msgBd: '#C2AEF7', pillBg: '#6438D9', btnBg: '#FFFFFF', btnBd: '#C8B6F7', titleC: '#190E30', subC: '#483475', msgC: '#180C33', timeC: '#69529E', btnTxtC: '#5B30CC' },
+            'velvet-dusk':     { isDark: true,  cardBg: 'linear-gradient(135deg, #241D3F, #130F24)', cardBd: '#5D4599', heroBg: '#1E1736', heroBd: '#543E8C', subPillBg: '#362763', msgBg: '#281F47', msgBd: '#5D4599', pillBg: '#7B52E6', btnBg: '#211A3A', btnBd: '#6A50AD', titleC: '#F8F5FF', subC: '#DED6F5', msgC: '#FFFFFF', timeC: '#B6A8DC', btnTxtC: '#EADFFF' },
+            'midnight-navy':   { isDark: true,  cardBg: 'linear-gradient(135deg, #1B2B47, #0D1526)', cardBd: '#3B639C', heroBg: '#16233B', heroBd: '#355A8F', subPillBg: '#224070', msgBg: '#1D2F4F', msgBd: '#3B639C', pillBg: '#3574CC', btnBg: '#182640', btnBd: '#4674B5', titleC: '#F4F9FF', subC: '#D2E3F7', msgC: '#FFFFFF', timeC: '#A3BDDD', btnTxtC: '#DCEEFF' },
+            'rose-noir':       { isDark: true,  cardBg: 'linear-gradient(135deg, #2E1B29, #1A1018)', cardBd: '#7D3E5F', heroBg: '#261622', heroBd: '#703654', subPillBg: '#4D2239', msgBg: '#331D2D', msgBd: '#7D3E5F', pillBg: '#C9427D', btnBg: '#2B1A27', btnBd: '#8F486D', titleC: '#FFF5F9', subC: '#EDD4DF', msgC: '#FFFFFF', timeC: '#CCA8B9', btnTxtC: '#FFDBED' },
+            'midnight-black':  { isDark: true,  cardBg: 'linear-gradient(135deg, #221F2E, #121118)', cardBd: '#664563', heroBg: '#1B1926', heroBd: '#593D57', subPillBg: '#3B2438', msgBg: '#262133', msgBd: '#664563', pillBg: '#B84B7C', btnBg: '#1E1C29', btnBd: '#785275', titleC: '#FAF6F9', subC: '#DFD4DE', msgC: '#FFFFFF', timeC: '#B8A8BA', btnTxtC: '#FFD9EA' }
           };
           window.__WIDGET_SKIN_PALETTES = WIDGET_SKIN_PALETTES;
 
@@ -55550,7 +55590,7 @@
           copyBtn.addEventListener('click', async () => {
             const isZh = state && state.lang === 'zh';
             const logs = loadErrLogs();
-            const header = `[灿完时光 Prime · v100 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+            const header = `[灿完时光 Prime · v101 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
             const body = logs.length
               ? logs.map((l, i) => `${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
                   + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -55910,7 +55950,7 @@
         }, 220);
       });
 
-      /* ==================== Prime · v100: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
+      /* ==================== Prime · v101: LIBRA AUTONOMOUS 3-LAYER ZERO-LOSS AUTO-BACKUP ENGINE ==================== */
       (function initLibraAutonomousBackupEngine() {
         const LIBRA_ENABLED_KEY = 'cw_libra_autobackup_on_v23';
         const LIBRA_META_KEY = 'cw_libra_autobackup_stats_v23';
@@ -55923,13 +55963,13 @@
         })());
         let __libraNatDiskSeeded = false;
 
-        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v100!
+        // Purge jsDelivr's 24h China CDN cache once on Korea boot so Jingchan's Qingdao browser always sees Prime · v101!
         if (false && !isMainlandChinaClient()) {
           setTimeout(() => {
             try {
               const lastPurgeVer = localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-              if (lastPurgeVer !== 'Prime · v100') {
-                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v100');
+              if (lastPurgeVer !== 'Prime · v101') {
+                localStorage.setItem('cw_jsdelivr_purged_ver', 'Prime · v101');
                 [
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
                   'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
@@ -56317,7 +56357,7 @@
             if (m && m.original) {
               const _oTrim = String(m.original || '').trim();
               const _tTrim = String(m.translated || '').trim();
-              // Prime · v100 Instant Heal for MyMemory TM garbage & literal awkwardness ('累' -> '누적충전보상', '我结束了' -> '나 끝났어', '열심히 햇어???' -> '努力了吗')
+              // Prime · v101 Instant Heal for MyMemory TM garbage & literal awkwardness ('累' -> '누적충전보상', '我结束了' -> '나 끝났어', '열심히 햇어???' -> '努力了吗')
               if (/^累[~!！。.~]*$/.test(_oTrim) && (!m.translated || /충전|보상/.test(_tTrim))) {
                 m.translated = '피곤해';
                 m.altTranslated = '몸이 많이 힘들어';
@@ -56798,7 +56838,7 @@
             }
           }
 
-          // Prime · v100 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
+          // Prime · v101 Fast Verified Gemini Nuance & Subtext Engine (<0.9s real response, zero 34s 404 cascade!)
           const __discList = Array.isArray(window.__cwDiscoveredModelsCache) ? window.__cwDiscoveredModelsCache : [];
           const __realFirst = [...(window.__cwServerHasGemini4Hydrogen ? ['gemini-4-hydrogen'] : []), 'gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
           __discList.forEach(dm => {
@@ -56880,7 +56920,7 @@
         } catch (_) {}
       }
 
-      // 2. Prime · v100 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
+      // 2. Prime · v101 Zero-Failure On-Demand Translation + Deep Couple Lexical/Nuance Breakdown (NEVER returns null!)
       try {
         if (isPhysicalChina && c.msgId && !c.isRelayPass && typeof window.__sendChatSignal === 'function') {
           window.__sendChatSignal('ai_media_req', { msgId: c.msgId, subKind: 'msg_polish', targetLang: readerIsZh ? 'zh' : 'ko' });
