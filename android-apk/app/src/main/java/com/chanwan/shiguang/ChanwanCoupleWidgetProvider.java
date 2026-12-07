@@ -66,6 +66,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     private static final Map<String, Typeface> sTypefaceCache = new HashMap<>();
     private static final Map<Integer, Bitmap> sIconBmpCache = new HashMap<>();
     private static final Map<String, String> sWidgetTransCache = new HashMap<>();
+    private static final Set<String> sPendingWidgetAsyncTrans = new HashSet<>();
     private static final Set<String> sDownloadingFonts = new HashSet<>();
     private static final ExecutorService WIDGET_BG_EXEC = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(() -> {
@@ -125,17 +126,17 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static int resolveWidgetHeartIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_heart;
-        if ("jelly".equals(m)) return R.drawable.ico_w_jelly_heart;
-        if ("crystal".equals(m) || "line".equals(m)) return R.drawable.ico_w_crystal_heart;
+        if ("blossom".equals(m)) return R.drawable.ico_w_crystal_heart;
+        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_heart;
+        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m)) return R.drawable.ico_w_jelly_heart;
         return R.drawable.ico_w_pastel_heart;
     }
 
     private static int resolveWidgetMoodIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_sparkle;
-        if ("jelly".equals(m)) return R.drawable.ico_w_jelly_sparkle;
-        if ("crystal".equals(m) || "line".equals(m)) return R.drawable.ico_w_crystal_sparkle;
+        if ("blossom".equals(m)) return R.drawable.ico_w_crystal_sparkle;
+        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_sparkle;
+        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m)) return R.drawable.ico_w_jelly_sparkle;
         return R.drawable.ico_w_pastel_sparkle;
     }
 
@@ -484,50 +485,169 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     }
 
     private static String translateCoreForWidgetRole(String myRole, String rawCore) {
+        return translateCoreForWidgetRole(myRole, rawCore, true);
+    }
+
+    private static String translateCoreForWidgetRole(String myRole, String rawCore, boolean allowNetwork) {
         if (rawCore == null || rawCore.trim().isEmpty()) return "";
-        String c = rawCore.trim();
         boolean isJc = "jingchan".equals(myRole);
-        boolean needKo = !isJc && ChanwanPushService.hasCjkNoHangul(c);
-        boolean needZh = isJc && ChanwanPushService.hasHangul(c) && !ChanwanPushService.hasCjkNoHangul(c);
+        String c = (!isJc ? ChanwanPushService.convertChineseBracketEmojis(rawCore) : rawCore).trim();
+        boolean needKo = !isJc && ChanwanPushService.hasAnyCjk(c);
+        boolean needZh = isJc && ChanwanPushService.hasHangul(c);
         if (!needKo && !needZh) return c;
+
         String cacheKey = (isJc ? "zh:" : "ko:") + c;
         synchronized (sWidgetTransCache) {
             String hit = sWidgetTransCache.get(cacheKey);
             if (hit != null && !hit.isEmpty()) return hit;
         }
+
+        // Fast 0ms offline dictionary & multi-clause lookup (safe on Main UI Thread!)
+        String instant = ChanwanPushService.instantCouplePhraseTranslate(c, isJc);
+        if (!instant.isEmpty() && (isJc ? !ChanwanPushService.hasHangul(instant) : !ChanwanPushService.hasAnyCjk(instant))) {
+            synchronized (sWidgetTransCache) {
+                if (sWidgetTransCache.size() > 160) sWidgetTransCache.clear();
+                sWidgetTransCache.put(cacheKey, instant);
+            }
+            return instant;
+        }
+        if (!isJc) {
+            String norm = ChanwanPushService.preNormalizeChineseSlangForKo(c);
+            String instant2 = ChanwanPushService.instantCouplePhraseTranslate(norm, false);
+            if (!instant2.isEmpty() && !ChanwanPushService.hasAnyCjk(instant2)) {
+                synchronized (sWidgetTransCache) {
+                    if (sWidgetTransCache.size() > 160) sWidgetTransCache.clear();
+                    sWidgetTransCache.put(cacheKey, instant2);
+                }
+                return instant2;
+            }
+        }
+
+        if (!allowNetwork) {
+            return c;
+        }
+
         String tr = ChanwanPushService.ensureBodyTranslatedForRole(myRole, c);
         if (tr != null && !tr.trim().isEmpty() && !tr.trim().equals(c)) {
             String cleanTr = tr.trim();
-            synchronized (sWidgetTransCache) {
-                if (sWidgetTransCache.size() > 120) sWidgetTransCache.clear();
-                sWidgetTransCache.put(cacheKey, cleanTr);
+            boolean validTarget = isJc ? !ChanwanPushService.hasHangul(cleanTr) : !ChanwanPushService.hasAnyCjk(cleanTr);
+            if (validTarget || (!isJc && ChanwanPushService.hasHangul(cleanTr))) {
+                synchronized (sWidgetTransCache) {
+                    if (sWidgetTransCache.size() > 160) sWidgetTransCache.clear();
+                    sWidgetTransCache.put(cacheKey, cleanTr);
+                }
+                return cleanTr;
             }
-            return cleanTr;
         }
         return c;
     }
 
     private static String ensureWidgetLineInViewerLanguage(String myRole, String rawLine) {
+        return ensureWidgetLineInViewerLanguage(myRole, rawLine, true);
+    }
+
+    private static String ensureWidgetLineInViewerLanguage(String myRole, String rawLine, boolean allowNetwork) {
         if (rawLine == null || rawLine.trim().isEmpty()) return "";
         String line = rawLine.trim();
         boolean isJc = "jingchan".equals(myRole);
-        boolean hasUntranslated = (!isJc && ChanwanPushService.hasCjkNoHangul(line))
-                || (isJc && ChanwanPushService.hasHangul(line) && !ChanwanPushService.hasCjkNoHangul(line));
-        if (!hasUntranslated) return line;
 
+        // CRITICAL FIX: Strip '💬 징찬: ' or '💜 징찬 · ' prefix FIRST!
+        // Never test hasCjkNoHangul(line) on the full prefixed string because '징찬' IS Hangul!
+        String prefix = "";
+        String core = line;
         int colonIdx = line.indexOf(": ");
         if (colonIdx > 0 && colonIdx < 18) {
-            String prefix = line.substring(0, colonIdx + 2);
-            String core = line.substring(colonIdx + 2).trim();
-            return prefix + translateCoreForWidgetRole(myRole, core);
+            prefix = line.substring(0, colonIdx + 2);
+            core = line.substring(colonIdx + 2).trim();
+        } else {
+            int dotIdx = line.indexOf(" · ");
+            if (dotIdx > 0 && dotIdx < 18) {
+                prefix = line.substring(0, dotIdx + 3);
+                core = line.substring(dotIdx + 3).trim();
+            }
         }
-        int dotIdx = line.indexOf(" · ");
-        if (dotIdx > 0 && dotIdx < 18) {
-            String prefix = line.substring(0, dotIdx + 3);
-            String core = line.substring(dotIdx + 3).trim();
-            return prefix + translateCoreForWidgetRole(myRole, core);
+
+        if (!isJc) {
+            core = ChanwanPushService.convertChineseBracketEmojis(core);
         }
-        return translateCoreForWidgetRole(myRole, line);
+        boolean hasUntranslated = (!isJc && ChanwanPushService.hasAnyCjk(core))
+                || (isJc && ChanwanPushService.hasHangul(core));
+        if (!hasUntranslated) {
+            return prefix + core;
+        }
+        return prefix + translateCoreForWidgetRole(myRole, core, allowNetwork);
+    }
+
+    private static boolean lineStillNeedsViewerTranslation(String myRole, String rawLine) {
+        if (rawLine == null || rawLine.isEmpty()) return false;
+        boolean isJc = "jingchan".equals(myRole);
+        String core = rawLine.trim();
+        int colonIdx = core.indexOf(": ");
+        if (colonIdx > 0 && colonIdx < 18) {
+            core = core.substring(colonIdx + 2).trim();
+        } else {
+            int dotIdx = core.indexOf(" · ");
+            if (dotIdx > 0 && dotIdx < 18) {
+                core = core.substring(dotIdx + 3).trim();
+            }
+        }
+        return (!isJc && ChanwanPushService.hasAnyCjk(core)) || (isJc && ChanwanPushService.hasHangul(core));
+    }
+
+    private static void triggerAsyncWidgetHealTranslation(final Context context, final String myRole, final String untranslatedLine) {
+        if (context == null || untranslatedLine == null || untranslatedLine.isEmpty()) return;
+        final String key = myRole + "|" + untranslatedLine;
+        synchronized (sPendingWidgetAsyncTrans) {
+            if (sPendingWidgetAsyncTrans.contains(key)) return;
+            sPendingWidgetAsyncTrans.add(key);
+        }
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
+            try {
+                String healed = ensureWidgetLineInViewerLanguage(myRole, untranslatedLine, true);
+                if (!healed.isEmpty() && !healed.equals(untranslatedLine) && !lineStillNeedsViewerTranslation(myRole, healed)) {
+                    SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                    SharedPreferences.Editor ed = prefs.edit();
+                    String curMsg = prefs.getString("widget_last_msg", "");
+                    if (untranslatedLine.equals(curMsg) || lineStillNeedsViewerTranslation(myRole, curMsg)) {
+                        ed.putString("widget_last_msg", healed);
+                    }
+                    String curReal = prefs.getString("widget_last_real_partner_msg", "");
+                    if (untranslatedLine.equals(curReal) || lineStillNeedsViewerTranslation(myRole, curReal)) {
+                        ed.putString("widget_last_real_partner_msg", healed);
+                    }
+                    ed.apply();
+                    updateAllWidgets(appCtx);
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                synchronized (sPendingWidgetAsyncTrans) {
+                    sPendingWidgetAsyncTrans.remove(key);
+                }
+            }
+        });
+    }
+
+    public static void upgradeWidgetLastMessageTranslation(Context context, final String translatedBody) {
+        if (context == null || translatedBody == null || translatedBody.trim().isEmpty()) return;
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
+            try {
+                SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                String myRole = prefs.getString("role", "suwan");
+                boolean isJc = "jingchan".equals(myRole);
+                String pName = isJc ? "秀完" : "징찬";
+                String clean = translatedBody.trim();
+                if (isSelfAuthoredLine(clean, isJc)) return;
+                String line = clean.startsWith("💬") ? clean : ("💬 " + pName + ": " + clean);
+                String healed = ensureWidgetLineInViewerLanguage(myRole, line, true);
+                prefs.edit()
+                        .putString("widget_last_msg", healed)
+                        .putString("widget_last_real_partner_msg", healed)
+                        .apply();
+                updateAllWidgets(appCtx);
+            } catch (Throwable ignored) {}
+        });
     }
 
     private static boolean isSelfAuthoredLine(String line, boolean isJc) {
@@ -930,6 +1050,18 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         } catch (Throwable ignored) {}
     }
 
+    private static boolean isTransientJustNowActionLine(String line) {
+        if (line == null || line.isEmpty()) return false;
+        return line.contains("방금 내 메시지를 읽었어요")
+                || line.contains("刚刚读了你的消息")
+                || line.contains("방금 대화방에 들어왔어요")
+                || line.contains("방금 앱에 접속했어요")
+                || line.contains("지금 메시지를 입력 중")
+                || line.contains("刚刚上线了")
+                || line.contains("刚进入聊天室")
+                || line.contains("正在输入消息");
+    }
+
     private static String nowKoreaTimeShort() {
         SimpleDateFormat sdf = new SimpleDateFormat("a h:mm", Locale.KOREA);
         sdf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
@@ -988,10 +1120,28 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("meetupDate")) ed.putString("widget_meetup_date", obj.optString("meetupDate", ""));
             if (obj.has("meetupTag")) ed.putString("widget_meetup_tag", obj.optString("meetupTag", ""));
             if (obj.has("partnerStatus")) ed.putString("widget_partner_status", obj.optString("partnerStatus", ""));
+            if (obj.has("realPartnerMsg")) {
+                String rMsg = obj.optString("realPartnerMsg", "").trim();
+                if (!rMsg.isEmpty() && !isSelfAuthoredLine(rMsg, isJc) && !isTransientJustNowActionLine(rMsg)) {
+                    ed.putString("widget_last_real_partner_msg", ensureWidgetLineInViewerLanguage(myRole, rMsg));
+                    String rTime = obj.optString("realPartnerTime", "").trim();
+                    if (!rTime.isEmpty()) ed.putString("widget_last_real_partner_time", rTime);
+                }
+            }
             if (obj.has("lastMsg")) {
                 String cand = obj.optString("lastMsg", "").trim();
                 if (!cand.isEmpty() && !isSelfAuthoredLine(cand, isJc)) {
-                    ed.putString("widget_last_msg", ensureWidgetLineInViewerLanguage(myRole, cand));
+                    String locCand = ensureWidgetLineInViewerLanguage(myRole, cand);
+                    ed.putString("widget_last_msg", locCand);
+                    if (!isTransientJustNowActionLine(locCand) && !locCand.contains("현재 상태 ·") && !locCand.contains("当前状态")) {
+                        ed.putString("widget_last_real_partner_msg", locCand);
+                        String uTimeCand = obj.optString("updatedTime", "").trim();
+                        if (!uTimeCand.isEmpty() && !"방금".equals(uTimeCand) && !"刚刚".equals(uTimeCand) && !"실시간".equals(uTimeCand) && !"实时".equals(uTimeCand)) {
+                            ed.putString("widget_last_real_partner_time", uTimeCand);
+                        }
+                    } else if (isTransientJustNowActionLine(locCand)) {
+                        ed.putLong("widget_transient_just_now_ts", System.currentTimeMillis());
+                    }
                 } else if (isSelfAuthoredLine(cand, isJc)) {
                     ed.putString("widget_last_msg", "");
                 }
@@ -1049,6 +1199,11 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String pName = isJc ? "秀完" : "징찬";
             String kind = ep.optString("kind", "");
             long nowMs = System.currentTimeMillis();
+            long sigTs = ep.optLong("ts", 0L);
+            boolean isStaleEphemeral = (sigTs <= 0L) || (Math.abs(nowMs - sigTs) > 120000L);
+            if (isStaleEphemeral && ("presence".equals(kind) || "typing".equals(kind) || "read".equals(kind) || "chat_msg_fast".equals(kind))) {
+                return;
+            }
             SharedPreferences.Editor ed = prefs.edit();
 
             if ("presence".equals(kind)) {
@@ -1057,11 +1212,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 boolean inChat = isOn && ep.optBoolean("inChatNow", false);
                 ed.putBoolean("widget_partner_online", isOn);
                 ed.putBoolean("widget_partner_in_chat", inChat);
-                ed.putLong("widget_partner_last_seen_ms", nowMs);
+                if (isOn) ed.putLong("widget_partner_last_seen_ms", nowMs);
                 if (isOn && !wasOn && (nowMs - prefs.getLong("widget_partner_action_ts", 0L)) > 90000L) {
                     ed.putString("widget_last_msg", isJc
                             ? ("✨ " + pName + (inChat ? "刚进入聊天室" : "刚刚上线了"))
                             : ("✨ " + pName + (inChat ? "이가 방금 대화방에 들어왔어요" : "이가 방금 앱에 접속했어요")));
+                    ed.putLong("widget_transient_just_now_ts", nowMs);
                     ed.putString("widget_updated_time", nowKoreaTimeShort());
                 }
             } else if ("typing".equals(kind)) {
@@ -1072,16 +1228,22 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 ed.putLong("widget_partner_typing_ms", active ? nowMs : 0L);
                 if (active) {
                     ed.putString("widget_last_msg", isJc ? ("✍️ " + pName + "正在输入消息...") : ("✍️ " + pName + "이가 지금 메시지를 입력 중이에요..."));
+                    ed.putLong("widget_transient_just_now_ts", nowMs);
                     ed.putString("widget_updated_time", isJc ? "刚刚" : "방금");
                 }
             } else if ("read".equals(kind)) {
+                long readUpTo = ep.optLong("readUpToTs", 0L);
+                long prevReadUpTo = prefs.getLong("widget_last_partner_read_upto_ts", 0L);
                 ed.putBoolean("widget_partner_online", true);
                 ed.putBoolean("widget_partner_in_chat", true);
                 ed.putLong("widget_partner_last_seen_ms", nowMs);
                 ed.putLong("widget_partner_typing_ms", 0L);
-                ed.putLong("widget_partner_action_ts", nowMs);
-                ed.putString("widget_last_msg", isJc ? ("👀 " + pName + "刚刚读了你的消息") : ("👀 " + pName + "이가 방금 내 메시지를 읽었어요"));
-                ed.putString("widget_updated_time", nowKoreaTimeShort());
+                if (readUpTo > prevReadUpTo) {
+                    ed.putLong("widget_last_partner_read_upto_ts", readUpTo);
+                    ed.putLong("widget_transient_just_now_ts", nowMs);
+                    ed.putString("widget_last_msg", isJc ? ("👀 " + pName + "刚刚读了你的消息") : ("👀 " + pName + "이가 방금 내 메시지를 읽었어요"));
+                    ed.putString("widget_updated_time", isJc ? "刚刚" : "방금");
+                }
             } else if ("react".equals(kind)) {
                 ed.putBoolean("widget_partner_online", true);
                 ed.putLong("widget_partner_last_seen_ms", nowMs);
@@ -1111,10 +1273,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         } catch (Throwable ignored) {}
     }
 
-    public static void onBackgroundStateSnapshot(Context context, String myRole, JSONObject payload) {
+    public static void onBackgroundStateSnapshot(final Context context, final String myRole, final JSONObject payload) {
         if (context == null || payload == null) return;
+        final Context appCtx = context.getApplicationContext();
+        WIDGET_BG_EXEC.execute(() -> {
         try {
-            SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             SharedPreferences.Editor ed = prefs.edit();
             boolean isJc = "jingchan".equals(myRole);
             String partnerRole = isJc ? "suwan" : "jingchan";
@@ -1209,11 +1373,16 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (!bestPartnerLine.isEmpty()) {
                 ed.putLong("widget_partner_action_ts", bestPartnerTs);
                 ed.putString("widget_last_msg", bestPartnerLine);
-                if (!bestPartnerTime.isEmpty()) ed.putString("widget_updated_time", bestPartnerTime);
+                ed.putString("widget_last_real_partner_msg", bestPartnerLine);
+                if (!bestPartnerTime.isEmpty()) {
+                    ed.putString("widget_updated_time", bestPartnerTime);
+                    ed.putString("widget_last_real_partner_time", bestPartnerTime);
+                }
             }
             ed.apply();
-            updateAllWidgets(context);
+            updateAllWidgets(appCtx);
         } catch (Throwable ignored) {}
+        });
     }
 
     public static void onBackgroundMessageArrived(Context context, final String title, final String body, final long whenMs) {
@@ -1251,7 +1420,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String localizedPreview = ensureWidgetLineInViewerLanguage(myRole, preview);
             prefs.edit()
                     .putString("widget_last_msg", localizedPreview)
+                    .putString("widget_last_real_partner_msg", localizedPreview)
                     .putString("widget_updated_time", timeStr)
+                    .putString("widget_last_real_partner_time", timeStr)
                     .putLong("widget_partner_action_ts", ts)
                     .putLong("widget_partner_typing_ms", 0L)
                     .putBoolean("widget_partner_online", true)
@@ -1556,14 +1727,45 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (isSelfAuthoredLine(savedAction, isJc)) {
                 savedAction = "";
             } else if (savedAction != null && !savedAction.isEmpty()) {
-                String healedAction = ensureWidgetLineInViewerLanguage(myRole, savedAction);
+                String healedAction = ensureWidgetLineInViewerLanguage(myRole, savedAction, false);
                 if (!healedAction.equals(savedAction)) {
                     savedAction = healedAction;
                     prefs.edit().putString("widget_last_msg", savedAction).apply();
                 }
+                if (lineStillNeedsViewerTranslation(myRole, savedAction)) {
+                    triggerAsyncWidgetHealTranslation(context, myRole, savedAction);
+                }
             }
+            long nowRenderMs = System.currentTimeMillis();
+            long transientTs = prefs.getLong("widget_transient_just_now_ts", 0L);
+            boolean transientExpired = (pres.stateKind != 1)
+                    || (transientTs > 0L && (nowRenderMs - transientTs) > 180000L)
+                    || (transientTs == 0L && pres.stateKind != 1);
+            if (savedAction != null && isTransientJustNowActionLine(savedAction) && transientExpired) {
+                String realSavedMsg = prefs.getString("widget_last_real_partner_msg", "");
+                String realSavedTime = prefs.getString("widget_last_real_partner_time", "");
+                if (realSavedMsg != null && !realSavedMsg.isEmpty() && !isSelfAuthoredLine(realSavedMsg, isJc) && !isTransientJustNowActionLine(realSavedMsg)) {
+                    savedAction = ensureWidgetLineInViewerLanguage(myRole, realSavedMsg, false);
+                    if (lineStillNeedsViewerTranslation(myRole, savedAction)) {
+                        triggerAsyncWidgetHealTranslation(context, myRole, savedAction);
+                    }
+                } else {
+                    savedAction = "";
+                }
+                SharedPreferences.Editor healEd = prefs.edit().putString("widget_last_msg", savedAction);
+                if (!realSavedTime.isEmpty()) {
+                    healEd.putString("widget_updated_time", realSavedTime);
+                } else {
+                    String curUt = prefs.getString("widget_updated_time", "");
+                    if ("방금".equals(curUt) || "刚刚".equals(curUt)) {
+                        healEd.putString("widget_updated_time", "");
+                    }
+                }
+                healEd.apply();
+            }
+
             String partnerActionLine;
-            if (typingMs > 0L && (System.currentTimeMillis() - typingMs) < 10000L) {
+            if (pres.stateKind == 1 && typingMs > 0L && (nowRenderMs - typingMs) < 10000L) {
                 partnerActionLine = isJc ? "✍️ 秀完正在输入消息..." : "✍️ 징찬이가 지금 메시지를 입력 중이에요...";
             } else if (savedAction != null && !savedAction.trim().isEmpty()) {
                 partnerActionLine = savedAction.trim();
@@ -1572,6 +1774,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             }
 
             String updatedTime = prefs.getString("widget_updated_time", "");
+            if (pres.stateKind != 1 && ("방금".equals(updatedTime) || "刚刚".equals(updatedTime))) {
+                String fallbackRealTime = prefs.getString("widget_last_real_partner_time", "");
+                updatedTime = (fallbackRealTime != null && !"방금".equals(fallbackRealTime) && !"刚刚".equals(fallbackRealTime))
+                        ? fallbackRealTime
+                        : "";
+            }
             int unreadCnt = prefs.getInt("widget_unread_count", 0);
             int heartCnt = prefs.getInt("widget_heart_count", 0);
             String pokeLbl = isJc

@@ -432,9 +432,46 @@ public class ChanwanPushService extends Service {
         saveSeenIds(prefs, "seen_sb_msg_ids", s2, null, 0L);
     }
 
+    public static boolean hasAnyCjk(String s) {
+        if (s == null || s.isEmpty()) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '\u4E00' && c <= '\u9FFF') return true;
+        }
+        return false;
+    }
+
+    private static final String[][] CN_BRACKET_EMOJIS = new String[][]{
+            {"[调皮]", "😜"}, {"[偷笑]", "🤭"}, {"[捂脸]", "🤦‍♀️"}, {"[破涕为笑]", "😂"}, {"[笑哭]", "😂"},
+            {"[呲牙]", "😁"}, {"[害羞]", "☺️"}, {"[愉快]", "😊"}, {"[微笑]", "🙂"}, {"[憨笑]", "😄"},
+            {"[坏笑]", "😏"}, {"[色]", "😍"}, {"[亲亲]", "😘"}, {"[嘴唇]", "💋"}, {"[爱心]", "❤️"},
+            {"[心]", "❤️"}, {"[心碎]", "💔"}, {"[抱抱]", "🤗"}, {"[拥抱]", "🤗"}, {"[流泪]", "😢"},
+            {"[大哭]", "😭"}, {"[委屈]", "🥺"}, {"[可怜]", "🥺"}, {"[快哭了]", "🥹"}, {"[发呆]", "😳"},
+            {"[惊讶]", "😮"}, {"[惊恐]", "😱"}, {"[疑问]", "❓"}, {"[困]", "😪"}, {"[睡]", "😴"},
+            {"[晕]", "😵"}, {"[生气]", "😠"}, {"[发怒]", "😡"}, {"[傲慢]", "😤"}, {"[白眼]", "🙄"},
+            {"[叹气]", "😮‍💨"}, {"[旺柴]", "🐶"}, {"[doge]", "🐶"}, {"[吃瓜]", "🍉"}, {"[加油]", "💪"},
+            {"[强]", "👍"}, {"[赞]", "👍"}, {"[弱]", "👎"}, {"[OK]", "👌"}, {"[ok]", "👌"},
+            {"[合十]", "🙏"}, {"[握手]", "🤝"}, {"[玫瑰]", "🌹"}, {"[礼物]", "🎁"}, {"[月亮]", "🌙"},
+            {"[太阳]", "☀️"}, {"[庆祝]", "🎉"}, {"[烟花]", "🎆"}, {"[猪头]", "🐷"}, {"[机智]", "🤓"},
+            {"[耶]", "✌️"}, {"[胜利]", "✌️"}, {"[皱眉]", "😣"}, {"[尴尬]", "😅"}, {"[汗]", "😓"},
+            {"[擦汗]", "😅"}, {"[得意]", "😎"}, {"[酷]", "😎"}, {"[抠鼻]", "🤏"}, {"[鼓掌]", "👏"},
+            {"[勾引]", "😉"}, {"[眨眼]", "😉"}, {"[飞吻]", "😘"}, {"[比心]", "🫰"}, {"[爱你]", "🤟"}
+    };
+
+    public static String convertChineseBracketEmojis(String raw) {
+        if (raw == null || raw.isEmpty() || raw.indexOf('[') < 0) return raw == null ? "" : raw;
+        String s = raw;
+        for (String[] kv : CN_BRACKET_EMOJIS) {
+            if (s.contains(kv[0])) {
+                s = s.replace(kv[0], " " + kv[1]);
+            }
+        }
+        return s.replace("  ", " ").trim();
+    }
+
     public static String preNormalizeChineseSlangForKo(String raw) {
         if (raw == null) return "";
-        String s = raw.trim();
+        String s = convertChineseBracketEmojis(raw).trim();
         if ("520".equals(s)) return "我爱你";
         if ("5201314".equals(s)) return "我爱你一生一世";
         if ("555".equals(s) || "5555".equals(s)) return "呜呜";
@@ -448,8 +485,9 @@ public class ChanwanPushService extends Service {
 
     public static String instantCouplePhraseTranslate(String text, boolean toChinese) {
         if (text == null) return "";
-        String t = text.trim();
+        String t = (!toChinese ? convertChineseBracketEmojis(text) : text).trim();
         if (t.isEmpty()) return "";
+        if (!toChinese && !hasAnyCjk(t)) return t;
         // Strip trailing punctuation/spaces/hearts cleanly and reattach after lookup
         int endCore = t.length();
         while (endCore > 0) {
@@ -529,6 +567,28 @@ public class ChanwanPushService extends Service {
                 case "哈哈": mapped = "하하"; break;
                 case "哈哈哈": mapped = "하하하"; break;
                 case "哈哈哈哈": mapped = "하하하하"; break;
+                case "嘿嘿": mapped = "헤헤"; break;
+                case "嘿嘿嘿": mapped = "헤헤헤"; break;
+                case "嘿嘿嘿嘿": mapped = "헤헤헤헤"; break;
+                case "嘻嘻": mapped = "히히"; break;
+                case "嘻嘻嘻": mapped = "히히히"; break;
+                case "呵呵": mapped = "허허"; break;
+                case "对": mapped = "맞아"; break;
+                case "对呀": mapped = "맞아"; break;
+                case "对啊": mapped = "맞아"; break;
+                case "对的": mapped = "맞아"; break;
+                case "对啦": mapped = "맞아"; break;
+                case "是的": mapped = "맞아"; break;
+                case "是呀": mapped = "맞아"; break;
+                case "是啊": mapped = "맞아"; break;
+                case "不是": mapped = "아니야"; break;
+                case "没有": mapped = "없어"; break;
+                case "嗯呐": mapped = "응응"; break;
+                case "嗯呢": mapped = "응응"; break;
+                case "好嘞": mapped = "알겠어"; break;
+                case "收到": mapped = "확인했어"; break;
+                case "在吗": mapped = "자기 있어?"; break;
+                case "干嘛呢": mapped = "뭐 하고 있어?"; break;
                 case "呜呜": mapped = "흑흑"; break;
                 case "去洗澡了": mapped = "씻으러 갈게"; break;
                 case "洗澡了": mapped = "씻으러 갈게"; break;
@@ -575,26 +635,49 @@ public class ChanwanPushService extends Service {
             if (!toChinese && mapped.endsWith("?") && suffix.startsWith("?")) suffix = suffix.substring(1);
             return mapped + suffix;
         }
+        if (!toChinese && (t.contains("，") || t.contains(",") || t.contains("。"))) {
+            String[] clauses = t.split("[，,。]+");
+            if (clauses.length >= 2 && clauses.length <= 4) {
+                StringBuilder joined = new StringBuilder();
+                boolean allMatched = true;
+                for (String cl : clauses) {
+                    String sub = cl.trim();
+                    if (sub.isEmpty()) continue;
+                    String trSub = !hasAnyCjk(sub) ? sub : instantCouplePhraseTranslate(sub, false);
+                    if (trSub.isEmpty() || hasAnyCjk(trSub)) {
+                        allMatched = false;
+                        break;
+                    }
+                    if (joined.length() > 0) joined.append(", ");
+                    joined.append(trSub);
+                }
+                if (allMatched && joined.length() > 0) {
+                    return joined.toString();
+                }
+            }
+        }
         return "";
     }
 
     public static String ensureBodyTranslatedForRole(String role, String body) {
         if (body == null || body.trim().isEmpty()) return body;
-        String clean = body.trim();
-        if (!"jingchan".equals(role) && hasCjkNoHangul(clean)) {
+        String clean = (!"jingchan".equals(role) ? convertChineseBracketEmojis(body) : body).trim();
+        if (!"jingchan".equals(role) && hasAnyCjk(clean)) {
             String instantKo = instantCouplePhraseTranslate(clean, false);
-            if (!instantKo.isEmpty()) return instantKo;
+            if (!instantKo.isEmpty() && !hasAnyCjk(instantKo)) return instantKo;
             String norm = preNormalizeChineseSlangForKo(clean);
+            if (!hasAnyCjk(norm)) return norm;
             String instantNormKo = instantCouplePhraseTranslate(norm, false);
-            if (!instantNormKo.isEmpty()) return instantNormKo;
+            if (!instantNormKo.isEmpty() && !hasAnyCjk(instantNormKo)) return instantNormKo;
             String ko = quickTranslateForReply(norm, false);
-            if (ko != null && !ko.isEmpty() && hasHangul(ko)) {
-                return ko;
+            if (ko != null && !ko.isEmpty() && (hasHangul(ko) || !hasAnyCjk(ko))) {
+                return convertChineseBracketEmojis(ko);
             }
             String mmKo = translateViaMyMemoryFallback(norm, false);
-            if (mmKo != null && !mmKo.isEmpty() && hasHangul(mmKo)) {
-                return mmKo;
+            if (mmKo != null && !mmKo.isEmpty() && (hasHangul(mmKo) || !hasAnyCjk(mmKo))) {
+                return convertChineseBracketEmojis(mmKo);
             }
+            return norm;
         } else if ("jingchan".equals(role) && hasHangul(clean) && !hasCjkNoHangul(clean)) {
             String instantZh = instantCouplePhraseTranslate(clean, true);
             if (!instantZh.isEmpty()) return instantZh;
@@ -766,7 +849,7 @@ public class ChanwanPushService extends Service {
             return;
         }
 
-        boolean needsBgTranslate = (!"jingchan".equals(role) && hasCjkNoHangul(body))
+        boolean needsBgTranslate = (!"jingchan".equals(role) && hasAnyCjk(body))
                 || ("jingchan".equals(role) && hasHangul(body) && !hasCjkNoHangul(body));
         if (MainActivity.isActivelyVisibleOnScreen()) {
             MainActivity.deliverIncomingFromService(title, body, rawPro2Json);
@@ -911,9 +994,12 @@ public class ChanwanPushService extends Service {
                             String pTitle = pObj.optString("title", "suwan".equals(role) ? "💜 징찬" : "💜 秀完").trim();
                             String pTab = pObj.optBoolean("isGame", false) ? "space" : "translator";
                             dispatchIncomingPush(prefs, role, pTitle, pBody, System.currentTimeMillis(), rawMsg, pTab, "");
-                        } else if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 15000L && hasCjkNoHangul(lastBody) && hasHangul(pBody)) {
-                            String pTitle = pObj.optString("title", "💜 징찬").trim();
-                            finalizeAndPostNotif(prefs, role, pTitle, pBody, System.currentTimeMillis(), "translator", "messenger");
+                        } else if ("suwan".equals(role) && hasHangul(pBody) && !hasAnyCjk(pBody)) {
+                            ChanwanCoupleWidgetProvider.upgradeWidgetLastMessageTranslation(this, pBody);
+                            if ((System.currentTimeMillis() - lastFpMs) < 20000L && hasAnyCjk(lastBody)) {
+                                String pTitle = pObj.optString("title", "💜 징찬").trim();
+                                finalizeAndPostNotif(prefs, role, pTitle, pBody, System.currentTimeMillis(), "translator", "messenger");
+                            }
                         }
                     }
                 } else if ("ai_trans".equals(kind)) {
@@ -929,8 +1015,11 @@ public class ChanwanPushService extends Service {
                             if (!isStaleOrAlreadyRead(prefs, tmid, origMsgTs, true)) {
                                 markSeenAcrossAllPipes(prefs, tmid, seenPro2Ids, null);
                                 dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawMsg);
-                            } else if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 15000L && hasCjkNoHangul(lastBody) && hasHangul(ttr)) {
-                                finalizeAndPostNotif(prefs, role, "💜 징찬", ttr, System.currentTimeMillis(), "translator", "messenger");
+                            } else {
+                                ChanwanCoupleWidgetProvider.upgradeWidgetLastMessageTranslation(this, ttr);
+                                if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 20000L && hasAnyCjk(lastBody) && hasHangul(ttr)) {
+                                    finalizeAndPostNotif(prefs, role, "💜 징찬", ttr, System.currentTimeMillis(), "translator", "messenger");
+                                }
                             }
                         }
                     }
@@ -1565,9 +1654,16 @@ public class ChanwanPushService extends Service {
                                     String tgtL = ep.optString("tgtLang", "");
                                     long origMsgTs = ep.optLong("msgTs", ep.optLong("ts", 0L));
                                     boolean rightDir = !tgtL.isEmpty() && ("suwan".equals(role) ? "ko".equals(tgtL) : "zh".equals(tgtL));
-                                    if (rightDir && !tmid.isEmpty() && !ttr.isEmpty() && !ttr.startsWith("⏳") && !isStaleOrAlreadyRead(prefs, tmid, origMsgTs, true)) {
-                                        markSeenAcrossAllPipes(prefs, tmid, null, seenMsgIds);
-                                        dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawEpStr);
+                                    if (rightDir && !tmid.isEmpty() && !ttr.isEmpty() && !ttr.startsWith("⏳")) {
+                                        if (!isStaleOrAlreadyRead(prefs, tmid, origMsgTs, true)) {
+                                            markSeenAcrossAllPipes(prefs, tmid, null, seenMsgIds);
+                                            dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawEpStr);
+                                        } else {
+                                            ChanwanCoupleWidgetProvider.upgradeWidgetLastMessageTranslation(this, ttr);
+                                            if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 20000L && hasAnyCjk(lastBody) && hasHangul(ttr)) {
+                                                finalizeAndPostNotif(prefs, role, "💜 징찬", ttr, System.currentTimeMillis(), "translator", "messenger");
+                                            }
+                                        }
                                     }
                                 } else if ("partner_event_push".equals(ek)) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
@@ -1794,18 +1890,21 @@ public class ChanwanPushService extends Service {
     }
 
     public static String quickTranslateForReply(String text, boolean toChinese) {
-        String instant = instantCouplePhraseTranslate(text, toChinese);
+        String cleanIn = !toChinese ? convertChineseBracketEmojis(text) : (text == null ? "" : text.trim());
+        if (!toChinese && !hasAnyCjk(cleanIn)) return cleanIn;
+        String instant = instantCouplePhraseTranslate(cleanIn, toChinese);
         if (!instant.isEmpty()) return instant;
+        String sl = toChinese ? "ko" : "zh-CN";
+        String tl = toChinese ? "zh-CN" : "ko";
         HttpURLConnection conn = null;
         try {
-            String tl = toChinese ? "zh-CN" : "ko";
-            String u = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + tl + "&dt=t&q=" + URLEncoder.encode(text, "UTF-8");
+            String u = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + sl + "&tl=" + tl + "&dt=t&q=" + URLEncoder.encode(cleanIn, "UTF-8");
             conn = (HttpURLConnection) new URL(u).openConnection();
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
             conn.setRequestProperty("Accept", "application/json,text/plain,*/*");
             conn.setRequestProperty("Accept-Language", "ko-KR,ko;q=0.9,zh-CN;q=0.8,en;q=0.7");
-            conn.setConnectTimeout(1800);
-            conn.setReadTimeout(1900);
+            conn.setConnectTimeout(3500);
+            conn.setReadTimeout(3800);
             if (conn.getResponseCode() == 200) {
                 BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
                 StringBuilder sb = new StringBuilder();
@@ -1822,7 +1921,7 @@ public class ChanwanPushService extends Service {
                     }
                     String res = out.toString().trim();
                     if (!res.isEmpty()) {
-                        if (!toChinese && hasHangul(res)) return res;
+                        if (!toChinese && (hasHangul(res) || !hasAnyCjk(res))) return res;
                         if (toChinese && !hasHangul(res)) return res;
                     }
                 }
@@ -1831,7 +1930,46 @@ public class ChanwanPushService extends Service {
         } finally {
             if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
         }
-        return translateViaMyMemoryFallback(text, toChinese);
+        HttpURLConnection conn2 = null;
+        try {
+            String u2 = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=" + sl + "&tl=" + tl + "&q=" + URLEncoder.encode(cleanIn, "UTF-8");
+            conn2 = (HttpURLConnection) new URL(u2).openConnection();
+            conn2.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
+            conn2.setConnectTimeout(3200);
+            conn2.setReadTimeout(3500);
+            if (conn2.getResponseCode() == 200) {
+                BufferedReader br2 = new BufferedReader(new InputStreamReader(conn2.getInputStream(), "UTF-8"));
+                StringBuilder sb2 = new StringBuilder();
+                String ln2;
+                while ((ln2 = br2.readLine()) != null) sb2.append(ln2);
+                br2.close();
+                String raw2 = sb2.toString().trim();
+                String res2 = "";
+                if (raw2.startsWith("[")) {
+                    JSONArray a2 = new JSONArray(raw2);
+                    res2 = a2.optString(0, "").trim();
+                } else if (raw2.startsWith("{")) {
+                    JSONObject o2 = new JSONObject(raw2);
+                    JSONArray sArr = o2.optJSONArray("sentences");
+                    if (sArr != null) {
+                        StringBuilder b2 = new StringBuilder();
+                        for (int i = 0; i < sArr.length(); i++) {
+                            JSONObject so = sArr.optJSONObject(i);
+                            if (so != null) b2.append(so.optString("trans", ""));
+                        }
+                        res2 = b2.toString().trim();
+                    }
+                }
+                if (!res2.isEmpty()) {
+                    if (!toChinese && (hasHangul(res2) || !hasAnyCjk(res2))) return res2;
+                    if (toChinese && !hasHangul(res2)) return res2;
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (conn2 != null) { try { conn2.disconnect(); } catch (Exception ignored) {} }
+        }
+        return translateViaMyMemoryFallback(cleanIn, toChinese);
     }
 
     public static String translateViaMyMemoryFallback(String text, boolean toChinese) {
@@ -1841,8 +1979,8 @@ public class ChanwanPushService extends Service {
             String u = "https://api.mymemory.translated.net/get?q=" + URLEncoder.encode(text, "UTF-8") + "&mt=1&langpair=" + URLEncoder.encode(pair, "UTF-8");
             conn = (HttpURLConnection) new URL(u).openConnection();
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14; SM-S928N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36");
-            conn.setConnectTimeout(1900);
-            conn.setReadTimeout(2000);
+            conn.setConnectTimeout(3200);
+            conn.setReadTimeout(3500);
             if (conn.getResponseCode() == 200) {
                 BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
                 StringBuilder sb = new StringBuilder();
