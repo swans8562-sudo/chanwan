@@ -18,7 +18,12 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
 import android.os.Environment;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.media.MediaRecorder;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
@@ -72,9 +77,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 540;
-    private static final String APK_VER_NAME = "Prime · v116";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 21600;
+    private static final int APK_BUILD_VER = 544;
+    private static final String APK_VER_NAME = "Prime · v120";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 22000;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -239,7 +244,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v107';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_540')){sessionStorage.setItem('cw_apk_sw_purged_540','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v107';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_544')){sessionStorage.setItem('cw_apk_sw_purged_544','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1865,11 +1870,78 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    private volatile Ringtone activeSystemNotifRingtone = null;
+
+    private int resolvePhoneRingerStateInternal() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && nm != null) {
+                int filter = nm.getCurrentInterruptionFilter();
+                if (filter == NotificationManager.INTERRUPTION_FILTER_NONE || filter == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
+                    return 0;
+                }
+                if (filter == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        NotificationChannel ch = nm.getNotificationChannel(ChanwanPushService.CH_MSG);
+                        if (ch == null || !ch.canBypassDnd()) {
+                            return 0;
+                        }
+                    } else {
+                        return 0;
+                    }
+                }
+            }
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am != null) {
+                int rm = am.getRingerMode();
+                if (rm == AudioManager.RINGER_MODE_SILENT) {
+                    return 0;
+                }
+                if (rm == AudioManager.RINGER_MODE_VIBRATE) {
+                    return 1;
+                }
+                int nVol = am.getStreamVolume(AudioManager.STREAM_NOTIFICATION);
+                if (nVol <= 0) {
+                    return 1;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return 2;
+    }
+
+    private void triggerPhoneNotifVibrationInternal() {
+        try {
+            Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (vib == null || !vib.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                AudioAttributes aa = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                vib.vibrate(VibrationEffect.createWaveform(new long[]{0L, 130L, 65L, 130L}, -1), aa);
+            } else {
+                vib.vibrate(210L);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus && (nativeFullscreenEnabled || customVideoFsView != null)) {
             applyImmersiveSystemUi(true);
+        }
+        if (hasFocus && webView != null) {
+            webView.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (webView != null) {
+                            webView.evaluateJavascript("if(window.__syncPhoneNotifStatusUI)window.__syncPhoneNotifStatusUI();", null);
+                        }
+                    } catch (Throwable ignored) {}
+                }
+            });
         }
     }
 
@@ -1980,6 +2052,150 @@ public class MainActivity extends Activity {
                         .putBoolean("notif_hide_preview", hidePreview)
                         .apply();
             } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public int getPhoneRingerState() {
+            return resolvePhoneRingerStateInternal();
+        }
+
+        @JavascriptInterface
+        public boolean playSystemNotificationAlert(boolean allowVibrate) {
+            try {
+                Ringtone prev = activeSystemNotifRingtone;
+                if (prev != null) {
+                    try {
+                        if (prev.isPlaying()) prev.stop();
+                    } catch (Throwable ignoredStop) {}
+                    activeSystemNotifRingtone = null;
+                }
+                int rState = resolvePhoneRingerStateInternal();
+                if (rState <= 0) {
+                    return false;
+                }
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                NotificationChannel ch = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
+                    ch = nm.getNotificationChannel(ChanwanPushService.CH_MSG);
+                }
+                boolean shouldVib = allowVibrate && (ch == null || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ch.shouldVibrate()));
+                if (rState == 1) {
+                    if (shouldVib) {
+                        triggerPhoneNotifVibrationInternal();
+                        return true;
+                    }
+                    return false;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ch != null && ch.getImportance() < NotificationManager.IMPORTANCE_DEFAULT) {
+                    if (shouldVib) {
+                        triggerPhoneNotifVibrationInternal();
+                        return true;
+                    }
+                    return false;
+                }
+                Uri soundUri = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ch != null) {
+                    soundUri = ch.getSound();
+                } else {
+                    soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                }
+                if (soundUri != null) {
+                    Ringtone rt = RingtoneManager.getRingtone(getApplicationContext(), soundUri);
+                    if (rt != null) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            AudioAttributes aa = new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .build();
+                            rt.setAudioAttributes(aa);
+                        } else {
+                            rt.setStreamType(AudioManager.STREAM_NOTIFICATION);
+                        }
+                        activeSystemNotifRingtone = rt;
+                        rt.play();
+                    }
+                }
+                if (shouldVib) {
+                    triggerPhoneNotifVibrationInternal();
+                }
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getSystemNotificationStatusJson() {
+            org.json.JSONObject obj = new org.json.JSONObject();
+            try {
+                int rState = resolvePhoneRingerStateInternal();
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                boolean isDnd = false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && nm != null) {
+                    int filter = nm.getCurrentInterruptionFilter();
+                    isDnd = (filter != NotificationManager.INTERRUPTION_FILTER_ALL && filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN);
+                }
+                int nVol = am != null ? am.getStreamVolume(AudioManager.STREAM_NOTIFICATION) : 0;
+                int mVol = am != null ? am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION) : 7;
+                String modeStr = (rState <= 0) ? "silent" : ((rState == 1) ? "vibrate" : "sound");
+                String titleStr = "";
+                Uri sUri = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
+                    NotificationChannel ch = nm.getNotificationChannel(ChanwanPushService.CH_MSG);
+                    if (ch != null) {
+                        sUri = ch.getSound();
+                    } else {
+                        sUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                    }
+                } else {
+                    sUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                }
+                if (sUri != null) {
+                    Ringtone rt = RingtoneManager.getRingtone(MainActivity.this, sUri);
+                    if (rt != null) {
+                        String rawTitle = rt.getTitle(MainActivity.this);
+                        if (rawTitle != null) titleStr = rawTitle.trim();
+                    }
+                }
+                obj.put("ringerState", rState);
+                obj.put("ringerMode", modeStr);
+                obj.put("dnd", isDnd);
+                obj.put("notifVol", nVol);
+                obj.put("maxVol", mVol);
+                obj.put("soundTitle", titleStr);
+            } catch (Throwable ignored) {}
+            return obj.toString();
+        }
+
+        @JavascriptInterface
+        public void openSystemNotificationSoundSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startPushService();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            Intent chIntent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+                            chIntent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                            chIntent.putExtra(Settings.EXTRA_CHANNEL_ID, ChanwanPushService.CH_MSG);
+                            startActivity(chIntent);
+                            return;
+                        }
+                    } catch (Throwable ignoredCh) {}
+                    try {
+                        Intent appIntent = new Intent("android.settings.APP_NOTIFICATION_SETTINGS");
+                        appIntent.putExtra("android.provider.extra.APP_PACKAGE", getPackageName());
+                        appIntent.putExtra("app_package", getPackageName());
+                        appIntent.putExtra("app_uid", getApplicationInfo().uid);
+                        startActivity(appIntent);
+                        return;
+                    } catch (Throwable ignoredApp) {}
+                    try {
+                        startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
+                    } catch (Throwable ignoredSnd) {}
+                }
+            });
         }
 
         @JavascriptInterface

@@ -47,7 +47,7 @@ public class ChanwanPushService extends Service {
     public static final int FG_NOTIF_ID = 1;
     public static final String CH_FG = "chanwan_fg_silent_v3";
     private static final String CH_FG_LEGACY = "chanwan_fg_channel";
-    private static final String CH_MSG = "chanwan_msg_instant_v3";
+    public static final String CH_MSG = "chanwan_msg_instant_v3";
     private static final String CH_MSG_SILENT = "chanwan_msg_silent_v2";
     private static final String GRP_FG_DAEMON = "cw_fg_daemon_only";
     private static final String GRP_MSG_ALERTS = "cw_live_partner_msgs";
@@ -762,6 +762,12 @@ public class ChanwanPushService extends Service {
             msg.enableLights(true);
             msg.enableVibration(true);
             msg.setShowBadge(true);
+            android.net.Uri defSoundUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+            android.media.AudioAttributes notifAttrs = new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            msg.setSound(defSoundUri, notifAttrs);
             msg.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
             nm.createNotificationChannel(msg);
 
