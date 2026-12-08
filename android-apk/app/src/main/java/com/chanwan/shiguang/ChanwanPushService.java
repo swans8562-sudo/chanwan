@@ -47,7 +47,8 @@ public class ChanwanPushService extends Service {
     public static final int FG_NOTIF_ID = 1;
     public static final String CH_FG = "chanwan_fg_silent_v3";
     private static final String CH_FG_LEGACY = "chanwan_fg_channel";
-    public static final String CH_MSG = "chanwan_msg_instant_v3";
+    public static final String CH_MSG = "chanwan_msg_instant_v4";
+    private static final String CH_MSG_LEGACY_V3 = "chanwan_msg_instant_v3";
     private static final String CH_MSG_SILENT = "chanwan_msg_silent_v2";
     private static final String GRP_FG_DAEMON = "cw_fg_daemon_only";
     private static final String GRP_MSG_ALERTS = "cw_live_partner_msgs";
@@ -79,6 +80,7 @@ public class ChanwanPushService extends Service {
     private final Object dedupLock = new Object();
     private String lastFp = "";
     private long lastFpMs = 0L;
+    private long lastEventWhenMs = 0L;
     private String lastBody = "";
     private int lastNotifId = 0;
 
@@ -749,6 +751,7 @@ public class ChanwanPushService extends Service {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm == null) return;
             try { nm.deleteNotificationChannel(CH_FG_LEGACY); } catch (Throwable ignored) {}
+            try { nm.deleteNotificationChannel(CH_MSG_LEGACY_V3); } catch (Throwable ignored) {}
             NotificationChannel fg = new NotificationChannel(CH_FG, "상단 '대기 중' 고정바 (끄면 완전히 숨김)", NotificationManager.IMPORTANCE_MIN);
             fg.setDescription("이 항목만 꺼도 실시간 메시지 푸시 알림은 100% 정상 작동해요.");
             fg.setShowBadge(false);
@@ -930,14 +933,12 @@ public class ChanwanPushService extends Service {
         boolean silentInPlaceUpdate = false;
         synchronized (dedupLock) {
             String fp = title + "|" + finalBody;
-            if (fp.equals(lastFp) && (nowMs - lastFpMs) < 45000L) {
+            boolean sameEventWindow = (whenMs > 0L && lastEventWhenMs > 0L && Math.abs(whenMs - lastEventWhenMs) < 4200L) || ((nowMs - lastFpMs) < 4200L);
+            if ((fp.equals(lastFp) || (!lastBody.isEmpty() && lastBody.equals(finalBody))) && sameEventWindow) {
                 return;
             }
-            if (!lastBody.isEmpty() && lastBody.equals(finalBody) && (nowMs - lastFpMs) < 45000L) {
-                return;
-            }
-            if ("suwan".equals(role) && lastNotifId > FG_NOTIF_ID && (nowMs - lastFpMs) < 15000L) {
-                // Coalesce back-to-back raw+translated signals for the same message within 15s
+            if ("suwan".equals(role) && lastNotifId > FG_NOTIF_ID && (nowMs - lastFpMs) < 12000L && sameEventWindow) {
+                // Coalesce back-to-back raw+translated signals for the SAME message event
                 if (hasCjkNoHangul(lastBody) && hasHangul(finalBody)) {
                     notifId = lastNotifId;
                     silentInPlaceUpdate = true;
@@ -951,6 +952,7 @@ public class ChanwanPushService extends Service {
             }
             lastFp = fp;
             lastFpMs = nowMs;
+            if (whenMs > 0L) lastEventWhenMs = whenMs;
             lastBody = finalBody;
             lastNotifId = notifId;
         }
