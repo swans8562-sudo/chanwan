@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v139';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v141';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -110,29 +110,36 @@ function racePromisesAny(promises) {
 let sharedVerifiedHtmlPromise = null;
 function getDeduplicatedVerifiedHtmlText(msPrimary) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
-  const budget = Math.max(Number(msPrimary) || 0, 22000);
+  const budget = Math.max(Number(msPrimary) || 0, 18000);
   sharedVerifiedHtmlPromise = (async () => {
-    const runRaceWave = async (waveMs) => {
+    // Prime · v141 Qingdao Single-Stream Low-Bandwidth Updater:
+    // NEVER fire 4 simultaneous 4.6MB downloads (18.5MB) on Jingchan's mobile connection!
+    // 1) Try same-origin compressed HTML (Brotli/Gzip ~900KB on Render/Pages) or Seoul Supabase 900KB Gzip first;
+    // 2) Only hedge with 1 China CDN mirror if primary has not finished within 3.2s!
+    const runStaggeredLowBwWave = async (waveMs) => {
       const isDirectFastHost = !!(self.location && self.location.hostname && self.location.hostname.indexOf('github.io') === -1);
       if (isDirectFastHost) {
-        // On chanwan.onrender.com: fetch directly from own CDN in 1 clean request (zero 5-way 16MB bandwidth saturation in Qingdao!)
         try {
-          return await fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 9000), 0);
+          return await fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 8500), 0);
         } catch (_) {}
       }
-      const tasks = [
-        fetchOneVerifiedHtml('./index.html', waveMs, 0),
-        fetchSeoulSupabaseGzipOtaHtml(Math.min(waveMs, 14000)),
-        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 20000), 180),
-        fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 20000), 320)
-      ];
-      return racePromisesAny(tasks);
+      try {
+        return await racePromisesAny([
+          fetchSeoulSupabaseGzipOtaHtml(Math.min(waveMs, 10000)),
+          fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 14000), 400)
+        ]);
+      } catch (_) {
+        return await racePromisesAny([
+          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 16000), 0),
+          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 16000), 1200)
+        ]);
+      }
     };
     try {
-      return await runRaceWave(budget);
+      return await runStaggeredLowBwWave(budget);
     } catch (_) {
-      await new Promise((r) => setTimeout(r, 350));
-      return await runRaceWave(40000);
+      await new Promise((r) => setTimeout(r, 300));
+      return await runStaggeredLowBwWave(30000);
     }
   })().finally(() => {
     setTimeout(() => { sharedVerifiedHtmlPromise = null; }, 1500);
@@ -195,14 +202,26 @@ self.addEventListener('activate', (e) => {
         if (exTxt && exTxt.includes(SW_VER) && exTxt.includes('</html>')) hasVerified = true;
       }
       if (!hasVerified) {
-        const freshHtml = await Promise.race([
-          fetchBestCurrentSwHtml(22000),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('warm_cap')), 15000))
-        ]);
-        if (freshHtml) {
-          await cache.put('./index.html', freshHtml.clone());
-          await cache.put('./', freshHtml.clone());
-          await pruneOldCachesSafely();
+        const usableOld = await findAnyUsableFallbackHtmlResponse();
+        if (usableOld) {
+          // Instant non-blocking background warm when Jingchan already has a working cached app!
+          fetchBestCurrentSwHtml(20000).then(async (freshHtml) => {
+            if (freshHtml) {
+              await cache.put('./index.html', freshHtml.clone());
+              await cache.put('./', freshHtml.clone());
+              await pruneOldCachesSafely();
+            }
+          }).catch(() => {});
+        } else {
+          const freshHtml = await Promise.race([
+            fetchBestCurrentSwHtml(18000),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('warm_cap')), 9500))
+          ]);
+          if (freshHtml) {
+            await cache.put('./index.html', freshHtml.clone());
+            await cache.put('./', freshHtml.clone());
+            await pruneOldCachesSafely();
+          }
         }
       } else {
         await pruneOldCachesSafely();
@@ -273,30 +292,19 @@ self.addEventListener('fetch', (e) => {
 
       const fallbackOld = await findAnyUsableFallbackHtmlResponse();
       if (fallbackOld) {
-        try {
-          const fastRes = await Promise.race([
-            fetchBestCurrentSwHtml(22000).then(async (res) => {
-              await cache.put('./index.html', res.clone()).catch(() => {});
-              await cache.put('./', res.clone()).catch(() => {});
-              await pruneOldCachesSafely();
-              return res;
-            }),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('fast_window_exceeded')), 5500))
-          ]);
-          if (fastRes) return fastRes;
-        } catch (_) {
-          e.waitUntil((async () => {
-            try {
-              const bgRes = await fetchBestCurrentSwHtml(40000);
-              await cache.put('./index.html', bgRes.clone()).catch(() => {});
-              await cache.put('./', bgRes.clone()).catch(() => {});
-              await pruneOldCachesSafely();
-              const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-              list.forEach((c) => { try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (__) {} });
-            } catch (__) {}
-          })());
-          return fallbackOld;
-        }
+        // Prime · v141 True 0.5ms Stale-While-Revalidate: open app IMMEDIATELY with zero 5.5s white-screen block,
+        // and pre-stage the new version silently in background for the next natural open!
+        e.waitUntil((async () => {
+          try {
+            const bgRes = await fetchBestCurrentSwHtml(24000);
+            await cache.put('./index.html', bgRes.clone()).catch(() => {});
+            await cache.put('./', bgRes.clone()).catch(() => {});
+            await pruneOldCachesSafely();
+            const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+            list.forEach((c) => { try { c.postMessage({ type: 'SW_BG_HTML_UPDATED', ver: SW_VER }); } catch (__) {} });
+          } catch (__) {}
+        })());
+        return fallbackOld;
       }
 
       try {

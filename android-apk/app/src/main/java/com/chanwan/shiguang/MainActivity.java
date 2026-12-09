@@ -26,6 +26,9 @@ import android.media.RingtoneManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.media.MediaRecorder;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import java.util.Locale;
 import android.net.Uri;
@@ -78,9 +81,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 563;
-    private static final String APK_VER_NAME = "Prime · v139";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 23900;
+    private static final int APK_BUILD_VER = 565;
+    private static final String APK_VER_NAME = "Prime · v141";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 24100;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -88,6 +91,7 @@ public class MainActivity extends Activity {
     private static final int PERM_REQ = 1002;
     private static final int MIC_PERM_REQ = 1003;
     private static final int CAM_PERM_FOR_CAPTURE_REQ = 1004;
+    private static final int SPEECH_REC_INTENT_REQ = 1005;
 
     public static volatile boolean isAppInForeground = false;
     private static volatile MainActivity activeInstance = null;
@@ -113,6 +117,12 @@ public class MainActivity extends Activity {
 
     private MediaRecorder nativeRecorder = null;
     private File nativeRecFile = null;
+    private SpeechRecognizer nativeSpeechRecognizer = null;
+    private volatile String activeSpeechTargetId = "";
+    private volatile String pendingSpeechLangAfterPerm = "";
+    private volatile String pendingSpeechTargetAfterPerm = "";
+    private volatile boolean waitingSpeechPermGrant = false;
+    private volatile boolean speechFallbackLaunched = false;
     private TextToSpeech nativeTts = null;
     private volatile boolean nativeTtsReady = false;
     private volatile boolean jsBootHealthy = false;
@@ -246,7 +256,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v139';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_563')){sessionStorage.setItem('cw_apk_sw_purged_563','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v141';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_565')){sessionStorage.setItem('cw_apk_sw_purged_565','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1360,6 +1370,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         stopDialogTimer();
         stopAndReleaseRecorder();
+        stopAndDestroySpeechRecognizer();
         if (nativeTts != null) {
             try { nativeTts.stop(); nativeTts.shutdown(); } catch (Throwable ignored) {}
             nativeTts = null;
@@ -1368,6 +1379,158 @@ public class MainActivity extends Activity {
         if (activeInstance == this) activeInstance = null;
         updateForegroundState(false);
         super.onDestroy();
+    }
+
+    private boolean checkNativeSpeechAvailableInternal() {
+        try {
+            if (SpeechRecognizer.isRecognitionAvailable(this)) return true;
+        } catch (Throwable ignored) {}
+        try {
+            Intent ri = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            return !getPackageManager().queryIntentActivities(ri, 0).isEmpty();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private void stopAndDestroySpeechRecognizer() {
+        final SpeechRecognizer sr = nativeSpeechRecognizer;
+        nativeSpeechRecognizer = null;
+        if (sr != null) {
+            runOnUiThread(() -> {
+                try { sr.stopListening(); } catch (Throwable ignored) {}
+                try { sr.cancel(); } catch (Throwable ignored) {}
+                try { sr.destroy(); } catch (Throwable ignored) {}
+            });
+        }
+    }
+
+    private void notifyJsSpeechResult(final String targetId, final String transcript, final boolean isFinal) {
+        if (webView == null) return;
+        final String safeTarget = JSONObject.quote(targetId != null ? targetId : "");
+        final String safeText = JSONObject.quote(transcript != null ? transcript : "");
+        final String js = "try{if(typeof window.__onNativeSpeechResult==='function')window.__onNativeSpeechResult(" + safeTarget + "," + safeText + "," + (isFinal ? "true" : "false") + ");}catch(e){}";
+        uiHandler.post(() -> {
+            try {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    private void notifyJsSpeechEnd(final String targetId, final String errCode) {
+        if (webView == null) return;
+        final String safeTarget = JSONObject.quote(targetId != null ? targetId : "");
+        final String safeErr = JSONObject.quote(errCode != null ? errCode : "");
+        final String js = "try{if(typeof window.__onNativeSpeechEnd==='function')window.__onNativeSpeechEnd(" + safeTarget + "," + safeErr + ");}catch(e){}";
+        uiHandler.post(() -> {
+            try {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    private boolean launchSpeechRecognizerIntentFallback(final Intent recIntent, final String targetId) {
+        try {
+            activeSpeechTargetId = (targetId != null) ? targetId : "";
+            startActivityForResult(recIntent, SPEECH_REC_INTENT_REQ);
+            return true;
+        } catch (Throwable t) {
+            notifyJsSpeechEnd(targetId, "service-not-allowed");
+            return false;
+        }
+    }
+
+    private void startNativeSpeechInternal(final String langTag, final String targetId) {
+        runOnUiThread(() -> {
+            final String cleanTarget = (targetId != null && !targetId.trim().isEmpty()) ? targetId.trim() : "chatInput";
+            final String normLang = (langTag != null && langTag.toLowerCase(Locale.US).startsWith("zh")) ? "zh-CN" : "ko-KR";
+            if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                waitingSpeechPermGrant = true;
+                pendingSpeechLangAfterPerm = normLang;
+                pendingSpeechTargetAfterPerm = cleanTarget;
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERM_REQ);
+                return;
+            }
+            stopAndDestroySpeechRecognizer();
+            activeSpeechTargetId = cleanTarget;
+            speechFallbackLaunched = false;
+
+            final Intent recIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, normLang);
+            recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, normLang);
+            recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+            recIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            recIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "zh-CN".equals(normLang) ? "请说话..." : "말씀해 주세요...");
+
+            boolean canDirect = false;
+            try {
+                canDirect = SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+            } catch (Throwable ignored) {}
+
+            if (!canDirect) {
+                launchSpeechRecognizerIntentFallback(recIntent, cleanTarget);
+                return;
+            }
+            try {
+                final SpeechRecognizer sr = SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
+                nativeSpeechRecognizer = sr;
+                sr.setRecognitionListener(new RecognitionListener() {
+                    @Override public void onReadyForSpeech(Bundle params) {}
+                    @Override public void onBeginningOfSpeech() {}
+                    @Override public void onRmsChanged(float rmsdB) {}
+                    @Override public void onBufferReceived(byte[] buffer) {}
+                    @Override public void onEndOfSpeech() {}
+                    @Override public void onEvent(int eventType, Bundle params) {}
+
+                    @Override
+                    public void onPartialResults(Bundle partialResults) {
+                        if (partialResults == null) return;
+                        ArrayList<String> list = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        if (list != null && !list.isEmpty() && list.get(0) != null && !list.get(0).trim().isEmpty()) {
+                            notifyJsSpeechResult(cleanTarget, list.get(0).trim(), false);
+                        }
+                    }
+
+                    @Override
+                    public void onResults(Bundle results) {
+                        String best = "";
+                        if (results != null) {
+                            ArrayList<String> list = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                            if (list != null && !list.isEmpty() && list.get(0) != null) {
+                                best = list.get(0).trim();
+                            }
+                        }
+                        if (!best.isEmpty()) {
+                            notifyJsSpeechResult(cleanTarget, best, true);
+                        }
+                        stopAndDestroySpeechRecognizer();
+                        notifyJsSpeechEnd(cleanTarget, best.isEmpty() ? "no-speech" : "");
+                    }
+
+                    @Override
+                    public void onError(int error) {
+                        stopAndDestroySpeechRecognizer();
+                        if (!speechFallbackLaunched && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_SERVER)) {
+                            speechFallbackLaunched = true;
+                            Intent probe = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                            if (!getPackageManager().queryIntentActivities(probe, 0).isEmpty()) {
+                                if (launchSpeechRecognizerIntentFallback(recIntent, cleanTarget)) return;
+                            }
+                        }
+                        String code = "network";
+                        if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) code = "not-allowed";
+                        else if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) code = "no-speech";
+                        notifyJsSpeechEnd(cleanTarget, code);
+                    }
+                });
+                sr.startListening(recIntent);
+            } catch (Throwable t) {
+                stopAndDestroySpeechRecognizer();
+                launchSpeechRecognizerIntentFallback(recIntent, cleanTarget);
+            }
+        });
     }
 
     private void stopAndReleaseRecorder() {
@@ -1785,6 +1948,22 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) {}
                 });
             }
+            if (waitingSpeechPermGrant) {
+                waitingSpeechPermGrant = false;
+                final String sLang = pendingSpeechLangAfterPerm;
+                final String sTarget = pendingSpeechTargetAfterPerm;
+                pendingSpeechLangAfterPerm = "";
+                pendingSpeechTargetAfterPerm = "";
+                if (granted) {
+                    startNativeSpeechInternal(sLang, sTarget);
+                } else {
+                    notifyJsSpeechEnd(sTarget, "not-allowed");
+                    if (Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+                        runOnUiThread(this::openSystemAppSettingsForMic);
+                    }
+                }
+                return;
+            }
             if (granted) {
                 if (openDialogAfterPermGrant) {
                     openDialogAfterPermGrant = false;
@@ -1896,6 +2075,22 @@ public class MainActivity extends Activity {
             pendingCaptureVideoUri = null;
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
+        } else if (requestCode == SPEECH_REC_INTENT_REQ) {
+            final String tId = activeSpeechTargetId;
+            activeSpeechTargetId = "";
+            String bestText = "";
+            if (resultCode == RESULT_OK && data != null) {
+                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (matches != null && !matches.isEmpty() && matches.get(0) != null) {
+                    bestText = matches.get(0).trim();
+                }
+            }
+            if (!bestText.isEmpty()) {
+                notifyJsSpeechResult(tId, bestText, true);
+                notifyJsSpeechEnd(tId, "");
+            } else {
+                notifyJsSpeechEnd(tId, resultCode == RESULT_CANCELED ? "aborted" : "no-speech");
+            }
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
@@ -2553,6 +2748,33 @@ public class MainActivity extends Activity {
         public void stopTts() {
             try {
                 if (nativeTts != null) nativeTts.stop();
+            } catch (Throwable ignored) {}
+        }
+
+        @JavascriptInterface
+        public boolean isNativeSpeechAvailable() {
+            return checkNativeSpeechAvailableInternal();
+        }
+
+        @JavascriptInterface
+        public boolean startNativeSpeechRecognition(String langTag, String targetId) {
+            try {
+                startNativeSpeechInternal(langTag, targetId);
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void stopNativeSpeechRecognition() {
+            try {
+                final String prevTarget = activeSpeechTargetId;
+                activeSpeechTargetId = "";
+                stopAndDestroySpeechRecognizer();
+                if (prevTarget != null && !prevTarget.isEmpty()) {
+                    notifyJsSpeechEnd(prevTarget, "aborted");
+                }
             } catch (Throwable ignored) {}
         }
 
