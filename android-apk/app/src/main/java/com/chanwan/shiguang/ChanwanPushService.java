@@ -626,6 +626,13 @@ public class ChanwanPushService extends Service {
                 case "准备出门": mapped = "나갈 준비 중이야"; break;
                 case "回家了": mapped = "집에 가는 중이야"; break;
                 case "下班了": mapped = "퇴근했어"; break;
+                case "我下课了": mapped = "나 수업 끝났어"; break;
+                case "下课了": mapped = "수업 끝났어"; break;
+                case "刚下课": mapped = "방금 수업 끝났어"; break;
+                case "我刚下课": mapped = "나 방금 수업 끝났어"; break;
+                case "好的哥哥，你打牌吧": mapped = "그래 오빠, 재밌게 카드 쳐~"; break;
+                case "好的哥哥,你打牌吧": mapped = "그래 오빠, 재밌게 카드 쳐~"; break;
+                case "你打牌吧": mapped = "재밌게 카드 쳐~"; break;
                 case "上班了": mapped = "출근했어"; break;
                 case "在忙": mapped = "지금 바빠"; break;
                 case "忙完了": mapped = "바쁜 거 끝났어"; break;
