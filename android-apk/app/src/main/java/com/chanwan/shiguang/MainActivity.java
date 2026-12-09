@@ -78,9 +78,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 549;
-    private static final String APK_VER_NAME = "Prime · v125";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 22500;
+    private static final int APK_BUILD_VER = 555;
+    private static final String APK_VER_NAME = "Prime · v131";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 23100;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v107';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_549')){sessionStorage.setItem('cw_apk_sw_purged_549','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v131';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_555')){sessionStorage.setItem('cw_apk_sw_purged_555','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1205,28 +1205,54 @@ public class MainActivity extends Activity {
         startPushService();
     }
 
+    private volatile float lastResolvedPeakHz = 144.0f;
+
     private void enableHighRefreshRateDisplay() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         try {
             android.view.Display display = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
                     ? getDisplay()
                     : getWindowManager().getDefaultDisplay();
-            if (display == null) return;
-            android.view.Display.Mode activeMode = display.getMode();
-            android.view.Display.Mode[] modes = display.getSupportedModes();
-            if (activeMode == null || modes == null || modes.length <= 1) return;
-            android.view.Display.Mode bestMode = activeMode;
-            for (android.view.Display.Mode m : modes) {
-                if (m.getPhysicalWidth() == activeMode.getPhysicalWidth()
-                        && m.getPhysicalHeight() == activeMode.getPhysicalHeight()
-                        && m.getRefreshRate() > bestMode.getRefreshRate() + 0.5f) {
-                    bestMode = m;
+            float peakHz = 144.0f;
+            if (display != null) {
+                android.view.Display.Mode activeMode = display.getMode();
+                android.view.Display.Mode[] modes = display.getSupportedModes();
+                if (activeMode != null) {
+                    android.view.Display.Mode bestMode = activeMode;
+                    if (modes != null && modes.length > 1) {
+                        for (android.view.Display.Mode m : modes) {
+                            if (m.getPhysicalWidth() == activeMode.getPhysicalWidth()
+                                    && m.getPhysicalHeight() == activeMode.getPhysicalHeight()
+                                    && m.getRefreshRate() > bestMode.getRefreshRate() + 0.2f) {
+                                bestMode = m;
+                            }
+                        }
+                    }
+                    peakHz = Math.max(bestMode.getRefreshRate(), 120.0f);
+                    lastResolvedPeakHz = bestMode.getRefreshRate();
+                    android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    boolean lpChanged = false;
+                    if (lp.preferredDisplayModeId != bestMode.getModeId()) {
+                        lp.preferredDisplayModeId = bestMode.getModeId();
+                        lpChanged = true;
+                    }
+                    float targetPrefHz = Math.max(144.0f, bestMode.getRefreshRate());
+                    if (Math.abs(lp.preferredRefreshRate - targetPrefHz) > 0.5f) {
+                        lp.preferredRefreshRate = targetPrefHz;
+                        lpChanged = true;
+                    }
+                    if (lpChanged) {
+                        getWindow().setAttributes(lp);
+                    }
                 }
             }
-            if (bestMode.getModeId() != activeMode.getModeId()) {
-                android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
-                lp.preferredDisplayModeId = bestMode.getModeId();
-                getWindow().setAttributes(lp);
+            // Android 14+ (API 34+): Request 144fps directly on WebView for LTPO Choreographer / SurfaceFlinger unthrottled VSync!
+            if (Build.VERSION.SDK_INT >= 34 && webView != null) {
+                final float reqHz = Math.max(144.0f, peakHz);
+                try {
+                    java.lang.reflect.Method mReq = View.class.getMethod("setRequestedFrameRate", float.class);
+                    mReq.invoke(webView, reqHz);
+                } catch (Throwable ignored) {}
             }
         } catch (Throwable ignored) {}
     }
@@ -1994,6 +2020,10 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            enableHighRefreshRateDisplay();
+            nudgeForegroundWebViewSync();
+        }
         if (hasFocus && (nativeFullscreenEnabled || customVideoFsView != null)) {
             applyImmersiveSystemUi(true);
         }
@@ -2537,6 +2567,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean publishFastSignalJson(String rawJson) {
             return ChanwanPushService.publishFastSignalFromWebView(MainActivity.this, rawJson);
+        }
+
+        @JavascriptInterface
+        public float getDisplayRefreshRateHz() {
+            return lastResolvedPeakHz > 0f ? lastResolvedPeakHz : 144.0f;
+        }
+
+        @JavascriptInterface
+        public boolean boostPeakRefreshRateNow() {
+            runOnUiThread(MainActivity.this::enableHighRefreshRateDisplay);
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean wakeRealtimeTurboNow() {
+            ChanwanPushService.wakeBackgroundPollNow();
+            return true;
         }
 
         @JavascriptInterface

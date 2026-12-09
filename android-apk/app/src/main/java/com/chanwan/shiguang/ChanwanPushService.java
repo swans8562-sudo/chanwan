@@ -563,6 +563,21 @@ public class ChanwanPushService extends Service {
                 case "到家啦": mapped = "집 도착했어"; break;
                 case "健身房不远": mapped = "헬스장 안 멀어"; break;
                 case "我做了中医刮痧": mapped = "한방 괄사 받았어"; break;
+                case "就我自己了": mapped = "이제 나 혼자야"; break;
+                case "现在就我自己了": mapped = "이제 나 혼자야"; break;
+                case "就我一个人了": mapped = "이제 나 혼자야"; break;
+                case "只剩我自己了": mapped = "이제 나 혼자 남았어"; break;
+                case "嗯嗯，就我自己了": mapped = "응응, 이제 나 혼자야"; break;
+                case "嗯嗯,就我自己了": mapped = "응응, 이제 나 혼자야"; break;
+                case "嗯，就我自己了": mapped = "응, 이제 나 혼자야"; break;
+                case "我等一下洗漱好就回家，先去充电": mapped = "나 이따가 씻고 바로 집에 갈게, 일단 충전부터 좀 할게"; break;
+                case "就是这么说的": mapped = "바로 그렇게 말한 거야"; break;
+                case "那我们还不算再交往吧": mapped = "그럼 우리 아직 정식으로 사귀는 사이는 아닌 거지?"; break;
+                case "那我们还不算在交往吧": mapped = "그럼 우리 아직 정식으로 사귀는 사이는 아닌 거지?"; break;
+                case "先和哥哥抱抱": mapped = "일단 오빠랑 먼저 꼭 안자"; break;
+                case "想": mapped = "응, 보고 싶어"; break;
+                case "我还有一个朋友没定下来": mapped = "아직 일정 확정 못 한 친구가 한 명 더 있어"; break;
+                case "哈哈洗漱好，现在出门运动": mapped = "하하 다 씻었어, 이제 운동하러 나가"; break;
                 case "做了中医刮痧": mapped = "한방 괄사 받았어"; break;
                 case "我做了刮痧": mapped = "괄사 마사지 받았어"; break;
                 case "我去刮痧了": mapped = "괄사 받으러 갔어"; break;
@@ -1180,31 +1195,43 @@ public class ChanwanPushService extends Service {
         }
     }
 
+    private static final java.util.concurrent.ExecutorService FAST_MQTT_TX_EXEC =
+            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+                Thread t = new Thread(r, "CwTurboMqttTx");
+                t.setDaemon(true);
+                return t;
+            });
+
     public static boolean publishFastSignalFromWebView(Context ctx, final String jsonStr) {
         final ChanwanPushService svc = activeServiceInstance;
         if (svc == null || jsonStr == null || jsonStr.isEmpty() || jsonStr.length() > 220000) return false;
-        String room = DEFAULT_ROOM;
-        try {
-            if (ctx != null) {
-                room = ctx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("room", DEFAULT_ROOM);
-            }
-        } catch (Throwable ignored) {}
+        String room = svc.activeRoom;
+        if (room == null || room.trim().isEmpty()) {
+            try {
+                if (ctx != null) {
+                    room = ctx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("room", DEFAULT_ROOM);
+                }
+            } catch (Throwable ignored) {}
+        }
         if (room == null || room.trim().isEmpty()) room = DEFAULT_ROOM;
         String cleanR = room.replaceAll("[^a-zA-Z0-9_-]", "");
         if (cleanR.length() > 48) cleanR = cleanR.substring(0, 48);
         if (cleanR.isEmpty()) cleanR = DEFAULT_ROOM;
         final String finalCleanRoom = cleanR;
         final boolean hadLiveMqtt = (svc.activeMqttOut != null);
-        new Thread(() -> {
-            svc.acquireShortDozeWakeLock(3500L);
+        final boolean isFgNow = MainActivity.isActivelyVisibleOnScreen();
+        final boolean isFastChatMsg = jsonStr.contains("\"chat_msg_fast\"");
+        FAST_MQTT_TX_EXEC.execute(() -> {
+            if (!isFgNow) svc.acquireShortDozeWakeLock(3500L);
             boolean mqttSent = false;
             try { mqttSent = svc.publishOverActiveMqtt(finalCleanRoom, jsonStr); } catch (Throwable ignored) {}
-            if (!mqttSent && jsonStr.contains("\"chat_msg_fast\"")) {
+            if (!mqttSent && isFastChatMsg) {
                 try {
                     svc.postJsonToSupabaseSyncEvents(finalCleanRoom, "signal", new JSONObject(jsonStr));
                 } catch (Throwable ignored) {}
             }
-        }, "CwNatMqttPub").start();
+            if (isFastChatMsg) wakeBackgroundPollNow();
+        });
         return hadLiveMqtt;
     }
 
@@ -1560,7 +1587,7 @@ public class ChanwanPushService extends Service {
             try {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgNow ? 1400L : 1100L);
+                    sbSleepLock.wait(fgNow ? 580L : 950L);
                 }
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
@@ -1611,6 +1638,7 @@ public class ChanwanPushService extends Service {
                     evConn.setReadTimeout(4000);
                     evConn.setRequestProperty("apikey", SUPABASE_KEY);
                     evConn.setRequestProperty("Accept", "application/json");
+                    evConn.setRequestProperty("Connection", "keep-alive");
                     int evCode = evConn.getResponseCode();
                     if (evCode == 400 && !noKindCol) {
                         prefs.edit().putBoolean("sb_no_kind_col", true).apply();
