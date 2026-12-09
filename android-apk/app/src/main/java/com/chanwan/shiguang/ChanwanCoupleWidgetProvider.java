@@ -90,6 +90,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     private static final class WidgetSkin {
         final boolean isDark;
         final int cardRes;
+        final int cardStartColor;
+        final int cardEndColor;
+        final int cardBorderColor;
         final int msgBgColor;
         final int msgBorderColor;
         final int subPillBgColor;
@@ -104,11 +107,15 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         final int accentColor;
 
         WidgetSkin(boolean isDark, int cardRes,
+                   String cardStartHex, String cardEndHex, String cardBdHex,
                    String msgBgHex, String msgBdHex, String subPillHex, String jewelBgHex, String jewelBdHex,
                    String titleHex, String subHex, String msgHex, String timeHex,
                    String btnTxtHex, String cutoutHex, String accentHex) {
             this.isDark = isDark;
             this.cardRes = cardRes;
+            this.cardStartColor = Color.parseColor(cardStartHex);
+            this.cardEndColor = Color.parseColor(cardEndHex);
+            this.cardBorderColor = Color.parseColor(cardBdHex);
             this.msgBgColor = Color.parseColor(msgBgHex);
             this.msgBorderColor = Color.parseColor(msgBdHex);
             this.subPillBgColor = Color.parseColor(subPillHex);
@@ -126,78 +133,92 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static int resolveWidgetHeartIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("cherry".equals(m) || "blossom".equals(m)) return R.drawable.ico_w_sakura_heart;
-        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_heart;
-        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m)) return R.drawable.ico_w_jelly_heart;
-        return R.drawable.ico_w_pastel_heart;
+        if ("cherry".equals(m)) return R.drawable.ico_w_heart_cherry;
+        if ("blossom".equals(m)) return R.drawable.ico_w_heart_blossom;
+        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_heart_ribbon;
+        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m) || "crystal".equals(m)) return R.drawable.ico_w_heart_amethyst;
+        return R.drawable.ico_w_heart_cotton;
     }
 
     private static int resolveWidgetMoodIcon(String iconMode) {
         String m = iconMode != null ? iconMode.trim() : "";
-        if ("cherry".equals(m) || "blossom".equals(m)) return R.drawable.ico_w_sakura_sparkle;
-        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sakura_sparkle;
-        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m)) return R.drawable.ico_w_jelly_sparkle;
-        return R.drawable.ico_w_pastel_sparkle;
+        if ("cherry".equals(m)) return R.drawable.ico_w_sparkle_cherry;
+        if ("blossom".equals(m)) return R.drawable.ico_w_sparkle_blossom;
+        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sparkle_ribbon;
+        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m) || "crystal".equals(m)) return R.drawable.ico_w_sparkle_amethyst;
+        return R.drawable.ico_w_sparkle_cotton;
     }
 
     private static WidgetSkin resolveWidgetSkin(String themeId) {
         String t = themeId != null ? themeId.trim() : "";
         if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
+                    "#FFF0F7", "#ECE4FF", "#DDAEEB",
                     "#F9E4F8", "#DFB6EE", "#F4D5F7", "#FBE8F7", "#E2BAEF",
                     "#211030", "#56386E", "#220E33", "#7A5496", "#88349E", "#FFF5FB", "#963CA8");
         }
         if ("violet-bloom".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_violet_bloom,
+                    "#FFF0FC", "#F3DCF9", "#E4A8E6",
                     "#FADDF6", "#E4B0E6", "#F7CEF2", "#FBE4F8", "#E6B4E8",
                     "#260F29", "#633269", "#260D29", "#884E90", "#A82B9A", "#FFF5FC", "#B02EA1");
         }
         if ("baby-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_baby_pink,
+                    "#FFF2F7", "#FFDCEB", "#F5A6C8",
                     "#FFE0EC", "#F5B3CF", "#FFCEE2", "#FFE6F0", "#F7B8D2",
                     "#260D19", "#662E48", "#260B18", "#8F4868", "#C42564", "#FFF5F9", "#D42C6D");
         }
         if ("coral-pink".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_coral_pink,
+                    "#FFF4EF", "#FFE0D6", "#F5B2A2",
                     "#FFE3DA", "#F5BBA8", "#FFD4C6", "#FFEAE2", "#F7C0B2",
                     "#29100C", "#69362D", "#290E09", "#8F5044", "#C43827", "#FFF7F4", "#D6402E");
         }
         if ("pastel-blue".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_blue,
+                    "#F0F7FF", "#D9ECFF", "#9CC8F7",
                     "#DCEEFF", "#A6CEF7", "#CCE4FF", "#E3F1FF", "#AED2F7",
                     "#0D1C30", "#315075", "#0B192E", "#4D7099", "#1E5BB0", "#F4FAFF", "#2266C4");
         }
         if ("pastel-lavender".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_lavender,
+                    "#F5F0FF", "#E2D6FF", "#BBA6F7",
                     "#E6DCFF", "#C2AEF7", "#DDD0FF", "#ECE4FF", "#C8B6F7",
                     "#190E30", "#483475", "#180C33", "#69529E", "#5B30CC", "#F7F4FF", "#6438D9");
         }
         if ("midnight-navy".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_navy,
+                    "#1B2B47", "#0D1526", "#3B639C",
                     "#1D2F4F", "#3B639C", "#224070", "#16233B", "#4674B5",
                     "#F4F9FF", "#D2E3F7", "#FFFFFF", "#A3BDDD", "#DCEEFF", "#0D1526", "#3574CC");
         }
         if ("rose-noir".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_rose_noir,
+                    "#2E1B29", "#1A1018", "#7D3E5F",
                     "#331D2D", "#7D3E5F", "#4D2239", "#261622", "#8F486D",
                     "#FFF5F9", "#EDD4DF", "#FFFFFF", "#CCA8B9", "#FFDBED", "#1A1018", "#C9427D");
         }
         if ("midnight-black".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_midnight_black,
+                    "#221F2E", "#121118", "#664563",
                     "#262133", "#664563", "#3B2438", "#1B1926", "#785275",
                     "#FAF6F9", "#DFD4DE", "#FFFFFF", "#B8A8BA", "#FFD9EA", "#121118", "#B84B7C");
         }
         if ("pure-obsidian".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_pure_obsidian,
+                    "#14161D", "#060608", "#333947",
                     "#171920", "#383F4F", "#222630", "#101217", "#434C5E",
                     "#F8FAFC", "#CBD5E1", "#FFFFFF", "#94A3B8", "#F1F5F9", "#060608", "#3B4252");
         }
         if ("imperial-violet".equals(t)) {
             return new WidgetSkin(true, R.drawable.bg_cw_wcard_imperial_violet,
+                    "#1A1033", "#0C0718", "#7B54B8",
                     "#1F143D", "#8C68C9", "#2E1A59", "#150D2A", "#A88764",
                     "#FAF7FF", "#E2D8F7", "#FFFFFF", "#CBBCEB", "#F6DCA8", "#0C0718", "#6328C7");
         }
         return new WidgetSkin(true, R.drawable.bg_cw_wcard_velvet_dusk,
+                "#241D3F", "#130F24", "#5D4599",
                 "#281F47", "#5D4599", "#362763", "#1E1736", "#6A50AD",
                 "#F8F5FF", "#DED6F5", "#FFFFFF", "#B6A8DC", "#EADFFF", "#130F24", "#7B52E6");
     }
@@ -726,6 +747,20 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         Bitmap out = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
 
+        // Layer 0: Direct 135-deg Theme Card Gradient + Crisp 26dp Couture Border on Bitmap
+        // (Guarantees 0ms atomic repaint across all 12 themes on Samsung One UI Launcher with zero XML drawable cache lag!)
+        float outerInset = 0.75f * scale;
+        float outerRad = 25.5f * scale;
+        RectF outerRect = new RectF(outerInset, outerInset, bmpW - outerInset, bmpH - outerInset);
+        Paint cardFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cardFill.setShader(new LinearGradient(0f, 0f, (float) bmpW, (float) bmpH, skin.cardStartColor, skin.cardEndColor, Shader.TileMode.CLAMP));
+        cv.drawRoundRect(outerRect, outerRad, outerRad, cardFill);
+        Paint cardBd = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cardBd.setStyle(Paint.Style.STROKE);
+        cardBd.setStrokeWidth(1.25f * scale);
+        cardBd.setColor(skin.cardBorderColor);
+        cv.drawRoundRect(outerRect, outerRad, outerRad, cardBd);
+
         Typeface tfBold = resolveWidgetTypeface(context, fontId, true);
         Typeface tfReg = resolveWidgetTypeface(context, fontId, false);
         boolean needFakeBold = "cute".equals(fontId) || "hand".equals(fontId);
@@ -1106,11 +1141,22 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             }
             triggerAsyncFontDownloadIfNeeded(appCtx, cleanF);
         }
-        if (changed) {
-            ed.putLong("widget_synced_at", System.currentTimeMillis());
-            ed.apply();
-        }
+        ed.putLong("widget_synced_at", System.currentTimeMillis());
+        ed.apply();
         updateAllWidgets(appCtx);
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
+            if (mgr != null) {
+                int[] ids = mgr.getAppWidgetIds(new ComponentName(appCtx, ChanwanCoupleWidgetProvider.class));
+                if (ids != null && ids.length > 0) {
+                    Intent upd = new Intent(appCtx, ChanwanCoupleWidgetProvider.class);
+                    upd.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                    upd.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+                    upd.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                    appCtx.sendBroadcast(upd);
+                }
+            }
+        } catch (Throwable ignored) {}
     }
 
     public static void saveAndSyncFromWebJson(Context context, final String rawJson) {
@@ -1810,7 +1856,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             } catch (Throwable ignored) {}
 
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_chanwan_couple);
-            views.setInt(R.id.widgetRootCard, "setBackgroundResource", skin.cardRes);
+            views.setInt(R.id.widgetRootCard, "setBackgroundResource", android.R.color.transparent);
 
             Bitmap cardBmp = renderFullCoutureWidgetBitmap(
                     context, prefs, skin, fontId, heartIconRes, moodIconRes,

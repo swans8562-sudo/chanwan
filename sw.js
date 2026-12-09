@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v124';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v125';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
