@@ -182,7 +182,23 @@ public class ChanwanPushService extends Service {
     }
 
     private void enqueuePendingWebViewPacket(SharedPreferences prefs, String rawJson) {
-        if (prefs == null || rawJson == null || rawJson.isEmpty() || rawJson.length() > 65536) return;
+        if (prefs == null || rawJson == null || rawJson.isEmpty() || rawJson.length() > 360000) return;
+        String safeJson = rawJson;
+        if (safeJson.length() > 42000) {
+            try {
+                JSONObject big = new JSONObject(safeJson);
+                big.remove("__wsInlineMedia");
+                JSONObject innerM = big.optJSONObject("msg");
+                if (innerM != null) {
+                    if (innerM.optString("photoUrl", "").length() > 4096) innerM.remove("photoUrl");
+                    if (innerM.optString("videoUrl", "").length() > 4096) innerM.remove("videoUrl");
+                    if (innerM.optString("audioUrl", "").length() > 4096) innerM.remove("audioUrl");
+                    innerM.remove("photoUrls");
+                }
+                safeJson = big.toString();
+            } catch (Throwable ignoredCompact) {}
+            if (safeJson.length() > 65536) return;
+        }
         synchronized (bgQueueLock) {
             try {
                 JSONArray arr;
@@ -192,25 +208,40 @@ public class ChanwanPushService extends Service {
                 } else {
                     arr = new JSONArray();
                 }
-                // Avoid duplicate consecutive identical strings
-                if (arr.length() > 0 && rawJson.equals(arr.optString(arr.length() - 1, ""))) {
+                if (arr.length() > 0 && safeJson.equals(arr.optString(arr.length() - 1, ""))) {
                     return;
                 }
                 JSONArray trimmed = new JSONArray();
-                int startIdx = Math.max(0, arr.length() - 24);
+                int startIdx = Math.max(0, arr.length() - 32);
                 for (int i = startIdx; i < arr.length(); i++) {
                     String item = arr.optString(i, "");
-                    if (!item.isEmpty()) trimmed.put(item);
+                    if (!item.isEmpty() && !safeJson.equals(item)) trimmed.put(item);
                 }
-                trimmed.put(rawJson);
+                trimmed.put(safeJson);
                 SharedPreferences.Editor ed = prefs.edit().putString("pending_bg_incoming_packets_json", trimmed.toString());
-                if (rawJson.contains("\"chat_msg_fast\"")) {
-                    lastEnqueuedPartnerPacketJson = rawJson;
-                    ed.putString("last_notif_raw_packet_json", rawJson);
+                if (safeJson.contains("\"chat_msg_fast\"") || safeJson.contains("\"banner_guaranteed_msg\"")) {
+                    lastEnqueuedPartnerPacketJson = safeJson;
+                    ed.putString("last_notif_raw_packet_json", safeJson);
                 }
                 ed.apply();
             } catch (Throwable ignored) {}
         }
+    }
+
+    private void enqueueBannerGuaranteedPacket(SharedPreferences prefs, String senderRole, String mid, long msgTs, String origText, String bodyText) {
+        if (prefs == null || bodyText == null || bodyText.trim().isEmpty()) return;
+        try {
+            String cleanMid = (mid != null && !mid.trim().isEmpty()) ? mid.trim() : ("msg_bg_" + (msgTs > 0L ? msgTs : System.currentTimeMillis()));
+            JSONObject g = new JSONObject();
+            g.put("v", "pro2_signal");
+            g.put("kind", "banner_guaranteed_msg");
+            g.put("myRole", (senderRole != null && !senderRole.isEmpty()) ? senderRole : "jingchan");
+            g.put("mid", cleanMid);
+            g.put("ts", msgTs > 0L ? msgTs : System.currentTimeMillis());
+            if (origText != null && !origText.trim().isEmpty()) g.put("orig", origText.trim());
+            g.put("body", bodyText.trim());
+            enqueuePendingWebViewPacket(prefs, g.toString());
+        } catch (Throwable ignored) {}
     }
 
     private void enqueueSynthFastMsgPacket(SharedPreferences prefs, String senderRole, long msgTs, JSONObject msgObj) {
@@ -1037,10 +1068,14 @@ public class ChanwanPushService extends Service {
                         }
                     }
                 } else if ("os_push_fast".equals(kind)) {
+                    enqueuePendingWebViewPacket(prefs, rawMsg);
                     String pMid = pObj.optString("mid", "");
                     long pTs = pObj.optLong("ts", fallbackWhenMs);
                     String pBody = pObj.optString("body", "").trim();
                     if (!pMid.isEmpty() && !pBody.isEmpty()) {
+                        if (!pObj.optBoolean("isGame", false)) {
+                            enqueueBannerGuaranteedPacket(prefs, "suwan".equals(role) ? "jingchan" : "suwan", pMid, pTs, pObj.optString("orig", ""), pBody);
+                        }
                         if (!isStaleOrAlreadyRead(prefs, pMid, pTs, true)) {
                             markSeenAcrossAllPipes(prefs, pMid, seenPro2Ids, null);
                             String pTitle = pObj.optString("title", "suwan".equals(role) ? "💜 징찬" : "💜 秀完").trim();
@@ -1064,6 +1099,7 @@ public class ChanwanPushService extends Service {
                         long origMsgTs = pObj.optLong("msgTs", pObj.optLong("ts", fallbackWhenMs));
                         boolean rightDir = !tgtL.isEmpty() && ("suwan".equals(role) ? "ko".equals(tgtL) : "zh".equals(tgtL));
                         if (rightDir && !tmid.isEmpty() && !ttr.isEmpty() && !ttr.startsWith("⏳")) {
+                            enqueueBannerGuaranteedPacket(prefs, "suwan".equals(role) ? "jingchan" : "suwan", tmid, origMsgTs, pObj.optString("original", ""), ttr);
                             if (!isStaleOrAlreadyRead(prefs, tmid, origMsgTs, true)) {
                                 markSeenAcrossAllPipes(prefs, tmid, seenPro2Ids, null);
                                 dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawMsg);
@@ -1560,6 +1596,10 @@ public class ChanwanPushService extends Service {
                     }
                     wakeBackgroundPollNow();
                     String body = rawMessage.isEmpty() ? "새 메시지가 도착했어요" : rawMessage;
+                    boolean isNonChatNtfy = title.contains("하트비트") || title.contains("心跳") || title.contains("공부") || title.contains("学习") || title.contains("커플기록") || title.contains("情侣记录") || title.contains("일정") || title.contains("纪念日") || title.contains("홈 케어") || title.contains("暖心互动") || title.contains("커플게임") || title.contains("情侣游戏");
+                    if (!isNonChatNtfy && !rawMessage.isEmpty()) {
+                        enqueueBannerGuaranteedPacket(prefs, "suwan".equals(role) ? "jingchan" : "suwan", !pushMid.isEmpty() ? pushMid : ("msg_ntfy_" + whenMs), whenMs, "", body);
+                    }
                     dispatchIncomingPush(prefs, role, title, body, whenMs, null);
                 }
             } catch (Exception ignored) {
@@ -1704,10 +1744,15 @@ public class ChanwanPushService extends Service {
                                         }
                                     }
                                 } else if ("os_push_fast".equals(ek)) {
+                                    enqueuePendingWebViewPacket(prefs, rawEpStr);
                                     String pMid = ep.optString("mid", "evp_" + eid);
                                     long pTs = ep.optLong("ts", System.currentTimeMillis());
+                                    String sbPBody = ep.optString("body", "").trim();
+                                    if (!ep.optBoolean("isGame", false) && !sbPBody.isEmpty()) {
+                                        enqueueBannerGuaranteedPacket(prefs, "suwan".equals(role) ? "jingchan" : "suwan", pMid, pTs, ep.optString("orig", ""), sbPBody);
+                                    }
                                     if (!isStaleOrAlreadyRead(prefs, pMid, pTs, true)) {
-                                        String pBody = ep.optString("body", "").trim();
+                                        String pBody = sbPBody;
                                         if (!pBody.isEmpty()) {
                                             markSeenAcrossAllPipes(prefs, pMid, null, seenMsgIds);
                                             String pTitle = ep.optString("title", "suwan".equals(role) ? "💜 징찬" : "💜 秀完").trim();
@@ -1725,6 +1770,7 @@ public class ChanwanPushService extends Service {
                                     long origMsgTs = ep.optLong("msgTs", ep.optLong("ts", 0L));
                                     boolean rightDir = !tgtL.isEmpty() && ("suwan".equals(role) ? "ko".equals(tgtL) : "zh".equals(tgtL));
                                     if (rightDir && !tmid.isEmpty() && !ttr.isEmpty() && !ttr.startsWith("⏳")) {
+                                        enqueueBannerGuaranteedPacket(prefs, "suwan".equals(role) ? "jingchan" : "suwan", tmid, origMsgTs, ep.optString("original", ""), ttr);
                                         if (!isStaleOrAlreadyRead(prefs, tmid, origMsgTs, true)) {
                                             markSeenAcrossAllPipes(prefs, tmid, null, seenMsgIds);
                                             dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawEpStr);
