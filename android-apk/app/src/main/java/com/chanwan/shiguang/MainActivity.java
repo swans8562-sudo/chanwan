@@ -81,9 +81,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 566;
-    private static final String APK_VER_NAME = "Prime · v142";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 24200;
+    private static final int APK_BUILD_VER = 568;
+    private static final String APK_VER_NAME = "Prime · v144";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 24400;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -155,6 +155,11 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
             webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                webView.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
+            } catch (Throwable ignored) {}
         }
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
@@ -256,7 +261,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v142';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_566')){sessionStorage.setItem('cw_apk_sw_purged_566','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v143';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_568')){sessionStorage.setItem('cw_apk_sw_purged_568','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1229,6 +1234,18 @@ public class MainActivity extends Activity {
             }
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event != null && event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            long nowMs = android.os.SystemClock.uptimeMillis();
+            if ((nowMs - lastTouchHzBoostMs) > 1800L) {
+                lastTouchHzBoostMs = nowMs;
+                enableHighRefreshRateDisplay();
+            }
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     private void enableHighRefreshRateDisplay() {
@@ -2683,6 +2700,15 @@ public class MainActivity extends Activity {
         public void prepareDirectCapture(boolean isVideo) {
             pendingDirectCaptureMode = isVideo ? 2 : 1;
             pendingDirectCaptureTs = System.currentTimeMillis();
+        }
+
+        @JavascriptInterface
+        public void notifyImeTypingPulse() {
+            long nowMs = android.os.SystemClock.uptimeMillis();
+            if ((nowMs - lastTouchHzBoostMs) > 1800L) {
+                lastTouchHzBoostMs = nowMs;
+                runOnUiThread(MainActivity.this::enableHighRefreshRateDisplay);
+            }
         }
 
         @JavascriptInterface
