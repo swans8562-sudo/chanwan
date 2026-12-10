@@ -515,8 +515,12 @@ public class ChanwanPushService extends Service {
              .replace("贴贴", "抱抱亲亲")
              .replace("我现打扫", "我现在正在打扫")
              .replace("给你答复宝贝", "给你答复，宝贝")
-             .replace("中医刮痧", "한방 괄사")
-             .replace("刮痧", "괄사");
+             .replace("这会不疼", "现在不疼")
+             .replace("这会不忙", "现在不忙")
+             .replace("打完牌了", "扑克牌打完结束了")
+             .replace("秀完欧巴", "Suwan 欧巴").replace("你先忙吧", "你先去处理手头的事情吧").replace("刚忙完", "刚刚忙完手头的事情").replace("困死了", "特别困").replace("累死了", "特别累")
+             .replace("秀完", "Suwan ")
+             .replace("靖灿", "Jingchan ");
         return s;
     }
 
@@ -524,6 +528,31 @@ public class ChanwanPushService extends Service {
         if (koRaw == null || koRaw.trim().isEmpty()) return "";
         String out = convertChineseBracketEmojis(koRaw).trim();
         String orig = origZh == null ? "" : origZh;
+        out = out.replace("Suwan", "수완").replace("suwan", "수완").replace("Jingchan", "징찬").replace("jingchan", "징찬");
+        if (orig.contains("秀完")) {
+            out = out.replace("공연 끝나고 오빠", "수완 오빠").replace("공연이 끝나고 오빠", "수완 오빠").replace("공연 끝나고", "수완");
+        }
+        if (orig.contains("哥") || orig.contains("欧巴")) {
+            out = out.replace("형제님", "오빠").replace("형님", "오빠").replace("오바마", "오빠");
+        }
+        if (orig.contains("打牌") || orig.contains("打完牌") || orig.contains("玩牌") || out.contains("카드 놀이")) {
+            out = out.replace("카드 놀이 끝났어", "카드 다 쳤어")
+                     .replace("카드 놀이가 끝났어", "카드 다 쳤어")
+                     .replace("카드놀이 끝났어", "카드 다 쳤어")
+                     .replace("카드 놀이", "카드게임");
+        }
+        if (orig.contains("百香果") || out.contains("백향과")) {
+            out = out.replace("백향과", "패션프루트");
+        }
+        if (orig.contains("姑姑") && !orig.contains("姨")) {
+            out = out.replace("이모", "고모");
+        }
+        if (orig.startsWith("嗯嗯") && out.startsWith("응, 응")) {
+            out = "응응" + out.substring(4);
+        }
+        if (orig.contains("刮痧")) {
+            out = out.replace("한의학 긁어내기", "한방 괄사").replace("긁어내기", "괄사");
+        }
         if (orig.contains("晚上之前") || orig.contains("今晚之前")) {
             out = out.replace("밤이 되기 전에", "저녁 되기 전에").replace("밤 전에", "저녁 전에");
         }
@@ -633,6 +662,15 @@ public class ChanwanPushService extends Service {
                 case "好的哥哥，你打牌吧": mapped = "그래 오빠, 재밌게 카드 쳐~"; break;
                 case "好的哥哥,你打牌吧": mapped = "그래 오빠, 재밌게 카드 쳐~"; break;
                 case "你打牌吧": mapped = "재밌게 카드 쳐~"; break;
+                case "打完牌了": mapped = "카드 다 쳤어"; break;
+                case "哥哥打完牌了": mapped = "오빠 카드 다 쳤어"; break;
+                case "哥哥，打完牌了": mapped = "오빠, 카드 다 쳤어"; break;
+                case "欧巴打完牌了": mapped = "오빠 카드 다 쳤어"; break;
+                case "欧巴，打完牌了": mapped = "오빠, 카드 다 쳤어"; break;
+                case "还好": mapped = "괜찮아, 그 정도는 아니야"; break;
+                case "还行": mapped = "그럭저럭 괜찮아"; break;
+                case "还不饿": mapped = "아직 배 안 고파"; break;
+                case "还不困": mapped = "아직 안 졸려"; break;
                 case "上班了": mapped = "출근했어"; break;
                 case "在忙": mapped = "지금 바빠"; break;
                 case "忙完了": mapped = "바쁜 거 끝났어"; break;
@@ -695,6 +733,10 @@ public class ChanwanPushService extends Service {
                 case "哥哥": mapped = "오빠"; break;
                 case "老公": mapped = "자기야"; break;
                 case "宝贝": mapped = "자기야"; break;
+                case "你先忙吧": case "你先忙": case "你忙吧": mapped = "일단 바쁜 일 먼저 봐"; break;
+                case "刚忙完": case "刚刚忙完": mapped = "방금 바쁜 일 끝났어"; break;
+                case "困死了": mapped = "너무 졸려"; break;
+                case "累死了": mapped = "너무 피곤해"; break;
                 default: break;
             }
         } else {
@@ -709,6 +751,8 @@ public class ChanwanPushService extends Service {
                 case "괜찮아": mapped = "没事"; break;
                 case "고생했어": mapped = "辛苦了"; break;
                 case "조심해": mapped = "注意安全"; break;
+                case "호 바빳다": case "호 바빴다": case "휴 바빴다": mapped = "呼，刚才好忙呀"; break;
+                case "바빳다": case "바빴다": mapped = "刚才好忙呀"; break;
                 default: break;
             }
         }
