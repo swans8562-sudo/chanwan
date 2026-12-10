@@ -589,7 +589,139 @@ public class ChanwanPushService extends Service {
                      .replace("친애하는", "자기야")
                      .replaceFirst("^,\\s*", "");
         }
+        out = convertPlainDiaryKoreanToSpokenBanmal(out, orig);
         return out.trim();
+    }
+
+    public static String convertPlainDiaryKoreanToSpokenBanmal(String koIn, String origZh) {
+        if (koIn == null || koIn.trim().isEmpty()) return "";
+        String out = koIn.trim();
+        // Preserve intentional single-register polite sentences & exclamations
+        if ((out.endsWith("니다.") || out.endsWith("니다") || out.endsWith("세요.") || out.endsWith("세요") || out.endsWith("해요.") || out.endsWith("해요") || out.endsWith("가요.") || out.endsWith("가요") || out.endsWith("어요.") || out.endsWith("아요."))
+                && !out.contains("했다") && !out.contains("있다.") && !out.contains("없다.") && !out.contains("이다.")) {
+            return out;
+        }
+        if (out.startsWith("대단하다") || out.endsWith("맛있겠다!") || out.endsWith("맛있겠다.") || out.endsWith("좋겠다!") || out.endsWith("좋겠다.") || out.endsWith("재밌겠다!")) {
+            return out;
+        }
+        // Mixed formal + diary repair (e.g. 1000008022.jpg)
+        out = out.replace("확신합니다.", "확실해.").replace("확신합니다", "확실해")
+                 .replace("결정했습니다.", "결정했어.").replace("약속했다.", "약속했잖아~").replace("약속했다", "약속했잖아~");
+
+        // Split trailing punctuation (. ! ~)
+        String trail = "";
+        while (!out.isEmpty()) {
+            char last = out.charAt(out.length() - 1);
+            if (last == '.' || last == '!' || last == '~' || last == ' ') {
+                trail = last + trail;
+                out = out.substring(0, out.length() - 1);
+            } else {
+                break;
+            }
+        }
+        trail = trail.trim();
+        if (out.endsWith("다") && out.length() >= 2) {
+            String converted = conjugateSingleDaTailJava(out);
+            if (!converted.equals(out)) {
+                out = converted;
+                if (out.startsWith("나는 ")) {
+                    String rest = out.substring(3).trim();
+                    if (rest.startsWith("지금") || rest.startsWith("방금") || rest.startsWith("오늘") || rest.startsWith("이제") || rest.startsWith("벌써") || rest.startsWith("집에") || rest.startsWith("회사") || rest.startsWith("오빠") || rest.startsWith("밥")) {
+                        out = rest;
+                    }
+                }
+                String zh = origZh == null ? "" : origZh.trim();
+                boolean warmZh = zh.endsWith("呀") || zh.endsWith("啦") || zh.endsWith("哦") || zh.endsWith("喔") || zh.endsWith("嘛") || zh.endsWith("哟") || zh.endsWith("~") || zh.endsWith("～");
+                if (warmZh && !zh.contains("?") && !zh.contains("？") && !zh.contains("吗")) {
+                    trail = "~";
+                }
+            }
+        }
+        // Also convert mid-sentence '다. ' or '다, ' clauses!
+        out = out.replace("했다. ", "했어. ").replace("했다, ", "했어, ")
+                 .replace("았다. ", "았어. ").replace("았다, ", "았어, ")
+                 .replace("었다. ", "었어. ").replace("었다, ", "었어, ")
+                 .replace("있다. ", "있어. ").replace("있다, ", "있어, ")
+                 .replace("없다. ", "없어. ").replace("없다, ", "없어, ")
+                 .replace("바빴다. ", "바빴어. ").replace("바빴다, ", "바빴어, ")
+                 .replace("아팠다. ", "아팠어. ").replace("추웠다. ", "추웠어. ");
+        return (out + trail).trim();
+    }
+
+    private static String conjugateSingleDaTailJava(String c) {
+        if (c == null || !c.endsWith("다") || c.length() < 2) return c;
+        if ((c.endsWith("니다") || c.endsWith("시다")) && !c.endsWith("아니다") && !c.endsWith("마시다")) return c;
+        if (c.endsWith("대단하다") || c.endsWith("맛있겠다") || c.endsWith("좋겠다") || c.endsWith("재밌겠다") || c.equals("미쳤다")) return c;
+
+        if (c.endsWith(" 것이다")) return c.substring(0, c.length() - 4) + " 거야";
+        if (c.endsWith("것이다")) return c.substring(0, c.length() - 3) + "거야";
+        if (c.endsWith("고 싶다")) return c.substring(0, c.length() - 4) + "고 싶어";
+        if (c.endsWith("고싶다")) return c.substring(0, c.length() - 3) + "고싶어";
+        if (c.endsWith("것 같다")) return c.substring(0, c.length() - 4) + "것 같아";
+        if (c.endsWith("기 때문이다")) return c.substring(0, c.length() - 6) + "기 때문이야";
+        if (c.endsWith("않는다")) return c.substring(0, c.length() - 3) + "않아";
+        if (c.endsWith("않다")) return c.substring(0, c.length() - 2) + "않아";
+        if (c.endsWith("못한다") || c.endsWith("못하다")) return c.substring(0, c.length() - 3) + "못해";
+
+        // Unicode Hangul Jongseong ㅆ ((prev - 0xAC00) % 28 == 20): covers ALL past tense (-했다/-았다/-었다/-바빴다/-예뻤다/-고마웠다/-마셨다/-샀다) & -있다/-맛있다!
+        char prev = c.charAt(c.length() - 2);
+        if (prev >= 0xAC00 && prev <= 0xD7A3 && ((prev - 0xAC00) % 28) == 20) {
+            return c.substring(0, c.length() - 1) + "어";
+        }
+        if (c.endsWith("한다") || c.endsWith("하다")) {
+            return c.substring(0, c.length() - 2) + "해";
+        }
+        if (c.endsWith("는다") && c.length() >= 3) {
+            char stem = c.charAt(c.length() - 3);
+            String pre = c.substring(0, c.length() - 3);
+            if (stem == '듣') return pre + "들어";
+            if (stem == '걷') return pre + "걸어";
+            if (stem == '묻') return pre + "물어";
+            if (stem == '짓') return pre + "지어";
+            if (stem == '붓') return pre + "부어";
+            if (stem == '낫') return pre + "나아";
+            if (stem == '눕') return pre + "누워";
+            if (stem == '굽') return pre + "구워";
+            if (stem == '돕') return pre + "도와";
+            if (stem == '줍') return pre + "주워";
+            if (stem >= 0xAC00 && stem <= 0xD7A3) {
+                int jung = ((stem - 0xAC00) % 588) / 28;
+                return pre + stem + ((jung == 0 || jung == 8) ? "아" : "어");
+            }
+        }
+        String[][] irreg = new String[][]{
+            {"배고프다", "배고파"}, {"고맙다", "고마워"}, {"귀엽다", "귀여워"}, {"그립다", "그리워"}, {"무섭다", "무서워"},
+            {"어렵다", "어려워"}, {"가깝다", "가까워"}, {"반갑다", "반가워"}, {"부럽다", "부러워"}, {"아름답다", "아름다워"},
+            {"외롭다", "외로워"}, {"즐겁다", "즐거워"}, {"차갑다", "차가워"}, {"뜨겁다", "뜨거워"}, {"아쉽다", "아쉬워"},
+            {"아프다", "아파"}, {"슬프다", "슬퍼"}, {"바쁘다", "바빠"}, {"예쁘다", "예뻐"}, {"이쁘다", "이뻐"}, {"기쁘다", "기뻐"}, {"나쁘다", "나빠"}, {"고프다", "고파"},
+            {"춥다", "추워"}, {"덥다", "더워"}, {"쉽다", "쉬워"}, {"맵다", "매워"},
+            {"좋다", "좋아"}, {"싫다", "싫어"}, {"괜찮다", "괜찮아"}, {"맞다", "맞아"}, {"같다", "같아"}, {"많다", "많아"},
+            {"힘들다", "힘들어"}, {"배부르다", "배불러"}, {"빠르다", "빨라"}, {"다르다", "달라"}, {"모르다", "몰라"},
+            {"졸리다", "졸려"}, {"비싸다", "비싸"}, {"그렇다", "그래"}, {"어떻다", "어때"},
+            {"빨갛다", "빨개"}, {"노랗다", "노래"}, {"파랗다", "파래"}, {"하얗다", "하얘"}, {"까맣다", "까매"},
+            {"아니다", "아니야"}, {"없다", "없어"}, {"싶다", "싶어"},
+            {"기다린다", "기다려"}, {"마신다", "마셔"}, {"모른다", "몰라"}, {"부른다", "불러"}, {"고른다", "골라"},
+            {"만든다", "만들어"}, {"일어난다", "일어나"}, {"만난다", "만나"}, {"끝난다", "끝나"}, {"보낸다", "보내"}, {"지낸다", "지내"},
+            {"들어간다", "들어가"}, {"돌아간다", "돌아가"}, {"나간다", "나가"}, {"간다", "가"},
+            {"들어온다", "들어와"}, {"돌아온다", "돌아와"}, {"나온다", "나와"}, {"온다", "와"},
+            {"잔다", "자"}, {"본다", "봐"}, {"준다", "줘"}, {"운다", "울어"}
+        };
+        for (String[] pair : irreg) {
+            if (c.endsWith(pair[0])) {
+                return c.substring(0, c.length() - pair[0].length()) + pair[1];
+            }
+        }
+        if (c.endsWith("이다") && c.length() >= 3 && !c.endsWith("사이다")) {
+            char nCh = c.charAt(c.length() - 3);
+            if (nCh >= 0xAC00 && nCh <= 0xD7A3) {
+                boolean hasB = ((nCh - 0xAC00) % 28) != 0;
+                return c.substring(0, c.length() - 2) + (hasB ? "이야" : "야");
+            }
+        }
+        if (c.endsWith("회사다") || c.endsWith("가게다") || c.endsWith("학교다") || c.endsWith("최고다") || c.endsWith("진짜다") || c.endsWith("농담이다")) {
+            return c.substring(0, c.length() - 1) + "야";
+        }
+        return c;
     }
 
     public static String instantCouplePhraseTranslate(String text, boolean toChinese) {
