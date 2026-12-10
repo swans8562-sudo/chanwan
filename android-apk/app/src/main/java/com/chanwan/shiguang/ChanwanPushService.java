@@ -530,6 +530,10 @@ public class ChanwanPushService extends Service {
                  .replace(",以后不说", ",我以后不再说")
                  .replaceFirst("^太矫情了", "我太矫情了");
         }
+        s = s.replace("确定不工作", "确定不用上班工作")
+             .replace("确定不上班", "确定不用上班")
+             .replace("和哥哥说好约会的呀", "明明已经和欧巴约定好要约会的呀")
+             .replace("和欧巴说好约会的呀", "明明已经和欧巴约定好要约会的呀");
         return s;
     }
 
@@ -567,6 +571,17 @@ public class ChanwanPushService extends Service {
         }
         if (orig.contains("给你答复") || orig.contains("答复你")) {
             out = out.replace("대답해줄게", "답해줄게").replace("대답해 줄게", "답해줄게");
+        }
+        if (orig.contains("确定不工作") || out.contains("일하지 않을 것이라고 확신")) {
+            out = out.replace("나는 일하지 않을 것이라고 확신합니다.", "확실히 일 안 해,")
+                     .replace("일하지 않을 것이라고 확신합니다", "확실히 일 안 해")
+                     .replace("나는 오빠랑 데이트하기로 약속했다.", "오빠랑 데이트하기로 약속했잖아~")
+                     .replace("오빠랑 데이트하기로 약속했다", "오빠랑 데이트하기로 약속했잖아~");
+        }
+        if (orig.contains("不说") && orig.contains("了") && !orig.contains("你") && !orig.contains("别")) {
+            out = out.replace("그런 말 좀 그만해", "그런 말 안 할래")
+                     .replace("그런 말 그만해", "그런 말 안 할래")
+                     .replace("그런 말 하지 마", "그런 말 안 할래");
         }
         if ((orig.contains("宝贝") || orig.contains("宝宝") || orig.contains("亲爱的"))
                 && !orig.contains("婴儿") && !orig.contains("海绵宝宝") && !orig.contains("充电宝") && !orig.contains("支付宝")) {
@@ -753,6 +768,9 @@ public class ChanwanPushService extends Service {
                 case "是因为我不能滑雪吗": case "是因为我不能去滑雪吗": mapped = "내가 스키 타러 못 가게 돼서 그래?"; break;
                 case "现在洗漱": case "我现在洗漱": mapped = "지금 씻는 중이야"; break;
                 case "丢脸": case "好丢脸": case "真丢脸": mapped = "창피해"; break;
+                case "确定不工作，和哥哥说好约会的呀": case "确定不工作,和哥哥说好约会的呀": mapped = "응, 확실히 일 안 해! 오빠랑 데이트하기로 약속했잖아~"; break;
+                case "确定不工作": mapped = "확실히 일 안 해"; break;
+                case "确定不上班": mapped = "확실히 출근 안 해"; break;
                 default: break;
             }
         } else {

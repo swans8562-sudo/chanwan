@@ -7,6 +7,7 @@ import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -46,6 +47,8 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
@@ -57,6 +60,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -81,9 +85,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 575;
-    private static final String APK_VER_NAME = "Prime · v151";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 25100;
+    private static final int APK_BUILD_VER = 580;
+    private static final String APK_VER_NAME = "Prime · v156";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 25600;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -96,6 +100,10 @@ public class MainActivity extends Activity {
     public static volatile boolean isAppInForeground = false;
     private static volatile MainActivity activeInstance = null;
 
+    private volatile boolean peakHzLockedForSession = false;
+    private static java.lang.reflect.Method sSetRequestedFrameRateMethod = null;
+    private static boolean sFrameRateMethodResolved = false;
+    private static final java.util.concurrent.ExecutorService BRIDGE_BG_EXEC = java.util.concurrent.Executors.newSingleThreadExecutor();
     private FrameLayout rootLayout;
     private WebView webView;
     private FrameLayout splashOverlay;
@@ -145,6 +153,22 @@ public class MainActivity extends Activity {
         nativeFullscreenEnabled = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("native_fullscreen", false);
         root.setBackgroundColor(Color.parseColor("#181A1F"));
         root.setFitsSystemWindows(!nativeFullscreenEnabled);
+        if (sCachedBestHtmlBytes == null) {
+            BRIDGE_BG_EXEC.execute(() -> {
+                try {
+                    if (sCachedBestHtmlBytes == null) {
+                        byte[] preBytes = readAssetBytes("index.html");
+                        if (preBytes != null && preBytes.length > 100000 && sCachedBestHtmlBytes == null) {
+                            File otaF = new File(getFilesDir(), "ota_latest_index.html");
+                            if (!otaF.exists() || otaF.length() <= 100000) {
+                                sCachedBestHtmlBytes = preBytes;
+                                sCachedBestHtmlVer = MIN_BUNDLED_PRIME_SCORE;
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            });
+        }
         webView = new WebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
         enableHighRefreshRateDisplay();
@@ -229,8 +253,25 @@ public class MainActivity extends Activity {
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
-            if (url != null && url.contains(".apk")) {
+            if (url == null) return;
+            if (url.contains(".apk")) {
                 downloadAndInstallApkInApp(url);
+            } else if (url.startsWith("data:")) {
+                String tmpName = "chanwan_" + System.currentTimeMillis();
+                if (mimeType != null && mimeType.contains("json")) tmpName += ".json";
+                else if (mimeType != null && mimeType.contains("mp4")) tmpName += ".mp4";
+                final String finalName = tmpName;
+                final String finalDataUrl = url;
+                BRIDGE_BG_EXEC.execute(() -> {
+                    try { new NativeBridge().saveDataUrlToDownloads(finalDataUrl, finalName); } catch (Throwable ignored) {}
+                });
+            } else if (url.startsWith("blob:")) {
+                final String safeBlob = url.replace("\\", "\\\\").replace("'", "\\'");
+                final String extGuess = (mimeType != null && mimeType.contains("json")) ? ".json" : ((mimeType != null && mimeType.contains("video")) ? ".mp4" : ((mimeType != null && mimeType.contains("image")) ? ".jpg" : ".bin"));
+                final String fName = "chanwan_" + System.currentTimeMillis() + extGuess;
+                if (webView != null) {
+                    webView.evaluateJavascript("(function(){fetch('" + safeBlob + "').then(function(r){return r.blob();}).then(function(b){var fr=new FileReader();fr.onload=function(){if(window.ChanwanNative&&window.ChanwanNative.saveDataUrlToDownloads)window.ChanwanNative.saveDataUrlToDownloads(String(fr.result||''),'" + fName + "');};fr.readAsDataURL(b);}).catch(function(){});})();", null);
+                }
             } else {
                 openUrlExternally(url);
             }
@@ -261,7 +302,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v151';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_575')){sessionStorage.setItem('cw_apk_sw_purged_575','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');var r=(localStorage.getItem('cw_my_role')||'').trim()||s.myRole||'suwan';var rm=(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v156';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_580')){sessionStorage.setItem('cw_apk_sw_purged_580','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -418,6 +459,73 @@ public class MainActivity extends Activity {
             @Override
             public void onHideCustomView() {
                 exitCustomVideoFullscreen();
+            }
+
+            @Override
+            public boolean onJsAlert(WebView view, String url, String message, final JsResult result) {
+                if (isFinishing() || isDestroyed()) { if (result != null) result.cancel(); return true; }
+                final java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean(false);
+                try {
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("灿完时光")
+                            .setMessage(message != null ? message : "")
+                            .setPositiveButton("확인", (d, w) -> { if (settled.compareAndSet(false, true) && result != null) result.confirm(); })
+                            .setOnCancelListener(d -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .setOnDismissListener(d -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .show();
+                } catch (Throwable t) {
+                    if (settled.compareAndSet(false, true) && result != null) result.cancel();
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onJsConfirm(WebView view, String url, String message, final JsResult result) {
+                if (isFinishing() || isDestroyed()) { if (result != null) result.cancel(); return true; }
+                final java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean(false);
+                try {
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("灿完时光")
+                            .setMessage(message != null ? message : "")
+                            .setPositiveButton("확인", (d, w) -> { if (settled.compareAndSet(false, true) && result != null) result.confirm(); })
+                            .setNegativeButton("취소", (d, w) -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .setOnCancelListener(d -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .setOnDismissListener(d -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .show();
+                } catch (Throwable t) {
+                    if (settled.compareAndSet(false, true) && result != null) result.cancel();
+                }
+                return true;
+            }
+
+            @Override
+            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, final JsPromptResult result) {
+                if (isFinishing() || isDestroyed()) { if (result != null) result.cancel(); return true; }
+                final java.util.concurrent.atomic.AtomicBoolean settled = new java.util.concurrent.atomic.AtomicBoolean(false);
+                try {
+                    final EditText input = new EditText(MainActivity.this);
+                    input.setSingleLine(true);
+                    if (defaultValue != null) {
+                        input.setText(defaultValue);
+                        input.setSelection(defaultValue.length());
+                    }
+                    int pad = (int) (18 * getResources().getDisplayMetrics().density);
+                    FrameLayout wrap = new FrameLayout(MainActivity.this);
+                    wrap.setPadding(pad, pad / 2, pad, 0);
+                    wrap.addView(input);
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("灿完时光")
+                            .setMessage(message != null ? message : "")
+                            .setView(wrap)
+                            .setPositiveButton("확인", (d, w) -> { if (settled.compareAndSet(false, true) && result != null) result.confirm(input.getText() != null ? input.getText().toString() : ""); })
+                            .setNegativeButton("취소", (d, w) -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .setOnCancelListener(d -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .setOnDismissListener(d -> { if (settled.compareAndSet(false, true) && result != null) result.cancel(); })
+                            .show();
+                } catch (Throwable t) {
+                    if (settled.compareAndSet(false, true) && result != null) result.cancel();
+                }
+                return true;
             }
         });
         if (nativeFullscreenEnabled) {
@@ -1294,16 +1402,22 @@ public class MainActivity extends Activity {
                     }
                 }
             }
-            // Android 14/15+ (API 34+): Request peak hardware frame rate directly on WebView & DecorView for LTPO Choreographer unthrottled VSync!
+            // Android 14/15+ (API 34+): Cached Method handle (zero per-call reflection) for LTPO Choreographer peak VSync!
             if (Build.VERSION.SDK_INT >= 34 && webView != null) {
                 final float reqHz = peakHz >= 88.0f ? peakHz : 120.0f;
                 try {
-                    java.lang.reflect.Method mReq = View.class.getMethod("setRequestedFrameRate", float.class);
-                    mReq.invoke(webView, reqHz);
-                    View decor = getWindow() != null ? getWindow().getDecorView() : null;
-                    if (decor != null) mReq.invoke(decor, reqHz);
+                    if (!sFrameRateMethodResolved) {
+                        sFrameRateMethodResolved = true;
+                        sSetRequestedFrameRateMethod = View.class.getMethod("setRequestedFrameRate", float.class);
+                    }
+                    if (sSetRequestedFrameRateMethod != null) {
+                        sSetRequestedFrameRateMethod.invoke(webView, reqHz);
+                        View decor = getWindow() != null ? getWindow().getDecorView() : null;
+                        if (decor != null) sSetRequestedFrameRateMethod.invoke(decor, reqHz);
+                    }
                 } catch (Throwable ignored) {}
             }
+            peakHzLockedForSession = true;
         } catch (Throwable ignored) {}
     }
 
@@ -2378,14 +2492,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void clearNotifications() {
-            ChanwanPushService.cancelAllMessageNotifs(MainActivity.this);
+            final Context appCtx = getApplicationContext();
+            BRIDGE_BG_EXEC.execute(() -> {
+                try { ChanwanPushService.cancelAllMessageNotifs(appCtx); } catch (Throwable ignored) {}
+            });
         }
 
         @JavascriptInterface
-        public void syncReadStateToNative(long readUpToTs, String recentMsgIdsCsv) {
-            try {
-                ChanwanPushService.recordWebViewReadWatermark(MainActivity.this, readUpToTs, recentMsgIdsCsv);
-            } catch (Throwable ignored) {}
+        public void syncReadStateToNative(final long readUpToTs, final String recentMsgIdsCsv) {
+            final Context appCtx = getApplicationContext();
+            BRIDGE_BG_EXEC.execute(() -> {
+                try { ChanwanPushService.recordWebViewReadWatermark(appCtx, readUpToTs, recentMsgIdsCsv); } catch (Throwable ignored) {}
+            });
         }
 
         @JavascriptInterface
@@ -2704,8 +2822,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void notifyImeTypingPulse() {
+            if (peakHzLockedForSession && lastResolvedPeakHz >= 88.0f) return;
             long nowMs = android.os.SystemClock.uptimeMillis();
-            if ((nowMs - lastTouchHzBoostMs) > 1800L) {
+            if ((nowMs - lastTouchHzBoostMs) > 4000L) {
                 lastTouchHzBoostMs = nowMs;
                 runOnUiThread(MainActivity.this::enableHighRefreshRateDisplay);
             }
@@ -2850,8 +2969,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean publishFastSignalJson(String rawJson) {
-            return ChanwanPushService.publishFastSignalFromWebView(MainActivity.this, rawJson);
+        public boolean publishFastSignalJson(final String rawJson) {
+            if (rawJson == null || rawJson.isEmpty()) return false;
+            final Context appCtx = getApplicationContext();
+            BRIDGE_BG_EXEC.execute(() -> {
+                try { ChanwanPushService.publishFastSignalFromWebView(appCtx, rawJson); } catch (Throwable ignored) {}
+            });
+            return true;
         }
 
         @JavascriptInterface
@@ -2959,6 +3083,54 @@ public class MainActivity extends Activity {
                         "jingchan".equals(role) ? "💾 已保存到手机「下载」文件夹 ✨" : "💾 휴대폰 다운로드 폴더에 저장했어요 ✨",
                         Toast.LENGTH_SHORT
                 ).show());
+                return savedOk;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean saveTextFileToDownloads(String textContent, String fileName, String mimeType) {
+            if (textContent == null || textContent.isEmpty()) return false;
+            try {
+                byte[] bytes = textContent.getBytes("UTF-8");
+                String mime = (mimeType != null && !mimeType.trim().isEmpty()) ? mimeType.trim() : "application/json";
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                        ? fileName.trim().replaceAll("[^a-zA-Z0-9가-힣一-龥._-]", "_")
+                        : ("chanwan_backup_" + System.currentTimeMillis() + ".json");
+                boolean savedOk = false;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ChanwanShiguang");
+                    Uri outUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (outUri != null) {
+                        OutputStream os = getContentResolver().openOutputStream(outUri);
+                        if (os != null) {
+                            os.write(bytes);
+                            os.flush();
+                            os.close();
+                            savedOk = true;
+                        }
+                    }
+                }
+                if (!savedOk) {
+                    File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (!dlDir.exists()) dlDir.mkdirs();
+                    File outFile = new File(dlDir, safeName);
+                    FileOutputStream fos = new FileOutputStream(outFile);
+                    fos.write(bytes);
+                    fos.flush();
+                    fos.close();
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{outFile.getAbsolutePath()}, new String[]{mime}, null);
+                    savedOk = true;
+                }
+                final String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
+                final String toastMsg = "jingchan".equals(role)
+                        ? ("💾 已保存备份到手机下载/ChanwanShiguang: " + safeName)
+                        : ("💾 휴대폰 다운로드/ChanwanShiguang 폴더에 저장 완료: " + safeName);
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, toastMsg, Toast.LENGTH_SHORT).show());
                 return savedOk;
             } catch (Throwable t) {
                 return false;
@@ -3198,7 +3370,7 @@ public class MainActivity extends Activity {
         public String loadLibraMediaEntry(final String rawKey) {
             final String safeKey = sanitizeLibraKey(rawKey);
             if (safeKey.isEmpty()) return "";
-            synchronized (MainActivity.class) {
+            {
                 File f = new File(new File(getFilesDir(), "libra_media_vault"), safeKey + ".dat");
                 if (!f.exists() || f.length() < 16) return "";
                 FileInputStream fis = null;
@@ -3220,22 +3392,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean syncHomeWidgetData(final String rawJson) {
             if (rawJson == null || rawJson.isEmpty()) return false;
-            try {
-                ChanwanCoupleWidgetProvider.saveAndSyncFromWebJson(MainActivity.this, rawJson);
-                return true;
-            } catch (Throwable ignored) {
-                return false;
-            }
+            final Context appCtx = getApplicationContext();
+            BRIDGE_BG_EXEC.execute(() -> {
+                try { ChanwanCoupleWidgetProvider.saveAndSyncFromWebJson(appCtx, rawJson); } catch (Throwable ignored) {}
+            });
+            return true;
         }
 
         @JavascriptInterface
         public boolean syncWidgetStyleImmediate(final String themeId, final String iconMode, final String fontId) {
-            try {
-                ChanwanCoupleWidgetProvider.syncStyleImmediate(MainActivity.this, themeId, iconMode, fontId);
-                return true;
-            } catch (Throwable ignored) {
-                return false;
-            }
+            final Context appCtx = getApplicationContext();
+            BRIDGE_BG_EXEC.execute(() -> {
+                try { ChanwanCoupleWidgetProvider.syncStyleImmediate(appCtx, themeId, iconMode, fontId); } catch (Throwable ignored) {}
+            });
+            return true;
         }
 
         @JavascriptInterface
@@ -3272,7 +3442,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String listLibraMediaKeys() {
-            synchronized (MainActivity.class) {
+            {
                 try {
                     File dir = new File(getFilesDir(), "libra_media_vault");
                     JSONArray arr = new JSONArray();
