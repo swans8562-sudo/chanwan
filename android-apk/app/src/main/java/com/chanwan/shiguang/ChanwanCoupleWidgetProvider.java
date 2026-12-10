@@ -1109,9 +1109,15 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static String formatViewerTimeShort(long epochMs, boolean isJc) {
         long safeMs = epochMs > 1000000000000L ? epochMs : System.currentTimeMillis();
-        SimpleDateFormat sdf = new SimpleDateFormat(isJc ? "HH:mm" : "a h:mm", isJc ? Locale.CHINA : Locale.KOREA);
+        SimpleDateFormat sdf = new SimpleDateFormat(isJc ? "HH:mm" : "a hh:mm", isJc ? Locale.CHINA : Locale.KOREA);
         sdf.setTimeZone(TimeZone.getTimeZone(isJc ? "Asia/Shanghai" : "Asia/Seoul"));
         return sdf.format(new Date(safeMs));
+    }
+
+    private static String sanitizeWidgetKoreanImperativeDrift(String line, boolean isJc) {
+        if (isJc || line == null || line.isEmpty()) return line == null ? "" : line;
+        return line.replace("그런 말 좀 그만해", "그런 말 안 할래")
+                   .replace("그런 말 그만해", "그런 말 안 할래");
     }
 
     private static String nowKoreaTimeShort() {
@@ -1183,25 +1189,27 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("partnerStatus")) ed.putString("widget_partner_status", obj.optString("partnerStatus", ""));
             long incomingActTs = obj.optLong("partnerActionTs", 0L);
             long prevActTs = prefs.getLong("widget_partner_action_ts", 0L);
-            if (incomingActTs > prevActTs) {
+            if (incomingActTs >= prevActTs && incomingActTs > 0L) {
                 ed.putLong("widget_partner_action_ts", incomingActTs);
             }
+            String strictViewerActTime = incomingActTs > 1000000000000L ? formatViewerTimeShort(incomingActTs, isJc) : "";
             if (obj.has("realPartnerMsg")) {
                 String rMsg = obj.optString("realPartnerMsg", "").trim();
                 if (!rMsg.isEmpty() && !isSelfAuthoredLine(rMsg, isJc) && !isTransientJustNowActionLine(rMsg)) {
-                    ed.putString("widget_last_real_partner_msg", ensureWidgetLineInViewerLanguage(myRole, rMsg));
-                    String rTime = obj.optString("realPartnerTime", "").trim();
+                    String locReal = sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, rMsg), isJc);
+                    ed.putString("widget_last_real_partner_msg", locReal);
+                    String rTime = !strictViewerActTime.isEmpty() ? strictViewerActTime : obj.optString("realPartnerTime", "").trim();
                     if (!rTime.isEmpty()) ed.putString("widget_last_real_partner_time", rTime);
                 }
             }
             if (obj.has("lastMsg")) {
                 String cand = obj.optString("lastMsg", "").trim();
                 if (!cand.isEmpty() && !isSelfAuthoredLine(cand, isJc)) {
-                    String locCand = ensureWidgetLineInViewerLanguage(myRole, cand);
+                    String locCand = sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, cand), isJc);
                     ed.putString("widget_last_msg", locCand);
                     if (!isTransientJustNowActionLine(locCand) && !locCand.contains("현재 상태 ·") && !locCand.contains("当前状态")) {
                         ed.putString("widget_last_real_partner_msg", locCand);
-                        String uTimeCand = obj.optString("updatedTime", "").trim();
+                        String uTimeCand = !strictViewerActTime.isEmpty() ? strictViewerActTime : obj.optString("updatedTime", "").trim();
                         if (!uTimeCand.isEmpty() && !"방금".equals(uTimeCand) && !"刚刚".equals(uTimeCand) && !"실시간".equals(uTimeCand) && !"实时".equals(uTimeCand)) {
                             ed.putString("widget_last_real_partner_time", uTimeCand);
                         }
@@ -1212,7 +1220,11 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     ed.putString("widget_last_msg", "");
                 }
             }
-            if (obj.has("updatedTime")) ed.putString("widget_updated_time", obj.optString("updatedTime", ""));
+            if (obj.has("updatedTime")) {
+                String rawUt = obj.optString("updatedTime", "").trim();
+                boolean isEphemUt = "방금".equals(rawUt) || "刚刚".equals(rawUt) || "실시간".equals(rawUt) || "实时".equals(rawUt);
+                ed.putString("widget_updated_time", (!isEphemUt && !strictViewerActTime.isEmpty()) ? strictViewerActTime : rawUt);
+            }
             if (obj.has("themeId")) ed.putString("widget_theme_id", obj.optString("themeId", "velvet-dusk"));
             if (obj.has("iconMode")) ed.putString("widget_icon_mode", obj.optString("iconMode", "pastel"));
             if (obj.has("fontId")) {
@@ -1447,7 +1459,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                         if (!bTxt.isEmpty()) {
                             bestPartnerTs = nTs;
                             bestPartnerLine = ico + " " + pName + " · " + bTxt;
-                            bestPartnerTime = n.optString("time", "").trim();
+                            bestPartnerTime = (nTs > 1000000000000L) ? formatViewerTimeShort(nTs, isJc) : n.optString("time", "").trim();
                         }
                     }
                     break;

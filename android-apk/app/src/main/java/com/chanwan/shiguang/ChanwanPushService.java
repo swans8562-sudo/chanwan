@@ -488,7 +488,8 @@ public class ChanwanPushService extends Service {
             {"[太阳]", "☀️"}, {"[庆祝]", "🎉"}, {"[烟花]", "🎆"}, {"[猪头]", "🐷"}, {"[机智]", "🤓"},
             {"[耶]", "✌️"}, {"[胜利]", "✌️"}, {"[皱眉]", "😣"}, {"[尴尬]", "😅"}, {"[汗]", "😓"},
             {"[擦汗]", "😅"}, {"[得意]", "😎"}, {"[酷]", "😎"}, {"[抠鼻]", "🤏"}, {"[鼓掌]", "👏"},
-            {"[勾引]", "😉"}, {"[眨眼]", "😉"}, {"[飞吻]", "😘"}, {"[比心]", "🫰"}, {"[爱你]", "🤟"}
+            {"[勾引]", "😉"}, {"[眨眼]", "😉"}, {"[飞吻]", "😘"}, {"[比心]", "🫰"}, {"[爱你]", "🤟"},
+            {"[撇嘴]", "😒"}, {"[翻白眼]", "🙄"}, {"[苦涩]", "🥹"}, {"[裂开]", "🫠"}, {"[脸红]", "😊"}, {"[无语]", "😑"}
     };
 
     public static String convertChineseBracketEmojis(String raw) {
@@ -499,6 +500,7 @@ public class ChanwanPushService extends Service {
                 s = s.replace(kv[0], " " + kv[1]);
             }
         }
+        s = s.replaceAll("\\[[\\u4E00-\\u9FFF]{1,4}\\]", "");
         return s.replace("  ", " ").trim();
     }
 
@@ -521,6 +523,13 @@ public class ChanwanPushService extends Service {
              .replace("秀完欧巴", "Suwan 欧巴").replace("你先忙吧", "你先去处理手头的事情吧").replace("刚忙完", "刚刚忙完手头的事情").replace("困死了", "特别困").replace("累死了", "特别累")
              .replace("秀完", "Suwan ")
              .replace("靖灿", "Jingchan ");
+        // Prime · v151 (1000008017.jpg): Subjectless 1st-person Chinese '不说这样的话了 / 以后不说...了' MUST NEVER become rude 2nd-person command '그런 말 좀 그만해'!
+        if (!s.contains("你别") && !s.contains("不要你") && !s.contains("请别")) {
+            s = s.replaceFirst("^(以后|再也)?不说", "我$1不再说")
+                 .replace("，以后不说", "，我以后不再说")
+                 .replace(",以后不说", ",我以后不再说")
+                 .replaceFirst("^太矫情了", "我太矫情了");
+        }
         return s;
     }
 
@@ -737,6 +746,13 @@ public class ChanwanPushService extends Service {
                 case "刚忙完": case "刚刚忙完": mapped = "방금 바쁜 일 끝났어"; break;
                 case "困死了": mapped = "너무 졸려"; break;
                 case "累死了": mapped = "너무 피곤해"; break;
+                case "不说这样的话了": case "我不再说这样的话了": mapped = "그런 말 안 할래"; break;
+                case "以后不说这样的话了": case "我以后不再说这样的话了": mapped = "앞으로는 그런 말 안 할래"; break;
+                case "以后不说需要的话了": case "我以后不再说需要的话了": mapped = "앞으론 뭐 필요하다는 말 안 할래"; break;
+                case "太矫情了，以后不说需要的话了": mapped = "너무 오글거렸네, 앞으론 뭐 필요하다는 말 안 할래"; break;
+                case "是因为我不能滑雪吗": case "是因为我不能去滑雪吗": mapped = "내가 스키 타러 못 가게 돼서 그래?"; break;
+                case "现在洗漱": case "我现在洗漱": mapped = "지금 씻는 중이야"; break;
+                case "丢脸": case "好丢脸": case "真丢脸": mapped = "창피해"; break;
                 default: break;
             }
         } else {

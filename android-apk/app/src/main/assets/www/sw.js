@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v150';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v151';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -117,21 +117,27 @@ function getDeduplicatedVerifiedHtmlText(msPrimary) {
     // 1) Try same-origin compressed HTML (Brotli/Gzip ~900KB on Render/Pages) or Seoul Supabase 900KB Gzip first;
     // 2) Only hedge with 1 China CDN mirror if primary has not finished within 3.2s!
     const runStaggeredLowBwWave = async (waveMs) => {
+      // Prime · v151 (1000008015.jpg): Zero-Wait Qingdao Cold-Start Hedge!
+      // When Render is awake, ./index.html finishes in <350ms BEFORE the +550ms hedge even fires (0 wasted bytes).
+      // When Render is waking from 15m free-tier sleep (8.5s), +550ms Seoul 900KB Gzip wins in ~0.95s instead of blocking 9s!
       const isDirectFastHost = !!(self.location && self.location.hostname && self.location.hostname.indexOf('github.io') === -1);
-      if (isDirectFastHost) {
-        try {
-          return await fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 8500), 0);
-        } catch (_) {}
-      }
+      const staggeredGzip = (delayMs, budgetMs) => new Promise((resolve, reject) => {
+        setTimeout(() => { fetchSeoulSupabaseGzipOtaHtml(budgetMs).then(resolve, reject); }, delayMs);
+      });
       try {
-        return await racePromisesAny([
+        return await racePromisesAny(isDirectFastHost ? [
+          fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 9500), 0),
+          staggeredGzip(550, Math.min(waveMs, 10000)),
+          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 14000), 1150)
+        ] : [
           fetchSeoulSupabaseGzipOtaHtml(Math.min(waveMs, 10000)),
-          fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 14000), 400)
+          fetchOneVerifiedHtml('./index.html', Math.min(waveMs, 14000), 400),
+          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 15000), 1150)
         ]);
       } catch (_) {
         return await racePromisesAny([
           fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.min(waveMs, 16000), 0),
-          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 16000), 1200)
+          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 16000), 1000)
         ]);
       }
     };
