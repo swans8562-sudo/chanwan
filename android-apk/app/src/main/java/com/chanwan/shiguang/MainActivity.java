@@ -86,12 +86,28 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 592;
-    private static final String APK_VER_NAME = "Prime · v168";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 26800;
+    private static final int APK_BUILD_VER = 594;
+    private static final String APK_VER_NAME = "Royal · v2";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 30200;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
+    private static volatile boolean sSilentApkDownloadBusy = false;
+    private static volatile long sLastPromptedAutoApkVer = 0L;
+    private final Runnable periodicFgAutoOtaTask = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                if (isAppInForeground && isDeviceUnlockedAndInteractive()) {
+                    boolean autoOn = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("auto_update_enabled", true);
+                    if (autoOn) {
+                        maybeTriggerForegroundOtaCheck();
+                    }
+                    uiHandler.postDelayed(this, 90000L);
+                }
+            } catch (Throwable ignored) {}
+        }
+    };
     private static final int FILE_CHOOSER_REQ = 1001;
     private static final int PERM_REQ = 1002;
     private static final int MIC_PERM_REQ = 1003;
@@ -308,7 +324,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v168';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_592')){sessionStorage.setItem('cw_apk_sw_purged_592','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1002';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_594')){sessionStorage.setItem('cw_apk_sw_purged_594','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -684,6 +700,14 @@ public class MainActivity extends Activity {
             private int extractPrimeVer(byte[] bytes) {
                 if (bytes == null || bytes.length == 0) return 0;
                 try {
+                    int royalSwVer = scanAsciiMarkerVer(bytes, "chanwan-sw-royal-v".getBytes("UTF-8"));
+                    if (royalSwVer > 0) {
+                        int rNum = (royalSwVer >= 1000) ? (royalSwVer - 1000) : royalSwVer;
+                        return 30000 + Math.max(1, rNum) * 100;
+                    }
+                    byte[] royalUtf8Marker = new byte[]{'R','o','y','a','l',' ',(byte)0xC2,(byte)0xB7,' ','v'};
+                    int royalHtmlVer = scanAsciiMarkerVer(bytes, royalUtf8Marker);
+                    if (royalHtmlVer > 0) return 30000 + royalHtmlVer * 100;
                     int newSwBuild = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v1b".getBytes("UTF-8"));
                     if (newSwBuild > 0) return 10100 + newSwBuild;
                     int newSwVer = scanAsciiMarkerVer(bytes, "chanwan-sw-prime-v".getBytes("UTF-8"));
@@ -950,6 +974,14 @@ public class MainActivity extends Activity {
     private static int extractPrimeVerStatic(byte[] bytes) {
         if (bytes == null || bytes.length == 0) return 0;
         try {
+            int royalSwVer = scanAsciiMarkerVerStatic(bytes, "chanwan-sw-royal-v".getBytes("UTF-8"));
+            if (royalSwVer > 0) {
+                int rNum = (royalSwVer >= 1000) ? (royalSwVer - 1000) : royalSwVer;
+                return 30000 + Math.max(1, rNum) * 100;
+            }
+            byte[] royalUtf8Marker = new byte[]{'R','o','y','a','l',' ',(byte)0xC2,(byte)0xB7,' ','v'};
+            int royalHtmlVer = scanAsciiMarkerVerStatic(bytes, royalUtf8Marker);
+            if (royalHtmlVer > 0) return 30000 + royalHtmlVer * 100;
             int newSwBuild = scanAsciiMarkerVerStatic(bytes, "chanwan-sw-prime-v1b".getBytes("UTF-8"));
             if (newSwBuild > 0) return 10100 + newSwBuild;
             int newSwVer = scanAsciiMarkerVerStatic(bytes, "chanwan-sw-prime-v".getBytes("UTF-8"));
@@ -1023,7 +1055,8 @@ public class MainActivity extends Activity {
             }
             if (netBytes != null && netVer > minFloorVer) {
                 final boolean isNewerVersion = netVer > loadedVerNow;
-                final int dispPrimeNum = (netVer >= 10000) ? ((netVer - 10000) / 100) : netVer;
+                final boolean isRoyalGen = (netVer >= 30000);
+                final int dispPrimeNum = isRoyalGen ? ((netVer - 30000) / 100) : ((netVer >= 10000) ? ((netVer - 10000) / 100) : netVer);
                 File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
                 File dst = new File(getFilesDir(), "ota_latest_index.html");
                 FileOutputStream fos = new FileOutputStream(tmp);
@@ -1039,13 +1072,14 @@ public class MainActivity extends Activity {
                     uiHandler.post(() -> {
                         try {
                             if (isNewerVersion && isAppInForeground) {
-                                Toast.makeText(MainActivity.this, "✨ Prime · v" + dispPrimeNum + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "✨ " + (isRoyalGen ? "Royal · v" : "Prime · v") + dispPrimeNum + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
                             }
                             if (webView != null && isAppInForeground) {
                                 webView.clearCache(true);
                                 final String reloadUrl = APP_URL + "?_ota_applied=" + System.currentTimeMillis();
+                                final String verLbl = (isRoyalGen ? "Royal · v" : "Prime · v") + dispPrimeNum;
                                 webView.evaluateJavascript(
-                                        "(function(){var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.replace('" + reloadUrl + "');})();",
+                                        "(function(){if(typeof window.__applyNativeStagedOtaWhenIdle==='function'){window.__applyNativeStagedOtaWhenIdle('" + reloadUrl + "','" + verLbl + "');}else{var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.replace('" + reloadUrl + "');}})();",
                                         null);
                             }
                         } catch (Throwable ignored) {}
@@ -1080,6 +1114,116 @@ public class MainActivity extends Activity {
             if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
             if (zf != null) { try { zf.close(); } catch (Throwable ignored) {} }
         }
+    }
+
+    private void silentAutoDownloadAndPromptApkIfNewer(final int expectedMinVer) {
+        if (sSilentApkDownloadBusy || expectedMinVer <= APK_BUILD_VER) return;
+        if (sLastPromptedAutoApkVer >= expectedMinVer) return;
+        boolean autoOn = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("auto_update_enabled", true);
+        if (!autoOn) return;
+        sSilentApkDownloadBusy = true;
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
+                final boolean isZh = "jingchan".equals(role);
+                File tmpApk = new File(getCacheDir(), "chanwan-auto-update.tmp");
+                File outApk = new File(getCacheDir(), "chanwan-update.apk");
+                long instVer = (long) APK_BUILD_VER;
+                try {
+                    PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    if (selfInfo != null) {
+                        instVer = Build.VERSION.SDK_INT >= 28 ? selfInfo.getLongVersionCode() : (long) selfInfo.versionCode;
+                    }
+                } catch (Throwable ignoredSelf) {}
+                if (instVer >= expectedMinVer) return;
+                // Check if outApk on disk was already downloaded & verified for expectedMinVer!
+                if (outApk.exists() && isValidSignedApkArchive(outApk)) {
+                    try {
+                        PackageInfo exInfo = getPackageManager().getPackageArchiveInfo(outApk.getAbsolutePath(), 0);
+                        if (exInfo != null && getPackageName().equals(exInfo.packageName)) {
+                            long exVer = Build.VERSION.SDK_INT >= 28 ? exInfo.getLongVersionCode() : (long) exInfo.versionCode;
+                            if (exVer > instVer && exVer >= expectedMinVer) {
+                                sLastPromptedAutoApkVer = exVer;
+                                uiHandler.post(() -> {
+                                    if (!isAppInForeground) return;
+                                    Toast.makeText(MainActivity.this, isZh ? "✨ 新版安装包已自动准备就绪，请点击安装！" : "✨ 새 버전 앱 자동 다운로드 완료! 업데이트 확인만 눌러주세요 💜", Toast.LENGTH_LONG).show();
+                                    launchApkPackageInstaller(outApk);
+                                });
+                                return;
+                            }
+                        }
+                    } catch (Throwable ignoredEx) {}
+                }
+                long cbNow = System.currentTimeMillis();
+                String rawMainApk = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_autoapk=" + cbNow;
+                String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_autoapk=" + cbNow;
+                String renderDirectApk = "https://chanwan.onrender.com/chanwan-shiguang.apk?_autoapk=" + cbNow;
+                String[] tryUrls = isZh
+                        ? new String[]{renderDirectApk, pagesDirectApk, rawMainApk}
+                        : new String[]{rawMainApk, pagesDirectApk, renderDirectApk};
+                for (String candidateUrl : tryUrls) {
+                    InputStream in = null;
+                    FileOutputStream fos = null;
+                    try {
+                        if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+                        if (tmpApk.exists()) tmpApk.delete();
+                        conn = (HttpURLConnection) new URL(candidateUrl).openConnection();
+                        conn.setInstanceFollowRedirects(true);
+                        conn.setConnectTimeout(12000);
+                        conn.setReadTimeout(40000);
+                        conn.setRequestProperty("Accept-Encoding", "identity");
+                        conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
+                        conn.connect();
+                        int code = conn.getResponseCode();
+                        if (code != 200) continue;
+                        int total = conn.getContentLength();
+                        in = conn.getInputStream();
+                        fos = new FileOutputStream(tmpApk);
+                        byte[] buf = new byte[16384];
+                        int read = 0;
+                        int n;
+                        while ((n = in.read(buf)) != -1) { fos.write(buf, 0, n); read += n; }
+                        fos.flush(); fos.close(); fos = null;
+                        in.close(); in = null;
+                        if ((total <= 0 || read == total) && isValidSignedApkArchive(tmpApk)) {
+                            PackageInfo archInfo = getPackageManager().getPackageArchiveInfo(tmpApk.getAbsolutePath(), 0);
+                            if (archInfo != null && getPackageName().equals(archInfo.packageName)) {
+                                long archVer = Build.VERSION.SDK_INT >= 28 ? archInfo.getLongVersionCode() : (long) archInfo.versionCode;
+                                if (archVer > instVer && archVer >= expectedMinVer) {
+                                    if (outApk.exists()) outApk.delete();
+                                    if (!tmpApk.renameTo(outApk)) {
+                                        try (FileInputStream cIn = new FileInputStream(tmpApk);
+                                             FileOutputStream cOut = new FileOutputStream(outApk)) {
+                                            byte[] cBuf = new byte[16384]; int cn;
+                                            while ((cn = cIn.read(cBuf)) != -1) cOut.write(cBuf, 0, cn);
+                                        }
+                                        tmpApk.delete();
+                                    }
+                                    if (isValidSignedApkArchive(outApk)) {
+                                        sLastPromptedAutoApkVer = archVer;
+                                        uiHandler.post(() -> {
+                                            if (!isAppInForeground) return;
+                                            Toast.makeText(MainActivity.this, isZh ? "✨ 新版安装包已自动下载完成，请确认安装！" : "✨ 새 버전 앱 자동 다운로드 완료! 업데이트 확인만 눌러주세요 💜", Toast.LENGTH_LONG).show();
+                                            launchApkPackageInstaller(outApk);
+                                        });
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Throwable ignoredTry) {
+                    } finally {
+                        if (fos != null) { try { fos.close(); } catch (Throwable ignored) {} }
+                        if (in != null) { try { in.close(); } catch (Throwable ignored) {} }
+                    }
+                }
+            } catch (Throwable ignoredOuter) {
+            } finally {
+                if (conn != null) { try { conn.disconnect(); } catch (Throwable ignored) {} }
+                sSilentApkDownloadBusy = false;
+            }
+        }, "ChanwanSilentAutoApk").start();
     }
 
     private void downloadAndInstallApkInApp(final String apkUrl) {
@@ -1501,7 +1645,11 @@ public class MainActivity extends Activity {
         if (unlockedNow && hasWindowFocus()) {
             nudgeForegroundWebViewSync();
         }
-        maybeTriggerForegroundOtaCheck();
+        if (getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("auto_update_enabled", true)) {
+            maybeTriggerForegroundOtaCheck();
+            uiHandler.removeCallbacks(periodicFgAutoOtaTask);
+            uiHandler.postDelayed(periodicFgAutoOtaTask, 90000L);
+        }
         if (pendingInstallApkAfterPerm != null) {
             final File readyApk = pendingInstallApkAfterPerm;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
@@ -1540,6 +1688,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        try { uiHandler.removeCallbacks(periodicFgAutoOtaTask); } catch (Throwable ignored) {}
         updateForegroundState(false);
         if (webView != null) {
             try {
@@ -3037,6 +3186,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadAndInstallApk(String url) {
             downloadAndInstallApkInApp(url);
+        }
+
+        @JavascriptInterface
+        public void silentAutoDownloadApkIfNewer(int expectedMinVer) {
+            silentAutoDownloadAndPromptApkIfNewer(expectedMinVer);
+        }
+
+        @JavascriptInterface
+        public void setAutoUpdateEnabled(boolean enabled) {
+            try {
+                getSharedPreferences("cw_prefs", MODE_PRIVATE).edit().putBoolean("auto_update_enabled", enabled).apply();
+                uiHandler.post(() -> {
+                    uiHandler.removeCallbacks(periodicFgAutoOtaTask);
+                    if (enabled && isAppInForeground) {
+                        uiHandler.postDelayed(periodicFgAutoOtaTask, 90000L);
+                    }
+                });
+            } catch (Throwable ignored) {}
         }
 
         @JavascriptInterface

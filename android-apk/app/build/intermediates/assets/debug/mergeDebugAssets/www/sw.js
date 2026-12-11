@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v168';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1002';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -24,9 +24,9 @@ function verifySwHtmlText(text, allowRecentModernFallback) {
     if (allowRecentModernFallback) {
       // STRICT ANTI-V12 GUARD: NEVER accept legacy Prime · v12 or pre-v100 HTML,
       // while allowing modern Prime · v100+ HTML during 1~2 min Render/jsDelivr deploy propagation so Jingchan is NEVER locked out!
-      const m = text.match(/chanwan-sw-prime-v(\d+)/);
+      const m = text.match(/chanwan-sw-(?:royal|prime)-v(\d+)/);
       const verNum = m ? parseInt(m[1], 10) : 0;
-      if (verNum >= 100) return text;
+      if (verNum >= 100 || /Royal\s*·\s*v\d+/i.test(text)) return text;
     }
     throw new Error('stale_or_unverified_html');
   }
@@ -88,7 +88,7 @@ async function fetchSeoulSupabaseGzipOtaHtml(ms, allowModernFallback) {
       if (!metaRes || !metaRes.ok) throw exactErr;
       const metaRows = await metaRes.json();
       const latestVer = metaRows && metaRows[0] && metaRows[0].payload && metaRows[0].payload.swVer;
-      const mNum = String(latestVer || '').match(/chanwan-sw-prime-v(\d+)/);
+      const mNum = String(latestVer || '').match(/chanwan-sw-(?:royal|prime)-v(\d+)/);
       if (!latestVer || !mNum || parseInt(mNum[1], 10) < 100) throw exactErr;
       const fbTxt = await fetchSbGzipForTargetVer(latestVer, ctrl);
       clearTimeout(timer);
@@ -146,7 +146,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Prime · v168 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Royal · v2 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -234,7 +234,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  // Prime · v168 Zero-Deadlock 0ms Activation:
+  // Royal · v2 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
