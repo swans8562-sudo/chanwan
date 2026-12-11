@@ -1295,6 +1295,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             SharedPreferences.Editor ed = prefs.edit();
 
             if ("presence".equals(kind)) {
+                if (!ep.optBoolean("humanVerified", false)) return;
                 boolean wasOn = prefs.getBoolean("widget_partner_online", false);
                 boolean isOn = ep.optBoolean("online", true);
                 boolean inChat = isOn && ep.optBoolean("inChatNow", false);
@@ -1320,6 +1321,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     ed.putString("widget_updated_time", isJc ? "刚刚" : "방금");
                 }
             } else if ("read".equals(kind)) {
+                if (!ep.optBoolean("humanVerified", false)) return;
                 long readUpTo = ep.optLong("readUpToTs", 0L);
                 long prevReadUpTo = prefs.getLong("widget_last_partner_read_upto_ts", 0L);
                 ed.putBoolean("widget_partner_online", true);
@@ -1422,11 +1424,11 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
             JSONObject prof = payload.optJSONObject("profile");
             if (prof != null) {
-                long pLs = prof.optLong(partnerRole + "LastSeen", 0L);
+                long humanLs = prof.optLong(partnerRole + "HumanLastSeen", 0L);
                 long curLs = prefs.getLong("widget_partner_last_seen_ms", 0L);
-                if (pLs > curLs) {
-                    ed.putLong("widget_partner_last_seen_ms", pLs);
-                    ed.putBoolean("widget_partner_online", (System.currentTimeMillis() - pLs) < 35000L);
+                if (humanLs > curLs) {
+                    ed.putLong("widget_partner_last_seen_ms", humanLs);
+                    ed.putBoolean("widget_partner_online", (System.currentTimeMillis() - humanLs) < 35000L);
                 }
                 String pMood = prof.optString(partnerRole + "Mood", "").trim();
                 JSONObject pSleep = prof.optJSONObject(partnerRole + "Sleep");

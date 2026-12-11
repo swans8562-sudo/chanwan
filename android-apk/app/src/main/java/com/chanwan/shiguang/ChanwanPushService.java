@@ -1328,7 +1328,7 @@ public class ChanwanPushService extends Service {
                             }
                         }
                     }
-                } else if ("react".equals(kind) || "edit".equals(kind) || "delete".equals(kind) || "read".equals(kind)) {
+                } else if ("react".equals(kind) || "edit".equals(kind) || "delete".equals(kind) || ("read".equals(kind) && pObj.optBoolean("humanVerified", false))) {
                     enqueuePendingWebViewPacket(prefs, rawMsg);
                 } else if ("partner_event_push".equals(kind)) {
                     enqueuePendingWebViewPacket(prefs, rawMsg);
@@ -2011,7 +2011,7 @@ public class ChanwanPushService extends Service {
                                             dispatchIncomingPush(prefs, role, ico + " " + tStr, bStr, System.currentTimeMillis(), rawEpStr, ep.optString("tab", ""), ep.optString("sub", ""));
                                         }
                                     }
-                                } else if ("react".equals(ek) || "edit".equals(ek) || "delete".equals(ek) || "read".equals(ek)) {
+                                } else if ("react".equals(ek) || "edit".equals(ek) || "delete".equals(ek) || ("read".equals(ek) && ep.optBoolean("humanVerified", false))) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
                                     try { ChanwanCoupleWidgetProvider.onBackgroundSignalFromPartner(this, ep); } catch (Throwable ignoredW) {}
                                 } else if ("presence".equals(ek) || "typing".equals(ek)) {

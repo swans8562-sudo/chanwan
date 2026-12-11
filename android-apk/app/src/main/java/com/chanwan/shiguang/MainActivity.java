@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ClipData;
@@ -85,9 +86,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 583;
-    private static final String APK_VER_NAME = "Prime · v159";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 25900;
+    private static final int APK_BUILD_VER = 584;
+    private static final String APK_VER_NAME = "Prime · v160";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 26000;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -146,7 +147,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         activeInstance = this;
         installNativeBgCrashShield();
-        updateForegroundState(true);
+        updateForegroundState(isDeviceUnlockedAndInteractive() && hasWindowFocus());
 
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
@@ -302,7 +303,7 @@ public class MainActivity extends Activity {
                 if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
                     splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
                 }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v159';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_583')){sessionStorage.setItem('cw_apk_sw_purged_583','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v160';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_584')){sessionStorage.setItem('cw_apk_sw_purged_584','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1331,20 +1332,42 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         activeInstance = this;
-        updateForegroundState(true);
+        updateForegroundState(isDeviceUnlockedAndInteractive() && hasWindowFocus());
         startPushService();
     }
 
     private volatile float lastResolvedPeakHz = 120.0f;
     private volatile long lastTouchHzBoostMs = 0L;
+    private static volatile long lastNativeHumanTouchEpochMs = 0L;
+    private volatile long lastJsTouchBridgeMs = 0L;
+
+    private boolean isDeviceUnlockedAndInteractive() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) return false;
+        } catch (Throwable ignored) {}
+        try {
+            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            if (km != null && km.isKeyguardLocked()) return false;
+        } catch (Throwable ignored) {}
+        return true;
+    }
 
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
         if (ev != null && ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+            long nowEpoch = System.currentTimeMillis();
+            lastNativeHumanTouchEpochMs = nowEpoch;
             long nowMs = android.os.SystemClock.uptimeMillis();
             if ((nowMs - lastTouchHzBoostMs) > 2500L) {
                 lastTouchHzBoostMs = nowMs;
                 enableHighRefreshRateDisplay();
+            }
+            if (webView != null && (nowEpoch - lastJsTouchBridgeMs) > 1500L && isDeviceUnlockedAndInteractive()) {
+                lastJsTouchBridgeMs = nowEpoch;
+                try {
+                    webView.evaluateJavascript("if(typeof window.__recordHumanGestureNow==='function')window.__recordHumanGestureNow('native_touch');", null);
+                } catch (Throwable ignored) {}
             }
         }
         return super.dispatchTouchEvent(ev);
@@ -1432,12 +1455,15 @@ public class MainActivity extends Activity {
         super.onResume();
         activeInstance = this;
         enableHighRefreshRateDisplay();
-        if (webView != null) {
+        final boolean unlockedNow = isDeviceUnlockedAndInteractive();
+        if (webView != null && unlockedNow) {
             try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
         }
-        updateForegroundState(true);
+        updateForegroundState(unlockedNow && hasWindowFocus());
         handleNotificationOpenIntent(getIntent());
-        nudgeForegroundWebViewSync();
+        if (unlockedNow && hasWindowFocus()) {
+            nudgeForegroundWebViewSync();
+        }
         maybeTriggerForegroundOtaCheck();
         if (pendingInstallApkAfterPerm != null) {
             final File readyApk = pendingInstallApkAfterPerm;
@@ -1466,23 +1492,25 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         activeInstance = this;
-        if (webView != null) {
+        final boolean unlockedNow = isDeviceUnlockedAndInteractive();
+        if (webView != null && unlockedNow) {
             try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
         }
-        updateForegroundState(true);
+        updateForegroundState(unlockedNow);
         handleNotificationOpenIntent(intent);
         handleIncomingShareIntent(intent);
     }
 
     @Override
     protected void onPause() {
+        updateForegroundState(false);
         if (webView != null) {
             try {
-                webView.evaluateJavascript("(function(){try{if(typeof window.__pushWidgetStyleImmediateNow==='function')window.__pushWidgetStyleImmediateNow();if(typeof window.__syncNativeHomeWidgetNow==='function')window.__syncNativeHomeWidgetNow(true);}catch(e){}})();", null);
+                webView.evaluateJavascript("(function(){try{if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(false);if(typeof window.__pushWidgetStyleImmediateNow==='function')window.__pushWidgetStyleImmediateNow();if(typeof window.__syncNativeHomeWidgetNow==='function')window.__syncNativeHomeWidgetNow(true);}catch(e){}})();", null);
             } catch (Throwable ignored) {}
+            try { webView.onPause(); } catch (Throwable ignored) {}
         }
         try { ChanwanCoupleWidgetProvider.updateAllWidgets(this); } catch (Throwable ignored) {}
-        updateForegroundState(false);
         super.onPause();
     }
 
@@ -1884,10 +1912,9 @@ public class MainActivity extends Activity {
         final MainActivity act = activeInstance;
         if (!isAppInForeground || act == null) return false;
         try {
-            PowerManager pm = (PowerManager) act.getSystemService(POWER_SERVICE);
-            if (pm != null && !pm.isInteractive()) return false;
-        } catch (Exception ignored) {}
-        return true;
+            if (!act.hasWindowFocus()) return false;
+        } catch (Throwable ignored) {}
+        return act.isDeviceUnlockedAndInteractive();
     }
 
     public static void deliverIncomingFromService(final String title, final String body, final String rawPro2Json) {
@@ -2389,9 +2416,17 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
+        final boolean trulyActiveNow = hasFocus && isDeviceUnlockedAndInteractive();
+        updateForegroundState(trulyActiveNow);
+        if (trulyActiveNow) {
+            if (webView != null) {
+                try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
+                try { webView.evaluateJavascript("if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(true);", null); } catch (Throwable ignored) {}
+            }
             enableHighRefreshRateDisplay();
             nudgeForegroundWebViewSync();
+        } else if (!hasFocus && !isDeviceUnlockedAndInteractive() && webView != null) {
+            try { webView.evaluateJavascript("if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(false);", null); } catch (Throwable ignored) {}
         }
         if (hasFocus && (nativeFullscreenEnabled || customVideoFsView != null)) {
             applyImmersiveSystemUi(true);
@@ -2725,7 +2760,14 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isForeground() {
-            return isAppInForeground;
+            return isActivelyVisibleOnScreen();
+        }
+
+        @JavascriptInterface
+        public long getLastHumanTouchAgeMs() {
+            long ts = lastNativeHumanTouchEpochMs;
+            if (ts <= 0L) return 999999999L;
+            return Math.max(0L, System.currentTimeMillis() - ts);
         }
 
         @JavascriptInterface
