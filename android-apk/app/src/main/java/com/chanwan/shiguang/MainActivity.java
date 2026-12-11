@@ -86,9 +86,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 586;
-    private static final String APK_VER_NAME = "Prime · v162";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 26200;
+    private static final int APK_BUILD_VER = 591;
+    private static final String APK_VER_NAME = "Prime · v167";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 26700;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -206,6 +206,7 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+        BRIDGE_BG_EXEC.execute(this::prewarmBestHtmlBytesInMemory);
         root.post(this::enableHighRefreshRateDisplay);
 
         CookieManager.getInstance().setAcceptCookie(true);
@@ -298,12 +299,16 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                super.onPageCommitVisible(view, url);
+                dismissSplashOverlayFast();
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
-                    splashOverlay.animate().alpha(0f).setDuration(160).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
-                }
-                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v162';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_586')){sessionStorage.setItem('cw_apk_sw_purged_586','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                dismissSplashOverlayFast();
+                String inject = "(function(){try{var wantSw='chanwan-sw-prime-v167';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);if((window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw)||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_591')){sessionStorage.setItem('cw_apk_sw_purged_591','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -547,11 +552,43 @@ public class MainActivity extends Activity {
         noCacheHeaders.put("Cache-Control", "no-cache, no-store, must-revalidate");
         noCacheHeaders.put("Pragma", "no-cache");
         webView.loadUrl(startUrl, noCacheHeaders);
-        uiHandler.postDelayed(() -> {
-            if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
-                splashOverlay.animate().alpha(0f).setDuration(140).withEndAction(() -> splashOverlay.setVisibility(View.GONE)).start();
+        uiHandler.postDelayed(this::dismissSplashOverlayFast, 420L);
+    }
+
+    private void dismissSplashOverlayFast() {
+        if (splashOverlay != null && splashOverlay.getVisibility() == View.VISIBLE) {
+            splashOverlay.animate().alpha(0f).setDuration(60L).withEndAction(() -> {
+                if (splashOverlay != null) splashOverlay.setVisibility(View.GONE);
+            }).start();
+        }
+    }
+
+    private void prewarmBestHtmlBytesInMemory() {
+        try {
+            if (sCachedBestHtmlBytes != null && sCachedBestHtmlVer > 0) return;
+            byte[] bundledBytes = readAssetBytes("index.html");
+            int bestVer = extractPrimeVer(bundledBytes);
+            byte[] bestBytes = bundledBytes;
+            File otaFile = new File(getFilesDir(), "ota_latest_index.html");
+            if (otaFile.exists() && otaFile.length() > 100000) {
+                try (InputStream fis = new FileInputStream(otaFile);
+                     ByteArrayOutputStream fbos = new ByteArrayOutputStream()) {
+                    byte[] fbuf = new byte[16384];
+                    int fn;
+                    while ((fn = fis.read(fbuf)) != -1) fbos.write(fbuf, 0, fn);
+                    byte[] otaBytes = fbos.toByteArray();
+                    int otaVer = extractPrimeVer(otaBytes);
+                    if (otaBytes != null && otaVer > bestVer && otaVer >= MIN_BUNDLED_PRIME_SCORE) {
+                        bestBytes = otaBytes;
+                        bestVer = otaVer;
+                    }
+                } catch (Exception ignored) {}
             }
-        }, 850L);
+            if (bestBytes != null && bestVer > 0 && sCachedBestHtmlBytes == null) {
+                sCachedBestHtmlBytes = bestBytes;
+                sCachedBestHtmlVer = bestVer;
+            }
+        } catch (Throwable ignored) {}
     }
 
     
@@ -3201,6 +3238,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void markJsBootHealthy() {
             jsBootHealthy = true;
+            uiHandler.post(MainActivity.this::dismissSplashOverlayFast);
         }
 
         @JavascriptInterface

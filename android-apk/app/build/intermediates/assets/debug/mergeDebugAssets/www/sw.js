@@ -1,4 +1,4 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v162';
+const __CW_ACTIVE_CACHE = 'chanwan-sw-prime-v167';
 const SW_VER = __CW_ACTIVE_CACHE;
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
@@ -141,11 +141,12 @@ function racePromisesAny(promises) {
 }
 
 let sharedVerifiedHtmlPromise = null;
+let __swMemVerifiedHtmlTxt = '';
 function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Prime · v162 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Prime · v167 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -217,8 +218,10 @@ async function findAnyUsableFallbackHtmlResponse() {
 
 async function fetchBestCurrentSwHtml(msPrimary, allowModernRescue) {
   const txt = await getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue);
+  const exact = txt.includes(SW_VER);
+  if (exact) __swMemVerifiedHtmlTxt = txt;
   return {
-    isExactVer: txt.includes(SW_VER),
+    isExactVer: exact,
     response: new Response(txt, {
       status: 200,
       headers: { 'Content-Type': 'text/html; charset=utf-8' }
@@ -231,7 +234,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  // Prime · v162 Zero-Deadlock 0ms Activation:
+  // Prime · v167 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
@@ -296,10 +299,18 @@ self.addEventListener('fetch', (e) => {
   const isNav = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
 
   if (isNav) {
+    if (__swMemVerifiedHtmlTxt) {
+      e.respondWith(new Response(__swMemVerifiedHtmlTxt, {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      }));
+      return;
+    }
     e.respondWith((async () => {
       const cache = await caches.open(SW_VER);
       const cached = (await cache.match('./index.html')) || (await cache.match('./'));
       if (cached) {
+        cached.clone().text().then((t) => { if (t && t.includes(SW_VER)) __swMemVerifiedHtmlTxt = t; }).catch(() => {});
         return cached;
       }
 
