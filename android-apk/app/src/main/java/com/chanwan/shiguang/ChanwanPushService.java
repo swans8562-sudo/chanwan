@@ -591,6 +591,9 @@ public class ChanwanPushService extends Service {
                      .replace("친애하는", "자기야")
                      .replaceFirst("^,\\s*", "");
         }
+        if ((orig.contains("喝醉了") || orig.contains("喝多了")) && orig.contains("就") && orig.contains("抱") && !orig.contains("昨天") && !orig.contains("上次") && !orig.contains("刚才")) {
+            out = (orig.contains("哥哥") || orig.contains("欧巴")) ? "나 술 취하면 계속 오빠한테 안아달라고 해." : "나 술 취하면 계속 안아달라고 해.";
+        }
         out = convertPlainDiaryKoreanToSpokenBanmal(out, orig);
         return out.trim();
     }
@@ -1204,7 +1207,7 @@ public class ChanwanPushService extends Service {
             }
             if ("suwan".equals(role) && lastNotifId > FG_NOTIF_ID && (nowMs - lastFpMs) < 12000L && sameEventWindow) {
                 // Coalesce back-to-back raw+translated signals for the SAME message event
-                if (hasCjkNoHangul(lastBody) && hasHangul(finalBody)) {
+                if ((hasCjkNoHangul(lastBody) || !lastBody.equals(finalBody)) && hasHangul(finalBody)) {
                     notifId = lastNotifId;
                     silentInPlaceUpdate = true;
                 } else {
@@ -1324,7 +1327,7 @@ public class ChanwanPushService extends Service {
                                 dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawMsg);
                             } else {
                                 ChanwanCoupleWidgetProvider.upgradeWidgetLastMessageTranslation(this, ttr);
-                                if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 20000L && hasAnyCjk(lastBody) && hasHangul(ttr)) {
+                                if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 20000L && !ttr.equals(lastBody) && hasHangul(ttr)) {
                                     finalizeAndPostNotif(prefs, role, "💜 징찬", ttr, System.currentTimeMillis(), "translator", "messenger");
                                 }
                             }
@@ -2015,7 +2018,7 @@ public class ChanwanPushService extends Service {
                                             dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", ttr, System.currentTimeMillis(), rawEpStr);
                                         } else {
                                             ChanwanCoupleWidgetProvider.upgradeWidgetLastMessageTranslation(this, ttr);
-                                            if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 20000L && hasAnyCjk(lastBody) && hasHangul(ttr)) {
+                                            if ("suwan".equals(role) && (System.currentTimeMillis() - lastFpMs) < 20000L && !ttr.equals(lastBody) && hasHangul(ttr)) {
                                                 finalizeAndPostNotif(prefs, role, "💜 징찬", ttr, System.currentTimeMillis(), "translator", "messenger");
                                             }
                                         }
