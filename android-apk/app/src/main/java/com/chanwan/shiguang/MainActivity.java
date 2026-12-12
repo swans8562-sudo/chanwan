@@ -87,9 +87,10 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 601;
-    private static final String APK_VER_NAME = "Royal · v9";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 30900;
+    private static final int APK_BUILD_VER = 603;
+    private static final String APK_VER_NAME = "Royal · v11";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 31100;
+    private static volatile long sLastFgNudgeMs = 0L;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
@@ -325,7 +326,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1009';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw||hasOldSw){if(!sessionStorage.getItem('cw_apk_sw_purged_601')){sessionStorage.setItem('cw_apk_sw_purged_601','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1011';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_603')){sessionStorage.setItem('cw_apk_sw_purged_603','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -2152,13 +2153,16 @@ public class MainActivity extends Activity {
     }
 
     public static void nudgeForegroundWebViewSync() {
+        long nowNudge = android.os.SystemClock.uptimeMillis();
+        if ((nowNudge - sLastFgNudgeMs) < 2600L) return;
+        sLastFgNudgeMs = nowNudge;
         final MainActivity act = activeInstance;
         if (act != null) {
             act.runOnUiThread(() -> {
                 try {
                     if (act.webView != null) {
                         act.webView.evaluateJavascript(
-                                "(function(){try{if(typeof window.__runInstantZeroGapMessengerSyncV50==='function'){window.__runInstantZeroGapMessengerSyncV50('native_resume');}else{if(typeof window.__healAndVerifyAllTransportsNow==='function')window.__healAndVerifyAllTransportsNow(true);if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);if(typeof window.__emitChatReadIfVisible==='function')window.__emitChatReadIfVisible(true);}}catch(e){}})();",
+                                "(function(){try{if(window.__isComposerFocusedOrTypingHot&&window.__isComposerFocusedOrTypingHot())return;if(typeof window.__runInstantZeroGapMessengerSyncV50==='function'){window.__runInstantZeroGapMessengerSyncV50('native_resume');}else{if(typeof window.__healAndVerifyAllTransportsNow==='function')window.__healAndVerifyAllTransportsNow(true);if(typeof window.__consumePendingNativeIncomingNow==='function')window.__consumePendingNativeIncomingNow();if(typeof window.__pullFastChatDeltaNow==='function')window.__pullFastChatDeltaNow(true);if(typeof window.__emitChatReadIfVisible==='function')window.__emitChatReadIfVisible(true);}}catch(e){}})();",
                                 null
                         );
                     }
