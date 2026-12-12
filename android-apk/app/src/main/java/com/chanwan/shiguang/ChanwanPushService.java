@@ -60,6 +60,8 @@ public class ChanwanPushService extends Service {
     private static final String DEFAULT_ROOM = "chanwan-suwan-jingchan-live2026";
     private static final String SUPABASE_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String SUPABASE_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
+    private static final String RENDER_KEEPWARM_URL = "https://chanwan.onrender.com/sw.js";
+    private volatile long lastRenderKeepWarmSec = 0L;
 
     private volatile boolean running = true;
     private volatile HttpURLConnection activeConn = null;
@@ -1854,8 +1856,28 @@ public class ChanwanPushService extends Service {
                 String room = prefs.getString("room", DEFAULT_ROOM);
                 if (room == null || room.trim().isEmpty()) room = DEFAULT_ROOM;
 
-                // Self-Heal Watchdog for BOTH Native MQTT (55s) and Ntfy Stream (65s)!
+                // Self-Heal Watchdog for BOTH Native MQTT (55s) and Ntfy Stream (65s) + 24/7 Qingdao Render Keep-Warm (510s)!
                 long nowSecCheck = System.currentTimeMillis() / 1000L;
+                if ((nowSecCheck - lastRenderKeepWarmSec) >= 510L) {
+                    lastRenderKeepWarmSec = nowSecCheck;
+                    final long kwSec = nowSecCheck;
+                    new Thread(() -> {
+                        HttpURLConnection kwConn = null;
+                        try {
+                            kwConn = (HttpURLConnection) new URL(RENDER_KEEPWARM_URL + "?_kw=" + kwSec).openConnection();
+                            kwConn.setRequestMethod("HEAD");
+                            kwConn.setConnectTimeout(6000);
+                            kwConn.setReadTimeout(6000);
+                            kwConn.setUseCaches(false);
+                            kwConn.getResponseCode();
+                        } catch (Throwable ignoredKw) {
+                        } finally {
+                            if (kwConn != null) {
+                                try { kwConn.disconnect(); } catch (Throwable ignoredD) {}
+                            }
+                        }
+                    }, "ChanwanRenderKeepWarm").start();
+                }
                 long lastMqttAliveSec = prefs.getLong("last_mqtt_sec", 0L);
                 if (mqttWorker == null || !mqttWorker.isAlive()) {
                     mqttWorker = new Thread(this::emqxMqttLoop, "ChanwanEmqxPush");

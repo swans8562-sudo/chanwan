@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1011';
-const SW_VER = 'chanwan-sw-royal-v1011';
-/* legacy-apk-ota-floor: Prime · v1011 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1012';
+const SW_VER = 'chanwan-sw-royal-v1012';
+/* legacy-apk-ota-floor: Prime · v1012 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -147,7 +147,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Royal · v11 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Royal · v12 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -159,8 +159,8 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
       try {
         return await racePromisesAny(isDirectFastHost ? [
           fetchSeoulSupabaseGzipOtaHtml(Math.min(waveMs, 12000), allowFallbackNow),
-          fetchOneVerifiedHtml('./index.html', Math.max(waveMs, 35000), 800, allowFallbackNow),
-          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 16000), 1300, allowFallbackNow)
+          fetchOneVerifiedHtml('./index.html', Math.max(waveMs, 35000), 0, allowFallbackNow),
+          fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[1], Math.min(waveMs, 16000), 750, allowFallbackNow)
         ] : [
           fetchSeoulSupabaseGzipOtaHtml(Math.min(waveMs, 12000), allowFallbackNow),
           fetchOneVerifiedHtml(CHINA_HTML_MIRRORS[0], Math.max(waveMs, 32000), 200, allowFallbackNow),
@@ -235,7 +235,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  // Royal · v11 Zero-Deadlock 0ms Activation:
+  // Royal · v12 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
