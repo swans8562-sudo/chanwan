@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1013';
-const SW_VER = 'chanwan-sw-royal-v1013';
-/* legacy-apk-ota-floor: Prime · v1013 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1016';
+const SW_VER = 'chanwan-sw-royal-v1016';
+/* legacy-apk-ota-floor: Prime · v1016 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -147,7 +147,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Royal · v13 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Royal · v16 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -230,12 +230,79 @@ async function fetchBestCurrentSwHtml(msPrimary, allowModernRescue) {
   };
 }
 
+const __cwClientVerAckMap = new Map();
+const __cwNavigatedStaleClients = new Set();
+let __cwLastRescueSweepTs = 0;
+
+async function ensureSwMemVerifiedHtmlReady() {
+  if (__swMemVerifiedHtmlTxt && __swMemVerifiedHtmlTxt.includes(SW_VER) && __swMemVerifiedHtmlTxt.includes('</html>')) {
+    return true;
+  }
+  try {
+    const cache = await caches.open(SW_VER);
+    const hit = (await cache.match('./index.html')) || (await cache.match('./'));
+    if (hit) {
+      const txt = await hit.clone().text().catch(() => '');
+      if (txt && txt.includes(SW_VER) && txt.includes('</html>')) {
+        __swMemVerifiedHtmlTxt = txt;
+        return true;
+      }
+    }
+  } catch (_) {}
+  return false;
+}
+
+async function rescueStaleWindowClientsIfReady() {
+  const nowR = Date.now();
+  if ((nowR - __cwLastRescueSweepTs) < 3500) return;
+  const ready = await ensureSwMemVerifiedHtmlReady();
+  if (!ready) return;
+  __cwLastRescueSweepTs = nowR;
+  try {
+    const winClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: false });
+    const candidates = winClients.filter((c) => {
+      if (!c || !c.id || !c.url || __cwNavigatedStaleClients.has(c.id)) return false;
+      if (self.location && c.url.indexOf(self.location.origin) !== 0) return false;
+      if (c.url.indexOf('.apk') !== -1) return false;
+      const ack = __cwClientVerAckMap.get(c.id);
+      if (ack && ack.swVer === SW_VER) return false;
+      return true;
+    });
+    if (!candidates.length) return;
+    candidates.forEach((c) => {
+      try { c.postMessage({ type: 'SW_QUERY_CLIENT_VER', ver: SW_VER, clientId: c.id }); } catch (_) {}
+    });
+    await new Promise((r) => setTimeout(r, 550));
+    candidates.forEach((c) => {
+      const ack = __cwClientVerAckMap.get(c.id);
+      if (!ack || ack.swVer !== SW_VER) {
+        try { c.postMessage({ type: 'SW_QUERY_CLIENT_VER', ver: SW_VER, clientId: c.id }); } catch (_) {}
+      }
+    });
+    await new Promise((r) => setTimeout(r, 850));
+    for (const c of candidates) {
+      if (__cwNavigatedStaleClients.has(c.id)) continue;
+      const ack = __cwClientVerAckMap.get(c.id);
+      if (ack && ack.swVer === SW_VER) continue;
+      if (ack && ack.typingHot) continue;
+      __cwNavigatedStaleClients.add(c.id);
+      try {
+        if (typeof c.navigate === 'function') {
+          const navU = new URL(c.url);
+          navU.searchParams.set('_swv', SW_VER);
+          await c.navigate(navU.toString());
+        }
+      } catch (_) {}
+    }
+  } catch (_) {}
+}
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
-  // Royal · v13 Zero-Deadlock 0ms Activation:
+  // Royal · v16 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
@@ -264,9 +331,11 @@ self.addEventListener('activate', (e) => {
           await cache.put('./index.html', resObj.response.clone());
           await cache.put('./', resObj.response.clone());
           await pruneOldCachesSafely();
+          await rescueStaleWindowClientsIfReady();
         }
       } else {
         await pruneOldCachesSafely();
+        await rescueStaleWindowClientsIfReady();
       }
       Promise.allSettled(STATIC_ASSETS.map((u) => cache.add(u))).catch(() => {});
     } catch (_) {}
@@ -355,6 +424,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  if (__swMemVerifiedHtmlTxt && (Date.now() - __cwLastRescueSweepTs) > 12000) {
+    rescueStaleWindowClientsIfReady().catch(() => {});
+  }
   e.respondWith(
     caches.open(SW_VER).then((cache) =>
       cache.match(e.request).then((cached) => {
@@ -416,6 +488,17 @@ self.addEventListener('notificationclick', (e) => {
 
 self.addEventListener('message', (e) => {
   if (!e || !e.data) return;
+  if (e.data.type === 'CW_CLIENT_VER_ACK') {
+    const cid = (e.source && e.source.id) || e.data.clientId || '';
+    if (cid) {
+      __cwClientVerAckMap.set(cid, {
+        swVer: String(e.data.swVer || ''),
+        typingHot: !!e.data.typingHot,
+        ts: Date.now()
+      });
+    }
+    return;
+  }
   if (e.data.type === 'SHOW_OS_NOTIF' && e.data.title) {
     e.waitUntil((async () => {
       try {
@@ -447,6 +530,7 @@ self.addEventListener('message', (e) => {
           await cache.put('./index.html', freshObj.response.clone());
           await cache.put('./', freshObj.response.clone());
           await pruneOldCachesSafely();
+          await rescueStaleWindowClientsIfReady();
         }
       } catch (_) {}
     })());
