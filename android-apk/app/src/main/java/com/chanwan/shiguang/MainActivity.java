@@ -87,9 +87,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 604;
-    private static final String APK_VER_NAME = "Royal · v12";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 31200;
+    private static final int APK_BUILD_VER = 605;
+    private static final String APK_VER_NAME = "Royal · v13";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 31300;
     private static volatile long sLastFgNudgeMs = 0L;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1012';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_604')){sessionStorage.setItem('cw_apk_sw_purged_604','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1013';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_605')){sessionStorage.setItem('cw_apk_sw_purged_605','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1163,7 +1163,7 @@ public class MainActivity extends Activity {
                 String renderDirectApk = "https://chanwan.onrender.com/chanwan-shiguang.apk?_autoapk=" + cbNow;
                 String[] tryUrls = isZh
                         ? new String[]{renderDirectApk, pagesDirectApk, rawMainApk}
-                        : new String[]{rawMainApk, pagesDirectApk, renderDirectApk};
+                        : new String[]{pagesDirectApk, rawMainApk, renderDirectApk};
                 for (String candidateUrl : tryUrls) {
                     InputStream in = null;
                     FileOutputStream fos = null;
@@ -1264,8 +1264,8 @@ public class MainActivity extends Activity {
                     String rawMainApk = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_apkcb=" + cbNow;
                     String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_apkcb=" + cbNow;
                     String[] tryUrls = isZh
-                            ? new String[]{renderDirectApk, apkUrl, pagesDirectApk, rawMainApk}
-                            : new String[]{rawMainApk, renderDirectApk, apkUrl, pagesDirectApk};
+                            ? new String[]{renderDirectApk, pagesDirectApk, apkUrl, rawMainApk}
+                            : new String[]{pagesDirectApk, rawMainApk, renderDirectApk, apkUrl};
                     boolean downloadedValidApk = false;
                     boolean rejectedOlderCache = false;
 
@@ -3425,6 +3425,41 @@ public class MainActivity extends Activity {
         public void markJsBootHealthy() {
             jsBootHealthy = true;
             uiHandler.post(MainActivity.this::dismissSplashOverlayFast);
+        }
+
+        @JavascriptInterface
+        public boolean applyVerifiedOtaHtmlFromJs(final String htmlContent) {
+            if (htmlContent == null || htmlContent.length() < 100000 || !htmlContent.contains("</html>")) return false;
+            try {
+                byte[] netBytes = htmlContent.getBytes("UTF-8");
+                int netVer = extractPrimeVerStatic(netBytes);
+                int minFloor = Math.max(MIN_BUNDLED_PRIME_SCORE, getMinimumAllowedPrimeVer());
+                if (netVer <= minFloor) return false;
+                File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
+                File dst = new File(getFilesDir(), "ota_latest_index.html");
+                FileOutputStream fos = new FileOutputStream(tmp);
+                fos.write(netBytes);
+                fos.flush();
+                fos.close();
+                if (dst.exists()) dst.delete();
+                tmp.renameTo(dst);
+                sCachedBestHtmlBytes = netBytes;
+                sCachedBestHtmlVer = netVer;
+                final boolean isRoyalGen = (netVer >= 30000);
+                final int dispNum = isRoyalGen ? ((netVer - 30000) / 100) : ((netVer >= 10000) ? ((netVer - 10000) / 100) : netVer);
+                uiHandler.post(() -> {
+                    try {
+                        if (webView != null && isAppInForeground) {
+                            webView.clearCache(true);
+                            Toast.makeText(MainActivity.this, "✨ " + (isRoyalGen ? "Royal · v" : "Prime · v") + dispNum + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                            webView.loadUrl(APP_URL + "?_ota_js=" + System.currentTimeMillis());
+                        }
+                    } catch (Throwable ignored) {}
+                });
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
         }
 
         @JavascriptInterface
