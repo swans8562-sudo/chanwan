@@ -1196,6 +1196,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("meetupDate")) ed.putString("widget_meetup_date", obj.optString("meetupDate", ""));
             if (obj.has("meetupTag")) ed.putString("widget_meetup_tag", obj.optString("meetupTag", ""));
             if (obj.has("partnerStatus")) ed.putString("widget_partner_status", obj.optString("partnerStatus", ""));
+            if (obj.has("partnerCity")) ed.putString("widget_partner_city", obj.optString("partnerCity", ""));
+            if (obj.has("partnerTz")) ed.putString("widget_partner_tz", obj.optString("partnerTz", ""));
             long incomingActTs = obj.optLong("partnerActionTs", 0L);
             long prevActTs = prefs.getLong("widget_partner_action_ts", 0L);
             if (incomingActTs >= prevActTs && incomingActTs > 0L) {
@@ -1293,6 +1295,14 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 return;
             }
             SharedPreferences.Editor ed = prefs.edit();
+            JSONObject sigCity = ep.optJSONObject("city");
+            if (sigCity != null) {
+                String rawCN = sigCity.optString("name", "").trim();
+                String rawCTz = sigCity.optString("tz", "").trim();
+                if (!rawCTz.isEmpty()) ed.putString("widget_partner_tz", rawCTz);
+                String shortCN = extractShortWidgetCityLabel(rawCN, isJc, rawCTz);
+                if (!shortCN.isEmpty()) ed.putString("widget_partner_city", shortCN);
+            }
 
             if ("presence".equals(kind)) {
                 if (!ep.optBoolean("humanVerified", false)) return;
@@ -1422,6 +1432,17 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 ed.putString("widget_meetup_tag", nm.optString("place", ""));
             }
 
+            JSONObject citiesObj = payload.optJSONObject("cities");
+            if (citiesObj != null) {
+                JSONObject pCityJson = citiesObj.optJSONObject(partnerRole);
+                if (pCityJson != null) {
+                    String pCityRaw = pCityJson.optString("name", "").trim();
+                    String pTzRaw = pCityJson.optString("tz", "").trim();
+                    if (!pTzRaw.isEmpty()) ed.putString("widget_partner_tz", pTzRaw);
+                    String pShort = extractShortWidgetCityLabel(pCityRaw, isJc, pTzRaw);
+                    if (!pShort.isEmpty()) ed.putString("widget_partner_city", pShort);
+                }
+            }
             JSONObject prof = payload.optJSONObject("profile");
             if (prof != null) {
                 long humanLs = prof.optLong(partnerRole + "HumanLastSeen", 0L);
@@ -1800,10 +1821,43 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         return new PresenceRenderInfo(0, isJc ? "离线" : "오프라인");
     }
 
+    private static String extractShortWidgetCityLabel(String rawName, boolean viewerIsJc, String tz) {
+        if (rawName == null) return "";
+        String s = rawName.trim();
+        if (s.isEmpty()) return "";
+        if (s.contains("칭다오") || s.contains("青岛") || s.toLowerCase(Locale.US).contains("qingdao")) return viewerIsJc ? "青岛" : "칭다오";
+        if (s.contains("용인") || s.contains("龙仁") || s.toLowerCase(Locale.US).contains("yongin")) return viewerIsJc ? "龙仁" : "용인";
+        if (s.contains("인천") || s.contains("仁川") || s.toLowerCase(Locale.US).contains("incheon")) return viewerIsJc ? "仁川" : "인천";
+        if (s.contains("서울") || s.contains("首尔") || s.toLowerCase(Locale.US).contains("seoul")) return viewerIsJc ? "首尔" : "서울";
+        if (s.contains("수원") || s.contains("水原") || s.toLowerCase(Locale.US).contains("suwon")) return viewerIsJc ? "水原" : "수원";
+        if (s.contains("성남") || s.contains("판교") || s.toLowerCase(Locale.US).contains("seongnam")) return viewerIsJc ? "城南" : "성남";
+        if (s.contains("화성") || s.contains("동탄") || s.toLowerCase(Locale.US).contains("hwaseong")) return viewerIsJc ? "华城" : "화성";
+        if (s.contains("부산") || s.contains("釜山") || s.toLowerCase(Locale.US).contains("busan")) return viewerIsJc ? "釜山" : "부산";
+        if (s.contains("제주") || s.contains("济州") || s.toLowerCase(Locale.US).contains("jeju")) return viewerIsJc ? "济州" : "제주";
+        if (s.contains("상하이") || s.contains("上海") || s.toLowerCase(Locale.US).contains("shanghai")) return viewerIsJc ? "上海" : "상하이";
+        if (s.contains("베이징") || s.contains("北京") || s.toLowerCase(Locale.US).contains("beijing")) return viewerIsJc ? "北京" : "베이징";
+        String[] parts = s.split("·");
+        String left = parts[0].trim();
+        if (viewerIsJc && parts.length > 1) {
+            String right = parts[1].trim();
+            for (int i = 0; i < right.length(); i++) {
+                char c = right.charAt(i);
+                if (c >= 0x4E00 && c <= 0x9FFF) return right;
+            }
+        }
+        return left;
+    }
+
     private static String computeSubMetaLine(SharedPreferences prefs, boolean isJc) {
+        String defTz = isJc ? "Asia/Seoul" : "Asia/Shanghai";
+        String defCity = isJc ? "首尔" : "칭다오";
+        String pTz = prefs.getString("widget_partner_tz", defTz);
+        if (pTz == null || pTz.trim().isEmpty()) pTz = defTz;
+        String pCity = prefs.getString("widget_partner_city", defCity);
+        if (pCity == null || pCity.trim().isEmpty()) pCity = defCity;
         SimpleDateFormat qdFmt = new SimpleDateFormat("HH:mm", Locale.US);
-        qdFmt.setTimeZone(TimeZone.getTimeZone(isJc ? "Asia/Seoul" : "Asia/Shanghai"));
-        String partnerClock = (isJc ? "首尔 " : "칭다오 ") + qdFmt.format(new Date());
+        qdFmt.setTimeZone(TimeZone.getTimeZone(pTz.trim()));
+        String partnerClock = pCity.trim() + " " + qdFmt.format(new Date());
         String rawMood = stripLeadingSymbols(prefs.getString("widget_partner_mood_raw", ""));
         if (!rawMood.isEmpty()) {
             String cleanMood = rawMood.split("·")[0].trim();
