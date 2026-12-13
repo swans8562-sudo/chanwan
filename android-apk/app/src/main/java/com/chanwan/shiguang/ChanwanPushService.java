@@ -235,6 +235,13 @@ public class ChanwanPushService extends Service {
         if (prefs == null || bodyText == null || bodyText.trim().isEmpty()) return;
         try {
             String cleanMid = (mid != null && !mid.trim().isEmpty()) ? mid.trim() : ("msg_bg_" + (msgTs > 0L ? msgTs : System.currentTimeMillis()));
+            if (cleanMid.startsWith("pev_") || cleanMid.startsWith("np_") || cleanMid.startsWith("hb_")) return;
+            String trimBodyCheck = bodyText.trim();
+            if (trimBodyCheck.contains("收到一个温暖的抱抱") || trimBodyCheck.contains("따뜻한 포옹이 도착했어요")
+                    || trimBodyCheck.equals("现在好想你 💜") || trimBodyCheck.equals("지금 보고 싶어요 💜")
+                    || trimBodyCheck.contains("我们的薰衣草正在长大") || trimBodyCheck.contains("우리 라벤더가 무럭무럭")) {
+                return;
+            }
             JSONObject g = new JSONObject();
             g.put("v", "pro2_signal");
             g.put("kind", "banner_guaranteed_msg");
