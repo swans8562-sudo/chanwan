@@ -38,6 +38,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.net.wifi.WifiManager;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
@@ -87,9 +88,13 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 620;
-    private static final String APK_VER_NAME = "Royal · v28";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 32800;
+    private static final int APK_BUILD_VER = 623;
+    private static final String APK_VER_NAME = "Royal · v31";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 33100;
+    private volatile boolean mediaUploadInProgress = false;
+    private PowerManager.WakeLock mediaUploadWakeLock = null;
+    private WifiManager.WifiLock mediaUploadWifiLock = null;
+    private final Runnable mediaUploadTimeoutReleaseTask = () -> setMediaUploadActiveOnUi(false);
     private static volatile long sLastFgNudgeMs = 0L;
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
@@ -188,7 +193,7 @@ public class MainActivity extends Activity {
                 } catch (Throwable ignored) {}
             });
         }
-        webView = new WebView(this);
+        webView = new BgUploadSafeWebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
         enableHighRefreshRateDisplay();
         webView.setLayerType(View.LAYER_TYPE_NONE, null);
@@ -326,7 +331,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1028';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_620')){sessionStorage.setItem('cw_apk_sw_purged_620','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1031';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_623')){sessionStorage.setItem('cw_apk_sw_purged_623','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1696,7 +1701,9 @@ public class MainActivity extends Activity {
             try {
                 webView.evaluateJavascript("(function(){try{if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(false);if(typeof window.__pushWidgetStyleImmediateNow==='function')window.__pushWidgetStyleImmediateNow();if(typeof window.__syncNativeHomeWidgetNow==='function')window.__syncNativeHomeWidgetNow(true);}catch(e){}})();", null);
             } catch (Throwable ignored) {}
-            try { webView.onPause(); } catch (Throwable ignored) {}
+            if (!mediaUploadInProgress) {
+                try { webView.onPause(); } catch (Throwable ignored) {}
+            }
         }
         try { ChanwanCoupleWidgetProvider.updateAllWidgets(this); } catch (Throwable ignored) {}
         super.onPause();
@@ -1721,6 +1728,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        setMediaUploadActiveOnUi(false);
         stopDialogTimer();
         stopAndReleaseRecorder();
         stopAndDestroySpeechRecognizer();
@@ -2658,12 +2666,85 @@ public class MainActivity extends Activity {
         }
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
+        } else if (mediaUploadInProgress) {
+            try { moveTaskToBack(true); } catch (Throwable ignored) { super.onBackPressed(); }
         } else {
             super.onBackPressed();
         }
     }
 
+    private class BgUploadSafeWebView extends WebView {
+        BgUploadSafeWebView(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int visibility) {
+            if (visibility != View.VISIBLE && mediaUploadInProgress) {
+                super.onWindowVisibilityChanged(View.VISIBLE);
+                return;
+            }
+            super.onWindowVisibilityChanged(visibility);
+        }
+    }
+
+    private void setMediaUploadActiveOnUi(boolean active) {
+        try {
+            uiHandler.removeCallbacks(mediaUploadTimeoutReleaseTask);
+            if (active) {
+                mediaUploadInProgress = true;
+                try {
+                    PowerManager pm = (PowerManager) getApplicationContext().getSystemService(Context.POWER_SERVICE);
+                    if (pm != null) {
+                        if (mediaUploadWakeLock == null) {
+                            mediaUploadWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ChanwanShiguang:BgMediaUpload");
+                            mediaUploadWakeLock.setReferenceCounted(false);
+                        }
+                        mediaUploadWakeLock.acquire(180000L);
+                    }
+                } catch (Throwable ignoredWl) {}
+                try {
+                    WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                    if (wm != null) {
+                        if (mediaUploadWifiLock == null) {
+                            mediaUploadWifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ChanwanShiguang:BgMediaWifi");
+                            mediaUploadWifiLock.setReferenceCounted(false);
+                        }
+                        if (!mediaUploadWifiLock.isHeld()) mediaUploadWifiLock.acquire();
+                    }
+                } catch (Throwable ignoredWf) {}
+                if (webView != null) {
+                    try { webView.onResume(); webView.resumeTimers(); } catch (Throwable ignoredWv) {}
+                }
+                uiHandler.postDelayed(mediaUploadTimeoutReleaseTask, 180000L);
+            } else {
+                boolean wasUploading = mediaUploadInProgress;
+                mediaUploadInProgress = false;
+                try {
+                    if (mediaUploadWakeLock != null && mediaUploadWakeLock.isHeld()) mediaUploadWakeLock.release();
+                } catch (Throwable ignoredRel1) {}
+                try {
+                    if (mediaUploadWifiLock != null && mediaUploadWifiLock.isHeld()) mediaUploadWifiLock.release();
+                } catch (Throwable ignoredRel2) {}
+                if (wasUploading && !isAppInForeground && webView != null) {
+                    try { webView.dispatchWindowVisibilityChanged(View.GONE); } catch (Throwable ignoredVis) {}
+                    try { webView.onPause(); } catch (Throwable ignoredPs) {}
+                }
+            }
+        } catch (Throwable ignoredOuter) {}
+    }
+
     public class NativeBridge {
+        @JavascriptInterface
+        public void setMediaUploadActive(final boolean active) {
+            uiHandler.post(() -> setMediaUploadActiveOnUi(active));
+        }
+
+        @JavascriptInterface
+        public boolean isMediaUploadActive() {
+            return mediaUploadInProgress;
+        }
+
         @JavascriptInterface
         public void setRole(String role) {
             if (role == null) return;
