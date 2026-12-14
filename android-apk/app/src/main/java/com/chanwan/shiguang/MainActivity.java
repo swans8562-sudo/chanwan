@@ -90,9 +90,10 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 629;
-    private static final String APK_VER_NAME = "Royal · v37";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 33700;
+    private static final int APK_BUILD_VER = 631;
+    private static final String APK_VER_NAME = "Royal · v39";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 33900;
+    private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
     private volatile boolean mediaUploadInProgress = false;
@@ -184,20 +185,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.parseColor("#181A1F"));
         root.setFitsSystemWindows(!nativeFullscreenEnabled);
         if (sCachedBestHtmlBytes == null) {
-            BRIDGE_BG_EXEC.execute(() -> {
-                try {
-                    if (sCachedBestHtmlBytes == null) {
-                        byte[] preBytes = readAssetBytes("index.html");
-                        if (preBytes != null && preBytes.length > 100000 && sCachedBestHtmlBytes == null) {
-                            File otaF = new File(getFilesDir(), "ota_latest_index.html");
-                            if (!otaF.exists() || otaF.length() <= 100000) {
-                                sCachedBestHtmlBytes = preBytes;
-                                sCachedBestHtmlVer = MIN_BUNDLED_PRIME_SCORE;
-                            }
-                        }
-                    }
-                } catch (Throwable ignored) {}
-            });
+            BRIDGE_BG_EXEC.execute(this::prewarmBestHtmlBytesInMemory);
         }
         webView = new BgUploadSafeWebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
@@ -337,7 +325,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1037';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_629')){sessionStorage.setItem('cw_apk_sw_purged_629','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1039';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_631')){sessionStorage.setItem('cw_apk_sw_purged_631','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -567,7 +555,7 @@ public class MainActivity extends Activity {
             uiHandler.postDelayed(() -> applyImmersiveSystemUi(true), 200);
         }
 
-        initNativeTtsEngine();
+        uiHandler.postDelayed(() -> BRIDGE_BG_EXEC.execute(this::initNativeTtsEngine), 2400L);
         requestRuntimePermissions();
         startPushService();
 
@@ -593,6 +581,7 @@ public class MainActivity extends Activity {
     }
 
     private void prewarmBestHtmlBytesInMemory() {
+        synchronized (HTML_PREWARM_LOCK) {
         try {
             if (sCachedBestHtmlBytes != null && sCachedBestHtmlVer > 0) return;
             byte[] bundledBytes = readAssetBytes("index.html");
@@ -618,6 +607,7 @@ public class MainActivity extends Activity {
                 sCachedBestHtmlVer = bestVer;
             }
         } catch (Throwable ignored) {}
+        }
     }
 
     
@@ -800,6 +790,17 @@ public class MainActivity extends Activity {
                 String rel = path.startsWith("/chanwan/") ? path.substring("/chanwan/".length()) : (path.equals("/chanwan") ? "" : null);
                 if (rel == null) return null;
                 if (rel.isEmpty() || rel.equals("/")) rel = "index.html";
+                String rawQuery = u.getQuery();
+                boolean isLiveOtaNetworkProbe = rawQuery != null && (
+                        rawQuery.contains("_ota=") ||
+                        rawQuery.contains("_swv=") ||
+                        rawQuery.contains("_cb=") ||
+                        rawQuery.contains("_seed=") ||
+                        rawQuery.contains("_t=")
+                );
+                if (isLiveOtaNetworkProbe && ("sw.js".equals(rel) || "index.html".equals(rel))) {
+                    return null;
+                }
 
                 if ("sw.js".equals(rel)) {
                     // Inside Native APK, prevent ServiceWorker CacheStorage from ever trapping WebView on an older HTML version!
@@ -828,6 +829,9 @@ public class MainActivity extends Activity {
                         sLastOtaCheckMs = 0L;
                     }
                     // 0.005s Zero-GC Launch: Serve from RAM cache after first read, check both GitHub Pages & Raw sw.js with 28s gzip OTA!
+                    if (sCachedBestHtmlBytes == null || sCachedBestHtmlVer <= 0) {
+                        prewarmBestHtmlBytesInMemory();
+                    }
                     byte[] bestBytes = sCachedBestHtmlBytes;
                     int bestVer = sCachedBestHtmlVer;
                     if (bestBytes == null || bestVer <= 0) {
@@ -1629,18 +1633,11 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
         if (ev != null && ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
-            long nowEpoch = System.currentTimeMillis();
-            lastNativeHumanTouchEpochMs = nowEpoch;
+            lastNativeHumanTouchEpochMs = System.currentTimeMillis();
             long nowMs = android.os.SystemClock.uptimeMillis();
-            if ((nowMs - lastTouchHzBoostMs) > 2500L) {
+            if ((nowMs - lastTouchHzBoostMs) > 15000L) {
                 lastTouchHzBoostMs = nowMs;
                 enableHighRefreshRateDisplay();
-            }
-            if (webView != null && (nowEpoch - lastJsTouchBridgeMs) > 1500L && isDeviceUnlockedAndInteractive()) {
-                lastJsTouchBridgeMs = nowEpoch;
-                try {
-                    webView.evaluateJavascript("if(typeof window.__recordHumanGestureNow==='function')window.__recordHumanGestureNow('native_touch');", null);
-                } catch (Throwable ignored) {}
             }
         }
         return super.dispatchTouchEvent(ev);
