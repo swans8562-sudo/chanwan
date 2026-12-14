@@ -90,9 +90,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 631;
-    private static final String APK_VER_NAME = "Royal · v39";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 33900;
+    private static final int APK_BUILD_VER = 632;
+    private static final String APK_VER_NAME = "Royal · v40";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 34000;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -181,8 +181,27 @@ public class MainActivity extends Activity {
 
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
-        nativeFullscreenEnabled = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("native_fullscreen", false);
-        root.setBackgroundColor(Color.parseColor("#181A1F"));
+        SharedPreferences bootPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+        nativeFullscreenEnabled = bootPrefs.getBoolean("native_fullscreen", false);
+        String savedBootTheme = bootPrefs.getString("widget_theme", "baby-pink");
+        boolean isBootDark = "velvet-dusk".equals(savedBootTheme) || "rose-noir".equals(savedBootTheme)
+                || "pure-obsidian".equals(savedBootTheme) || "imperial-violet".equals(savedBootTheme)
+                || "midnight-black".equals(savedBootTheme) || "midnight-navy".equals(savedBootTheme);
+        String bootBgHex = "#FFF5F8";
+        if ("coral-pink".equals(savedBootTheme)) bootBgHex = "#FFF4F1";
+        else if ("pastel-royal".equals(savedBootTheme)) bootBgHex = "#F9EAF6";
+        else if ("pastel-lavender".equals(savedBootTheme)) bootBgHex = "#F5F0FF";
+        else if ("violet-bloom".equals(savedBootTheme)) bootBgHex = "#FDF2F8";
+        else if ("pastel-blue".equals(savedBootTheme)) bootBgHex = "#F0F7FF";
+        else if ("velvet-dusk".equals(savedBootTheme)) bootBgHex = "#130F21";
+        else if ("rose-noir".equals(savedBootTheme)) bootBgHex = "#160E16";
+        else if ("pure-obsidian".equals(savedBootTheme)) bootBgHex = "#07080B";
+        else if ("imperial-violet".equals(savedBootTheme)) bootBgHex = "#120B20";
+        else if ("midnight-black".equals(savedBootTheme)) bootBgHex = "#0D0E12";
+        else if ("midnight-navy".equals(savedBootTheme)) bootBgHex = "#0A1020";
+        final int bootBgColor = Color.parseColor(bootBgHex);
+        final int bootSplashTextColor = isBootDark ? Color.parseColor("#F5EEFF") : Color.parseColor("#9D3B68");
+        root.setBackgroundColor(bootBgColor);
         root.setFitsSystemWindows(!nativeFullscreenEnabled);
         if (sCachedBestHtmlBytes == null) {
             BRIDGE_BG_EXEC.execute(this::prewarmBestHtmlBytesInMemory);
@@ -190,6 +209,7 @@ public class MainActivity extends Activity {
         webView = new BgUploadSafeWebView(this);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
         enableHighRefreshRateDisplay();
+        webView.setBackgroundColor(bootBgColor);
         webView.setLayerType(View.LAYER_TYPE_NONE, null);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
@@ -208,10 +228,10 @@ public class MainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         splashOverlay = new FrameLayout(this);
-        splashOverlay.setBackgroundColor(Color.parseColor("#181A1F"));
+        splashOverlay.setBackgroundColor(bootBgColor);
         TextView splashText = new TextView(this);
         splashText.setText("✨ 灿完时光 ✨");
-        splashText.setTextColor(Color.parseColor("#EFF2F5"));
+        splashText.setTextColor(bootSplashTextColor);
         splashText.setTextSize(22f);
         splashText.setGravity(Gravity.CENTER);
         splashOverlay.addView(splashText, new FrameLayout.LayoutParams(
@@ -325,7 +345,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1039';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_631')){sessionStorage.setItem('cw_apk_sw_purged_631','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1040';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_632')){sessionStorage.setItem('cw_apk_sw_purged_632','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1163,24 +1183,24 @@ public class MainActivity extends Activity {
                 tmp.renameTo(dst);
                 sCachedBestHtmlBytes = netBytes;
                 sCachedBestHtmlVer = netVer;
-                final boolean shouldReload = isNewerVersion || forceReloadEvenIfSame;
-                if (shouldReload) {
-                    uiHandler.post(() -> {
-                        try {
-                            if (isNewerVersion && isAppInForeground) {
-                                Toast.makeText(MainActivity.this, "✨ " + (isRoyalGen ? "Royal · v" : "Prime · v") + dispPrimeNum + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
-                            }
-                            if (webView != null && isAppInForeground) {
-                                webView.clearCache(true);
-                                final String reloadUrl = APP_URL + "?_ota_applied=" + System.currentTimeMillis();
-                                final String verLbl = (isRoyalGen ? "Royal · v" : "Prime · v") + dispPrimeNum;
-                                webView.evaluateJavascript(
-                                        "(function(){if(typeof window.__applyNativeStagedOtaWhenIdle==='function'){window.__applyNativeStagedOtaWhenIdle('" + reloadUrl + "','" + verLbl + "');}else{var a=document.activeElement;var t=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value;if(!t)location.replace('" + reloadUrl + "');}})();",
-                                        null);
-                            }
-                        } catch (Throwable ignored) {}
-                    });
-                }
+                final boolean shouldReloadNow = forceReloadEvenIfSame;
+                uiHandler.post(() -> {
+                    try {
+                        final String reloadUrl = APP_URL + "?_ota_applied=" + System.currentTimeMillis();
+                        final String verLbl = (isRoyalGen ? "Royal · v" : "Prime · v") + dispPrimeNum;
+                        if (shouldReloadNow && webView != null && isAppInForeground) {
+                            webView.clearCache(false);
+                            Toast.makeText(MainActivity.this, "✨ " + verLbl + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                            webView.evaluateJavascript(
+                                    "(function(){var t=((document.querySelector('.tab-panel.active')||{}).id||'tab-home').replace('tab-','')||'home';try{sessionStorage.setItem('cw_preserve_tab_on_reload',t);}catch(_){}location.replace('" + reloadUrl + "&tab='+encodeURIComponent(t));})();",
+                                    null);
+                        } else if (isNewerVersion && webView != null) {
+                            webView.evaluateJavascript(
+                                    "(function(){if(typeof window.__applyNativeStagedOtaWhenIdle==='function'){window.__applyNativeStagedOtaWhenIdle('" + reloadUrl + "','" + verLbl + "');}})();",
+                                    null);
+                        }
+                    } catch (Throwable ignored) {}
+                });
                 return true;
             }
         } catch (Exception ignored) {}
@@ -2042,10 +2062,14 @@ public class MainActivity extends Activity {
     }
 
     private void stopAndReleaseRecorder() {
-        if (nativeRecorder != null) {
-            try { nativeRecorder.stop(); } catch (Exception ignored) {}
-            try { nativeRecorder.release(); } catch (Exception ignored) {}
-            nativeRecorder = null;
+        final MediaRecorder oldMr = nativeRecorder;
+        nativeRecorder = null;
+        if (oldMr != null) {
+            new Thread(() -> {
+                try { oldMr.stop(); } catch (Exception ignored) {}
+                try { oldMr.reset(); } catch (Exception ignored) {}
+                try { oldMr.release(); } catch (Exception ignored) {}
+            }, "cw-rec-cleanup").start();
         }
     }
 
@@ -3233,17 +3257,27 @@ public class MainActivity extends Activity {
             }
             stopAndReleaseRecorder();
             try {
-                nativeRecFile = new File(getCacheDir(), "cw_voice_rec.m4a");
-                if (nativeRecFile.exists()) nativeRecFile.delete();
+                File cacheDir = getCacheDir();
+                File[] stale = cacheDir.listFiles();
+                if (stale != null) {
+                    long nowClean = System.currentTimeMillis();
+                    for (File sf : stale) {
+                        if (sf != null && sf.getName().startsWith("cw_voice_rec_") && (nowClean - sf.lastModified()) > 120000L) {
+                            try { sf.delete(); } catch (Exception ignored) {}
+                        }
+                    }
+                }
+                File outF = new File(cacheDir, "cw_voice_rec_" + System.currentTimeMillis() + ".m4a");
                 MediaRecorder mr = new MediaRecorder();
                 mr.setAudioSource(MediaRecorder.AudioSource.MIC);
                 mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
                 mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
                 mr.setAudioSamplingRate(16000);
                 mr.setAudioEncodingBitRate(32000);
-                mr.setOutputFile(nativeRecFile.getAbsolutePath());
+                mr.setOutputFile(outF.getAbsolutePath());
                 mr.prepare();
                 mr.start();
+                nativeRecFile = outF;
                 nativeRecorder = mr;
                 return true;
             } catch (Exception e) {
@@ -3252,33 +3286,83 @@ public class MainActivity extends Activity {
             }
         }
 
-        @JavascriptInterface
-        public synchronized String stopNativeAudioRecord() {
-            if (nativeRecorder == null) return "";
+        private String readRecordedFileToBase64(File recF) {
+            if (recF == null || !recF.exists() || recF.length() < 160) return "";
+            FileInputStream fis = null;
             try {
-                nativeRecorder.stop();
-            } catch (Exception e) {
-                stopAndReleaseRecorder();
-                return "";
-            }
-            stopAndReleaseRecorder();
-            if (nativeRecFile == null || !nativeRecFile.exists() || nativeRecFile.length() < 200) {
-                return "";
-            }
-            try {
-                byte[] buf = new byte[(int) nativeRecFile.length()];
-                FileInputStream fis = new FileInputStream(nativeRecFile);
+                byte[] buf = new byte[(int) recF.length()];
+                fis = new FileInputStream(recF);
                 int off = 0;
                 while (off < buf.length) {
                     int r = fis.read(buf, off, buf.length - off);
                     if (r <= 0) break;
                     off += r;
                 }
-                fis.close();
                 return "data:audio/mp4;base64," + Base64.encodeToString(buf, Base64.NO_WRAP);
             } catch (Exception e) {
                 return "";
+            } finally {
+                if (fis != null) {
+                    try { fis.close(); } catch (Exception ignored) {}
+                }
             }
+        }
+
+        @JavascriptInterface
+        public synchronized void stopNativeAudioRecordAsync(final String reqId) {
+            final MediaRecorder mr = nativeRecorder;
+            final File recF = nativeRecFile;
+            nativeRecorder = null;
+            nativeRecFile = null;
+            final String safeReq = reqId != null ? reqId : "";
+            new Thread(() -> {
+                String dataUrl = "";
+                if (mr != null) {
+                    try {
+                        mr.stop();
+                        dataUrl = readRecordedFileToBase64(recF);
+                    } catch (Exception ignored) {}
+                }
+                final String finalUrl = dataUrl;
+                if (webView != null) {
+                    final String qReq = JSONObject.quote(safeReq);
+                    final String qUrl = JSONObject.quote(finalUrl);
+                    webView.post(() -> {
+                        try {
+                            webView.evaluateJavascript("window.__onNativeVoiceStoppedAsync&&window.__onNativeVoiceStoppedAsync(" + qReq + "," + qUrl + ");", null);
+                        } catch (Exception ignored) {}
+                    });
+                }
+                if (mr != null) {
+                    try { mr.reset(); } catch (Exception ignored) {}
+                    try { mr.release(); } catch (Exception ignored) {}
+                }
+                if (recF != null) {
+                    try { recF.delete(); } catch (Exception ignored) {}
+                }
+            }, "cw-voice-stop").start();
+        }
+
+        @JavascriptInterface
+        public synchronized String stopNativeAudioRecord() {
+            final MediaRecorder mr = nativeRecorder;
+            final File recF = nativeRecFile;
+            nativeRecorder = null;
+            nativeRecFile = null;
+            if (mr == null) return "";
+            String dataUrl = "";
+            try {
+                mr.stop();
+                dataUrl = readRecordedFileToBase64(recF);
+            } catch (Exception ignored) {}
+            new Thread(() -> {
+                try { mr.reset(); } catch (Exception ignored) {}
+                try { mr.release(); } catch (Exception ignored) {}
+                if (recF != null) {
+                    try { recF.delete(); } catch (Exception ignored) {}
+                }
+            }, "cw-voice-rel").start();
+            return dataUrl;
         }
 
         @JavascriptInterface
@@ -3746,38 +3830,52 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean applyVerifiedOtaHtmlFromJs(final String htmlContent) {
+        public boolean stageVerifiedOtaHtmlFromJsAsync(final String htmlContent, final boolean manualReloadNow) {
             if (htmlContent == null || htmlContent.length() < 100000 || !htmlContent.contains("</html>")) return false;
-            try {
-                byte[] netBytes = htmlContent.getBytes("UTF-8");
-                int netVer = extractPrimeVerStatic(netBytes);
-                int minFloor = Math.max(MIN_BUNDLED_PRIME_SCORE, getMinimumAllowedPrimeVer());
-                if (netVer <= minFloor) return false;
-                File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
-                File dst = new File(getFilesDir(), "ota_latest_index.html");
-                FileOutputStream fos = new FileOutputStream(tmp);
-                fos.write(netBytes);
-                fos.flush();
-                fos.close();
-                if (dst.exists()) dst.delete();
-                tmp.renameTo(dst);
-                sCachedBestHtmlBytes = netBytes;
-                sCachedBestHtmlVer = netVer;
-                final boolean isRoyalGen = (netVer >= 30000);
-                final int dispNum = isRoyalGen ? ((netVer - 30000) / 100) : ((netVer >= 10000) ? ((netVer - 10000) / 100) : netVer);
-                uiHandler.post(() -> {
-                    try {
-                        if (webView != null && isAppInForeground) {
-                            webView.clearCache(true);
-                            Toast.makeText(MainActivity.this, "✨ " + (isRoyalGen ? "Royal · v" : "Prime · v") + dispNum + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
-                            webView.loadUrl(APP_URL + "?_ota_js=" + System.currentTimeMillis());
-                        }
-                    } catch (Throwable ignored) {}
-                });
-                return true;
-            } catch (Throwable t) {
-                return false;
-            }
+            BRIDGE_BG_EXEC.execute(() -> {
+                try {
+                    byte[] netBytes = htmlContent.getBytes("UTF-8");
+                    int netVer = extractPrimeVerStatic(netBytes);
+                    int minFloor = Math.max(MIN_BUNDLED_PRIME_SCORE, getMinimumAllowedPrimeVer());
+                    if (netVer <= minFloor) return;
+                    File tmp = new File(getFilesDir(), "ota_latest_index.tmp");
+                    File dst = new File(getFilesDir(), "ota_latest_index.html");
+                    FileOutputStream fos = new FileOutputStream(tmp);
+                    fos.write(netBytes);
+                    fos.flush();
+                    fos.close();
+                    if (dst.exists()) dst.delete();
+                    tmp.renameTo(dst);
+                    sCachedBestHtmlBytes = netBytes;
+                    sCachedBestHtmlVer = netVer;
+                    final boolean isRoyalGen = (netVer >= 30000);
+                    final int dispNum = isRoyalGen ? ((netVer - 30000) / 100) : ((netVer >= 10000) ? ((netVer - 10000) / 100) : netVer);
+                    final String verLbl = (isRoyalGen ? "Royal · v" : "Prime · v") + dispNum;
+                    final String reloadUrl = APP_URL + "?_ota_js=" + System.currentTimeMillis();
+                    uiHandler.post(() -> {
+                        try {
+                            if (webView == null) return;
+                            if (manualReloadNow && isAppInForeground) {
+                                webView.clearCache(false);
+                                Toast.makeText(MainActivity.this, "✨ " + verLbl + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                                webView.evaluateJavascript(
+                                        "(function(){var t=((document.querySelector('.tab-panel.active')||{}).id||'tab-home').replace('tab-','')||'home';try{sessionStorage.setItem('cw_preserve_tab_on_reload',t);}catch(_){}location.replace('" + reloadUrl + "&tab='+encodeURIComponent(t));})();",
+                                        null);
+                            } else {
+                                webView.evaluateJavascript(
+                                        "(function(){if(typeof window.__applyNativeStagedOtaWhenIdle==='function'){window.__applyNativeStagedOtaWhenIdle('" + reloadUrl + "','" + verLbl + "');}})();",
+                                        null);
+                            }
+                        } catch (Throwable ignored) {}
+                    });
+                } catch (Throwable ignored) {}
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean applyVerifiedOtaHtmlFromJs(final String htmlContent) {
+            return stageVerifiedOtaHtmlFromJsAsync(htmlContent, true);
         }
 
         @JavascriptInterface
@@ -3785,7 +3883,7 @@ public class MainActivity extends Activity {
             sLastOtaCheckMs = 0L;
             final int safeFloor = getMinimumAllowedPrimeVer();
             new Thread(() -> {
-                boolean updated = pullLatestOtaHtmlIfNewer(safeFloor, false);
+                boolean updated = pullLatestOtaHtmlIfNewer(safeFloor, true);
                 if (!updated) {
                     uiHandler.post(() -> {
                         try {
