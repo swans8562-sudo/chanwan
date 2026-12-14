@@ -90,9 +90,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 634;
-    private static final String APK_VER_NAME = "Royal · v42";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 34200;
+    private static final int APK_BUILD_VER = 638;
+    private static final String APK_VER_NAME = "Royal · v46";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 34600;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -345,7 +345,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1042';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_634')){sessionStorage.setItem('cw_apk_sw_purged_634','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1046';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_638')){sessionStorage.setItem('cw_apk_sw_purged_638','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1233,7 +1233,7 @@ public class MainActivity extends Activity {
     }
 
     private void silentAutoDownloadAndPromptApkIfNewer(final int expectedMinVer) {
-        // Royal · v42: NEVER auto-pop Android Package Installer dialog mid-use! Explicit Setting button uses downloadAndInstallApkInApp.
+        // Royal · v46: NEVER auto-pop Android Package Installer dialog mid-use! Explicit Setting button uses downloadAndInstallApkInApp.
         if (expectedMinVer >= 0) return;
         if (sSilentApkDownloadBusy || expectedMinVer <= APK_BUILD_VER) return;
         if (sLastPromptedAutoApkVer >= expectedMinVer) return;
