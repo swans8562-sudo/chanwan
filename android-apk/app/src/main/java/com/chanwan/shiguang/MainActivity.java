@@ -32,7 +32,9 @@ import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import java.util.Locale;
+import java.util.Set;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -88,9 +90,11 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 623;
-    private static final String APK_VER_NAME = "Royal · v31";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 33100;
+    private static final int APK_BUILD_VER = 625;
+    private static final String APK_VER_NAME = "Royal · v33";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 33300;
+    private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
+    private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
     private volatile boolean mediaUploadInProgress = false;
     private PowerManager.WakeLock mediaUploadWakeLock = null;
     private WifiManager.WifiLock mediaUploadWifiLock = null;
@@ -331,7 +335,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1031';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_623')){sessionStorage.setItem('cw_apk_sw_purged_623','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1033';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_625')){sessionStorage.setItem('cw_apk_sw_purged_625','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1019,12 +1023,88 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static String fetchSbJsonStatic(String urlStr, int connTimeout, int readTimeout) {
+        HttpURLConnection conn = null;
+        InputStream in = null;
+        try {
+            URL netUrl = new URL(urlStr);
+            conn = (HttpURLConnection) netUrl.openConnection();
+            conn.setConnectTimeout(connTimeout);
+            conn.setReadTimeout(readTimeout);
+            conn.setRequestProperty("apikey", OTA_SB_KEY);
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Accept-Encoding", "gzip");
+            conn.setRequestProperty("Cache-Control", "no-cache, no-store, must-revalidate");
+            if (conn.getResponseCode() == 200) {
+                InputStream rawIn = conn.getInputStream();
+                String enc = conn.getContentEncoding();
+                in = (enc != null && enc.toLowerCase(Locale.US).contains("gzip")) ? new GZIPInputStream(rawIn) : rawIn;
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) != -1) bos.write(buf, 0, n);
+                return new String(bos.toByteArray(), "UTF-8");
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (in != null) { try { in.close(); } catch (Exception ignored) {} }
+            if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+        }
+        return null;
+    }
+
+    private static byte[] pullSeoulCloudGzipOtaBytesStatic(int minFloorVer) {
+        try {
+            String metaJson = fetchSbJsonStatic(OTA_SB_URL + "/rest/v1/couple_sync_state?room_id=eq.cw_ota_gz_latest&select=payload", 3500, 4500);
+            if (metaJson == null || metaJson.length() < 10) return null;
+            JSONArray metaArr = new JSONArray(metaJson);
+            if (metaArr.length() == 0) return null;
+            JSONObject metaPayload = metaArr.getJSONObject(0).optJSONObject("payload");
+            if (metaPayload == null) return null;
+            String swVer = metaPayload.optString("swVer", "");
+            if (swVer == null || swVer.isEmpty()) return null;
+            int sbVer = extractPrimeVerStatic(swVer.getBytes("UTF-8"));
+            if (sbVer <= minFloorVer) return null;
+            String k0 = Uri.encode("cw_ota_gz_" + swVer + "_0");
+            String k1 = Uri.encode("cw_ota_gz_" + swVer + "_1");
+            String k2 = Uri.encode("cw_ota_gz_" + swVer + "_2");
+            String chunksJson = fetchSbJsonStatic(OTA_SB_URL + "/rest/v1/couple_sync_state?room_id=in.(" + k0 + "," + k1 + "," + k2 + ")&select=room_id,payload", 5500, 14000);
+            if (chunksJson == null || chunksJson.length() < 100) return null;
+            JSONArray rows = new JSONArray(chunksJson);
+            if (rows.length() < 3) return null;
+            String[] parts = new String[3];
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject p = rows.getJSONObject(i).optJSONObject("payload");
+                if (p != null && swVer.equals(p.optString("swVer", ""))) {
+                    int idx = p.optInt("idx", -1);
+                    if (idx >= 0 && idx < 3) parts[idx] = p.optString("data", null);
+                }
+            }
+            if (parts[0] == null || parts[1] == null || parts[2] == null) return null;
+            byte[] gzBytes = Base64.decode(parts[0] + parts[1] + parts[2], Base64.DEFAULT);
+            GZIPInputStream gis = new GZIPInputStream(new ByteArrayInputStream(gzBytes));
+            ByteArrayOutputStream htmlBos = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int r;
+            while ((r = gis.read(buf)) != -1) htmlBos.write(buf, 0, r);
+            gis.close();
+            byte[] htmlBytes = htmlBos.toByteArray();
+            int htmlVer = extractPrimeVerStatic(htmlBytes);
+            if (htmlBytes.length > 100000 && htmlVer > minFloorVer) return htmlBytes;
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
     private boolean pullLatestOtaHtmlIfNewer(int loadedVerNow, boolean forceReloadEvenIfSame) {
         try {
             // HARD ANTI-ROLLBACK FLOOR: NEVER accept stale gh-pages Prime · v12 (11200) or anything <= bundled APK!
             final int minFloorVer = Math.max(Math.max(loadedVerNow, MIN_BUNDLED_PRIME_SCORE), getMinimumAllowedPrimeVer());
             final long nowMs = System.currentTimeMillis();
             String tsQ = "?_t=" + nowMs + "&_r=" + (nowMs % 9973);
+
+            // Priority #0 (GFW-Proof 0.6s Direct Port-443): Check Seoul Supabase 900KB Gzip OTA Mirror FIRST!
+            byte[] seoulGzHtml = pullSeoulCloudGzipOtaBytesStatic(minFloorVer);
+            int seoulGzVer = extractPrimeVerStatic(seoulGzHtml);
 
             // Check @main FIRST (raw.githubusercontent.com + jsDelivr @main), NEVER let frozen github.io (gh-pages v12) win!
             String renderSwUrl = "https://chanwan.onrender.com/sw.js" + tsQ;
@@ -1036,15 +1116,17 @@ public class MainActivity extends Activity {
             int cfJsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(cfJsdSwUrl, 3800, 5000));
             int rawSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 3500, 4500));
             int pagesSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 3500, 4500));
-            int bestRemoteVer = Math.max(Math.max(renderSwVer, cfJsdSwVer), Math.max(rawSwVer, pagesSwVer));
+            int bestRemoteVer = (seoulGzHtml != null && seoulGzVer > minFloorVer)
+                    ? seoulGzVer
+                    : Math.max(Math.max(renderSwVer, cfJsdSwVer), Math.max(rawSwVer, pagesSwVer));
 
             // Strictly require a genuinely NEWER version (> minFloorVer) to overwrite OTA HTML!
             if (bestRemoteVer <= minFloorVer) {
                 return false;
             }
 
-            byte[] netBytes = null;
-            int netVer = 0;
+            byte[] netBytes = (seoulGzHtml != null && seoulGzVer > minFloorVer) ? seoulGzHtml : null;
+            int netVer = (netBytes != null) ? seoulGzVer : 0;
             String[] htmlCandidates = new String[]{
                     "https://chanwan.onrender.com/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                     "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
@@ -1052,6 +1134,7 @@ public class MainActivity extends Activity {
                     APP_URL + "index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
             };
             for (String candHtmlUrl : htmlCandidates) {
+                if (netBytes != null && netVer > minFloorVer) break;
                 byte[] candBytes = fetchHtmlBytesStatic(candHtmlUrl, 8000, 28000);
                 int candVer = extractPrimeVerStatic(candBytes);
                 if (candBytes != null && candVer > minFloorVer && candVer > netVer) {
@@ -1758,19 +1841,35 @@ public class MainActivity extends Activity {
         final SpeechRecognizer sr = nativeSpeechRecognizer;
         nativeSpeechRecognizer = null;
         if (sr != null) {
-            runOnUiThread(() -> {
+            Runnable destroyTask = () -> {
                 try { sr.stopListening(); } catch (Throwable ignored) {}
                 try { sr.cancel(); } catch (Throwable ignored) {}
                 try { sr.destroy(); } catch (Throwable ignored) {}
-            });
+            };
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                destroyTask.run();
+            } else {
+                runOnUiThread(destroyTask);
+            }
         }
     }
 
     private void notifyJsSpeechResult(final String targetId, final String transcript, final boolean isFinal) {
+        notifyJsSpeechResultWithAlts(targetId, transcript, isFinal, null);
+    }
+
+    private void notifyJsSpeechResultWithAlts(final String targetId, final String transcript, final boolean isFinal, final List<String> alts) {
         if (webView == null) return;
         final String safeTarget = JSONObject.quote(targetId != null ? targetId : "");
         final String safeText = JSONObject.quote(transcript != null ? transcript : "");
-        final String js = "try{if(typeof window.__onNativeSpeechResult==='function')window.__onNativeSpeechResult(" + safeTarget + "," + safeText + "," + (isFinal ? "true" : "false") + ");}catch(e){}";
+        JSONArray arr = new JSONArray();
+        if (alts != null) {
+            for (String s : alts) {
+                if (s != null && !s.trim().isEmpty()) arr.put(s.trim());
+            }
+        }
+        if (arr.length() == 0 && transcript != null && !transcript.trim().isEmpty()) arr.put(transcript.trim());
+        final String js = "try{if(typeof window.__onNativeSpeechResult==='function')window.__onNativeSpeechResult(" + safeTarget + "," + safeText + "," + (isFinal ? "true" : "false") + "," + arr.toString() + ");}catch(e){}";
         uiHandler.post(() -> {
             try {
                 if (webView != null) webView.evaluateJavascript(js, null);
@@ -1812,6 +1911,11 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERM_REQ);
                 return;
             }
+            try { if (nativeTts != null) nativeTts.stop(); } catch (Throwable ignored) {}
+            try {
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null && am.getMode() != AudioManager.MODE_NORMAL) am.setMode(AudioManager.MODE_NORMAL);
+            } catch (Throwable ignored) {}
             stopAndDestroySpeechRecognizer();
             activeSpeechTargetId = cleanTarget;
             speechFallbackLaunched = false;
@@ -1820,10 +1924,15 @@ public class MainActivity extends Activity {
             recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, normLang);
             recIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, normLang);
+            recIntent.putExtra("android.speech.extra.ONLY_RETURN_LANGUAGE_PREFERENCE", false);
             recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
+            recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+            recIntent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2400L);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1900L);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3800L);
             recIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-            recIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "zh-CN".equals(normLang) ? "请说话..." : "말씀해 주세요...");
+            recIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "zh-CN".equals(normLang) ? "请清晰说出句子..." : "편안하게 말씀해 주세요...");
 
             boolean canDirect = false;
             try {
@@ -1845,26 +1954,35 @@ public class MainActivity extends Activity {
                     @Override public void onEndOfSpeech() {}
                     @Override public void onEvent(int eventType, Bundle params) {}
 
+                    private String bestPartialSeen = "";
+                    private boolean retriedBusyOnce = false;
+
                     @Override
                     public void onPartialResults(Bundle partialResults) {
                         if (partialResults == null) return;
                         ArrayList<String> list = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                         if (list != null && !list.isEmpty() && list.get(0) != null && !list.get(0).trim().isEmpty()) {
-                            notifyJsSpeechResult(cleanTarget, list.get(0).trim(), false);
+                            String p = list.get(0).trim();
+                            if (p.length() >= bestPartialSeen.length() || bestPartialSeen.isEmpty()) bestPartialSeen = p;
+                            notifyJsSpeechResultWithAlts(cleanTarget, p, false, list);
                         }
                     }
 
                     @Override
                     public void onResults(Bundle results) {
                         String best = "";
+                        ArrayList<String> list = null;
                         if (results != null) {
-                            ArrayList<String> list = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                            list = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                             if (list != null && !list.isEmpty() && list.get(0) != null) {
                                 best = list.get(0).trim();
                             }
                         }
+                        if (best.isEmpty() && !bestPartialSeen.isEmpty()) {
+                            best = bestPartialSeen;
+                        }
                         if (!best.isEmpty()) {
-                            notifyJsSpeechResult(cleanTarget, best, true);
+                            notifyJsSpeechResultWithAlts(cleanTarget, best, true, list);
                         }
                         stopAndDestroySpeechRecognizer();
                         notifyJsSpeechEnd(cleanTarget, best.isEmpty() ? "no-speech" : "");
@@ -1872,7 +1990,22 @@ public class MainActivity extends Activity {
 
                     @Override
                     public void onError(int error) {
+                        if ((error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) && !bestPartialSeen.isEmpty()) {
+                            String rescued = bestPartialSeen;
+                            bestPartialSeen = "";
+                            notifyJsSpeechResult(cleanTarget, rescued, true);
+                            stopAndDestroySpeechRecognizer();
+                            notifyJsSpeechEnd(cleanTarget, "");
+                            return;
+                        }
                         stopAndDestroySpeechRecognizer();
+                        if (!retriedBusyOnce && (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_CLIENT)) {
+                            retriedBusyOnce = true;
+                            uiHandler.postDelayed(() -> {
+                                try { startNativeSpeechInternal(normLang, cleanTarget); } catch (Throwable ignored) {}
+                            }, 220L);
+                            return;
+                        }
                         if (!speechFallbackLaunched && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_SERVER)) {
                             speechFallbackLaunched = true;
                             Intent probe = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -3195,12 +3328,13 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 String l = (lang != null) ? lang.trim().toLowerCase() : "ko-kr";
+                boolean wantZh = l.startsWith("zh");
                 Locale targetLocale = Locale.KOREAN;
-                if (l.startsWith("zh")) targetLocale = Locale.SIMPLIFIED_CHINESE;
+                if (wantZh) targetLocale = Locale.SIMPLIFIED_CHINESE;
                 else if (l.startsWith("en")) targetLocale = Locale.US;
                 int avail = nativeTts.isLanguageAvailable(targetLocale);
                 if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    if (l.startsWith("zh")) {
+                    if (wantZh) {
                         avail = nativeTts.isLanguageAvailable(Locale.CHINESE);
                         if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
                             return false;
@@ -3210,13 +3344,62 @@ public class MainActivity extends Activity {
                         return false;
                     }
                 }
-                nativeTts.setLanguage(targetLocale);
-                nativeTts.setSpeechRate(slow ? 0.72f : 0.96f);
-                nativeTts.setPitch(1.03f);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    try {
+                        Set<Voice> voices = nativeTts.getVoices();
+                        if (voices != null && !voices.isEmpty()) {
+                            Voice bestVoice = null;
+                            int bestScore = -1;
+                            for (Voice v : voices) {
+                                if (v == null || v.getLocale() == null) continue;
+                                Set<String> feats = v.getFeatures();
+                                if (feats != null && feats.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                                String vLang = v.getLocale().getLanguage() != null ? v.getLocale().getLanguage().toLowerCase() : "";
+                                String vCountry = v.getLocale().getCountry() != null ? v.getLocale().getCountry().toUpperCase() : "";
+                                if (wantZh) {
+                                    if (!vLang.startsWith("zh") && !vLang.startsWith("cmn")) continue;
+                                    int sc = 10 + ("CN".equals(vCountry) ? 20 : ("TW".equals(vCountry) ? 8 : 12)) + (v.getQuality() >= Voice.QUALITY_HIGH ? 10 : 0);
+                                    if (sc > bestScore) { bestScore = sc; bestVoice = v; }
+                                } else if (l.startsWith("ko")) {
+                                    if (!vLang.startsWith("ko")) continue;
+                                    int sc = 20 + (v.getQuality() >= Voice.QUALITY_HIGH ? 10 : 0);
+                                    if (sc > bestScore) { bestScore = sc; bestVoice = v; }
+                                }
+                            }
+                            if (wantZh && bestVoice == null) {
+                                return false;
+                            }
+                            if (bestVoice != null) {
+                                nativeTts.setVoice(bestVoice);
+                            } else {
+                                nativeTts.setLanguage(targetLocale);
+                            }
+                        } else {
+                            int setRes = nativeTts.setLanguage(targetLocale);
+                            if (setRes == TextToSpeech.LANG_MISSING_DATA || setRes == TextToSpeech.LANG_NOT_SUPPORTED) return false;
+                        }
+                    } catch (Throwable ignoredVoice) {
+                        int setRes = nativeTts.setLanguage(targetLocale);
+                        if (setRes == TextToSpeech.LANG_MISSING_DATA || setRes == TextToSpeech.LANG_NOT_SUPPORTED) return false;
+                    }
+                } else {
+                    nativeTts.setLanguage(targetLocale);
+                }
+                String cleanSpeak = text.trim()
+                        .replace("Wi-Fi", "WiFi").replace("wi-fi", "WiFi")
+                        .replace("T-money", "T money")
+                        .replace("○○", wantZh ? "某某" : "무슨")
+                        .replace("1+1", wantZh ? "买一送一" : "원플러스원")
+                        .replaceAll("\\([^()]{1,8}\\)", "")
+                        .replaceAll("([\\u4e00-\\u9fff]+)/[\\u4e00-\\u9fff]+", "$1")
+                        .trim();
+                if (cleanSpeak.isEmpty()) cleanSpeak = text.trim();
+                nativeTts.setSpeechRate(slow ? 0.72f : (wantZh ? 0.92f : 0.96f));
+                nativeTts.setPitch(1.02f);
                 Bundle params = new Bundle();
                 params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
                 params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
-                int res = nativeTts.speak(text.trim(), TextToSpeech.QUEUE_FLUSH, params, "cw_tts_" + System.currentTimeMillis());
+                int res = nativeTts.speak(cleanSpeak, TextToSpeech.QUEUE_FLUSH, params, "cw_tts_" + System.currentTimeMillis());
                 return res == TextToSpeech.SUCCESS;
             } catch (Throwable t) {
                 return false;
