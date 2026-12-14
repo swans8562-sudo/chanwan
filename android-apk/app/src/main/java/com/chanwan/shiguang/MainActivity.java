@@ -90,9 +90,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 626;
-    private static final String APK_VER_NAME = "Royal · v34";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 33400;
+    private static final int APK_BUILD_VER = 629;
+    private static final String APK_VER_NAME = "Royal · v37";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 33700;
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
     private volatile boolean mediaUploadInProgress = false;
@@ -161,6 +161,8 @@ public class MainActivity extends Activity {
     private volatile boolean speechFallbackLaunched = false;
     private TextToSpeech nativeTts = null;
     private volatile boolean nativeTtsReady = false;
+    private TextToSpeech googleTts = null;
+    private volatile boolean googleTtsReady = false;
     private volatile boolean jsBootHealthy = false;
     private volatile boolean loadedFromOtaFile = false;
     private volatile boolean useBundledAssets = false;
@@ -335,7 +337,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1034';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_626')){sessionStorage.setItem('cw_apk_sw_purged_626','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1037';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_629')){sessionStorage.setItem('cw_apk_sw_purged_629','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1800,12 +1802,22 @@ public class MainActivity extends Activity {
 
     private synchronized void initNativeTtsEngine() {
         try {
-            if (nativeTts != null) return;
-            nativeTts = new TextToSpeech(getApplicationContext(), status -> {
-                nativeTtsReady = (status == TextToSpeech.SUCCESS);
-            });
+            if (nativeTts == null) {
+                nativeTts = new TextToSpeech(getApplicationContext(), status -> {
+                    nativeTtsReady = (status == TextToSpeech.SUCCESS);
+                });
+            }
         } catch (Throwable ignored) {
             nativeTtsReady = false;
+        }
+        try {
+            if (googleTts == null) {
+                googleTts = new TextToSpeech(getApplicationContext(), status -> {
+                    googleTtsReady = (status == TextToSpeech.SUCCESS);
+                }, "com.google.android.tts");
+            }
+        } catch (Throwable ignored) {
+            googleTtsReady = false;
         }
     }
 
@@ -1819,6 +1831,11 @@ public class MainActivity extends Activity {
             try { nativeTts.stop(); nativeTts.shutdown(); } catch (Throwable ignored) {}
             nativeTts = null;
             nativeTtsReady = false;
+        }
+        if (googleTts != null) {
+            try { googleTts.stop(); googleTts.shutdown(); } catch (Throwable ignored) {}
+            googleTts = null;
+            googleTtsReady = false;
         }
         if (activeInstance == this) activeInstance = null;
         updateForegroundState(false);
@@ -3319,23 +3336,16 @@ public class MainActivity extends Activity {
             return true;
         }
 
-        @JavascriptInterface
-        public boolean speakTts(String text, String lang, boolean slow) {
-            if (text == null || text.trim().isEmpty()) return false;
+        private boolean trySpeakWithEngine(TextToSpeech engine, String cleanSpeak, String l, boolean wantZh, boolean slow, boolean isOnlineNow) {
+            if (engine == null) return false;
             try {
-                if (nativeTts == null || !nativeTtsReady) {
-                    initNativeTtsEngine();
-                    return false;
-                }
-                String l = (lang != null) ? lang.trim().toLowerCase() : "ko-kr";
-                boolean wantZh = l.startsWith("zh");
                 Locale targetLocale = Locale.KOREAN;
                 if (wantZh) targetLocale = Locale.SIMPLIFIED_CHINESE;
                 else if (l.startsWith("en")) targetLocale = Locale.US;
-                int avail = nativeTts.isLanguageAvailable(targetLocale);
+                int avail = engine.isLanguageAvailable(targetLocale);
                 if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
                     if (wantZh) {
-                        avail = nativeTts.isLanguageAvailable(Locale.CHINESE);
+                        avail = engine.isLanguageAvailable(Locale.CHINESE);
                         if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
                             return false;
                         }
@@ -3346,7 +3356,7 @@ public class MainActivity extends Activity {
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     try {
-                        Set<Voice> voices = nativeTts.getVoices();
+                        Set<Voice> voices = engine.getVoices();
                         if (voices != null && !voices.isEmpty()) {
                             Voice bestVoice = null;
                             int bestScore = -1;
@@ -3354,15 +3364,28 @@ public class MainActivity extends Activity {
                                 if (v == null || v.getLocale() == null) continue;
                                 Set<String> feats = v.getFeatures();
                                 if (feats != null && feats.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                                if (v.isNetworkConnectionRequired() && !isOnlineNow) continue;
                                 String vLang = v.getLocale().getLanguage() != null ? v.getLocale().getLanguage().toLowerCase() : "";
                                 String vCountry = v.getLocale().getCountry() != null ? v.getLocale().getCountry().toUpperCase() : "";
+                                String vName = v.getName() != null ? v.getName().toLowerCase() : "";
+                                int qBonus = (v.getQuality() >= Voice.QUALITY_VERY_HIGH ? 28 : (v.getQuality() >= Voice.QUALITY_HIGH ? 16 : 0));
+                                int neuralFemaleBonus = 0;
+                                if (vName.contains("wavenet") || vName.contains("neural") || vName.contains("x-ccc") || vName.contains("x-ccd") || vName.contains("xiaoxiao") || vName.contains("female") || vName.contains("x-ism") || vName.contains("x-kob")) {
+                                    neuralFemaleBonus += 18;
+                                }
+                                if (vName.contains("male") && !vName.contains("female")) {
+                                    neuralFemaleBonus -= 10;
+                                }
+                                if (v.isNetworkConnectionRequired() && isOnlineNow) {
+                                    neuralFemaleBonus += 8;
+                                }
                                 if (wantZh) {
                                     if (!vLang.startsWith("zh") && !vLang.startsWith("cmn")) continue;
-                                    int sc = 10 + ("CN".equals(vCountry) ? 20 : ("TW".equals(vCountry) ? 8 : 12)) + (v.getQuality() >= Voice.QUALITY_HIGH ? 10 : 0);
+                                    int sc = 10 + ("CN".equals(vCountry) ? 24 : ("TW".equals(vCountry) ? 8 : 14)) + qBonus + neuralFemaleBonus;
                                     if (sc > bestScore) { bestScore = sc; bestVoice = v; }
                                 } else if (l.startsWith("ko")) {
                                     if (!vLang.startsWith("ko")) continue;
-                                    int sc = 20 + (v.getQuality() >= Voice.QUALITY_HIGH ? 10 : 0);
+                                    int sc = 20 + qBonus + neuralFemaleBonus;
                                     if (sc > bestScore) { bestScore = sc; bestVoice = v; }
                                 }
                             }
@@ -3370,21 +3393,43 @@ public class MainActivity extends Activity {
                                 return false;
                             }
                             if (bestVoice != null) {
-                                nativeTts.setVoice(bestVoice);
+                                engine.setVoice(bestVoice);
                             } else {
-                                nativeTts.setLanguage(targetLocale);
+                                engine.setLanguage(targetLocale);
                             }
                         } else {
-                            int setRes = nativeTts.setLanguage(targetLocale);
+                            int setRes = engine.setLanguage(targetLocale);
                             if (setRes == TextToSpeech.LANG_MISSING_DATA || setRes == TextToSpeech.LANG_NOT_SUPPORTED) return false;
                         }
                     } catch (Throwable ignoredVoice) {
-                        int setRes = nativeTts.setLanguage(targetLocale);
+                        int setRes = engine.setLanguage(targetLocale);
                         if (setRes == TextToSpeech.LANG_MISSING_DATA || setRes == TextToSpeech.LANG_NOT_SUPPORTED) return false;
                     }
                 } else {
-                    nativeTts.setLanguage(targetLocale);
+                    engine.setLanguage(targetLocale);
                 }
+                engine.setSpeechRate(slow ? (wantZh ? 0.62f : 0.70f) : (wantZh ? 0.86f : 0.95f));
+                engine.setPitch(wantZh ? 1.03f : 1.02f);
+                Bundle params = new Bundle();
+                params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
+                params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+                int res = engine.speak(cleanSpeak, TextToSpeech.QUEUE_FLUSH, params, "cw_tts_" + System.currentTimeMillis());
+                return res == TextToSpeech.SUCCESS;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean speakTts(String text, String lang, boolean slow) {
+            if (text == null || text.trim().isEmpty()) return false;
+            try {
+                if ((nativeTts == null || !nativeTtsReady) && (googleTts == null || !googleTtsReady)) {
+                    initNativeTtsEngine();
+                    return false;
+                }
+                String l = (lang != null) ? lang.trim().toLowerCase() : "ko-kr";
+                boolean wantZh = l.startsWith("zh");
                 String cleanSpeak = text.trim()
                         .replace("Wi-Fi", "WiFi").replace("wi-fi", "WiFi")
                         .replace("T-money", "T money")
@@ -3394,13 +3439,26 @@ public class MainActivity extends Activity {
                         .replaceAll("([\\u4e00-\\u9fff]+)/[\\u4e00-\\u9fff]+", "$1")
                         .trim();
                 if (cleanSpeak.isEmpty()) cleanSpeak = text.trim();
-                nativeTts.setSpeechRate(slow ? 0.72f : (wantZh ? 0.92f : 0.96f));
-                nativeTts.setPitch(1.02f);
-                Bundle params = new Bundle();
-                params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC);
-                params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
-                int res = nativeTts.speak(cleanSpeak, TextToSpeech.QUEUE_FLUSH, params, "cw_tts_" + System.currentTimeMillis());
-                return res == TextToSpeech.SUCCESS;
+                try { if (nativeTts != null) nativeTts.stop(); } catch (Throwable ignored) {}
+                try { if (googleTts != null) googleTts.stop(); } catch (Throwable ignored) {}
+                boolean isOnlineNow = false;
+                try {
+                    android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                    if (cm != null && cm.getActiveNetworkInfo() != null && cm.getActiveNetworkInfo().isConnected()) {
+                        isOnlineNow = true;
+                    }
+                } catch (Throwable ignored) {}
+                // For Chinese Mandarin on Samsung Galaxy, prioritize Google Neural Speech Services ('com.google.android.tts') first for natural 4-tone clarity!
+                if (wantZh && googleTts != null && googleTtsReady) {
+                    if (trySpeakWithEngine(googleTts, cleanSpeak, l, true, slow, isOnlineNow)) return true;
+                }
+                if (nativeTts != null && nativeTtsReady) {
+                    if (trySpeakWithEngine(nativeTts, cleanSpeak, l, wantZh, slow, isOnlineNow)) return true;
+                }
+                if (!wantZh && googleTts != null && googleTtsReady) {
+                    if (trySpeakWithEngine(googleTts, cleanSpeak, l, false, slow, isOnlineNow)) return true;
+                }
+                return false;
             } catch (Throwable t) {
                 return false;
             }
@@ -3408,9 +3466,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void stopTts() {
-            try {
-                if (nativeTts != null) nativeTts.stop();
-            } catch (Throwable ignored) {}
+            try { if (nativeTts != null) nativeTts.stop(); } catch (Throwable ignored) {}
+            try { if (googleTts != null) googleTts.stop(); } catch (Throwable ignored) {}
         }
 
         @JavascriptInterface
