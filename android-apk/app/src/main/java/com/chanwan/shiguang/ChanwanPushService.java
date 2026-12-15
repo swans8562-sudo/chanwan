@@ -2648,6 +2648,17 @@ public class ChanwanPushService extends Service {
                 sig.put("doneChunks", doneChunks);
                 sig.put("totalChunks", totalChunks);
             }
+            String cleanRoom = (room != null ? room : DEFAULT_ROOM).replaceAll("[^a-zA-Z0-9_-]", "");
+            if (cleanRoom.length() > 48) cleanRoom = cleanRoom.substring(0, 48);
+            if (cleanRoom.isEmpty()) cleanRoom = DEFAULT_ROOM;
+            ChanwanPushService svc = activeServiceInstance;
+            String sigJson = sig.toString();
+            if (svc != null) {
+                try { svc.publishOverActiveMqtt(cleanRoom, sigJson); } catch (Throwable ignoredMq) {}
+                if ("video_vault_ready".equals(sigKind)) {
+                    try { svc.postRawToNtfyTopic("chanwan_pro2_" + cleanRoom, sigJson); } catch (Throwable ignoredNt) {}
+                }
+            }
             postSupabaseEventRowStatic(room, "signal", sig, 6500);
         } catch (Throwable ignored) {}
     }
