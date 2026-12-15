@@ -92,9 +92,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 646;
-    private static final String APK_VER_NAME = "Royal · v54";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 35400;
+    private static final int APK_BUILD_VER = 648;
+    private static final String APK_VER_NAME = "Royal · v56";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 35600;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -347,7 +347,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_646')){sessionStorage.setItem('cw_apk_sw_purged_646','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_648')){sessionStorage.setItem('cw_apk_sw_purged_648','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -2473,11 +2473,13 @@ public class MainActivity extends Activity {
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
-        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+        if (!isAppInForeground && level >= TRIM_MEMORY_UI_HIDDEN) {
             uiHandler.post(() -> {
                 try {
-                    if (webView != null) {
-                        webView.clearCache(false);
+                    if (webView != null && !isAppInForeground) {
+                        if (level >= TRIM_MEMORY_BACKGROUND) {
+                            webView.clearCache(false);
+                        }
                         webView.evaluateJavascript("if(typeof window.__runAppTurboSpeedUp==='function')window.__runAppTurboSpeedUp({autoLowMem:true});", null);
                     }
                 } catch (Throwable ignored) {}
@@ -3450,10 +3452,11 @@ public class MainActivity extends Activity {
                     if (webView != null) {
                         if (clearDisk) {
                             webView.clearHistory();
-                        } else {
                             webView.clearCache(false);
                         }
-                        webView.setLayerType(View.LAYER_TYPE_NONE, null);
+                        if (webView.getLayerType() != View.LAYER_TYPE_NONE) {
+                            webView.setLayerType(View.LAYER_TYPE_NONE, null);
+                        }
                         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
@@ -3718,8 +3721,15 @@ public class MainActivity extends Activity {
             return lastResolvedPeakHz > 0f ? lastResolvedPeakHz : 120.0f;
         }
 
+        private volatile long lastNativePeakBoostCallMs = 0L;
+
         @JavascriptInterface
         public boolean boostPeakRefreshRateNow() {
+            long nowMs = System.currentTimeMillis();
+            if (lastResolvedPeakHz >= 88.0f && (nowMs - lastNativePeakBoostCallMs) < 30000L) {
+                return true;
+            }
+            lastNativePeakBoostCallMs = nowMs;
             runOnUiThread(MainActivity.this::enableHighRefreshRateDisplay);
             return true;
         }
