@@ -42,6 +42,17 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.Future;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import java.util.List;
+import java.util.Collections;
+import java.util.ArrayList;
+import java.io.FileInputStream;
+import java.io.File;
 
 public class ChanwanPushService extends Service {
     public static final int FG_NOTIF_ID = 1;
@@ -96,6 +107,7 @@ public class ChanwanPushService extends Service {
         acquireLowLatencyWifiLock();
         registerNetworkSwitchWatcher();
         schedulePeriodicKeepaliveAlarm();
+        resumePendingNativeMediaOutbox(getApplicationContext());
         try {
             screenOffReceiver = new BroadcastReceiver() {
                 @Override
@@ -1198,14 +1210,6 @@ public class ChanwanPushService extends Service {
                 || ("jingchan".equals(role) && hasHangul(body) && !hasCjkNoHangul(body));
         if (MainActivity.isActivelyVisibleOnScreen()) {
             MainActivity.deliverIncomingFromService(title, body, rawPro2Json);
-            final String fgTitle = title;
-            final String fgBody = body;
-            new Thread(() -> {
-                try {
-                    String wBody = needsBgTranslate ? ensureBodyTranslatedForRole(role, fgBody) : fgBody;
-                    ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(ChanwanPushService.this, fgTitle, wBody, whenMs);
-                } catch (Throwable ignoredW) {}
-            }, "ChanwanFgWidgetTrans").start();
             return;
         }
 
@@ -2464,6 +2468,293 @@ public class ChanwanPushService extends Service {
         } catch (Throwable ignored) {
         } finally {
             if (c != null) { try { c.disconnect(); } catch (Exception ignored) {} }
+        }
+    }
+
+    private static final ExecutorService NATIVE_MEDIA_QUEUE_EXEC = Executors.newFixedThreadPool(2);
+    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(6);
+    private static final Set<String> sInFlightNativeUploads = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
+
+    public static void resumePendingNativeMediaOutbox(final Context ctx) {
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        NATIVE_MEDIA_QUEUE_EXEC.execute(() -> {
+            try {
+                File dir = new File(appCtx.getFilesDir(), "cw_native_media_outbox");
+                if (!dir.exists()) return;
+                File[] files = dir.listFiles();
+                if (files == null) return;
+                for (File f : files) {
+                    if (f != null && f.getName().endsWith(".meta.json")) {
+                        String base = f.getName().substring(0, f.getName().length() - ".meta.json".length());
+                        File dataF = new File(dir, base + ".data.txt");
+                        if (dataF.exists()) {
+                            enqueueNativeMediaVaultUpload(appCtx, f, dataF);
+                        } else {
+                            try { f.delete(); } catch (Throwable ignoredD) {}
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    public static void enqueueNativeMediaVaultUpload(final Context ctx, final File metaFile, final File dataFile) {
+        if (ctx == null || metaFile == null || dataFile == null) return;
+        final String lockKey = metaFile.getAbsolutePath();
+        if (!sInFlightNativeUploads.add(lockKey)) return;
+        final Context appCtx = ctx.getApplicationContext();
+        try {
+            Intent svc = new Intent(appCtx, ChanwanPushService.class);
+            if (Build.VERSION.SDK_INT >= 26) appCtx.startForegroundService(svc);
+            else appCtx.startService(svc);
+        } catch (Throwable ignoredSvc) {}
+        NATIVE_MEDIA_QUEUE_EXEC.execute(() -> {
+            PowerManager.WakeLock wl = null;
+            try {
+                PowerManager pm = (PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
+                if (pm != null) {
+                    wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "chanwan:NativeMediaUploadWl");
+                    wl.setReferenceCounted(false);
+                    wl.acquire(180000L);
+                }
+                String metaRaw = readUtf8FileFully(metaFile);
+                String dataUrl = readUtf8FileFully(dataFile);
+                if (metaRaw.isEmpty() || dataUrl.isEmpty()) {
+                    try { metaFile.delete(); dataFile.delete(); } catch (Throwable ignoredDel) {}
+                    return;
+                }
+                JSONObject job = new JSONObject(metaRaw);
+                final String uploadId = job.optString("uploadId", "");
+                final String room = job.optString("room", DEFAULT_ROOM);
+                final String vaultKey = job.optString("vaultKey", "");
+                final String kind = job.optString("kind", "chat_photo");
+                final String msgId = job.optString("msgId", "");
+                final String myRole = job.optString("myRole", "suwan");
+                JSONObject metaObj;
+                try { metaObj = new JSONObject(job.optString("metaJson", "{}")); } catch (Throwable t) { metaObj = new JSONObject(); }
+                final JSONObject finalMeta = metaObj;
+                final long nowTs = System.currentTimeMillis();
+
+                boolean ok = uploadMediaVaultParallelStatic(room, vaultKey, kind, msgId, myRole, finalMeta, dataUrl, nowTs, uploadId);
+                if (ok) {
+                    try { metaFile.delete(); } catch (Throwable ignoredM) {}
+                    try { dataFile.delete(); } catch (Throwable ignoredD) {}
+                }
+                MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, ok);
+            } catch (Throwable ignored) {
+            } finally {
+                sInFlightNativeUploads.remove(lockKey);
+                if (wl != null) {
+                    try { if (wl.isHeld()) wl.release(); } catch (Throwable ignoredWl) {}
+                }
+            }
+        });
+    }
+
+    private static String readUtf8FileFully(File f) throws IOException {
+        if (f == null || !f.exists()) return "";
+        FileInputStream fis = null;
+        try {
+            fis = new FileInputStream(f);
+            ByteArrayOutputStream bos = new ByteArrayOutputStream((int) Math.min(f.length(), 16 * 1024 * 1024L));
+            byte[] buf = new byte[32768];
+            int r;
+            while ((r = fis.read(buf)) != -1) {
+                bos.write(buf, 0, r);
+            }
+            return new String(bos.toByteArray(), "UTF-8");
+        } finally {
+            if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
+        }
+    }
+
+    private static boolean upsertSupabaseStateRowStatic(String rowRoom, JSONObject payloadObj, int timeoutMs, int maxAtt) {
+        for (int att = 0; att < maxAtt; att++) {
+            HttpURLConnection c = null;
+            try {
+                JSONObject row = new JSONObject();
+                row.put("room_id", rowRoom);
+                row.put("payload", payloadObj);
+                byte[] bytes = row.toString().getBytes("UTF-8");
+                c = (HttpURLConnection) new URL(SUPABASE_URL + "/rest/v1/couple_sync_state?on_conflict=room_id").openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setConnectTimeout(Math.min(8000, timeoutMs));
+                c.setReadTimeout(timeoutMs);
+                c.setRequestProperty("apikey", SUPABASE_KEY);
+                c.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal");
+                OutputStream os = c.getOutputStream();
+                os.write(bytes);
+                os.flush();
+                os.close();
+                int code = c.getResponseCode();
+                if (code >= 200 && code < 300) return true;
+            } catch (Throwable ignored) {
+            } finally {
+                if (c != null) { try { c.disconnect(); } catch (Throwable ignoredC) {} }
+            }
+            if (att + 1 < maxAtt) {
+                try { Thread.sleep(220L * (att + 1)); } catch (Throwable ignoredSl) {}
+            }
+        }
+        return false;
+    }
+
+    private static boolean postSupabaseEventRowStatic(String room, String kind, JSONObject payloadObj, int timeoutMs) {
+        HttpURLConnection c = null;
+        try {
+            JSONObject row = new JSONObject();
+            row.put("room_id", room);
+            row.put("kind", kind);
+            row.put("payload", payloadObj);
+            byte[] bytes = row.toString().getBytes("UTF-8");
+            c = (HttpURLConnection) new URL(SUPABASE_URL + "/rest/v1/couple_sync_events").openConnection();
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setConnectTimeout(6000);
+            c.setReadTimeout(timeoutMs);
+            c.setRequestProperty("apikey", SUPABASE_KEY);
+            c.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            c.setRequestProperty("Prefer", "return=minimal");
+            OutputStream os = c.getOutputStream();
+            os.write(bytes);
+            os.flush();
+            os.close();
+            int code = c.getResponseCode();
+            return code >= 200 && code < 300;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (c != null) { try { c.disconnect(); } catch (Throwable ignoredC) {} }
+        }
+    }
+
+    private static void emitNativeMediaSignalStatic(String room, String myRole, String sigKind, String msgId, String vaultKey, String mediaKind, int doneChunks, int totalChunks) {
+        try {
+            JSONObject sig = new JSONObject();
+            sig.put("v", "pro2_signal");
+            sig.put("kind", sigKind);
+            sig.put("ts", System.currentTimeMillis());
+            sig.put("sigId", "nsg_" + System.currentTimeMillis() + "_" + Math.abs((vaultKey + sigKind + doneChunks).hashCode()));
+            sig.put("myRole", myRole);
+            sig.put("msgId", msgId);
+            sig.put("vaultKey", vaultKey);
+            sig.put("mediaKind", mediaKind);
+            if (totalChunks > 0) {
+                sig.put("doneChunks", doneChunks);
+                sig.put("totalChunks", totalChunks);
+            }
+            postSupabaseEventRowStatic(room, "signal", sig, 6500);
+        } catch (Throwable ignored) {}
+    }
+
+    private static boolean uploadMediaVaultParallelStatic(
+            final String room, final String safeKey, final String kind, final String msgId,
+            final String myRole, final JSONObject meta, final String dataStr, final long nowTs, final String uploadId) {
+        try {
+            final int chunkLen = dataStr.length() > 360000 ? 48000 : 84000;
+            final int totalChunks = Math.max(1, (dataStr.length() + chunkLen - 1) / chunkLen);
+
+            // Fast parallel single-shot event row for <=360KB voices & photos!
+            if (dataStr.length() <= 360000) {
+                NATIVE_CHUNK_HTTP_POOL.execute(() -> {
+                    try {
+                        JSONObject evMedia = new JSONObject();
+                        evMedia.put("v", "pro2_media");
+                        evMedia.put("kind", kind);
+                        evMedia.put("mediaId", kind + "_" + nowTs);
+                        evMedia.put("ts", nowTs);
+                        evMedia.put("myRole", myRole);
+                        evMedia.put("dataUrl", dataStr);
+                        evMedia.put("meta", meta);
+                        postSupabaseEventRowStatic(room, "media", evMedia, 10000);
+                    } catch (Throwable ignoredEv) {}
+                });
+            }
+
+            if (totalChunks == 1) {
+                JSONObject singleObj = new JSONObject();
+                singleObj.put("v", "cw_vm_v1");
+                singleObj.put("itemKey", safeKey);
+                singleObj.put("kind", kind);
+                singleObj.put("myRole", myRole);
+                singleObj.put("meta", meta);
+                singleObj.put("dataUrl", dataStr);
+                singleObj.put("ts", nowTs);
+                boolean ok1 = upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, singleObj, 12000, 3);
+                if (!ok1) return false;
+                MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, 1, 1);
+            } else {
+                JSONObject headPre = new JSONObject();
+                headPre.put("v", "cw_vm_head_v1");
+                headPre.put("itemKey", safeKey);
+                headPre.put("kind", kind);
+                headPre.put("myRole", myRole);
+                headPre.put("meta", meta);
+                headPre.put("chunks", totalChunks);
+                headPre.put("ts", nowTs);
+                upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 9000, 2);
+                MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, Math.max(1, totalChunks / 15), totalChunks);
+
+                final AtomicInteger doneCounter = new AtomicInteger(0);
+                final AtomicInteger failCounter = new AtomicInteger(0);
+                final long[] lastProgSigMs = new long[] { 0L };
+                List<Future<?>> futures = new ArrayList<>(totalChunks);
+                for (int idx = 0; idx < totalChunks; idx++) {
+                    final int cIdx = idx;
+                    final int startOff = cIdx * chunkLen;
+                    final int endOff = Math.min(dataStr.length(), startOff + chunkLen);
+                    futures.add(NATIVE_CHUNK_HTTP_POOL.submit(() -> {
+                        if (failCounter.get() > 0) return;
+                        try {
+                            JSONObject chunkObj = new JSONObject();
+                            chunkObj.put("v", "cw_vm_chunk_v1");
+                            chunkObj.put("itemKey", safeKey);
+                            chunkObj.put("idx", cIdx);
+                            chunkObj.put("total", totalChunks);
+                            chunkObj.put("data", dataStr.substring(startOff, endOff));
+                            boolean cOk = upsertSupabaseStateRowStatic(room + "__vm__" + safeKey + "__c" + cIdx, chunkObj, 12000, 3);
+                            if (!cOk) {
+                                failCounter.incrementAndGet();
+                                return;
+                            }
+                            int curDone = doneCounter.incrementAndGet();
+                            MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, curDone, totalChunks);
+                            if ("chat_video".equals(kind) && !msgId.isEmpty()) {
+                                long nowP = System.currentTimeMillis();
+                                boolean shouldEmit = (curDone == totalChunks);
+                                synchronized (lastProgSigMs) {
+                                    if (!shouldEmit && (nowP - lastProgSigMs[0]) >= 950L) {
+                                        lastProgSigMs[0] = nowP;
+                                        shouldEmit = true;
+                                    }
+                                }
+                                if (shouldEmit) {
+                                    emitNativeMediaSignalStatic(room, myRole, "video_chunk_progress", msgId, safeKey, kind, curDone, totalChunks);
+                                }
+                            }
+                        } catch (Throwable t) {
+                            failCounter.incrementAndGet();
+                        }
+                    }));
+                }
+                for (Future<?> f : futures) {
+                    try { f.get(); } catch (Throwable ignoredF) { failCounter.incrementAndGet(); }
+                }
+                if (failCounter.get() > 0 || doneCounter.get() < totalChunks) return false;
+                if (!upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 10000, 3)) return false;
+            }
+
+            if (!msgId.isEmpty() && ("chat_video".equals(kind) || "chat_photo".equals(kind) || "chat_voice".equals(kind))) {
+                emitNativeMediaSignalStatic(room, myRole, "video_vault_ready", msgId, safeKey, kind, totalChunks, totalChunks);
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 

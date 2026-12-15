@@ -1200,15 +1200,23 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("partnerTz")) ed.putString("widget_partner_tz", obj.optString("partnerTz", ""));
             long incomingActTs = obj.optLong("partnerActionTs", 0L);
             long prevActTs = prefs.getLong("widget_partner_action_ts", 0L);
-            if (incomingActTs >= prevActTs && incomingActTs > 0L) {
+            String incomingPartnerMid = obj.optString("lastPartnerMsgId", "").trim();
+            if (!incomingPartnerMid.isEmpty()) {
+                ed.putString("widget_web_verified_msg_id", incomingPartnerMid);
+            }
+            if (incomingActTs > 0L) {
+                long authoritativeLockTs = Math.max(System.currentTimeMillis(), Math.max(prevActTs, incomingActTs));
                 ed.putLong("widget_partner_action_ts", incomingActTs);
-                ed.putLong("widget_web_verified_partner_ts", incomingActTs);
+                ed.putLong("widget_web_verified_partner_ts", authoritativeLockTs);
+                ed.putLong("widget_web_verified_msg_ts", incomingActTs);
             }
             String strictViewerActTime = incomingActTs > 1000000000000L ? formatViewerTimeShort(incomingActTs, isJc) : "";
             if (obj.has("realPartnerMsg")) {
                 String rMsg = obj.optString("realPartnerMsg", "").trim();
                 if (!rMsg.isEmpty() && !isSelfAuthoredLine(rMsg, isJc) && !isTransientJustNowActionLine(rMsg)) {
-                    String locReal = sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, rMsg), isJc);
+                    String locReal = lineStillNeedsViewerTranslation(myRole, rMsg)
+                            ? sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, rMsg), isJc)
+                            : rMsg;
                     ed.putString("widget_last_real_partner_msg", locReal);
                     String rTime = !strictViewerActTime.isEmpty() ? strictViewerActTime : obj.optString("realPartnerTime", "").trim();
                     if (!rTime.isEmpty()) ed.putString("widget_last_real_partner_time", rTime);
@@ -1217,7 +1225,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("lastMsg")) {
                 String cand = obj.optString("lastMsg", "").trim();
                 if (!cand.isEmpty() && !isSelfAuthoredLine(cand, isJc)) {
-                    String locCand = sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, cand), isJc);
+                    String locCand = lineStillNeedsViewerTranslation(myRole, cand)
+                            ? sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, cand), isJc)
+                            : cand;
                     ed.putString("widget_last_msg", locCand);
                     if (!isTransientJustNowActionLine(locCand) && !locCand.contains("현재 상태 ·") && !locCand.contains("当前状态")) {
                         ed.putString("widget_last_real_partner_msg", locCand);
@@ -1368,13 +1378,16 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 JSONObject mObj = ep.optJSONObject("msg");
                 if (mObj != null) {
                     long mTs = mObj.optLong("ts", sigTs > 0L ? sigTs : nowMs);
+                    String mIdFast = mObj.optString("id", "").trim();
+                    String webVerMidFast = prefs.getString("widget_web_verified_msg_id", "");
+                    long webVerMsgTsFast = prefs.getLong("widget_web_verified_msg_ts", 0L);
                     String tr = mObj.optString("translated", "").trim();
                     String orig = mObj.optString("original", "").trim();
                     boolean trPend = tr.isEmpty() || tr.startsWith("⏳") || tr.startsWith("번역 중") || tr.startsWith("正在翻译");
                     String rawBody = !trPend ? tr : orig;
                     String locBody = translateCoreForWidgetRole(myRole, rawBody, false);
-                    long webVerFastTs = prefs.getLong("widget_web_verified_partner_ts", 0L);
-                    if (!locBody.isEmpty() && mTs > webVerFastTs) {
+                    boolean alreadyWebLocked = (!mIdFast.isEmpty() && mIdFast.equals(webVerMidFast)) || (webVerMsgTsFast > 0L && mTs <= webVerMsgTsFast + 1000L);
+                    if (!locBody.isEmpty() && !alreadyWebLocked) {
                         String line = "💬 " + pName + ": " + sanitizeWidgetKoreanImperativeDrift(locBody, isJc);
                         String tFmt = formatViewerTimeShort(mTs, isJc);
                         ed.putLong("widget_partner_action_ts", Math.max(prefs.getLong("widget_partner_action_ts", 0L), mTs));
@@ -1391,10 +1404,14 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 long mTs = ep.optLong("msgTs", sigTs > 0L ? sigTs : nowMs);
                 long curActTs = prefs.getLong("widget_partner_action_ts", 0L);
                 long webVerTs = prefs.getLong("widget_web_verified_partner_ts", 0L);
-                if (fromPartner && !upTr.isEmpty() && !upTr.startsWith("⏳") && mTs + 2000L >= curActTs && mTs >= webVerTs) {
-                    String locUp = translateCoreForWidgetRole(myRole, upTr, false);
+                String aiMid = ep.optString("msgId", "").trim();
+                String curVerMid = prefs.getString("widget_web_verified_msg_id", "");
+                long curVerMsgTs = prefs.getLong("widget_web_verified_msg_ts", 0L);
+                boolean matchesLatestMsg = (!aiMid.isEmpty() && aiMid.equals(curVerMid)) || (mTs + 5000L >= Math.max(curActTs, curVerMsgTs));
+                if (fromPartner && !upTr.isEmpty() && !upTr.startsWith("⏳") && matchesLatestMsg) {
+                    String locUp = lineStillNeedsViewerTranslation(myRole, upTr) ? translateCoreForWidgetRole(myRole, upTr, false) : upTr;
                     if (!locUp.isEmpty() && !lineStillNeedsViewerTranslation(myRole, locUp)) {
-                        String line = "💬 " + pName + ": " + sanitizeWidgetKoreanImperativeDrift(locUp, isJc);
+                        String line = "💬 " + pName + ": " + locUp;
                         ed.putString("widget_last_msg", line);
                         ed.putString("widget_last_real_partner_msg", line);
                         if (mTs > curActTs) ed.putLong("widget_partner_action_ts", mTs);
@@ -1464,8 +1481,10 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             // CRITICAL 1:1 MESSENGER PARITY LOCK: Never let a background snapshot overwrite a same-timestamp translation already verified by WebView Messenger!
             long bestPartnerTs = prefs.getLong("widget_partner_action_ts", 0L);
             long webVerifiedTs = prefs.getLong("widget_web_verified_partner_ts", 0L);
+            long webVerifiedMsgTs = prefs.getLong("widget_web_verified_msg_ts", 0L);
+            String webVerifiedMid = prefs.getString("widget_web_verified_msg_id", "");
             String curSavedMsg = prefs.getString("widget_last_real_partner_msg", "");
-            boolean hasWebVerifiedForCurTs = (webVerifiedTs > 0L && webVerifiedTs >= bestPartnerTs && curSavedMsg != null && !curSavedMsg.isEmpty() && !lineStillNeedsViewerTranslation(myRole, curSavedMsg));
+            boolean hasWebVerifiedForCurTs = ((webVerifiedTs > 0L || !webVerifiedMid.isEmpty()) && curSavedMsg != null && !curSavedMsg.isEmpty() && !lineStillNeedsViewerTranslation(myRole, curSavedMsg));
             String bestPartnerLine = "";
             String bestPartnerTime = "";
 
@@ -1491,8 +1510,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                         body = (!tr.isEmpty() && !tr.startsWith("⏳") && !ChanwanPushService.hasHangul(tr)) ? tr
                                 : (!ChanwanPushService.hasHangul(orig) && !orig.isEmpty() ? orig : ((!tr.isEmpty() && !tr.startsWith("⏳")) ? tr : orig));
                     }
-                    body = sanitizeWidgetKoreanImperativeDrift(translateCoreForWidgetRole(myRole, body), isJc);
-                    boolean allowTakeSnapshotMsg = hasWebVerifiedForCurTs ? (mTs > webVerifiedTs) : (mTs >= bestPartnerTs);
+                    String snapMid = m.optString("id", "").trim();
+                    if (lineStillNeedsViewerTranslation(myRole, body)) {
+                        body = sanitizeWidgetKoreanImperativeDrift(translateCoreForWidgetRole(myRole, body), isJc);
+                    }
+                    boolean isSameLockedMid = hasWebVerifiedForCurTs && ((!snapMid.isEmpty() && snapMid.equals(webVerifiedMid)) || (webVerifiedMsgTs > 0L && mTs <= webVerifiedMsgTs + 1500L));
+                    boolean allowTakeSnapshotMsg = !isSameLockedMid && (mTs >= bestPartnerTs);
                     if (!body.isEmpty() && allowTakeSnapshotMsg) {
                         bestPartnerTs = mTs;
                         bestPartnerLine = "💬 " + pName + ": " + body;

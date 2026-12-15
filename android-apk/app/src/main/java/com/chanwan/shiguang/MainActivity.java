@@ -84,15 +84,17 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 644;
-    private static final String APK_VER_NAME = "Royal · v52";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 35200;
+    private static final int APK_BUILD_VER = 645;
+    private static final String APK_VER_NAME = "Royal · v53";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 35300;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -345,7 +347,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_644')){sessionStorage.setItem('cw_apk_sw_purged_644','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_645')){sessionStorage.setItem('cw_apk_sw_purged_645','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var r=(localStorage.getItem('cw_my_role')||'').trim();var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=r||s.myRole||'suwan';rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}if(window.ChanwanNative){if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -2286,6 +2288,45 @@ public class MainActivity extends Activity {
         return act.isDeviceUnlockedAndInteractive();
     }
 
+    private static final Map<String, JSONObject> sStagingMediaMeta = new ConcurrentHashMap<>();
+    private static final Map<String, StringBuilder> sStagingMediaData = new ConcurrentHashMap<>();
+
+    public static void notifyNativeMediaUploadProgress(final String uploadId, final String msgId, final int done, final int total) {
+        final MainActivity act = activeInstance;
+        if (act == null) return;
+        final String qUid = JSONObject.quote(uploadId != null ? uploadId : "");
+        final String qMid = JSONObject.quote(msgId != null ? msgId : "");
+        act.runOnUiThread(() -> {
+            try {
+                if (act.webView != null) {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{if(typeof window.__onNativeMediaUploadProgress==='function')window.__onNativeMediaUploadProgress(" + qUid + "," + qMid + "," + done + "," + total + ");}catch(e){}})();",
+                        null
+                    );
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    public static void notifyNativeMediaUploadFinished(final String uploadId, final String vaultKey, final String msgId, final String kind, final boolean ok) {
+        final MainActivity act = activeInstance;
+        if (act == null) return;
+        final String qUid = JSONObject.quote(uploadId != null ? uploadId : "");
+        final String qVk = JSONObject.quote(vaultKey != null ? vaultKey : "");
+        final String qMid = JSONObject.quote(msgId != null ? msgId : "");
+        final String qKind = JSONObject.quote(kind != null ? kind : "");
+        act.runOnUiThread(() -> {
+            try {
+                if (act.webView != null) {
+                    act.webView.evaluateJavascript(
+                        "(function(){try{if(typeof window.__onNativeMediaUploadDone==='function')window.__onNativeMediaUploadDone(" + qUid + "," + qVk + "," + qMid + "," + qKind + "," + (ok ? "true" : "false") + ");}catch(e){}})();",
+                        null
+                    );
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
     public static void deliverIncomingFromService(final String title, final String body, final String rawPro2Json) {
         final MainActivity act = activeInstance;
         if (act == null) return;
@@ -4111,6 +4152,75 @@ public class MainActivity extends Activity {
                 } finally {
                     if (fis != null) { try { fis.close(); } catch (Throwable ignored) {} }
                 }
+            }
+        }
+
+        @JavascriptInterface
+        public boolean beginNativeMediaUpload(final String uploadId, final String room, final String vaultKey, final String kind, final String msgId, final String myRole, final String metaJson) {
+            try {
+                if (uploadId == null || uploadId.isEmpty() || room == null || room.isEmpty() || vaultKey == null || vaultKey.isEmpty()) return false;
+                JSONObject job = new JSONObject();
+                job.put("uploadId", uploadId);
+                job.put("room", room);
+                job.put("vaultKey", vaultKey);
+                job.put("kind", kind != null ? kind : "chat_photo");
+                job.put("msgId", msgId != null ? msgId : "");
+                job.put("myRole", myRole != null && !myRole.isEmpty() ? myRole : "suwan");
+                job.put("metaJson", metaJson != null && !metaJson.isEmpty() ? metaJson : "{}");
+                job.put("createdAt", System.currentTimeMillis());
+                sStagingMediaMeta.put(uploadId, job);
+                sStagingMediaData.put(uploadId, new StringBuilder(65536));
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean appendNativeMediaUploadChunk(final String uploadId, final String chunkStr) {
+            try {
+                if (uploadId == null || chunkStr == null) return false;
+                StringBuilder sb = sStagingMediaData.get(uploadId);
+                if (sb == null) return false;
+                synchronized (sb) {
+                    sb.append(chunkStr);
+                }
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean commitNativeMediaUpload(final String uploadId) {
+            try {
+                if (uploadId == null) return false;
+                final JSONObject job = sStagingMediaMeta.remove(uploadId);
+                final StringBuilder sb = sStagingMediaData.remove(uploadId);
+                if (job == null || sb == null || sb.length() < 16) return false;
+                final String fullDataUrl = sb.toString();
+                final Context appCtx = getApplicationContext();
+                BRIDGE_BG_EXEC.execute(() -> {
+                    try {
+                        File dir = new File(appCtx.getFilesDir(), "cw_native_media_outbox");
+                        if (!dir.exists()) dir.mkdirs();
+                        String safeName = uploadId.replaceAll("[^a-zA-Z0-9._-]", "_");
+                        File metaFile = new File(dir, safeName + ".meta.json");
+                        File dataFile = new File(dir, safeName + ".data.txt");
+                        FileOutputStream fosD = new FileOutputStream(dataFile);
+                        fosD.write(fullDataUrl.getBytes("UTF-8"));
+                        fosD.flush();
+                        fosD.close();
+                        FileOutputStream fosM = new FileOutputStream(metaFile);
+                        fosM.write(job.toString().getBytes("UTF-8"));
+                        fosM.flush();
+                        fosM.close();
+                        ChanwanPushService.enqueueNativeMediaVaultUpload(appCtx, metaFile, dataFile);
+                    } catch (Throwable ignoredE) {}
+                });
+                return true;
+            } catch (Throwable ignored) {
+                return false;
             }
         }
 
