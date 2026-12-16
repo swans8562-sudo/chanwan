@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.Collections;
 import java.util.ArrayList;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.File;
 
 public class ChanwanPushService extends Service {
@@ -2615,7 +2616,7 @@ public class ChanwanPushService extends Service {
     }
 
     private static final ExecutorService NATIVE_MEDIA_QUEUE_EXEC = Executors.newFixedThreadPool(2);
-    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(6);
+    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(8);
     private static final Set<String> sInFlightNativeUploads = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
     public static void resumePendingNativeMediaOutbox(final Context ctx) {
@@ -2659,7 +2660,7 @@ public class ChanwanPushService extends Service {
                 if (pm != null) {
                     wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "chanwan:NativeMediaUploadWl");
                     wl.setReferenceCounted(false);
-                    wl.acquire(180000L);
+                    wl.acquire(300000L);
                 }
                 String metaRaw = readUtf8FileFully(metaFile);
                 String dataUrl = readUtf8FileFully(dataFile);
@@ -2674,17 +2675,49 @@ public class ChanwanPushService extends Service {
                 final String kind = job.optString("kind", "chat_photo");
                 final String msgId = job.optString("msgId", "");
                 final String myRole = job.optString("myRole", "suwan");
+                final Set<Integer> completedIdxSet = Collections.newSetFromMap(new ConcurrentHashMap<Integer, Boolean>());
+                JSONArray prevDoneArr = job.optJSONArray("doneChunks");
+                if (prevDoneArr != null) {
+                    for (int di = 0; di < prevDoneArr.length(); di++) {
+                        int dVal = prevDoneArr.optInt(di, -1);
+                        if (dVal >= 0) completedIdxSet.add(dVal);
+                    }
+                }
                 JSONObject metaObj;
                 try { metaObj = new JSONObject(job.optString("metaJson", "{}")); } catch (Throwable t) { metaObj = new JSONObject(); }
                 final JSONObject finalMeta = metaObj;
                 final long nowTs = System.currentTimeMillis();
 
-                boolean ok = uploadMediaVaultParallelStatic(room, vaultKey, kind, msgId, myRole, finalMeta, dataUrl, nowTs, uploadId);
+                boolean ok = uploadMediaVaultParallelStatic(room, vaultKey, kind, msgId, myRole, finalMeta, dataUrl, nowTs, uploadId, completedIdxSet);
                 if (ok) {
                     try { metaFile.delete(); } catch (Throwable ignoredM) {}
                     try { dataFile.delete(); } catch (Throwable ignoredD) {}
+                    MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, true);
+                } else {
+                    int nextRetries = job.optInt("retries", 0) + 1;
+                    if (nextRetries <= 10) {
+                        try {
+                            JSONArray saveDone = new JSONArray();
+                            for (Integer cIdxDone : completedIdxSet) saveDone.put(cIdxDone.intValue());
+                            job.put("doneChunks", saveDone);
+                            job.put("retries", nextRetries);
+                            FileOutputStream fosRetry = new FileOutputStream(metaFile);
+                            fosRetry.write(job.toString().getBytes("UTF-8"));
+                            fosRetry.flush();
+                            fosRetry.close();
+                        } catch (Throwable ignoredSave) {}
+                        final long retryDelayMs = Math.min(25000L, 6000L * nextRetries);
+                        new Thread(() -> {
+                            try {
+                                Thread.sleep(retryDelayMs);
+                                resumePendingNativeMediaOutbox(appCtx);
+                            } catch (Throwable ignoredRt) {}
+                        }).start();
+                    } else {
+                        try { metaFile.delete(); dataFile.delete(); } catch (Throwable ignoredDrop) {}
+                    }
+                    MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, false);
                 }
-                MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, ok);
             } catch (Throwable ignored) {
             } finally {
                 sInFlightNativeUploads.remove(lockKey);
@@ -2808,7 +2841,8 @@ public class ChanwanPushService extends Service {
 
     private static boolean uploadMediaVaultParallelStatic(
             final String room, final String safeKey, final String kind, final String msgId,
-            final String myRole, final JSONObject meta, final String dataStr, final long nowTs, final String uploadId) {
+            final String myRole, final JSONObject meta, final String dataStr, final long nowTs, final String uploadId,
+            final Set<Integer> completedIdxSet) {
         try {
             final int chunkLen = dataStr.length() > 360000 ? 48000 : 84000;
             final int totalChunks = Math.max(1, (dataStr.length() + chunkLen - 1) / chunkLen);
@@ -2854,52 +2888,56 @@ public class ChanwanPushService extends Service {
                 upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 9000, 2);
                 MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, Math.max(1, totalChunks / 15), totalChunks);
 
-                final AtomicInteger doneCounter = new AtomicInteger(0);
-                final AtomicInteger failCounter = new AtomicInteger(0);
+                final Set<Integer> doneSet = (completedIdxSet != null)
+                        ? completedIdxSet
+                        : Collections.newSetFromMap(new ConcurrentHashMap<Integer, Boolean>());
+                final AtomicInteger doneCounter = new AtomicInteger(doneSet.size());
                 final long[] lastProgSigMs = new long[] { 0L };
-                List<Future<?>> futures = new ArrayList<>(totalChunks);
-                for (int idx = 0; idx < totalChunks; idx++) {
-                    final int cIdx = idx;
-                    final int startOff = cIdx * chunkLen;
-                    final int endOff = Math.min(dataStr.length(), startOff + chunkLen);
-                    futures.add(NATIVE_CHUNK_HTTP_POOL.submit(() -> {
-                        if (failCounter.get() > 0) return;
-                        try {
-                            JSONObject chunkObj = new JSONObject();
-                            chunkObj.put("v", "cw_vm_chunk_v1");
-                            chunkObj.put("itemKey", safeKey);
-                            chunkObj.put("idx", cIdx);
-                            chunkObj.put("total", totalChunks);
-                            chunkObj.put("data", dataStr.substring(startOff, endOff));
-                            boolean cOk = upsertSupabaseStateRowStatic(room + "__vm__" + safeKey + "__c" + cIdx, chunkObj, 12000, 3);
-                            if (!cOk) {
-                                failCounter.incrementAndGet();
-                                return;
-                            }
-                            int curDone = doneCounter.incrementAndGet();
-                            MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, curDone, totalChunks);
-                            if ("chat_video".equals(kind) && !msgId.isEmpty()) {
-                                long nowP = System.currentTimeMillis();
-                                boolean shouldEmit = (curDone == totalChunks);
-                                synchronized (lastProgSigMs) {
-                                    if (!shouldEmit && (nowP - lastProgSigMs[0]) >= 950L) {
-                                        lastProgSigMs[0] = nowP;
-                                        shouldEmit = true;
+                for (int pass = 0; pass < 3; pass++) {
+                    if (doneSet.size() >= totalChunks) break;
+                    final int passToMs = (pass == 0) ? 12000 : 16000;
+                    final int passAtt = (pass == 0) ? 2 : 3;
+                    List<Future<?>> futures = new ArrayList<>(totalChunks - doneSet.size());
+                    for (int idx = 0; idx < totalChunks; idx++) {
+                        if (doneSet.contains(idx)) continue;
+                        final int cIdx = idx;
+                        final int startOff = cIdx * chunkLen;
+                        final int endOff = Math.min(dataStr.length(), startOff + chunkLen);
+                        futures.add(NATIVE_CHUNK_HTTP_POOL.submit(() -> {
+                            try {
+                                JSONObject chunkObj = new JSONObject();
+                                chunkObj.put("v", "cw_vm_chunk_v1");
+                                chunkObj.put("itemKey", safeKey);
+                                chunkObj.put("idx", cIdx);
+                                chunkObj.put("total", totalChunks);
+                                chunkObj.put("data", dataStr.substring(startOff, endOff));
+                                boolean cOk = upsertSupabaseStateRowStatic(room + "__vm__" + safeKey + "__c" + cIdx, chunkObj, passToMs, passAtt);
+                                if (!cOk) return;
+                                if (doneSet.add(cIdx)) {
+                                    int curDone = doneCounter.incrementAndGet();
+                                    MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, curDone, totalChunks);
+                                    if ("chat_video".equals(kind) && !msgId.isEmpty()) {
+                                        long nowP = System.currentTimeMillis();
+                                        boolean shouldEmit = (curDone == totalChunks);
+                                        synchronized (lastProgSigMs) {
+                                            if (!shouldEmit && (nowP - lastProgSigMs[0]) >= 850L) {
+                                                lastProgSigMs[0] = nowP;
+                                                shouldEmit = true;
+                                            }
+                                        }
+                                        if (shouldEmit) {
+                                            emitNativeMediaSignalStatic(room, myRole, "video_chunk_progress", msgId, safeKey, kind, curDone, totalChunks);
+                                        }
                                     }
                                 }
-                                if (shouldEmit) {
-                                    emitNativeMediaSignalStatic(room, myRole, "video_chunk_progress", msgId, safeKey, kind, curDone, totalChunks);
-                                }
-                            }
-                        } catch (Throwable t) {
-                            failCounter.incrementAndGet();
-                        }
-                    }));
+                            } catch (Throwable ignoredChunk) {}
+                        }));
+                    }
+                    for (Future<?> f : futures) {
+                        try { f.get(); } catch (Throwable ignoredF) {}
+                    }
                 }
-                for (Future<?> f : futures) {
-                    try { f.get(); } catch (Throwable ignoredF) { failCounter.incrementAndGet(); }
-                }
-                if (failCounter.get() > 0 || doneCounter.get() < totalChunks) return false;
+                if (doneSet.size() < totalChunks) return false;
                 if (!upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 10000, 3)) return false;
             }
 
