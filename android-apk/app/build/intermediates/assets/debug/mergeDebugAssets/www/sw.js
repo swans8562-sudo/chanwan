@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1061';
-const SW_VER = 'chanwan-sw-royal-v1061';
-/* legacy-apk-ota-floor: Prime · v1061 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1065';
+const SW_VER = 'chanwan-sw-royal-v1065';
+/* legacy-apk-ota-floor: Prime · v1065 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -147,7 +147,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Royal · v61 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Royal · v65 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -302,7 +302,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  // Royal · v61 Zero-Deadlock 0ms Activation:
+  // Royal · v65 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
@@ -486,8 +486,451 @@ self.addEventListener('notificationclick', (e) => {
   })());
 });
 
+
+// ============================================================================
+// Royal · v65: Immortal Service-Worker Background Video & Media Vault Uploader
+// Finishes 24-parallel chunk uploads even after the sender closes the app/tab!
+// ============================================================================
+const CW_SW_IDB_NAME_V64 = 'ChanwanShiguangV5DB';
+const CW_SW_IDB_STORE_V64 = 'appState';
+const __cwSwActiveUploadMapV64 = new Map();
+
+function __swOpenIdbV64() {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') return resolve(null);
+      const req = indexedDB.open(CW_SW_IDB_NAME_V64, 1);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains(CW_SW_IDB_STORE_V64)) db.createObjectStore(CW_SW_IDB_STORE_V64);
+      };
+      req.onsuccess = (ev) => resolve(ev.target.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function __swIdbGetV64(key) {
+  const db = await __swOpenIdbV64();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(CW_SW_IDB_STORE_V64, 'readonly');
+      const req = tx.objectStore(CW_SW_IDB_STORE_V64).get(key);
+      req.onsuccess = () => { try { db.close(); } catch (_) {} resolve(req.result === undefined ? null : req.result); };
+      req.onerror = () => { try { db.close(); } catch (_) {} resolve(null); };
+    } catch (_) {
+      try { db.close(); } catch (_) {}
+      resolve(null);
+    }
+  });
+}
+
+async function __swIdbPutV64(key, val) {
+  const db = await __swOpenIdbV64();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(CW_SW_IDB_STORE_V64, 'readwrite');
+      tx.objectStore(CW_SW_IDB_STORE_V64).put(val, key);
+      tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(true); };
+      tx.onerror = () => { try { db.close(); } catch (_) {} resolve(false); };
+      tx.onabort = () => { try { db.close(); } catch (_) {} resolve(false); };
+    } catch (_) {
+      try { db.close(); } catch (_) {}
+      resolve(false);
+    }
+  });
+}
+
+async function __swIdbDelV64(key) {
+  const db = await __swOpenIdbV64();
+  if (!db) return false;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(CW_SW_IDB_STORE_V64, 'readwrite');
+      tx.objectStore(CW_SW_IDB_STORE_V64).delete(key);
+      tx.oncomplete = () => { try { db.close(); } catch (_) {} resolve(true); };
+      tx.onerror = () => { try { db.close(); } catch (_) {} resolve(false); };
+    } catch (_) {
+      try { db.close(); } catch (_) {}
+      resolve(false);
+    }
+  });
+}
+
+async function __swFetchWithTimeoutV64(url, opts, timeoutMs) {
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, timeoutMs || 12000) : null;
+  try {
+    return await fetch(url, ctrl ? Object.assign({}, opts, { signal: ctrl.signal }) : opts);
+  } finally {
+    if (tm) clearTimeout(tm);
+  }
+}
+
+async function __swUpsertStateRowV64(sbUrl, sbKey, rowRoom, payloadObj, timeoutMs, maxAtt) {
+  const endpoint = `${sbUrl}/rest/v1/couple_sync_state?on_conflict=room_id`;
+  const headers = {
+    'apikey': sbKey,
+    'Authorization': `Bearer ${sbKey}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'resolution=merge-duplicates,return=minimal'
+  };
+  const bodyStr = JSON.stringify({ room_id: rowRoom, payload: payloadObj });
+  for (let att = 0; att < (maxAtt || 3); att++) {
+    try {
+      const res = await __swFetchWithTimeoutV64(endpoint, { method: 'POST', headers, body: bodyStr }, timeoutMs || 11000);
+      if (res && res.ok) return true;
+    } catch (_) {}
+    if (att + 1 < (maxAtt || 3)) {
+      await new Promise(r => setTimeout(r, 200 * (att + 1)));
+    }
+  }
+  return false;
+}
+
+async function __swEmitSignalV64(sbUrl, sbKey, room, sigObj, pushNtfy) {
+  try {
+    await __swFetchWithTimeoutV64(`${sbUrl}/rest/v1/couple_sync_events`, {
+      method: 'POST',
+      headers: {
+        'apikey': sbKey,
+        'Authorization': `Bearer ${sbKey}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({ room_id: room, kind: 'signal', payload: sigObj })
+    }, 6500);
+  } catch (_) {}
+  if (pushNtfy) {
+    try {
+      const cleanRoom = String(room || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+      if (cleanRoom) {
+        await __swFetchWithTimeoutV64(`https://ntfy.sh/chanwan_pro2_${cleanRoom}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache': 'no' },
+          body: JSON.stringify(sigObj)
+        }, 4500);
+      }
+    } catch (_) {}
+  }
+}
+
+const __SW_B64_CHARS_V65 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function __swUint8ToBase64V65(bytes) {
+  let out = '';
+  const len = bytes.length;
+  let i = 0;
+  for (; i + 2 < len; i += 3) {
+    const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+    out += __SW_B64_CHARS_V65[(n >> 18) & 63] + __SW_B64_CHARS_V65[(n >> 12) & 63] + __SW_B64_CHARS_V65[(n >> 6) & 63] + __SW_B64_CHARS_V65[n & 63];
+  }
+  const rem = len - i;
+  if (rem === 1) {
+    const n = bytes[i] << 16;
+    out += __SW_B64_CHARS_V65[(n >> 18) & 63] + __SW_B64_CHARS_V65[(n >> 12) & 63] + '==';
+  } else if (rem === 2) {
+    const n = (bytes[i] << 16) | (bytes[i + 1] << 8);
+    out += __SW_B64_CHARS_V65[(n >> 18) & 63] + __SW_B64_CHARS_V65[(n >> 12) & 63] + __SW_B64_CHARS_V65[(n >> 6) & 63] + '=';
+  }
+  return out;
+}
+
+async function __swBlobToDataUrlFastV65(blobObj, mimeHint) {
+  if (!blobObj || typeof blobObj.arrayBuffer !== 'function') return '';
+  const mime = (mimeHint && String(mimeHint).indexOf('/') !== -1) ? mimeHint : ((blobObj.type && blobObj.type.indexOf('/') !== -1 && blobObj.type !== 'video/quicktime' && blobObj.type !== 'application/octet-stream') ? blobObj.type : 'video/mp4');
+  if (typeof FileReaderSync !== 'undefined') {
+    try {
+      const frs = new FileReaderSync();
+      let d = String(frs.readAsDataURL(blobObj) || '');
+      if (d.indexOf('data:application/octet-stream;') === 0 || d.indexOf('data:;') === 0 || d.indexOf('data:video/quicktime;') === 0) {
+        const sm = d.indexOf(';');
+        if (sm > 0) d = 'data:' + mime + d.slice(sm);
+      }
+      if (d.startsWith('data:')) return d;
+    } catch (_) {}
+  }
+  const ab = await blobObj.arrayBuffer();
+  const u8 = new Uint8Array(ab);
+  const STEP = 3 * 32768;
+  const parts = ['data:' + mime + ';base64,'];
+  for (let off = 0; off < u8.length; off += STEP) {
+    parts.push(__swUint8ToBase64V65(u8.subarray(off, Math.min(u8.length, off + STEP))));
+  }
+  return parts.join('');
+}
+
+async function __swLoadRawMediaFromIdbV64(job) {
+  if (!job) return '';
+  if (job.videoBlob && typeof Blob !== 'undefined' && job.videoBlob instanceof Blob) {
+    const d0 = await __swBlobToDataUrlFastV65(job.videoBlob, job.videoMime || 'video/mp4');
+    if (d0 && d0.startsWith('data:')) return d0;
+  }
+  if (job.msgId) {
+    const cm = await __swIdbGetV64('cm2_' + job.msgId);
+    if (cm && typeof Blob !== 'undefined' && cm instanceof Blob) {
+      const db0 = await __swBlobToDataUrlFastV65(cm, job.videoMime || 'video/mp4');
+      if (db0 && db0.startsWith('data:')) return db0;
+    }
+    if (cm && typeof cm === 'object') {
+      if (cm.videoBlob && typeof Blob !== 'undefined' && cm.videoBlob instanceof Blob) {
+        const db1 = await __swBlobToDataUrlFastV65(cm.videoBlob, cm.videoMime || job.videoMime || 'video/mp4');
+        if (db1 && db1.startsWith('data:')) return db1;
+      }
+      const hit = cm.videoUrl || cm.photoUrl || cm.audioUrl || (Array.isArray(cm.photoUrls) ? cm.photoUrls[Number(job.batchIdx || 0)] : '');
+      if (hit && String(hit).startsWith('data:')) return String(hit);
+    }
+  }
+  if (job.albumId) {
+    const alb = await __swIdbGetV64('alb2_' + job.albumId);
+    if (alb && typeof Blob !== 'undefined' && alb instanceof Blob) {
+      const db2 = await __swBlobToDataUrlFastV65(alb, job.videoMime || 'video/mp4');
+      if (db2 && db2.startsWith('data:')) return db2;
+    }
+    if (typeof alb === 'string' && alb.startsWith('data:')) return alb;
+    if (alb && typeof alb === 'object') {
+      if (alb.videoBlob && typeof Blob !== 'undefined' && alb.videoBlob instanceof Blob) {
+        const db3 = await __swBlobToDataUrlFastV65(alb.videoBlob, alb.videoMime || 'video/mp4');
+        if (db3 && db3.startsWith('data:')) return db3;
+      }
+      if (alb.dataUrl && String(alb.dataUrl).startsWith('data:')) return String(alb.dataUrl);
+    }
+  }
+  const outbox = await __swIdbGetV64('media_outbox_vault_v7');
+  if (Array.isArray(outbox)) {
+    const obHit = outbox.find(x => x && (x.vaultKey === job.safeKey || (job.msgId && x.meta && x.meta.msgId === job.msgId)) && (x.dataUrl || x.videoBlob));
+    if (obHit) {
+      if (obHit.videoBlob && typeof Blob !== 'undefined' && obHit.videoBlob instanceof Blob) {
+        const db4 = await __swBlobToDataUrlFastV65(obHit.videoBlob, obHit.videoMime || 'video/mp4');
+        if (db4 && db4.startsWith('data:')) return db4;
+      }
+      if (obHit.dataUrl && String(obHit.dataUrl).startsWith('data:')) return String(obHit.dataUrl);
+    }
+  }
+  return '';
+}
+
+async function __swExecuteBackgroundVaultUploadV64(st) {
+  const job = st.job || (await __swIdbGetV64('sw_bg_job_' + st.safeKey));
+  if (!job || !job.room || !job.safeKey || !job.supabaseUrl || !job.supabaseKey) return false;
+  st.job = job;
+  const rawStr = await __swLoadRawMediaFromIdbV64(job);
+  if (!rawStr || !rawStr.startsWith('data:')) return false;
+
+  const isVidSw = (job.kind === 'chat_video' || job.kind === 'album_video');
+  const chunkLen = Number(job.chunkLen || ((isVidSw && rawStr.length > 16500000) ? 240000 : 48000));
+  const totalChunks = Math.max(1, Math.ceil(rawStr.length / chunkLen));
+  const sbUrl = job.supabaseUrl;
+  const sbKey = job.supabaseKey;
+  const room = job.room;
+  const safeKey = job.safeKey;
+  const kind = job.kind || 'chat_video';
+  const myRole = job.myRole || 'suwan';
+  const meta = job.meta || {};
+  const msgId = job.msgId || (meta && meta.msgId) || '';
+  const nowTs = Number(job.ts || Date.now());
+
+  if (totalChunks === 1) {
+    const ok1 = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
+      v: 'cw_vm_v1', itemKey: safeKey, kind, myRole, meta, dataUrl: rawStr, ts: nowTs
+    }, 11000, 3);
+    if (!ok1) return false;
+  } else {
+    if (st.doneSet.size === 0) {
+      await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
+        v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta, chunks: totalChunks, ts: nowTs
+      }, 9000, 2);
+    }
+    const queue = [];
+    for (let i = 0; i < totalChunks; i++) {
+      if (!st.doneSet.has(i)) queue.push(i);
+    }
+    let cursor = 0;
+    let lastProgTs = 0;
+    const failed = [];
+    const concurrency = Math.min(24, Math.max(1, queue.length));
+    const runWorker = async () => {
+      while (!st.finished && cursor < queue.length) {
+        const idx = queue[cursor++];
+        if (st.doneSet.has(idx)) continue;
+        const slice = rawStr.slice(idx * chunkLen, (idx + 1) * chunkLen);
+        const ok = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}__c${idx}`, {
+          v: 'cw_vm_chunk_v1', itemKey: safeKey, idx, total: totalChunks, data: slice
+        }, 11500, 3);
+        if (ok) {
+          st.doneSet.add(idx);
+          const nowP = Date.now();
+          if (kind === 'chat_video' && msgId && !(meta && meta.isPrestage) && (st.doneSet.size === totalChunks || st.doneSet.size === 1 || (nowP - lastProgTs) >= 420)) {
+            lastProgTs = nowP;
+            __swEmitSignalV64(sbUrl, sbKey, room, {
+              v: 'pro2_signal',
+              kind: 'video_chunk_progress',
+              ts: nowP,
+              sigId: `swp_${nowP}_${st.doneSet.size}`,
+              myRole,
+              msgId,
+              vaultKey: safeKey,
+              mediaKind: kind,
+              doneChunks: st.doneSet.size,
+              totalChunks
+            }, false).catch(() => {});
+          }
+        } else {
+          failed.push(idx);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: concurrency }, () => runWorker()));
+    for (let r = 0; r < failed.length && !st.finished; r++) {
+      const fIdx = failed[r];
+      if (st.doneSet.has(fIdx)) continue;
+      const okR = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}__c${fIdx}`, {
+        v: 'cw_vm_chunk_v1', itemKey: safeKey, idx: fIdx, total: totalChunks, data: rawStr.slice(fIdx * chunkLen, (fIdx + 1) * chunkLen)
+      }, 14000, 3);
+      if (okR) st.doneSet.add(fIdx);
+    }
+    if (st.doneSet.size < totalChunks) {
+      job.doneChunks = Array.from(st.doneSet);
+      await __swIdbPutV64('sw_bg_job_' + safeKey, job);
+      return false;
+    }
+    const okHead = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
+      v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta, chunks: totalChunks, ts: nowTs
+    }, 11000, 3);
+    if (!okHead) return false;
+  }
+
+  if (msgId && !(meta && meta.isPrestage) && (kind === 'chat_video' || kind === 'chat_photo' || kind === 'chat_voice')) {
+    await __swEmitSignalV64(sbUrl, sbKey, room, {
+      v: 'pro2_signal',
+      kind: 'video_vault_ready',
+      ts: Date.now(),
+      sigId: `swr_${Date.now()}_${safeKey.slice(-8)}`,
+      myRole,
+      msgId,
+      vaultKey: safeKey,
+      mediaKind: kind,
+      doneChunks: totalChunks,
+      totalChunks
+    }, true);
+  }
+
+  st.finished = true;
+  await __swIdbDelV64('sw_bg_job_' + safeKey);
+  try {
+    const comp = (await __swIdbGetV64('sw_completed_vault_keys_v64')) || [];
+    if (Array.isArray(comp) && !comp.includes(safeKey)) {
+      comp.push(safeKey);
+      await __swIdbPutV64('sw_completed_vault_keys_v64', comp.slice(-200));
+    }
+    const ob = await __swIdbGetV64('media_outbox_vault_v7');
+    if (Array.isArray(ob)) {
+      const nextOb = ob.filter(it => it && it.vaultKey !== safeKey);
+      if (nextOb.length !== ob.length) await __swIdbPutV64('media_outbox_vault_v7', nextOb);
+    }
+    const idxList = await __swIdbGetV64('sw_bg_job_index_v64');
+    if (Array.isArray(idxList)) {
+      await __swIdbPutV64('sw_bg_job_index_v64', idxList.filter(k => k && k !== safeKey));
+    }
+  } catch (_) {}
+
+  try {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of clients) {
+      c.postMessage({ type: 'CW_SW_BG_UPLOAD_FINISHED_V64', safeKey, msgId, kind, ok: true });
+    }
+  } catch (_) {}
+  return true;
+}
+
+function __swEnsureUploadMonitorV64(safeKey, initialJob, immediateTakeover) {
+  if (!safeKey) return Promise.resolve(false);
+  let st = __cwSwActiveUploadMapV64.get(safeKey);
+  if (!st) {
+    st = {
+      safeKey,
+      job: initialJob || null,
+      doneSet: new Set(Array.isArray(initialJob && initialJob.doneChunks) ? initialJob.doneChunks : []),
+      lastBeatTs: Date.now(),
+      takeoverNow: !!immediateTakeover,
+      finished: false,
+      promise: null
+    };
+    __cwSwActiveUploadMapV64.set(safeKey, st);
+  } else {
+    if (initialJob) st.job = Object.assign({}, st.job || {}, initialJob);
+    if (initialJob && Array.isArray(initialJob.doneChunks)) {
+      initialJob.doneChunks.forEach(c => st.doneSet.add(c));
+    }
+    st.lastBeatTs = Date.now();
+    if (immediateTakeover) st.takeoverNow = true;
+  }
+  if (st.promise) return st.promise;
+  st.promise = (async () => {
+    try {
+      while (!st.finished && !st.takeoverNow) {
+        await new Promise(r => setTimeout(r, 260));
+        if (st.finished || st.takeoverNow) break;
+        if ((Date.now() - st.lastBeatTs) >= 750) {
+          st.takeoverNow = true;
+          break;
+        }
+      }
+      if (st.finished) return true;
+      return await __swExecuteBackgroundVaultUploadV64(st);
+    } catch (_) {
+      return false;
+    } finally {
+      __cwSwActiveUploadMapV64.delete(safeKey);
+    }
+  })();
+  return st.promise;
+}
+
+self.addEventListener('sync', (e) => {
+  if (e && e.tag === 'cw-bg-vault-upload-v64') {
+    e.waitUntil((async () => {
+      try {
+        const idxList = await __swIdbGetV64('sw_bg_job_index_v64');
+        if (!Array.isArray(idxList) || !idxList.length) return;
+        await Promise.all(idxList.slice(-8).map(async (sk) => {
+          const j = await __swIdbGetV64('sw_bg_job_' + sk);
+          if (j && j.safeKey) await __swEnsureUploadMonitorV64(j.safeKey, j, true);
+        }));
+      } catch (_) {}
+    })());
+  }
+});
+
 self.addEventListener('message', (e) => {
   if (!e || !e.data) return;
+  if (e.data.type === 'CW_SW_ARM_BG_UPLOAD_V64' && e.data.job && e.data.job.safeKey) {
+    e.waitUntil(__swEnsureUploadMonitorV64(e.data.job.safeKey, e.data.job, !!e.data.takeoverNow));
+    return;
+  }
+  if (e.data.type === 'CW_SW_BG_HEARTBEAT_V64' && e.data.safeKey) {
+    const st = __cwSwActiveUploadMapV64.get(e.data.safeKey);
+    if (st) {
+      st.lastBeatTs = Date.now();
+      if (Array.isArray(e.data.doneChunks)) e.data.doneChunks.forEach(c => st.doneSet.add(c));
+      if (e.data.meta && st.job) st.job.meta = Object.assign({}, st.job.meta || {}, e.data.meta);
+    }
+    return;
+  }
+  if (e.data.type === 'CW_SW_TAKEOVER_NOW_V64' && e.data.safeKey) {
+    e.waitUntil(__swEnsureUploadMonitorV64(e.data.safeKey, e.data.job || null, true));
+    return;
+  }
+  if (e.data.type === 'CW_SW_BG_DONE_V64' && e.data.safeKey) {
+    const st = __cwSwActiveUploadMapV64.get(e.data.safeKey);
+    if (st) st.finished = true;
+    __swIdbDelV64('sw_bg_job_' + e.data.safeKey).catch(() => {});
+    return;
+  }
   if (e.data.type === 'CW_CLIENT_VER_ACK') {
     const cid = (e.source && e.source.id) || e.data.clientId || '';
     if (cid) {

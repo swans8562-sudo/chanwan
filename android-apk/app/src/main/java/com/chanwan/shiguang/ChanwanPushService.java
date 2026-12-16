@@ -55,6 +55,10 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.RandomAccessFile;
 import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 
 public class ChanwanPushService extends Service {
     public static final int FG_NOTIF_ID = 1;
@@ -395,7 +399,13 @@ public class ChanwanPushService extends Service {
         if (inst != null && ctx != null) {
             SharedPreferences prefs = ctx.getSharedPreferences("cw_prefs", MODE_PRIVATE);
             String role = prefs.getString("role", "suwan");
-            inst.dispatchIncomingPush(prefs, role, title != null ? title : "💜 灿完时光", body != null ? body : "", System.currentTimeMillis());
+            String safeTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : ("suwan".equals(role) ? "💜 징찬" : "💜 秀完");
+            String safeBody = (body != null) ? body.trim() : "";
+            if (safeBody.isEmpty()) return;
+            long nowMs = System.currentTimeMillis();
+            inst.acquireShortDozeWakeLock(4500L);
+            try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(inst, safeTitle, safeBody, nowMs); } catch (Throwable ignoredW) {}
+            inst.finalizeAndPostNotif(prefs, role, safeTitle, safeBody, nowMs, "translator", "messenger", "");
         }
     }
 
@@ -1317,7 +1327,7 @@ public class ChanwanPushService extends Service {
             boolean provenSameId = !cleanEvId.isEmpty() && cleanEvId.equals(lastEventId);
             // Royal · v26: NEVER drop or silently overwrite distinct message/heart/hug IDs — even when the user sends "자기", "자기" 0.5s apart!
             if (!provenDistinctIds) {
-                boolean samePipeBurst = provenSameId || ((nowMs - lastFpMs) < 1500L);
+                boolean samePipeBurst = provenSameId || ((nowMs - lastFpMs) < 4500L);
                 if ((fp.equals(lastFp) || (provenSameId && !lastBody.isEmpty() && lastBody.equals(finalBody))) && samePipeBurst) {
                     return;
                 }
@@ -2080,15 +2090,17 @@ public class ChanwanPushService extends Service {
                         lastEvId = rewound;
                     }
                     boolean noKindCol = prefs.getBoolean("sb_no_kind_col", false);
-                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=25") : "&order=id.desc&limit=5") + "&select=id,payload";
+                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.desc&limit=18") : "&order=id.desc&limit=5") + "&select=id,payload";
+                    String kindOrJsonFilter = noKindCol ? "&payload->>v=eq.pro2_signal" : "&kind=neq.media";
                     String evUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
                             + URLEncoder.encode(room, "UTF-8")
-                            + (noKindCol ? "" : "&kind=neq.media")
+                            + kindOrJsonFilter
                             + tailParams;
                     evConn = (HttpURLConnection) new URL(evUrl).openConnection();
-                    evConn.setConnectTimeout(3500);
-                    evConn.setReadTimeout(4000);
+                    evConn.setConnectTimeout(4500);
+                    evConn.setReadTimeout(7500);
                     evConn.setRequestProperty("apikey", SUPABASE_KEY);
+                    evConn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
                     evConn.setRequestProperty("Accept", "application/json");
                     evConn.setRequestProperty("Connection", "keep-alive");
                     int evCode = evConn.getResponseCode();
@@ -2096,11 +2108,12 @@ public class ChanwanPushService extends Service {
                         prefs.edit().putBoolean("sb_no_kind_col", true).apply();
                         try { evConn.disconnect(); } catch (Exception ignored) {}
                         String fbUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
-                                + URLEncoder.encode(room, "UTF-8") + tailParams;
+                                + URLEncoder.encode(room, "UTF-8") + "&payload->>v=eq.pro2_signal" + tailParams;
                         evConn = (HttpURLConnection) new URL(fbUrl).openConnection();
-                        evConn.setConnectTimeout(3500);
-                        evConn.setReadTimeout(4000);
+                        evConn.setConnectTimeout(4500);
+                        evConn.setReadTimeout(7500);
                         evConn.setRequestProperty("apikey", SUPABASE_KEY);
+                        evConn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
                         evConn.setRequestProperty("Accept", "application/json");
                         evCode = evConn.getResponseCode();
                     }
@@ -2111,7 +2124,7 @@ public class ChanwanPushService extends Service {
                         while ((eln = ebr.readLine()) != null) esb.append(eln);
                         JSONArray earr = new JSONArray(esb.toString());
                         long maxEvId = lastEvId;
-                        for (int ei = 0; ei < earr.length(); ei++) {
+                        for (int ei = earr.length() - 1; ei >= 0; ei--) {
                             JSONObject erow = earr.optJSONObject(ei);
                             if (erow == null) continue;
                             long eid = erow.optLong("id", 0L);
@@ -2258,6 +2271,7 @@ public class ChanwanPushService extends Service {
                 conn.setConnectTimeout(8000);
                 conn.setReadTimeout(10000);
                 conn.setRequestProperty("apikey", SUPABASE_KEY);
+                conn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
                 conn.setRequestProperty("Accept", "application/json");
                 if (conn.getResponseCode() != 200) continue;
 
@@ -2616,8 +2630,8 @@ public class ChanwanPushService extends Service {
         }
     }
 
-    private static final ExecutorService NATIVE_MEDIA_QUEUE_EXEC = Executors.newFixedThreadPool(2);
-    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(8);
+    private static final ExecutorService NATIVE_MEDIA_QUEUE_EXEC = Executors.newFixedThreadPool(4);
+    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(24);
     private static final Set<String> sInFlightNativeUploads = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
     public static void resumePendingNativeMediaOutbox(final Context ctx) {
@@ -2760,6 +2774,21 @@ public class ChanwanPushService extends Service {
         }
     }
 
+    private static void drainHttpStreamForKeepAlive(HttpURLConnection c, int code) {
+        if (c == null) return;
+        InputStream is = null;
+        try {
+            is = (code >= 400) ? c.getErrorStream() : c.getInputStream();
+            if (is != null) {
+                byte[] buf = new byte[512];
+                while (is.read(buf) != -1) {}
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (is != null) { try { is.close(); } catch (Throwable ignoredClose) {} }
+        }
+    }
+
     private static boolean upsertSupabaseStateRowStatic(String rowRoom, JSONObject payloadObj, int timeoutMs, int maxAtt) {
         for (int att = 0; att < maxAtt; att++) {
             HttpURLConnection c = null;
@@ -2771,24 +2800,26 @@ public class ChanwanPushService extends Service {
                 c = (HttpURLConnection) new URL(SUPABASE_URL + "/rest/v1/couple_sync_state?on_conflict=room_id").openConnection();
                 c.setRequestMethod("POST");
                 c.setDoOutput(true);
-                c.setConnectTimeout(Math.min(8000, timeoutMs));
+                c.setFixedLengthStreamingMode(bytes.length);
+                c.setConnectTimeout(Math.min(7000, timeoutMs));
                 c.setReadTimeout(timeoutMs);
                 c.setRequestProperty("apikey", SUPABASE_KEY);
                 c.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
                 c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
                 c.setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal");
+                c.setRequestProperty("Connection", "keep-alive");
                 OutputStream os = c.getOutputStream();
                 os.write(bytes);
                 os.flush();
                 os.close();
                 int code = c.getResponseCode();
+                drainHttpStreamForKeepAlive(c, code);
                 if (code >= 200 && code < 300) return true;
             } catch (Throwable ignored) {
-            } finally {
                 if (c != null) { try { c.disconnect(); } catch (Throwable ignoredC) {} }
             }
             if (att + 1 < maxAtt) {
-                try { Thread.sleep(220L * (att + 1)); } catch (Throwable ignoredSl) {}
+                try { Thread.sleep(160L * (att + 1)); } catch (Throwable ignoredSl) {}
             }
         }
         return false;
@@ -2805,22 +2836,24 @@ public class ChanwanPushService extends Service {
             c = (HttpURLConnection) new URL(SUPABASE_URL + "/rest/v1/couple_sync_events").openConnection();
             c.setRequestMethod("POST");
             c.setDoOutput(true);
-            c.setConnectTimeout(6000);
+            c.setFixedLengthStreamingMode(bytes.length);
+            c.setConnectTimeout(5500);
             c.setReadTimeout(timeoutMs);
             c.setRequestProperty("apikey", SUPABASE_KEY);
             c.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             c.setRequestProperty("Prefer", "return=minimal");
+            c.setRequestProperty("Connection", "keep-alive");
             OutputStream os = c.getOutputStream();
             os.write(bytes);
             os.flush();
             os.close();
             int code = c.getResponseCode();
+            drainHttpStreamForKeepAlive(c, code);
             return code >= 200 && code < 300;
         } catch (Throwable ignored) {
-            return false;
-        } finally {
             if (c != null) { try { c.disconnect(); } catch (Throwable ignoredC) {} }
+            return false;
         }
     }
 
@@ -2877,7 +2910,8 @@ public class ChanwanPushService extends Service {
             final long nowTs, final String uploadId, final Set<Integer> completedIdxSet) {
         try {
             if (dataFile == null || dataByteLen <= 0L) return false;
-            final int chunkLen = dataByteLen > 360000L ? 48000 : 84000;
+            final boolean isVidNative = "chat_video".equals(kind) || "album_video".equals(kind);
+            final int chunkLen = (isVidNative && dataByteLen > 16500000L) ? 240000 : (dataByteLen > 360000L ? 48000 : 84000);
             final int totalChunks = (int) Math.max(1L, (dataByteLen + chunkLen - 1L) / chunkLen);
 
             // Fast parallel single-shot event row for <=360KB voices & photos!
@@ -3067,11 +3101,20 @@ public class ChanwanPushService extends Service {
                 long nowTs = System.currentTimeMillis();
                 String msgId = "msg_" + nowTs + "_nr";
                 String trText = quickTranslateForReply(replyText, !isJc);
+                String myDevCid = prefs.getString("device_client_id", "").trim();
+                String timeStr = "";
+                try {
+                    SimpleDateFormat tf = new SimpleDateFormat("a hh:mm", isJc ? Locale.CHINA : Locale.KOREA);
+                    tf.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
+                    timeStr = tf.format(new Date(nowTs));
+                } catch (Throwable ignoredTf) {}
 
                 JSONObject msgObj = new JSONObject();
                 msgObj.put("id", msgId);
                 msgObj.put("ts", nowTs);
+                if (!timeStr.isEmpty()) msgObj.put("time", timeStr);
                 msgObj.put("sender", myRole);
+                if (!myDevCid.isEmpty()) msgObj.put("authorClientId", myDevCid);
                 msgObj.put("deliveryStatus", "sent");
                 msgObj.put("original", replyText);
                 msgObj.put("translated", trText);
@@ -3093,6 +3136,7 @@ public class ChanwanPushService extends Service {
                 sig.put("v", "pro2_signal");
                 sig.put("kind", "chat_msg_fast");
                 sig.put("myRole", myRole);
+                if (!myDevCid.isEmpty()) sig.put("clientId", myDevCid);
                 sig.put("sigId", "sig_" + nowTs);
                 sig.put("ts", nowTs);
                 sig.put("msg", msgObj);
@@ -3103,6 +3147,20 @@ public class ChanwanPushService extends Service {
                 String partnerRole = isJc ? "suwan" : "jingchan";
                 String pushBody = !trText.isEmpty() ? trText : replyText;
                 String pushTitle = isJc ? "💜 징찬" : "💜 秀完";
+                try {
+                    JSONObject osPushSig = new JSONObject();
+                    osPushSig.put("v", "pro2_signal");
+                    osPushSig.put("kind", "os_push_fast");
+                    osPushSig.put("myRole", myRole);
+                    if (!myDevCid.isEmpty()) osPushSig.put("clientId", myDevCid);
+                    osPushSig.put("targetRole", partnerRole);
+                    osPushSig.put("title", pushTitle);
+                    osPushSig.put("body", pushBody);
+                    osPushSig.put("msgId", msgId);
+                    osPushSig.put("sigId", "sig_osp_" + nowTs);
+                    osPushSig.put("ts", nowTs);
+                    postJsonToSupabaseSyncEvents(room, "signal", osPushSig);
+                } catch (Throwable ignoredOsp) {}
                 postJsonToNtfyRoot(room + "-" + partnerRole, pushTitle, pushBody, msgId);
             } catch (Throwable ignored) {}
         }, "ChanwanDirectReplyWorker").start();

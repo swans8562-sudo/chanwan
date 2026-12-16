@@ -1785,20 +1785,6 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     }
 
     private static String computeMeetupBadgeOrEmpty(SharedPreferences prefs, boolean isJc) {
-        String meetupDate = prefs.getString("widget_meetup_date", "");
-        try {
-            if (isIsoDateYmd(meetupDate)) {
-                SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                df.setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
-                Date mDate = df.parse(meetupDate);
-                Date tDate = df.parse(df.format(new Date()));
-                if (mDate != null && tDate != null) {
-                    long rem = (mDate.getTime() - tDate.getTime()) / 86400000L;
-                    if (rem == 0L) return isJc ? "重逢 D-DAY" : "재회 D-DAY";
-                    if (rem > 0L && rem <= 999L) return (isJc ? "重逢 D-" : "재회 D-") + rem;
-                }
-            }
-        } catch (Throwable ignored) {}
         return "";
     }
 
