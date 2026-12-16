@@ -1501,7 +1501,9 @@ public class ChanwanPushService extends Service {
             if (!"pro2".equals(ver) && !"cw_recent_msgs_ring_v20".equals(ver)) return;
 
             if (MainActivity.isActivelyVisibleOnScreen()) {
-                MainActivity.deliverIncomingFromService("", "", rawMsg);
+                if (rawMsg != null && rawMsg.length() <= 65536) {
+                    MainActivity.deliverIncomingFromService("", "", rawMsg);
+                }
                 if (MainActivity.isActivelyTouchedForegroundScreen(25000L)) {
                     return;
                 }
@@ -2023,8 +2025,9 @@ public class ChanwanPushService extends Service {
             HttpURLConnection conn = null;
             try {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
+                boolean fgTouchedNow = fgNow && MainActivity.isActivelyTouchedForegroundScreen(25000L);
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgNow ? 580L : 950L);
+                    sbSleepLock.wait(fgTouchedNow ? 2800L : (fgNow ? 580L : 950L));
                 }
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
