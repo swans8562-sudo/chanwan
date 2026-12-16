@@ -92,9 +92,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 652;
-    private static final String APK_VER_NAME = "Royal · v60";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 36000;
+    private static final int APK_BUILD_VER = 653;
+    private static final String APK_VER_NAME = "Royal · v61";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 36100;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -347,7 +347,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_652')){sessionStorage.setItem('cw_apk_sw_purged_652','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_653')){sessionStorage.setItem('cw_apk_sw_purged_653','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -2297,7 +2297,8 @@ public class MainActivity extends Activity {
     }
 
     private static final Map<String, JSONObject> sStagingMediaMeta = new ConcurrentHashMap<>();
-    private static final Map<String, StringBuilder> sStagingMediaData = new ConcurrentHashMap<>();
+    private static final Map<String, File> sStagingMediaPartFiles = new ConcurrentHashMap<>();
+    private static final Map<String, FileOutputStream> sStagingMediaStreams = new ConcurrentHashMap<>();
 
     public static void notifyNativeMediaUploadProgress(final String uploadId, final String msgId, final int done, final int total) {
         final MainActivity act = activeInstance;
@@ -4194,6 +4195,11 @@ public class MainActivity extends Activity {
         public boolean beginNativeMediaUpload(final String uploadId, final String room, final String vaultKey, final String kind, final String msgId, final String myRole, final String metaJson) {
             try {
                 if (uploadId == null || uploadId.isEmpty() || room == null || room.isEmpty() || vaultKey == null || vaultKey.isEmpty()) return false;
+                File dir = new File(getApplicationContext().getFilesDir(), "cw_native_media_outbox");
+                if (!dir.exists()) dir.mkdirs();
+                String safeName = uploadId.replaceAll("[^a-zA-Z0-9._-]", "_");
+                File partFile = new File(dir, safeName + ".part");
+                FileOutputStream fos = new FileOutputStream(partFile);
                 JSONObject job = new JSONObject();
                 job.put("uploadId", uploadId);
                 job.put("room", room);
@@ -4204,7 +4210,8 @@ public class MainActivity extends Activity {
                 job.put("metaJson", metaJson != null && !metaJson.isEmpty() ? metaJson : "{}");
                 job.put("createdAt", System.currentTimeMillis());
                 sStagingMediaMeta.put(uploadId, job);
-                sStagingMediaData.put(uploadId, new StringBuilder(65536));
+                sStagingMediaPartFiles.put(uploadId, partFile);
+                sStagingMediaStreams.put(uploadId, fos);
                 return true;
             } catch (Throwable ignored) {
                 return false;
@@ -4215,13 +4222,19 @@ public class MainActivity extends Activity {
         public boolean appendNativeMediaUploadChunk(final String uploadId, final String chunkStr) {
             try {
                 if (uploadId == null || chunkStr == null) return false;
-                StringBuilder sb = sStagingMediaData.get(uploadId);
-                if (sb == null) return false;
-                synchronized (sb) {
-                    sb.append(chunkStr);
+                FileOutputStream fos = sStagingMediaStreams.get(uploadId);
+                if (fos == null) return false;
+                byte[] chunkBytes = chunkStr.getBytes("UTF-8");
+                synchronized (fos) {
+                    fos.write(chunkBytes);
                 }
                 return true;
-            } catch (Throwable ignored) {
+            } catch (Throwable t) {
+                FileOutputStream badFos = sStagingMediaStreams.remove(uploadId);
+                File badPart = sStagingMediaPartFiles.remove(uploadId);
+                sStagingMediaMeta.remove(uploadId);
+                if (badFos != null) { try { badFos.close(); } catch (Throwable ignoredC) {} }
+                if (badPart != null) { try { badPart.delete(); } catch (Throwable ignoredD) {} }
                 return false;
             }
         }
@@ -4231,10 +4244,24 @@ public class MainActivity extends Activity {
             try {
                 if (uploadId == null) return false;
                 final JSONObject job = sStagingMediaMeta.remove(uploadId);
-                final StringBuilder sb = sStagingMediaData.remove(uploadId);
-                if (job == null || sb == null || sb.length() < 16) return false;
-                final String fullDataUrl = sb.toString();
+                final File partFile = sStagingMediaPartFiles.remove(uploadId);
+                final FileOutputStream fos = sStagingMediaStreams.remove(uploadId);
+                if (fos != null) {
+                    try {
+                        synchronized (fos) {
+                            fos.flush();
+                            fos.close();
+                        }
+                    } catch (Throwable ignoredClose) {}
+                }
+                if (job == null || partFile == null || !partFile.exists() || partFile.length() < 16L) {
+                    if (partFile != null) { try { partFile.delete(); } catch (Throwable ignoredP) {} }
+                    return false;
+                }
                 final Context appCtx = getApplicationContext();
+                final String vKey = job.optString("vaultKey", "");
+                final String mId = job.optString("msgId", "");
+                final String knd = job.optString("kind", "chat_photo");
                 BRIDGE_BG_EXEC.execute(() -> {
                     try {
                         File dir = new File(appCtx.getFilesDir(), "cw_native_media_outbox");
@@ -4242,16 +4269,19 @@ public class MainActivity extends Activity {
                         String safeName = uploadId.replaceAll("[^a-zA-Z0-9._-]", "_");
                         File metaFile = new File(dir, safeName + ".meta.json");
                         File dataFile = new File(dir, safeName + ".data.txt");
-                        FileOutputStream fosD = new FileOutputStream(dataFile);
-                        fosD.write(fullDataUrl.getBytes("UTF-8"));
-                        fosD.flush();
-                        fosD.close();
+                        if (dataFile.exists()) { try { dataFile.delete(); } catch (Throwable ignoredOld) {} }
+                        if (!partFile.renameTo(dataFile)) {
+                            notifyNativeMediaUploadFinished(uploadId, vKey, mId, knd, false);
+                            return;
+                        }
                         FileOutputStream fosM = new FileOutputStream(metaFile);
                         fosM.write(job.toString().getBytes("UTF-8"));
                         fosM.flush();
                         fosM.close();
                         ChanwanPushService.enqueueNativeMediaVaultUpload(appCtx, metaFile, dataFile);
-                    } catch (Throwable ignoredE) {}
+                    } catch (Throwable ignoredE) {
+                        notifyNativeMediaUploadFinished(uploadId, vKey, mId, knd, false);
+                    }
                 });
                 return true;
             } catch (Throwable ignored) {

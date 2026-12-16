@@ -53,6 +53,7 @@ import java.util.Collections;
 import java.util.ArrayList;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.RandomAccessFile;
 import java.io.File;
 
 public class ChanwanPushService extends Service {
@@ -2655,6 +2656,11 @@ public class ChanwanPushService extends Service {
         } catch (Throwable ignoredSvc) {}
         NATIVE_MEDIA_QUEUE_EXEC.execute(() -> {
             PowerManager.WakeLock wl = null;
+            String cbUploadId = "";
+            String cbVaultKey = "";
+            String cbMsgId = "";
+            String cbKind = "chat_photo";
+            boolean notifiedJs = false;
             try {
                 PowerManager pm = (PowerManager) appCtx.getSystemService(Context.POWER_SERVICE);
                 if (pm != null) {
@@ -2663,9 +2669,9 @@ public class ChanwanPushService extends Service {
                     wl.acquire(300000L);
                 }
                 String metaRaw = readUtf8FileFully(metaFile);
-                String dataUrl = readUtf8FileFully(dataFile);
-                if (metaRaw.isEmpty() || dataUrl.isEmpty()) {
-                    try { metaFile.delete(); dataFile.delete(); } catch (Throwable ignoredDel) {}
+                final long dataFileLen = (dataFile != null && dataFile.exists()) ? dataFile.length() : 0L;
+                if (metaRaw.isEmpty() || dataFileLen < 16L) {
+                    try { metaFile.delete(); if (dataFile != null) dataFile.delete(); } catch (Throwable ignoredDel) {}
                     return;
                 }
                 JSONObject job = new JSONObject(metaRaw);
@@ -2675,6 +2681,10 @@ public class ChanwanPushService extends Service {
                 final String kind = job.optString("kind", "chat_photo");
                 final String msgId = job.optString("msgId", "");
                 final String myRole = job.optString("myRole", "suwan");
+                cbUploadId = uploadId;
+                cbVaultKey = vaultKey;
+                cbMsgId = msgId;
+                cbKind = kind;
                 final Set<Integer> completedIdxSet = Collections.newSetFromMap(new ConcurrentHashMap<Integer, Boolean>());
                 JSONArray prevDoneArr = job.optJSONArray("doneChunks");
                 if (prevDoneArr != null) {
@@ -2688,10 +2698,11 @@ public class ChanwanPushService extends Service {
                 final JSONObject finalMeta = metaObj;
                 final long nowTs = System.currentTimeMillis();
 
-                boolean ok = uploadMediaVaultParallelStatic(room, vaultKey, kind, msgId, myRole, finalMeta, dataUrl, nowTs, uploadId, completedIdxSet);
+                boolean ok = uploadMediaVaultParallelStatic(room, vaultKey, kind, msgId, myRole, finalMeta, dataFile, dataFileLen, nowTs, uploadId, completedIdxSet);
                 if (ok) {
                     try { metaFile.delete(); } catch (Throwable ignoredM) {}
                     try { dataFile.delete(); } catch (Throwable ignoredD) {}
+                    notifiedJs = true;
                     MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, true);
                 } else {
                     int nextRetries = job.optInt("retries", 0) + 1;
@@ -2716,9 +2727,13 @@ public class ChanwanPushService extends Service {
                     } else {
                         try { metaFile.delete(); dataFile.delete(); } catch (Throwable ignoredDrop) {}
                     }
+                    notifiedJs = true;
                     MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, false);
                 }
             } catch (Throwable ignored) {
+                if (!notifiedJs && !cbUploadId.isEmpty()) {
+                    try { MainActivity.notifyNativeMediaUploadFinished(cbUploadId, cbVaultKey, cbMsgId, cbKind, false); } catch (Throwable ignoredCb) {}
+                }
             } finally {
                 sInFlightNativeUploads.remove(lockKey);
                 if (wl != null) {
@@ -2839,16 +2854,35 @@ public class ChanwanPushService extends Service {
         } catch (Throwable ignored) {}
     }
 
+    private static String readUtf8SliceFromFileStatic(final File f, final long offset, final int byteCount) throws IOException {
+        if (f == null || byteCount <= 0) return "";
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile(f, "r");
+            long fLen = raf.length();
+            if (offset >= fLen) return "";
+            int actual = (int) Math.min((long) byteCount, fLen - offset);
+            byte[] buf = new byte[actual];
+            raf.seek(offset);
+            raf.readFully(buf);
+            return new String(buf, "UTF-8");
+        } finally {
+            if (raf != null) { try { raf.close(); } catch (Throwable ignoredR) {} }
+        }
+    }
+
     private static boolean uploadMediaVaultParallelStatic(
             final String room, final String safeKey, final String kind, final String msgId,
-            final String myRole, final JSONObject meta, final String dataStr, final long nowTs, final String uploadId,
-            final Set<Integer> completedIdxSet) {
+            final String myRole, final JSONObject meta, final File dataFile, final long dataByteLen,
+            final long nowTs, final String uploadId, final Set<Integer> completedIdxSet) {
         try {
-            final int chunkLen = dataStr.length() > 360000 ? 48000 : 84000;
-            final int totalChunks = Math.max(1, (dataStr.length() + chunkLen - 1) / chunkLen);
+            if (dataFile == null || dataByteLen <= 0L) return false;
+            final int chunkLen = dataByteLen > 360000L ? 48000 : 84000;
+            final int totalChunks = (int) Math.max(1L, (dataByteLen + chunkLen - 1L) / chunkLen);
 
             // Fast parallel single-shot event row for <=360KB voices & photos!
-            if (dataStr.length() <= 360000) {
+            if (dataByteLen <= 360000L) {
+                final String smallStr = readUtf8SliceFromFileStatic(dataFile, 0L, (int) dataByteLen);
                 NATIVE_CHUNK_HTTP_POOL.execute(() -> {
                     try {
                         JSONObject evMedia = new JSONObject();
@@ -2857,7 +2891,7 @@ public class ChanwanPushService extends Service {
                         evMedia.put("mediaId", kind + "_" + nowTs);
                         evMedia.put("ts", nowTs);
                         evMedia.put("myRole", myRole);
-                        evMedia.put("dataUrl", dataStr);
+                        evMedia.put("dataUrl", smallStr);
                         evMedia.put("meta", meta);
                         postSupabaseEventRowStatic(room, "media", evMedia, 10000);
                     } catch (Throwable ignoredEv) {}
@@ -2865,13 +2899,14 @@ public class ChanwanPushService extends Service {
             }
 
             if (totalChunks == 1) {
+                String singleData = readUtf8SliceFromFileStatic(dataFile, 0L, (int) dataByteLen);
                 JSONObject singleObj = new JSONObject();
                 singleObj.put("v", "cw_vm_v1");
                 singleObj.put("itemKey", safeKey);
                 singleObj.put("kind", kind);
                 singleObj.put("myRole", myRole);
                 singleObj.put("meta", meta);
-                singleObj.put("dataUrl", dataStr);
+                singleObj.put("dataUrl", singleData);
                 singleObj.put("ts", nowTs);
                 boolean ok1 = upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, singleObj, 12000, 3);
                 if (!ok1) return false;
@@ -2901,16 +2936,18 @@ public class ChanwanPushService extends Service {
                     for (int idx = 0; idx < totalChunks; idx++) {
                         if (doneSet.contains(idx)) continue;
                         final int cIdx = idx;
-                        final int startOff = cIdx * chunkLen;
-                        final int endOff = Math.min(dataStr.length(), startOff + chunkLen);
+                        final long startOff = (long) cIdx * (long) chunkLen;
+                        final int sliceBytes = (int) Math.min((long) chunkLen, dataByteLen - startOff);
                         futures.add(NATIVE_CHUNK_HTTP_POOL.submit(() -> {
                             try {
+                                String sliceStr = readUtf8SliceFromFileStatic(dataFile, startOff, sliceBytes);
+                                if (sliceStr.isEmpty()) return;
                                 JSONObject chunkObj = new JSONObject();
                                 chunkObj.put("v", "cw_vm_chunk_v1");
                                 chunkObj.put("itemKey", safeKey);
                                 chunkObj.put("idx", cIdx);
                                 chunkObj.put("total", totalChunks);
-                                chunkObj.put("data", dataStr.substring(startOff, endOff));
+                                chunkObj.put("data", sliceStr);
                                 boolean cOk = upsertSupabaseStateRowStatic(room + "__vm__" + safeKey + "__c" + cIdx, chunkObj, passToMs, passAtt);
                                 if (!cOk) return;
                                 if (doneSet.add(cIdx)) {
