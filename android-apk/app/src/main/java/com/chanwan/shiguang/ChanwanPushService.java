@@ -2709,9 +2709,20 @@ public class ChanwanPushService extends Service {
                 }
                 JSONObject metaObj;
                 try { metaObj = new JSONObject(job.optString("metaJson", "{}")); } catch (Throwable t) { metaObj = new JSONObject(); }
+                JSONArray jsDoneArr = metaObj.optJSONArray("__doneChunks");
+                if (jsDoneArr != null) {
+                    for (int jdi = 0; jdi < jsDoneArr.length(); jdi++) {
+                        int jdVal = jsDoneArr.optInt(jdi, -1);
+                        if (jdVal >= 0) completedIdxSet.add(jdVal);
+                    }
+                    metaObj.remove("__doneChunks");
+                }
+                final int explicitChunkLen = metaObj.optInt("__chunkLen", 0);
+                metaObj.remove("__chunkLen");
                 final JSONObject finalMeta = metaObj;
                 final long nowTs = System.currentTimeMillis();
 
+                if (explicitChunkLen > 0) finalMeta.put("__useChunkLen", explicitChunkLen);
                 boolean ok = uploadMediaVaultParallelStatic(room, vaultKey, kind, msgId, myRole, finalMeta, dataFile, dataFileLen, nowTs, uploadId, completedIdxSet);
                 if (ok) {
                     try { metaFile.delete(); } catch (Throwable ignoredM) {}
@@ -2910,8 +2921,10 @@ public class ChanwanPushService extends Service {
             final long nowTs, final String uploadId, final Set<Integer> completedIdxSet) {
         try {
             if (dataFile == null || dataByteLen <= 0L) return false;
+            final int passedChunkLen = (meta != null) ? meta.optInt("__useChunkLen", 0) : 0;
+            if (meta != null) meta.remove("__useChunkLen");
             final boolean isVidNative = "chat_video".equals(kind) || "album_video".equals(kind);
-            final int chunkLen = (isVidNative && dataByteLen > 16500000L) ? 240000 : (dataByteLen > 360000L ? 48000 : 84000);
+            final int chunkLen = (passedChunkLen >= 24000) ? passedChunkLen : ((isVidNative && dataByteLen > 360000L) ? 240000 : (dataByteLen > 360000L ? 48000 : 84000));
             final int totalChunks = (int) Math.max(1L, (dataByteLen + chunkLen - 1L) / chunkLen);
 
             // Fast parallel single-shot event row for <=360KB voices & photos!
