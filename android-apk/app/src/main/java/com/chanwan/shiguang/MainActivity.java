@@ -99,9 +99,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 678;
-    private static final String APK_VER_NAME = "Royal · v86";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 38600;
+    private static final int APK_BUILD_VER = 681;
+    private static final String APK_VER_NAME = "Royal · v89";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 38900;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -356,7 +356,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_678')){sessionStorage.setItem('cw_apk_sw_purged_678','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_681')){sessionStorage.setItem('cw_apk_sw_purged_681','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -822,13 +822,7 @@ public class MainActivity extends Activity {
                 if (rel == null) return null;
                 if (rel.isEmpty() || rel.equals("/")) rel = "index.html";
                 String rawQuery = u.getQuery();
-                boolean isLiveOtaNetworkProbe = rawQuery != null && (
-                        rawQuery.contains("_ota=") ||
-                        rawQuery.contains("_swv=") ||
-                        rawQuery.contains("_cb=") ||
-                        rawQuery.contains("_seed=") ||
-                        rawQuery.contains("_t=")
-                );
+                boolean isLiveOtaNetworkProbe = rawQuery != null && rawQuery.contains("_ota_net_probe=1");
                 if (isLiveOtaNetworkProbe && ("sw.js".equals(rel) || "index.html".equals(rel))) {
                     return null;
                 }
@@ -1143,19 +1137,16 @@ public class MainActivity extends Activity {
             byte[] seoulGzHtml = pullSeoulCloudGzipOtaBytesStatic(minFloorVer);
             int seoulGzVer = extractPrimeVerStatic(seoulGzHtml);
 
-            // Check @main FIRST (raw.githubusercontent.com + jsDelivr @main), NEVER let frozen github.io (gh-pages v12) win!
-            String renderSwUrl = "https://chanwan.onrender.com/sw.js" + tsQ;
-            String cfJsdSwUrl = "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
-            String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
-            String pagesSwUrl = APP_URL + "sw.js" + tsQ;
-
-            int renderSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(renderSwUrl, 4500, 7500));
-            int cfJsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(cfJsdSwUrl, 3800, 5000));
-            int rawSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 3500, 4500));
-            int pagesSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(pagesSwUrl, 3500, 4500));
-            int bestRemoteVer = (seoulGzHtml != null && seoulGzVer > minFloorVer)
-                    ? seoulGzVer
-                    : Math.max(Math.max(renderSwVer, cfJsdSwVer), Math.max(rawSwVer, pagesSwVer));
+            int bestRemoteVer = (seoulGzHtml != null && seoulGzVer > minFloorVer) ? seoulGzVer : 0;
+            if (bestRemoteVer <= minFloorVer) {
+                String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
+                String cfJsdSwUrl = "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
+                String gcoreSwUrl = "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
+                int rawSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 3200, 4200));
+                int cfJsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(cfJsdSwUrl, 3200, 4200));
+                int gcoreSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(gcoreSwUrl, 3200, 4200));
+                bestRemoteVer = Math.max(rawSwVer, Math.max(cfJsdSwVer, gcoreSwVer));
+            }
 
             // Strictly require a genuinely NEWER version (> minFloorVer) to overwrite OTA HTML!
             if (bestRemoteVer <= minFloorVer) {
@@ -1165,10 +1156,9 @@ public class MainActivity extends Activity {
             byte[] netBytes = (seoulGzHtml != null && seoulGzVer > minFloorVer) ? seoulGzHtml : null;
             int netVer = (netBytes != null) ? seoulGzVer : 0;
             String[] htmlCandidates = new String[]{
-                    "https://chanwan.onrender.com/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
-                    "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                     "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
-                    APP_URL + "index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
+                    "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                    "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
             };
             for (String candHtmlUrl : htmlCandidates) {
                 if (netBytes != null && netVer > minFloorVer) break;
