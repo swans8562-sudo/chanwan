@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1075';
-const SW_VER = 'chanwan-sw-royal-v1075';
-/* legacy-apk-ota-floor: Prime · v1075 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1076';
+const SW_VER = 'chanwan-sw-royal-v1076';
+/* legacy-apk-ota-floor: Prime · v1076 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -147,7 +147,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Royal · v75 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Royal · v76 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -302,7 +302,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  // Royal · v75 Zero-Deadlock 0ms Activation:
+  // Royal · v76 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
@@ -488,7 +488,7 @@ self.addEventListener('notificationclick', (e) => {
 
 
 // ============================================================================
-// Royal · v75: Immortal Service-Worker Background Video & Media Vault Uploader
+// Royal · v76: Immortal Service-Worker Background Video & Media Vault Uploader
 // Finishes 24-parallel chunk uploads even after the sender closes the app/tab!
 // ============================================================================
 const CW_SW_IDB_NAME_V64 = 'ChanwanShiguangV5DB';
@@ -664,11 +664,24 @@ async function __swBlobToDataUrlFastV65(blobObj, mimeHint) {
   return parts.join('');
 }
 
-async function __swLoadRawMediaFromIdbV64(job) {
+async function __swLoadRawMediaOnceFromIdbV76(job) {
   if (!job) return '';
   if (job.videoBlob && typeof Blob !== 'undefined' && job.videoBlob instanceof Blob) {
     const d0 = await __swBlobToDataUrlFastV65(job.videoBlob, job.videoMime || 'video/mp4');
     if (d0 && d0.startsWith('data:')) return d0;
+  }
+  if (typeof job.dataUrl === 'string' && job.dataUrl.startsWith('data:')) {
+    return job.dataUrl;
+  }
+  if (job.safeKey) {
+    const savedJob = await __swIdbGetV64('sw_bg_job_' + job.safeKey);
+    if (savedJob && typeof savedJob === 'object') {
+      if (savedJob.videoBlob && typeof Blob !== 'undefined' && savedJob.videoBlob instanceof Blob) {
+        const ds0 = await __swBlobToDataUrlFastV65(savedJob.videoBlob, savedJob.videoMime || job.videoMime || 'video/mp4');
+        if (ds0 && ds0.startsWith('data:')) return ds0;
+      }
+      if (typeof savedJob.dataUrl === 'string' && savedJob.dataUrl.startsWith('data:')) return savedJob.dataUrl;
+    }
   }
   if (job.msgId) {
     const cm = await __swIdbGetV64('cm2_' + job.msgId);
@@ -714,6 +727,17 @@ async function __swLoadRawMediaFromIdbV64(job) {
   return '';
 }
 
+async function __swLoadRawMediaFromIdbV64(job) {
+  if (!job) return '';
+  const retryWaits = [0, 70, 150, 260, 420];
+  for (let att = 0; att < retryWaits.length; att++) {
+    if (retryWaits[att] > 0) await new Promise(r => setTimeout(r, retryWaits[att]));
+    const hit = await __swLoadRawMediaOnceFromIdbV76(job);
+    if (hit && hit.startsWith('data:')) return hit;
+  }
+  return '';
+}
+
 async function __swExecuteBackgroundVaultUploadV64(st) {
   const job = st.job || (await __swIdbGetV64('sw_bg_job_' + st.safeKey));
   if (!job || !job.room || !job.safeKey || !job.supabaseUrl || !job.supabaseKey) return false;
@@ -740,11 +764,9 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
     }, 11000, 3);
     if (!ok1) return false;
   } else {
-    if (st.doneSet.size === 0) {
-      await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
-        v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta, chunks: totalChunks, ts: nowTs
-      }, 9000, 2);
-    }
+    const headPrePromise = __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
+      v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta, chunks: totalChunks, ts: nowTs
+    }, 9000, 2).catch(() => false);
     const queue = [];
     for (let i = 0; i < totalChunks; i++) {
       if (!st.doneSet.has(i)) queue.push(i);
@@ -752,7 +774,7 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
     let cursor = 0;
     let lastProgTs = 0;
     const failed = [];
-    const concurrency = Math.min(12, Math.max(1, queue.length));
+    const concurrency = Math.min(18, Math.max(1, queue.length));
     const runWorker = async () => {
       while (!st.finished && cursor < queue.length) {
         const idx = queue[cursor++];
@@ -763,8 +785,10 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
         }, 11500, 3);
         if (ok) {
           st.doneSet.add(idx);
+          const curMeta = (st.job && st.job.meta) || meta;
+          const curMsgId = (st.job && st.job.msgId) || (curMeta && curMeta.msgId) || msgId;
           const nowP = Date.now();
-          if (kind === 'chat_video' && msgId && !(meta && meta.isPrestage) && (st.doneSet.size === totalChunks || st.doneSet.size === 1 || (nowP - lastProgTs) >= 420)) {
+          if (kind === 'chat_video' && curMsgId && !(curMeta && curMeta.isPrestage) && (st.doneSet.size === totalChunks || st.doneSet.size === 1 || (nowP - lastProgTs) >= 320)) {
             lastProgTs = nowP;
             __swEmitSignalV64(sbUrl, sbKey, room, {
               v: 'pro2_signal',
@@ -798,21 +822,28 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
       await __swIdbPutV64('sw_bg_job_' + safeKey, job);
       return false;
     }
-    const okHead = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
-      v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta, chunks: totalChunks, ts: nowTs
-    }, 11000, 3);
-    if (!okHead) return false;
+    const finalMeta = (st.job && st.job.meta) || meta;
+    const preHeadOk = await headPrePromise;
+    const needFinalHead = !preHeadOk || finalMeta !== meta || !!(meta && meta.isPrestage);
+    if (needFinalHead) {
+      const okHead = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
+        v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta: finalMeta, chunks: totalChunks, ts: nowTs
+      }, 11000, 3);
+      if (!okHead) return false;
+    }
   }
 
-  const albumId = job.albumId || (meta && meta.albumId) || '';
-  if (msgId && !(meta && meta.isPrestage) && (kind === 'chat_video' || kind === 'chat_photo' || kind === 'chat_voice')) {
+  const finalMetaOut = (st.job && st.job.meta) || meta;
+  const finalMsgIdOut = (st.job && st.job.msgId) || (finalMetaOut && finalMetaOut.msgId) || msgId;
+  const albumId = (st.job && st.job.albumId) || (finalMetaOut && finalMetaOut.albumId) || '';
+  if (finalMsgIdOut && !(finalMetaOut && finalMetaOut.isPrestage) && (kind === 'chat_video' || kind === 'chat_photo' || kind === 'chat_voice')) {
     await __swEmitSignalV64(sbUrl, sbKey, room, {
       v: 'pro2_signal',
       kind: 'video_vault_ready',
       ts: Date.now(),
       sigId: `swr_${Date.now()}_${safeKey.slice(-8)}`,
       myRole,
-      msgId,
+      msgId: finalMsgIdOut,
       vaultKey: safeKey,
       mediaKind: kind,
       doneChunks: totalChunks,
@@ -889,7 +920,7 @@ function __swEnsureUploadMonitorV64(safeKey, initialJob, immediateTakeover) {
       while (!st.finished && !st.takeoverNow) {
         await new Promise(r => setTimeout(r, 260));
         if (st.finished || st.takeoverNow) break;
-        if ((Date.now() - st.lastBeatTs) >= 750) {
+        if ((Date.now() - st.lastBeatTs) >= 520) {
           st.takeoverNow = true;
           break;
         }

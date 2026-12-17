@@ -2840,35 +2840,40 @@ public class ChanwanPushService extends Service {
     }
 
     private static boolean postSupabaseEventRowStatic(String room, String kind, JSONObject payloadObj, int timeoutMs) {
-        HttpURLConnection c = null;
-        try {
-            JSONObject row = new JSONObject();
-            row.put("room_id", room);
-            row.put("kind", kind);
-            row.put("payload", payloadObj);
-            byte[] bytes = row.toString().getBytes("UTF-8");
-            c = (HttpURLConnection) new URL(SUPABASE_URL + "/rest/v1/couple_sync_events").openConnection();
-            c.setRequestMethod("POST");
-            c.setDoOutput(true);
-            c.setFixedLengthStreamingMode(bytes.length);
-            c.setConnectTimeout(5500);
-            c.setReadTimeout(timeoutMs);
-            c.setRequestProperty("apikey", SUPABASE_KEY);
-            c.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
-            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            c.setRequestProperty("Prefer", "return=minimal");
-            c.setRequestProperty("Connection", "keep-alive");
-            OutputStream os = c.getOutputStream();
-            os.write(bytes);
-            os.flush();
-            os.close();
-            int code = c.getResponseCode();
-            drainHttpStreamForKeepAlive(c, code);
-            return code >= 200 && code < 300;
-        } catch (Throwable ignored) {
-            if (c != null) { try { c.disconnect(); } catch (Throwable ignoredC) {} }
-            return false;
+        for (int att = 0; att < 3; att++) {
+            HttpURLConnection c = null;
+            try {
+                JSONObject row = new JSONObject();
+                row.put("room_id", room);
+                row.put("kind", kind);
+                row.put("payload", payloadObj);
+                byte[] bytes = row.toString().getBytes("UTF-8");
+                c = (HttpURLConnection) new URL(SUPABASE_URL + "/rest/v1/couple_sync_events").openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setFixedLengthStreamingMode(bytes.length);
+                c.setConnectTimeout(5500);
+                c.setReadTimeout(timeoutMs);
+                c.setRequestProperty("apikey", SUPABASE_KEY);
+                c.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                c.setRequestProperty("Prefer", "return=minimal");
+                c.setRequestProperty("Connection", "keep-alive");
+                OutputStream os = c.getOutputStream();
+                os.write(bytes);
+                os.flush();
+                os.close();
+                int code = c.getResponseCode();
+                drainHttpStreamForKeepAlive(c, code);
+                if (code >= 200 && code < 300) return true;
+            } catch (Throwable ignored) {
+                if (c != null) { try { c.disconnect(); } catch (Throwable ignoredC) {} }
+            }
+            if (att + 1 < 3) {
+                try { Thread.sleep(150L * (att + 1)); } catch (Throwable ignoredSl) {}
+            }
         }
+        return false;
     }
 
     private static void emitNativeMediaSignalStatic(String room, String myRole, String sigKind, String msgId, String vaultKey, String mediaKind, int doneChunks, int totalChunks) {
@@ -2879,7 +2884,10 @@ public class ChanwanPushService extends Service {
             sig.put("ts", System.currentTimeMillis());
             sig.put("sigId", "nsg_" + System.currentTimeMillis() + "_" + Math.abs((vaultKey + sigKind + doneChunks).hashCode()));
             sig.put("myRole", myRole);
-            sig.put("msgId", msgId);
+            if (msgId != null && !msgId.isEmpty()) {
+                if ("single_album_vault_ready".equals(sigKind)) sig.put("albumId", msgId);
+                else sig.put("msgId", msgId);
+            }
             sig.put("vaultKey", vaultKey);
             sig.put("mediaKind", mediaKind);
             if (totalChunks > 0) {
@@ -2962,7 +2970,7 @@ public class ChanwanPushService extends Service {
                 if (!ok1) return false;
                 MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, 1, 1);
             } else {
-                JSONObject headPre = new JSONObject();
+                final JSONObject headPre = new JSONObject();
                 headPre.put("v", "cw_vm_head_v1");
                 headPre.put("itemKey", safeKey);
                 headPre.put("kind", kind);
@@ -2970,7 +2978,8 @@ public class ChanwanPushService extends Service {
                 headPre.put("meta", meta);
                 headPre.put("chunks", totalChunks);
                 headPre.put("ts", nowTs);
-                upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 9000, 2);
+                final Future<Boolean> headPreFuture = NATIVE_CHUNK_HTTP_POOL.submit(() ->
+                        upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 9000, 2));
                 MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, Math.max(1, totalChunks / 15), totalChunks);
 
                 final Set<Integer> doneSet = (completedIdxSet != null)
@@ -3005,9 +3014,9 @@ public class ChanwanPushService extends Service {
                                     MainActivity.notifyNativeMediaUploadProgress(uploadId, msgId, curDone, totalChunks);
                                     if ("chat_video".equals(kind) && !msgId.isEmpty()) {
                                         long nowP = System.currentTimeMillis();
-                                        boolean shouldEmit = (curDone == totalChunks);
+                                        boolean shouldEmit = (curDone == totalChunks || curDone == 1);
                                         synchronized (lastProgSigMs) {
-                                            if (!shouldEmit && (nowP - lastProgSigMs[0]) >= 850L) {
+                                            if (!shouldEmit && (nowP - lastProgSigMs[0]) >= 360L) {
                                                 lastProgSigMs[0] = nowP;
                                                 shouldEmit = true;
                                             }
@@ -3025,11 +3034,16 @@ public class ChanwanPushService extends Service {
                     }
                 }
                 if (doneSet.size() < totalChunks) return false;
-                if (!upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 10000, 3)) return false;
+                boolean headPreDoneOk = false;
+                try { headPreDoneOk = Boolean.TRUE.equals(headPreFuture.get()); } catch (Throwable ignoredHf) {}
+                if (!headPreDoneOk && !upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 10000, 3)) return false;
             }
 
+            final String albumIdMeta = (meta != null) ? meta.optString("albumId", "") : "";
             if (!msgId.isEmpty() && ("chat_video".equals(kind) || "chat_photo".equals(kind) || "chat_voice".equals(kind))) {
                 emitNativeMediaSignalStatic(room, myRole, "video_vault_ready", msgId, safeKey, kind, totalChunks, totalChunks);
+            } else if (!albumIdMeta.isEmpty() && ("album_video".equals(kind) || "album_photo".equals(kind))) {
+                emitNativeMediaSignalStatic(room, myRole, "single_album_vault_ready", albumIdMeta, safeKey, kind, totalChunks, totalChunks);
             }
             return true;
         } catch (Throwable ignored) {
