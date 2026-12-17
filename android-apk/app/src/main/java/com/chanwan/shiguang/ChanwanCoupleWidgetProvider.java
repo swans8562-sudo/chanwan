@@ -1573,9 +1573,19 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String cleanBody = body.trim();
             if (isSelfAuthoredLine(cleanBody, isJc)) return;
 
-            boolean isEventNotif = title != null && (title.contains("하트") || title.contains("공부") || title.contains("학습")
+            boolean isNonChatActivityNoise = cleanBody.contains("물주기") || cleanBody.contains("浇水")
+                    || cleanBody.contains(" XP") || cleanBody.contains("라벤더") || cleanBody.contains("薰衣草");
+            boolean isEventNotif = isNonChatActivityNoise || (title != null && (title.contains("하트") || title.contains("공부") || title.contains("학습")
                     || title.contains("앨범") || title.contains("사진") || title.contains("일기") || title.contains("취침")
-                    || title.contains("기상") || title.contains("상태") || title.contains("기분") || title.contains("心跳") || title.contains("学习"));
+                    || title.contains("기상") || title.contains("상태") || title.contains("기분") || title.contains("라벤더")
+                    || title.contains("물주기") || title.contains("心跳") || title.contains("学习") || title.contains("薰衣草") || title.contains("浇水")));
+            if (isNonChatActivityNoise) {
+                String existingRealMsg = prefs.getString("widget_last_real_partner_msg", "");
+                if (existingRealMsg != null && !existingRealMsg.trim().isEmpty()
+                        && !existingRealMsg.contains("물주기") && !existingRealMsg.contains("浇水") && !existingRealMsg.contains(" XP")) {
+                    return;
+                }
+            }
 
             String preview;
             if (cleanBody.startsWith("징찬") || cleanBody.startsWith("秀完") || cleanBody.startsWith("💬") || cleanBody.startsWith("💓")) {
