@@ -3,6 +3,7 @@ package com.chanwan.shiguang;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.assist.AssistContent;
 import android.app.AlertDialog;
 import android.app.KeyguardManager;
 import android.app.NotificationChannel;
@@ -18,6 +19,9 @@ import android.content.ContentValues;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Point;
+import android.graphics.Rect;
+import android.os.SystemClock;
 import android.media.MediaScannerConnection;
 import android.os.Environment;
 import android.media.AudioAttributes;
@@ -47,7 +51,9 @@ import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.util.Base64;
 import android.view.Gravity;
+import android.view.ScrollCaptureTarget;
 import android.view.View;
+import android.view.ViewStructure;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
@@ -86,19 +92,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 662;
-    private static final String APK_VER_NAME = "Royal · v70";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 37000;
+    private static final int APK_BUILD_VER = 667;
+    private static final String APK_VER_NAME = "Royal · v75";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 37500;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
     private volatile boolean mediaUploadInProgress = false;
+    private volatile boolean wasPausedSinceLastFocus = true;
+    private volatile long lastTransientFocusLostUptimeMs = 0L;
     private PowerManager.WakeLock mediaUploadWakeLock = null;
     private WifiManager.WifiLock mediaUploadWifiLock = null;
     private final Runnable mediaUploadTimeoutReleaseTask = () -> setMediaUploadActiveOnUi(false);
@@ -347,7 +356,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_662')){sessionStorage.setItem('cw_apk_sw_purged_662','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_667')){sessionStorage.setItem('cw_apk_sw_purged_667','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1802,6 +1811,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        wasPausedSinceLastFocus = true;
+        lastTransientFocusLostUptimeMs = 0L;
         try { uiHandler.removeCallbacks(periodicFgAutoOtaTask); } catch (Throwable ignored) {}
         updateForegroundState(false);
         if (webView != null) {
@@ -2856,10 +2867,44 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onProvideAssistContent(AssistContent outContent) {
+        // Royal · v71: Instant 0ms no-op prevents Samsung Smart Capture / Bixby screenshot Assist IPC stall
+    }
+
+    @Override
+    public void onProvideAssistData(Bundle data) {
+        // Royal · v71: Instant 0ms no-op prevents screenshot Assist data bundle stall
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        final boolean trulyActiveNow = hasFocus && isDeviceUnlockedAndInteractive();
+        final boolean unlockedNow = isDeviceUnlockedAndInteractive();
+        if (!hasFocus) {
+            if (unlockedNow && !wasPausedSinceLastFocus) {
+                // Transient system overlay (Samsung Screenshot Toolbar / volume HUD) — keep app warm & zero IPC churn
+                lastTransientFocusLostUptimeMs = SystemClock.uptimeMillis();
+                return;
+            }
+            updateForegroundState(false);
+            if (!unlockedNow && webView != null) {
+                try { webView.evaluateJavascript("if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(false);", null); } catch (Throwable ignored) {}
+            }
+            return;
+        }
+        final boolean isTransientOverlayReturn = !wasPausedSinceLastFocus
+                && lastTransientFocusLostUptimeMs > 0L
+                && (SystemClock.uptimeMillis() - lastTransientFocusLostUptimeMs) < 15000L;
+        wasPausedSinceLastFocus = false;
+        lastTransientFocusLostUptimeMs = 0L;
+        final boolean trulyActiveNow = unlockedNow;
         updateForegroundState(trulyActiveNow);
+        if (hasFocus && (nativeFullscreenEnabled || customVideoFsView != null)) {
+            applyImmersiveSystemUi(true);
+        }
+        if (isTransientOverlayReturn) {
+            return;
+        }
         if (trulyActiveNow) {
             if (webView != null) {
                 try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
@@ -2867,13 +2912,8 @@ public class MainActivity extends Activity {
             }
             enableHighRefreshRateDisplay();
             nudgeForegroundWebViewSync();
-        } else if (!hasFocus && !isDeviceUnlockedAndInteractive() && webView != null) {
-            try { webView.evaluateJavascript("if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(false);", null); } catch (Throwable ignored) {}
         }
-        if (hasFocus && (nativeFullscreenEnabled || customVideoFsView != null)) {
-            applyImmersiveSystemUi(true);
-        }
-        if (hasFocus && webView != null) {
+        if (webView != null) {
             webView.post(new Runnable() {
                 @Override
                 public void run() {
@@ -2928,6 +2968,21 @@ public class MainActivity extends Activity {
                 return;
             }
             super.onWindowVisibilityChanged(visibility);
+        }
+
+        @Override
+        public void onProvideVirtualStructure(ViewStructure structure) {
+            // Royal · v71: Block synchronous 1-2.5s Chromium full-DOM AXTree Binder dump during OS screenshot / Smart Capture
+        }
+
+        @Override
+        public void onProvideContentCaptureStructure(ViewStructure structure, int flags) {
+            // Royal · v71: Zero UI-thread ContentCapture DOM walk
+        }
+
+        @Override
+        public void onScrollCaptureSearch(Rect localVisibleRect, Point windowOffset, Consumer<ScrollCaptureTarget> targets) {
+            // Royal · v71: Block Android 12+ synchronous Chromium ScrollCapture compositor freeze on screenshot
         }
     }
 
