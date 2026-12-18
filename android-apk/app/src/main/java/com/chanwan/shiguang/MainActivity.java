@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 693;
-    private static final String APK_VER_NAME = "Royal · v99";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 39800;
+    private static final int APK_BUILD_VER = 696;
+    private static final String APK_VER_NAME = "Royal · v101";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 40100;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -361,7 +361,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1099';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1101';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -3653,7 +3653,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public synchronized void stopNativeAudioRecordAsync(final String reqId) {
             nativeHoldToTalkArmed = false;
-            pauseActiveRecorderImmediatelyOnRelease();
+            final long startedSnapMs = nativeRecStartedAtMs;
+            final boolean wasPausedSnap = (nativeRecPausedAtMs > 0L);
+            if (!wasPausedSnap && startedSnapMs > 0L && (System.currentTimeMillis() - startedSnapMs) >= 480L) {
+                pauseActiveRecorderImmediatelyOnRelease();
+            }
             final MediaRecorder mr = nativeRecorder;
             final File recF = nativeRecFile;
             nativeRecorder = null;
@@ -3665,6 +3669,10 @@ public class MainActivity extends Activity {
                 String dataUrl = "";
                 if (mr != null) {
                     try {
+                        long el = startedSnapMs > 0L ? (System.currentTimeMillis() - startedSnapMs) : 500L;
+                        if (!wasPausedSnap && el < 460L) {
+                            try { Thread.sleep(460L - el); } catch (InterruptedException ignoredInt) {}
+                        }
                         mr.stop();
                         dataUrl = readRecordedFileToBase64(recF);
                     } catch (Exception ignored) {}
