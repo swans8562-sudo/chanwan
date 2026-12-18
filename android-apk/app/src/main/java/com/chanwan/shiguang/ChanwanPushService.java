@@ -64,8 +64,10 @@ public class ChanwanPushService extends Service {
     public static final int FG_NOTIF_ID = 1;
     public static final String CH_FG = "chanwan_fg_silent_v3";
     private static final String CH_FG_LEGACY = "chanwan_fg_channel";
-    public static final String CH_MSG = "chanwan_msg_instant_v4";
+    public static final String CH_MSG = "chanwan_msg_phone_sync_v5";
+    private static final String CH_MSG_LEGACY_V4 = "chanwan_msg_instant_v4";
     private static final String CH_MSG_LEGACY_V3 = "chanwan_msg_instant_v3";
+    private static final Object sChSyncLock = new Object();
     private static final String CH_MSG_SILENT = "chanwan_msg_silent_v2";
     private static final String GRP_FG_DAEMON = "cw_fg_daemon_only";
     private static final String GRP_MSG_ALERTS = "cw_live_partner_msgs";
@@ -1069,14 +1071,92 @@ public class ChanwanPushService extends Service {
         } catch (Exception ignored) {}
     }
 
+    public static String resolveSyncedMsgChannelId(Context ctx) {
+        if (ctx == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return CH_MSG;
+        synchronized (sChSyncLock) {
+            try {
+                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null) return CH_MSG;
+                SharedPreferences prefs = ctx.getSharedPreferences("cw_prefs", Context.MODE_PRIVATE);
+                boolean isJc = "jingchan".equals(prefs.getString("role", "suwan"));
+                String activeId = prefs.getString("active_msg_ch_id_v96", CH_MSG);
+                if (activeId == null || activeId.trim().isEmpty()) activeId = CH_MSG;
+
+                android.net.Uri actualSysUri = null;
+                try {
+                    actualSysUri = android.media.RingtoneManager.getActualDefaultRingtoneUri(ctx, android.media.RingtoneManager.TYPE_NOTIFICATION);
+                } catch (Throwable ignoredAct) {}
+                String actualStr = actualSysUri != null ? actualSysUri.toString() : "";
+                String prevGlobalStr = prefs.getString("last_phone_global_notif_uri_v96", "");
+                boolean globalPhoneSoundChanged = !actualStr.isEmpty() && !prevGlobalStr.isEmpty() && !actualStr.equals(prevGlobalStr);
+
+                NotificationChannel existing = nm.getNotificationChannel(activeId);
+                boolean needRotate = false;
+                boolean preserveBypassDnd = false;
+                if (existing != null && globalPhoneSoundChanged) {
+                    android.net.Uri chSound = existing.getSound();
+                    preserveBypassDnd = existing.canBypassDnd();
+                    // If One UI / Android froze an old concrete URI on the channel (not DEFAULT_NOTIFICATION_URI and not user-muted null),
+                    // rotate to a fresh synced channel so OS banners immediately play the phone's new notification sound!
+                    if (chSound != null
+                            && !android.provider.Settings.System.DEFAULT_NOTIFICATION_URI.equals(chSound)
+                            && (actualSysUri == null || !actualSysUri.equals(chSound))) {
+                        needRotate = true;
+                    }
+                }
+                if (needRotate) {
+                    String oldId = activeId;
+                    int seq = prefs.getInt("active_msg_ch_seq_v96", 0) + 1;
+                    activeId = CH_MSG + "_" + seq;
+                    prefs.edit()
+                            .putInt("active_msg_ch_seq_v96", seq)
+                            .putString("active_msg_ch_id_v96", activeId)
+                            .putString("last_phone_global_notif_uri_v96", actualStr)
+                            .apply();
+                    try { nm.deleteNotificationChannel(oldId); } catch (Throwable ignoredDel) {}
+                    existing = null;
+                } else if (!actualStr.isEmpty() && !actualStr.equals(prevGlobalStr)) {
+                    prefs.edit().putString("last_phone_global_notif_uri_v96", actualStr).apply();
+                }
+
+                if (existing == null) {
+                    String chTitle = isJc ? "⚡ 实时消息 · 即时提醒" : "⚡ 실시간 메시지 · 즉시 알림";
+                    NotificationChannel msg = new NotificationChannel(activeId, chTitle, NotificationManager.IMPORTANCE_HIGH);
+                    msg.enableLights(true);
+                    msg.enableVibration(true);
+                    msg.setShowBadge(true);
+                    if (preserveBypassDnd) {
+                        try { msg.setBypassDnd(true); } catch (Throwable ignoredDnd) {}
+                    }
+                    android.media.AudioAttributes notifAttrs = new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build();
+                    msg.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, notifAttrs);
+                    msg.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                    nm.createNotificationChannel(msg);
+                }
+                return activeId;
+            } catch (Throwable ignored) {
+                return CH_MSG;
+            }
+        }
+    }
+
     private void createChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm == null) return;
             try { nm.deleteNotificationChannel(CH_FG_LEGACY); } catch (Throwable ignored) {}
             try { nm.deleteNotificationChannel(CH_MSG_LEGACY_V3); } catch (Throwable ignored) {}
-            NotificationChannel fg = new NotificationChannel(CH_FG, "상단 '대기 중' 고정바 (끄면 완전히 숨김)", NotificationManager.IMPORTANCE_MIN);
-            fg.setDescription("이 항목만 꺼도 실시간 메시지 푸시 알림은 100% 정상 작동해요.");
+            try { nm.deleteNotificationChannel(CH_MSG_LEGACY_V4); } catch (Throwable ignored) {}
+            boolean isJc = "jingchan".equals(getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan"));
+            NotificationChannel fg = new NotificationChannel(
+                    CH_FG,
+                    isJc ? "顶部后台常驻栏（关闭即可永久隐藏）" : "상단 '대기 중' 고정바 (끄면 완전히 숨김)",
+                    NotificationManager.IMPORTANCE_MIN
+            );
+            fg.setDescription(isJc ? "仅关闭此项即可隐藏常驻栏，实时消息通知 100% 正常弹窗响铃。" : "이 항목만 꺼도 실시간 메시지 푸시 알림은 100% 정상 작동해요.");
             fg.setShowBadge(false);
             fg.enableLights(false);
             fg.enableVibration(false);
@@ -1084,20 +1164,13 @@ public class ChanwanPushService extends Service {
             fg.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
             nm.createNotificationChannel(fg);
 
-            NotificationChannel msg = new NotificationChannel(CH_MSG, "⚡ 실시간 메시지 · 즉시 알림", NotificationManager.IMPORTANCE_HIGH);
-            msg.enableLights(true);
-            msg.enableVibration(true);
-            msg.setShowBadge(true);
-            android.net.Uri defSoundUri = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
-            android.media.AudioAttributes notifAttrs = new android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-            msg.setSound(defSoundUri, notifAttrs);
-            msg.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            nm.createNotificationChannel(msg);
+            resolveSyncedMsgChannelId(this);
 
-            NotificationChannel silentMsg = new NotificationChannel(CH_MSG_SILENT, "무음 메시지 · 조용한 알림", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel silentMsg = new NotificationChannel(
+                    CH_MSG_SILENT,
+                    isJc ? "静音消息 · 安静提醒" : "무음 메시지 · 조용한 알림",
+                    NotificationManager.IMPORTANCE_LOW
+            );
             silentMsg.enableVibration(false);
             silentMsg.setSound(null, null);
             silentMsg.setShowBadge(true);
@@ -2419,11 +2492,18 @@ public class ChanwanPushService extends Service {
         String shownBody = hidePreview ? (isJcPref ? "收到一条新消息 💌" : "새 메시지가 도착했어요 💌") : body;
         boolean shouldRing = soundOn && !onlyAlertOnce;
 
+        String activeMsgCh = resolveSyncedMsgChannelId(this);
         Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                ? new Notification.Builder(this, shouldRing ? CH_MSG : CH_MSG_SILENT)
+                ? new Notification.Builder(this, shouldRing ? activeMsgCh : CH_MSG_SILENT)
                 : new Notification.Builder(this);
+        int compatDefaults = shouldRing
+                ? (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? (Notification.DEFAULT_VIBRATE | Notification.DEFAULT_LIGHTS)
+                        : Notification.DEFAULT_ALL)
+                : 0;
         b.setContentTitle(shownTitle)
                 .setContentText(shownBody)
+                .setTicker(shownTitle + ": " + shownBody)
                 .setStyle(new Notification.BigTextStyle().bigText(shownBody))
                 .setSmallIcon(R.drawable.ic_stat_heart)
                 .setNumber(1)
@@ -2435,7 +2515,7 @@ public class ChanwanPushService extends Service {
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setVisibility(hidePreview ? Notification.VISIBILITY_SECRET : Notification.VISIBILITY_PUBLIC)
                 .setPriority(shouldRing ? Notification.PRIORITY_HIGH : Notification.PRIORITY_LOW)
-                .setDefaults(shouldRing ? Notification.DEFAULT_ALL : 0)
+                .setDefaults(compatDefaults)
                 .setContentIntent(pi);
 
         // Attach Inline Direct Reply Action (Android 7.0+ / API 24+) so user can reply without leaving YouTube/games!
@@ -3105,7 +3185,7 @@ public class ChanwanPushService extends Service {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm != null && notifId != 0) {
                 Notification.Builder ack = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        ? new Notification.Builder(this, CH_MSG)
+                        ? new Notification.Builder(this, resolveSyncedMsgChannelId(this))
                         : new Notification.Builder(this);
                 ack.setSmallIcon(R.drawable.ic_stat_heart)
                         .setContentTitle(isJc ? "💌 已发送回复" : "💌 답장을 보냈어요")

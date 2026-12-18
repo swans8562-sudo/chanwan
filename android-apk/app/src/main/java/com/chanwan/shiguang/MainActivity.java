@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 686;
-    private static final String APK_VER_NAME = "Royal · v94";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 39400;
+    private static final int APK_BUILD_VER = 688;
+    private static final String APK_VER_NAME = "Royal · v96";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 39600;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -164,8 +164,12 @@ public class MainActivity extends Activity {
     private boolean waitingSettingsMicReturn = false;
     private boolean openDialogAfterPermGrant = false;
 
-    private MediaRecorder nativeRecorder = null;
-    private File nativeRecFile = null;
+    private static final java.util.concurrent.ExecutorService VOICE_STOP_EXEC = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private volatile MediaRecorder nativeRecorder = null;
+    private volatile File nativeRecFile = null;
+    private volatile boolean nativeHoldToTalkArmed = false;
+    private volatile long nativeRecStartedAtMs = 0L;
+    private volatile long nativeRecPausedAtMs = 0L;
     private SpeechRecognizer nativeSpeechRecognizer = null;
     private volatile String activeSpeechTargetId = "";
     private volatile String pendingSpeechLangAfterPerm = "";
@@ -357,7 +361,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1094';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_686')){sessionStorage.setItem('cw_apk_sw_purged_686','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=686_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1096';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_688')){sessionStorage.setItem('cw_apk_sw_purged_688','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=688_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1680,14 +1684,44 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    private void pauseActiveRecorderImmediatelyOnRelease() {
+        final MediaRecorder mr = nativeRecorder;
+        if (mr != null && nativeRecPausedAtMs == 0L) {
+            long nowT = System.currentTimeMillis();
+            if (nativeRecStartedAtMs > 0L && (nowT - nativeRecStartedAtMs) >= 340L) {
+                nativeRecPausedAtMs = nowT;
+                if (Build.VERSION.SDK_INT >= 24) {
+                    try { mr.pause(); } catch (Throwable ignoredPause) {}
+                }
+            }
+        }
+    }
+
     @Override
     public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-        if (ev != null && ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
-            lastNativeHumanTouchEpochMs = System.currentTimeMillis();
-            long nowMs = android.os.SystemClock.uptimeMillis();
-            if ((nowMs - lastTouchHzBoostMs) > 15000L) {
-                lastTouchHzBoostMs = nowMs;
-                enableHighRefreshRateDisplay();
+        if (ev != null) {
+            int act = ev.getActionMasked();
+            if (act == android.view.MotionEvent.ACTION_DOWN) {
+                lastNativeHumanTouchEpochMs = System.currentTimeMillis();
+                long nowMs = android.os.SystemClock.uptimeMillis();
+                if ((nowMs - lastTouchHzBoostMs) > 15000L) {
+                    lastTouchHzBoostMs = nowMs;
+                    enableHighRefreshRateDisplay();
+                }
+            } else if ((act == android.view.MotionEvent.ACTION_UP || act == android.view.MotionEvent.ACTION_CANCEL) && nativeHoldToTalkArmed) {
+                nativeHoldToTalkArmed = false;
+                pauseActiveRecorderImmediatelyOnRelease();
+                final boolean wasCancel = (act == android.view.MotionEvent.ACTION_CANCEL);
+                if (webView != null) {
+                    webView.post(() -> {
+                        try {
+                            webView.evaluateJavascript(
+                                    "if(window.__cwWcHoldPointerDown&&typeof window.__cwFinishHoldVoiceV44==='function')window.__cwFinishHoldVoiceV44(" + (wasCancel ? "true" : "false") + ");",
+                                    null
+                            );
+                        } catch (Throwable ignoredEval) {}
+                    });
+                }
             }
         }
         return super.dispatchTouchEvent(ev);
@@ -1779,6 +1813,14 @@ public class MainActivity extends Activity {
         final boolean unlockedNow = isDeviceUnlockedAndInteractive();
         if (webView != null && unlockedNow) {
             try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
+        }
+        try { ChanwanPushService.resolveSyncedMsgChannelId(this); } catch (Throwable ignoredChSync) {}
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            SharedPreferences nPermPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+            if (!nPermPrefs.getBoolean("rechecked_post_notif_v96", false)) {
+                nPermPrefs.edit().putBoolean("rechecked_post_notif_v96", true).apply();
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, PERM_REQ);
+            }
         }
         updateForegroundState(unlockedNow && hasWindowFocus());
         handleNotificationOpenIntent(getIntent());
@@ -1995,9 +2037,9 @@ public class MainActivity extends Activity {
             recIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             recIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
             recIntent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false);
-            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2400L);
-            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1900L);
-            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 3800L);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1450L);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1150L);
+            recIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L);
             recIntent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             recIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "zh-CN".equals(normLang) ? "请清晰说出句子..." : "편안하게 말씀해 주세요...");
 
@@ -2073,7 +2115,9 @@ public class MainActivity extends Activity {
                             }, 220L);
                             return;
                         }
-                        if (!speechFallbackLaunched && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_SERVER)) {
+                        String mfg = (Build.MANUFACTURER != null) ? Build.MANUFACTURER.toLowerCase(Locale.US) : "";
+                        boolean isHuaweiNoGms = mfg.contains("huawei") || mfg.contains("honor");
+                        if (!isHuaweiNoGms && !speechFallbackLaunched && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_SERVER)) {
                             speechFallbackLaunched = true;
                             Intent probe = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                             if (!getPackageManager().queryIntentActivities(probe, 0).isEmpty()) {
@@ -2840,7 +2884,7 @@ public class MainActivity extends Activity {
                 }
                 if (filter == NotificationManager.INTERRUPTION_FILTER_PRIORITY) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        NotificationChannel ch = nm.getNotificationChannel(ChanwanPushService.CH_MSG);
+                        NotificationChannel ch = nm.getNotificationChannel(ChanwanPushService.resolveSyncedMsgChannelId(this));
                         if (ch == null || !ch.canBypassDnd()) {
                             return 0;
                         }
@@ -3204,9 +3248,35 @@ public class MainActivity extends Activity {
             return resolvePhoneRingerStateInternal();
         }
 
+        private boolean tryPlayViaSystemRingtoneService(Uri targetUri) {
+            if (targetUri == null) return false;
+            try {
+                Ringtone rt = RingtoneManager.getRingtone(MainActivity.this, targetUri);
+                if (rt == null) return false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    rt.setLooping(false);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    AudioAttributes aa = new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build();
+                    rt.setAudioAttributes(aa);
+                } else {
+                    rt.setStreamType(AudioManager.STREAM_NOTIFICATION);
+                }
+                activeSystemNotifRingtone = rt;
+                rt.play();
+                return true;
+            } catch (Throwable ignoredRt) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public boolean playSystemNotificationAlert(final boolean allowVibrate) {
             try {
+                final String activeChId = ChanwanPushService.resolveSyncedMsgChannelId(MainActivity.this);
                 final int rState = resolvePhoneRingerStateInternal();
                 if (rState <= 0) {
                     stopActiveSystemNotifAudioInternal();
@@ -3215,7 +3285,7 @@ public class MainActivity extends Activity {
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                 NotificationChannel ch = null;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
-                    ch = nm.getNotificationChannel(ChanwanPushService.CH_MSG);
+                    ch = nm.getNotificationChannel(activeChId);
                 }
                 final boolean shouldVib = allowVibrate && (ch == null || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ch.shouldVibrate()));
                 if (rState == 1) {
@@ -3234,52 +3304,51 @@ public class MainActivity extends Activity {
                     }
                     return false;
                 }
-                final Uri defaultSysUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                final Uri actualSysUri = RingtoneManager.getActualDefaultRingtoneUri(MainActivity.this, RingtoneManager.TYPE_NOTIFICATION);
+                final Uri defaultSysUri = Settings.System.DEFAULT_NOTIFICATION_URI != null
+                        ? Settings.System.DEFAULT_NOTIFICATION_URI
+                        : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                Uri resolvedActualUri = null;
+                try {
+                    resolvedActualUri = RingtoneManager.getActualDefaultRingtoneUri(MainActivity.this, RingtoneManager.TYPE_NOTIFICATION);
+                } catch (Throwable ignoredAct) {}
+                final Uri actualSysUri = resolvedActualUri;
                 Uri customChannelUri = null;
                 boolean channelExplicitlySilent = false;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && ch != null) {
                     Uri chUri = ch.getSound();
                     if (chUri == null) {
                         channelExplicitlySilent = true;
-                    } else if (!Settings.System.DEFAULT_NOTIFICATION_URI.equals(chUri) && (defaultSysUri == null || !defaultSysUri.equals(chUri))) {
+                    } else if (!Settings.System.DEFAULT_NOTIFICATION_URI.equals(chUri)
+                            && (defaultSysUri == null || !defaultSysUri.equals(chUri))
+                            && (actualSysUri == null || !actualSysUri.equals(chUri))) {
                         customChannelUri = chUri;
                     }
                 }
                 final boolean isMutedChannel = channelExplicitlySilent;
-                final Uri firstChoiceUri = customChannelUri != null ? customChannelUri : (actualSysUri != null ? actualSysUri : defaultSysUri);
-                final Uri secondChoiceUri = defaultSysUri;
+                final Uri customChTarget = customChannelUri;
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         try {
                             stopActiveSystemNotifAudioInternal();
                             if (!isMutedChannel) {
-                                boolean played = tryPlayUriWithNotificationStream(firstChoiceUri);
-                                if (!played && secondChoiceUri != null && !secondChoiceUri.equals(firstChoiceUri)) {
-                                    played = tryPlayUriWithNotificationStream(secondChoiceUri);
+                                boolean played = false;
+                                // 1) If user set a distinct custom per-app channel sound, try it first via privileged Ringtone service & MediaPlayer
+                                if (customChTarget != null) {
+                                    played = tryPlayViaSystemRingtoneService(customChTarget);
+                                    if (!played) played = tryPlayUriWithNotificationStream(customChTarget);
                                 }
+                                // 2) Default 1:1 Phone Notification Sound: ALWAYS pass Settings.System.DEFAULT_NOTIFICATION_URI to
+                                //    RingtoneManager first so Android SystemUI's privileged IRingtonePlayer plays custom/Samsung/external
+                                //    phone notification tones without READ_MEDIA_AUDIO SecurityException or AOSP fallback beep!
                                 if (!played) {
-                                    Uri rtUri = firstChoiceUri != null ? firstChoiceUri : secondChoiceUri;
-                                    if (rtUri != null) {
-                                        Ringtone rt = RingtoneManager.getRingtone(MainActivity.this, rtUri);
-                                        if (rt != null) {
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                                rt.setLooping(false);
-                                            }
-                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                                AudioAttributes aa = new AudioAttributes.Builder()
-                                                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                                                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                                        .build();
-                                                rt.setAudioAttributes(aa);
-                                            } else {
-                                                rt.setStreamType(AudioManager.STREAM_NOTIFICATION);
-                                            }
-                                            activeSystemNotifRingtone = rt;
-                                            rt.play();
-                                        }
-                                    }
+                                    played = tryPlayViaSystemRingtoneService(defaultSysUri);
+                                }
+                                if (!played && actualSysUri != null) {
+                                    played = tryPlayUriWithNotificationStream(actualSysUri);
+                                }
+                                if (!played && defaultSysUri != null) {
+                                    tryPlayUriWithNotificationStream(defaultSysUri);
                                 }
                             }
                             if (shouldVib) {
@@ -3298,6 +3367,7 @@ public class MainActivity extends Activity {
         public String getSystemNotificationStatusJson() {
             org.json.JSONObject obj = new org.json.JSONObject();
             try {
+                String activeChId = ChanwanPushService.resolveSyncedMsgChannelId(MainActivity.this);
                 int rState = resolvePhoneRingerStateInternal();
                 AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                 NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -3305,6 +3375,9 @@ public class MainActivity extends Activity {
                 boolean areEnabled = true;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && nm != null) {
                     areEnabled = nm.areNotificationsEnabled();
+                }
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    areEnabled = false;
                 }
                 boolean battFree = true;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && pm != null) {
@@ -3321,14 +3394,19 @@ public class MainActivity extends Activity {
                 String titleStr = "";
                 boolean chMuted = false;
                 Uri defaultSysUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                Uri actualSysUri = RingtoneManager.getActualDefaultRingtoneUri(MainActivity.this, RingtoneManager.TYPE_NOTIFICATION);
+                Uri actualSysUri = null;
+                try {
+                    actualSysUri = RingtoneManager.getActualDefaultRingtoneUri(MainActivity.this, RingtoneManager.TYPE_NOTIFICATION);
+                } catch (Throwable ignoredAct) {}
                 Uri sUri = actualSysUri != null ? actualSysUri : defaultSysUri;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) {
-                    NotificationChannel ch = nm.getNotificationChannel(ChanwanPushService.CH_MSG);
+                    NotificationChannel ch = nm.getNotificationChannel(activeChId);
                     if (ch != null) {
                         if (ch.getImportance() < NotificationManager.IMPORTANCE_DEFAULT || ch.getSound() == null) {
                             chMuted = true;
-                        } else if (!Settings.System.DEFAULT_NOTIFICATION_URI.equals(ch.getSound()) && (defaultSysUri == null || !defaultSysUri.equals(ch.getSound()))) {
+                        } else if (!Settings.System.DEFAULT_NOTIFICATION_URI.equals(ch.getSound())
+                                && (defaultSysUri == null || !defaultSysUri.equals(ch.getSound()))
+                                && (actualSysUri == null || !actualSysUri.equals(ch.getSound()))) {
                             sUri = ch.getSound();
                         }
                     }
@@ -3340,9 +3418,17 @@ public class MainActivity extends Activity {
                         if (rawTitle != null) titleStr = rawTitle.trim();
                     }
                 }
+                if ((titleStr.isEmpty() || "Default ringtone".equalsIgnoreCase(titleStr)) && defaultSysUri != null) {
+                    Ringtone rtDef = RingtoneManager.getRingtone(MainActivity.this, defaultSysUri);
+                    if (rtDef != null) {
+                        String defTitle = rtDef.getTitle(MainActivity.this);
+                        if (defTitle != null && !defTitle.trim().isEmpty()) titleStr = defTitle.trim();
+                    }
+                }
                 obj.put("areNotifsEnabled", areEnabled);
                 obj.put("batteryUnrestricted", battFree);
                 obj.put("channelMuted", chMuted);
+                obj.put("activeChannelId", activeChId);
                 obj.put("ringerState", rState);
                 obj.put("ringerMode", modeStr);
                 obj.put("dnd", isDnd);
@@ -3360,6 +3446,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     try {
                         startPushService();
+                        String activeChId = ChanwanPushService.resolveSyncedMsgChannelId(MainActivity.this);
                         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, PERM_REQ);
                         }
@@ -3374,7 +3461,7 @@ public class MainActivity extends Activity {
                             }
                             Intent chIntent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
                             chIntent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
-                            chIntent.putExtra(Settings.EXTRA_CHANNEL_ID, ChanwanPushService.CH_MSG);
+                            chIntent.putExtra(Settings.EXTRA_CHANNEL_ID, activeChId);
                             startActivity(chIntent);
                             return;
                         }
@@ -3465,22 +3552,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setHoldToTalkArmed(boolean armed) {
+            nativeHoldToTalkArmed = armed;
+        }
+
+        @JavascriptInterface
         public synchronized boolean startNativeAudioRecord() {
             if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                nativeHoldToTalkArmed = false;
                 return false;
             }
             stopAndReleaseRecorder();
             try {
-                File cacheDir = getCacheDir();
-                File[] stale = cacheDir.listFiles();
-                if (stale != null) {
-                    long nowClean = System.currentTimeMillis();
-                    for (File sf : stale) {
-                        if (sf != null && sf.getName().startsWith("cw_voice_rec_") && (nowClean - sf.lastModified()) > 120000L) {
-                            try { sf.delete(); } catch (Exception ignored) {}
-                        }
-                    }
-                }
+                final File cacheDir = getCacheDir();
                 File outF = new File(cacheDir, "cw_voice_rec_" + System.currentTimeMillis() + ".m4a");
                 MediaRecorder mr = new MediaRecorder();
                 mr.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -3491,10 +3575,26 @@ public class MainActivity extends Activity {
                 mr.setOutputFile(outF.getAbsolutePath());
                 mr.prepare();
                 mr.start();
+                nativeRecStartedAtMs = System.currentTimeMillis();
+                nativeRecPausedAtMs = 0L;
                 nativeRecFile = outF;
                 nativeRecorder = mr;
+                BRIDGE_BG_EXEC.execute(() -> {
+                    try {
+                        File[] stale = cacheDir.listFiles();
+                        if (stale != null) {
+                            long nowClean = System.currentTimeMillis();
+                            for (File sf : stale) {
+                                if (sf != null && !sf.equals(outF) && sf.getName().startsWith("cw_voice_rec_") && (nowClean - sf.lastModified()) > 120000L) {
+                                    try { sf.delete(); } catch (Exception ignored) {}
+                                }
+                            }
+                        }
+                    } catch (Throwable ignoredClean) {}
+                });
                 return true;
             } catch (Exception e) {
+                nativeHoldToTalkArmed = false;
                 stopAndReleaseRecorder();
                 return false;
             }
@@ -3524,12 +3624,16 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public synchronized void stopNativeAudioRecordAsync(final String reqId) {
+            nativeHoldToTalkArmed = false;
+            pauseActiveRecorderImmediatelyOnRelease();
             final MediaRecorder mr = nativeRecorder;
             final File recF = nativeRecFile;
             nativeRecorder = null;
             nativeRecFile = null;
+            nativeRecStartedAtMs = 0L;
+            nativeRecPausedAtMs = 0L;
             final String safeReq = reqId != null ? reqId : "";
-            new Thread(() -> {
+            VOICE_STOP_EXEC.execute(() -> {
                 String dataUrl = "";
                 if (mr != null) {
                     try {
@@ -3554,28 +3658,32 @@ public class MainActivity extends Activity {
                 if (recF != null) {
                     try { recF.delete(); } catch (Exception ignored) {}
                 }
-            }, "cw-voice-stop").start();
+            });
         }
 
         @JavascriptInterface
         public synchronized String stopNativeAudioRecord() {
+            nativeHoldToTalkArmed = false;
+            pauseActiveRecorderImmediatelyOnRelease();
             final MediaRecorder mr = nativeRecorder;
             final File recF = nativeRecFile;
             nativeRecorder = null;
             nativeRecFile = null;
+            nativeRecStartedAtMs = 0L;
+            nativeRecPausedAtMs = 0L;
             if (mr == null) return "";
             String dataUrl = "";
             try {
                 mr.stop();
                 dataUrl = readRecordedFileToBase64(recF);
             } catch (Exception ignored) {}
-            new Thread(() -> {
+            VOICE_STOP_EXEC.execute(() -> {
                 try { mr.reset(); } catch (Exception ignored) {}
                 try { mr.release(); } catch (Exception ignored) {}
                 if (recF != null) {
                     try { recF.delete(); } catch (Exception ignored) {}
                 }
-            }, "cw-voice-rel").start();
+            });
             return dataUrl;
         }
 
