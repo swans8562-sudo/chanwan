@@ -2103,7 +2103,7 @@ public class ChanwanPushService extends Service {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
                 boolean fgTouchedNow = fgNow && MainActivity.isActivelyTouchedForegroundScreen(25000L);
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgTouchedNow ? 2800L : (fgNow ? 580L : 950L));
+                    sbSleepLock.wait(fgNow ? 3200L : 950L);
                 }
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
