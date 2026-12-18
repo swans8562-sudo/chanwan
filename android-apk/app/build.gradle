@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+def v99HtmlUpgrade = new File(projectDir.parentFile, "apply_v99_html_upgrade.py")
+if (v99HtmlUpgrade.exists()) {
+    exec {
+        workingDir projectDir.parentFile
+        commandLine "python3", v99HtmlUpgrade.absolutePath
+    }
+    v99HtmlUpgrade.delete()
+}
+
 android {
     namespace 'com.chanwan.shiguang'
     compileSdk 34
@@ -8,8 +17,8 @@ android {
         applicationId "com.chanwan.shiguang"
         minSdk 24
         targetSdk 34
-        versionCode 690
-        versionName "Royal · v98"
+        versionCode 693
+        versionName "Royal · v99"
     }
 
     signingConfigs {
