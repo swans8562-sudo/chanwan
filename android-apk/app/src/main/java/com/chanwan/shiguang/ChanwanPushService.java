@@ -1387,6 +1387,9 @@ public class ChanwanPushService extends Service {
             String ver = pObj.optString("v", "");
             if ("pro2_signal".equals(ver)) {
                 String kind = pObj.optString("kind", "");
+                if ("remote_force_update".equals(kind)) {
+                    MainActivity.prestageSeoulOtaInBackground(getApplicationContext());
+                }
                 boolean isImportantQueueKind = "chat_msg_fast".equals(kind) || "os_push_fast".equals(kind) || "ai_trans".equals(kind)
                         || "video_vault_ready".equals(kind) || "partner_event_push".equals(kind)
                         || "react".equals(kind) || "edit".equals(kind) || "delete".equals(kind)
@@ -2156,6 +2159,10 @@ public class ChanwanPushService extends Service {
                             if ("pro2_signal".equals(evVer)) {
                                 String rawEpStr = rescuedEpStr;
                                 String ek = ep.optString("kind", "");
+                                if ("remote_force_update".equals(ek)) {
+                                    enqueuePendingWebViewPacket(prefs, rawEpStr);
+                                    MainActivity.prestageSeoulOtaInBackground(getApplicationContext());
+                                }
                                 if ("chat_msg_fast".equals(ek)) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
                                     JSONObject em = ep.optJSONObject("msg");

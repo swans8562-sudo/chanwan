@@ -89,6 +89,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -99,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 681;
-    private static final String APK_VER_NAME = "Royal · v89";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 38900;
+    private static final int APK_BUILD_VER = 684;
+    private static final String APK_VER_NAME = "Royal · v92";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 39200;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -356,7 +357,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1052';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_681')){sessionStorage.setItem('cw_apk_sw_purged_681','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=531_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1092';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_684')){sessionStorage.setItem('cw_apk_sw_purged_684','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=684_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var s=JSON.parse(localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'{}');r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||s.myRole||'suwan'));rm=rm||(s.settings&&s.settings.cloudSyncRoom)||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -773,6 +774,70 @@ public class MainActivity extends Activity {
     private WebResourceResponse interceptChanwanWebRequest(WebResourceRequest request) {
                 if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) return null;
                 Uri u = request.getUrl();
+                if (u != null && u.getHost() != null && u.getPath() != null && u.getPath().toLowerCase().endsWith(".gif")) {
+                    String gh = u.getHost().toLowerCase();
+                    String gp = u.getPath();
+                    boolean isFastPgifHost = "media.tenor.com".equals(gh)
+                            || gh.endsWith(".giphy.com")
+                            || gh.endsWith("v2fy.com")
+                            || ("raw.githubusercontent.com".equals(gh) && gp.contains("/ChineseBQB/"));
+                    if (isFastPgifHost) {
+                        try {
+                            final File pgifDir = new File(getFilesDir(), "wx_pgif_v1");
+                            if (!pgifDir.exists()) pgifDir.mkdirs();
+                            String rawKey = gh + "_" + gp;
+                            String safeGifKey = Integer.toHexString(rawKey.hashCode()) + "_" + gp.substring(Math.max(0, gp.length() - 28)).replaceAll("[^a-zA-Z0-9._-]", "_");
+                            final File cachedGif = new File(pgifDir, safeGifKey);
+                            if (cachedGif.exists() && cachedGif.length() > 128L) {
+                                java.util.Map<String, String> gifHdrs = new java.util.HashMap<>();
+                                gifHdrs.put("Access-Control-Allow-Origin", "*");
+                                gifHdrs.put("Cache-Control", "public, max-age=604800");
+                                return new WebResourceResponse("image/gif", null, 200, "OK", gifHdrs, new FileInputStream(cachedGif));
+                            }
+                            final String warmGifUrl = u.toString();
+                            BRIDGE_BG_EXEC.execute(() -> {
+                                if (cachedGif.exists() && cachedGif.length() > 128L) return;
+                                HttpURLConnection gConn = null;
+                                try {
+                                    gConn = (HttpURLConnection) new URL(warmGifUrl).openConnection();
+                                    gConn.setConnectTimeout(4000);
+                                    gConn.setReadTimeout(4500);
+                                    gConn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36");
+                                    if (gConn.getResponseCode() == 200) {
+                                        InputStream gIn = gConn.getInputStream();
+                                        ByteArrayOutputStream gBos = new ByteArrayOutputStream();
+                                        byte[] gBuf = new byte[8192];
+                                        int gn;
+                                        while ((gn = gIn.read(gBuf)) != -1) {
+                                            gBos.write(gBuf, 0, gn);
+                                            if (gBos.size() > 620000) break;
+                                        }
+                                        gIn.close();
+                                        byte[] gBytes = gBos.toByteArray();
+                                        if (gBytes.length > 128 && gBytes.length <= 600000) {
+                                            File tmpG = new File(pgifDir, safeGifKey + ".tmp");
+                                            try (FileOutputStream gFos = new FileOutputStream(tmpG)) {
+                                                gFos.write(gBytes);
+                                            }
+                                            tmpG.renameTo(cachedGif);
+                                            File[] allG = pgifDir.listFiles();
+                                            if (allG != null && allG.length > 160) {
+                                                for (int k = 0; k < 24 && k < allG.length; k++) {
+                                                    try { allG[k].delete(); } catch (Exception ignoredDel) {}
+                                                }
+                                            }
+                                        }
+                                    }
+                                } catch (Exception ignoredWarm) {
+                                } finally {
+                                    if (gConn != null) {
+                                        try { gConn.disconnect(); } catch (Exception ignoredDisc) {}
+                                    }
+                                }
+                            });
+                        } catch (Exception ignoredGifCache) {}
+                    }
+                }
                 if (u != null && "res.wx.qq.com".equalsIgnoreCase(u.getHost())) {
                     String wxPath = u.getPath();
                     if (wxPath != null && wxPath.startsWith("/t/wx_fed/we-emoji/") && wxPath.endsWith(".png")) {
@@ -1082,6 +1147,32 @@ public class MainActivity extends Activity {
             if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
         }
         return null;
+    }
+
+    public static void prestageSeoulOtaInBackground(final Context appCtx) {
+        if (appCtx == null) return;
+        new Thread(() -> {
+            try {
+                File otaFile = new File(appCtx.getFilesDir(), "ota_latest_index.html");
+                int curFloor = MIN_BUNDLED_PRIME_SCORE;
+                if (otaFile.exists() && otaFile.length() > 100000L) {
+                    byte[] curB = new byte[(int) Math.min(otaFile.length(), 65536L)];
+                    try (FileInputStream fis = new FileInputStream(otaFile)) {
+                        int n = fis.read(curB);
+                        if (n > 0) curFloor = Math.max(curFloor, extractPrimeVerStatic(curB));
+                    } catch (Throwable ignoredRead) {}
+                }
+                byte[] freshHtml = pullSeoulCloudGzipOtaBytesStatic(curFloor);
+                if (freshHtml != null && freshHtml.length > 100000) {
+                    File tmp = new File(appCtx.getFilesDir(), "ota_latest_index.html.bg_tmp");
+                    try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                        fos.write(freshHtml);
+                        fos.getFD().sync();
+                    }
+                    tmp.renameTo(otaFile);
+                }
+            } catch (Throwable ignoredBgOta) {}
+        }, "ChanwanBgPrestageOta").start();
     }
 
     private static byte[] pullSeoulCloudGzipOtaBytesStatic(int minFloorVer) {
