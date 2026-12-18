@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1092';
-const SW_VER = 'chanwan-sw-royal-v1092';
-/* legacy-apk-ota-floor: Prime · v1092 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1093';
+const SW_VER = 'chanwan-sw-royal-v1093';
+/* legacy-apk-ota-floor: Prime · v1093 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -147,7 +147,7 @@ function getDeduplicatedVerifiedHtmlText(msPrimary, allowModernRescue) {
   if (sharedVerifiedHtmlPromise) return sharedVerifiedHtmlPromise;
   const budget = Math.max(Number(msPrimary) || 0, 32000);
   sharedVerifiedHtmlPromise = (async () => {
-    // Royal · v92 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
+    // Royal · v93 (Qingdao Zero-Lockout & Render Cold-Wake Survival Engine):
     // 1) Give same-origin ./index.html up to 35s so Render free-tier wake/redeploy (25~32s) NEVER gets prematurely aborted at 9.5s!
     // 2) Simultaneously hedge at +450ms with 900KB Seoul Supabase Gzip (0.6s in Qingdao!) and +1100ms China mirrors (`chanwan.onrender.com` + `testingcf.jsdelivr.net`).
     // 3) If exact SW_VER is still propagating across CDNs/Render, rescue immediately with verified modern Prime · v100+ HTML so Jingchan's app ALWAYS opens!
@@ -193,7 +193,7 @@ async function pruneOldCachesSafely() {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((k) => k !== SW_VER && k !== 'chanwan-wx-emoji-v1' && k !== 'chanwan-wx-pgif-v1')
+        .filter((k) => k !== SW_VER && k !== 'chanwan-wx-emoji-v1' && k !== 'chanwan-wx-pgif-v2')
         .map((k) => caches.delete(k).catch(() => {}))
     );
   } catch (_) {}
@@ -202,7 +202,7 @@ async function pruneOldCachesSafely() {
 async function findAnyUsableFallbackHtmlResponse() {
   try {
     const keys = await caches.keys();
-    const ordered = keys.filter((k) => k !== 'chanwan-wx-emoji-v1' && k !== 'chanwan-wx-pgif-v1').sort().reverse();
+    const ordered = keys.filter((k) => k !== 'chanwan-wx-emoji-v1' && k !== 'chanwan-wx-pgif-v2').sort().reverse();
     for (const k of ordered) {
       const c = await caches.open(k);
       const hit = (await c.match('./index.html')) || (await c.match('./'));
@@ -302,7 +302,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  // Royal · v92 Zero-Deadlock 0ms Activation:
+  // Royal · v93 Zero-Deadlock 0ms Activation:
   // Claim clients IMMEDIATELY without awaiting network fetches or client.navigate() inside e.waitUntil
   // (awaiting network/navigate inside activate blocks ALL browser navigation requests in Chromium/Huawei Browser!).
   e.waitUntil((async () => {
@@ -364,11 +364,11 @@ self.addEventListener('fetch', (e) => {
   }
   if (/\.gif$/i.test(url.pathname) && (url.hostname === 'media.tenor.com' || url.hostname.endsWith('.giphy.com') || url.hostname.endsWith('v2fy.com') || (url.hostname === 'raw.githubusercontent.com' && url.pathname.indexOf('/ChineseBQB/') !== -1))) {
     e.respondWith(
-      caches.open('chanwan-wx-pgif-v1').then((cache) =>
+      caches.open('chanwan-wx-pgif-v2').then((cache) =>
         cache.match(e.request).then((cached) => {
           if (cached) return cached;
           return fetch(e.request).then((res) => {
-            if (res && res.ok) {
+            if (res && (res.ok || res.type === 'opaque') && !/\/404(?:\b|\/)|not[-_]?available/i.test(res.url || '')) {
               cache.put(e.request, res.clone()).catch(() => {});
             }
             return res;
@@ -504,7 +504,7 @@ self.addEventListener('notificationclick', (e) => {
 
 
 // ============================================================================
-// Royal · v92: Immortal Service-Worker Background Video & Media Vault Uploader
+// Royal · v93: Immortal Service-Worker Background Video & Media Vault Uploader
 // Finishes 24-parallel chunk uploads even after the sender closes the app/tab!
 // ============================================================================
 const CW_SW_IDB_NAME_V64 = 'ChanwanShiguangV5DB';
