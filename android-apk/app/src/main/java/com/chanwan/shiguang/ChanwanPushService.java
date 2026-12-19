@@ -68,7 +68,7 @@ public class ChanwanPushService extends Service {
     private static final String CH_MSG_LEGACY_V4 = "chanwan_msg_instant_v4";
     private static final String CH_MSG_LEGACY_V3 = "chanwan_msg_instant_v3";
     private static final Object sChSyncLock = new Object();
-    private static final String CH_MSG_SILENT = "chanwan_msg_silent_v2";
+    static final String CH_MSG_SILENT = "chanwan_msg_silent_v2";
     private static final String GRP_FG_DAEMON = "cw_fg_daemon_only";
     private static final String GRP_MSG_ALERTS = "cw_live_partner_msgs";
     public static final String ACTION_DIRECT_REPLY = "com.chanwan.shiguang.DIRECT_REPLY";
@@ -1515,11 +1515,24 @@ public class ChanwanPushService extends Service {
         acquireShortDozeWakeLock(4500L);
         // Guarantee BOTH widget & notification text are translated into recipient's language (Suwan = Korean, Jingchan = Chinese)!
         if (needsBgTranslate) {
+            final java.util.concurrent.atomic.AtomicBoolean claimed = new java.util.concurrent.atomic.AtomicBoolean();
+            final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+            final Runnable fallback = () -> {
+                if (claimed.compareAndSet(false, true))
+                    finalizeAndPostNotif(prefs, role, title, body, whenMs, targetTab, targetSub, eventId);
+            };
+            handler.postDelayed(fallback, 1200L);
             new Thread(() -> {
-                acquireShortDozeWakeLock(4500L);
-                String translatedBody = ensureBodyTranslatedForRole(role, body);
-                try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(ChanwanPushService.this, title, translatedBody, whenMs); } catch (Throwable ignoredW) {}
-                finalizeAndPostNotif(prefs, role, title, translatedBody, whenMs, targetTab, targetSub, eventId);
+                String translated = body;
+                try {
+                    String result = ensureBodyTranslatedForRole(role, body);
+                    if (result != null && !result.trim().isEmpty()) translated = result;
+                } catch (Exception ignoredTranslation) {}
+                if (claimed.compareAndSet(false, true)) {
+                    handler.removeCallbacks(fallback);
+                    finalizeAndPostNotif(prefs, role, title, translated, whenMs, targetTab, targetSub, eventId);
+                }
+                try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(ChanwanPushService.this, title, translated, whenMs); } catch (Throwable ignoredW) {}
             }, "ChanwanNotifTrans").start();
         } else {
             try { ChanwanCoupleWidgetProvider.onBackgroundMessageArrived(this, title, body, whenMs); } catch (Throwable ignoredW) {}
@@ -2704,7 +2717,28 @@ public class ChanwanPushService extends Service {
         }
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null) nm.notify(notifId, b.build());
+        if (nm == null) return;
+        long attempt137 = System.currentTimeMillis();
+        String result137 = "unknown";
+        try {
+            if (!nm.areNotificationsEnabled()) result137 = "blocked";
+            else {
+                nm.notify(notifId, b.build());
+                for (android.service.notification.StatusBarNotification entry : nm.getActiveNotifications()) {
+                    if (entry.getId() == notifId && entry.getTag() == null) {
+                        result137 = "active";
+                        break;
+                    }
+                }
+            }
+        } catch (SecurityException denied137) { result137 = "blocked"; }
+          catch (RuntimeException failed137) { result137 = "unknown"; }
+        synchronized (dedupLock) {
+            if (attempt137 >= nPrefs.getLong("push137_ts",0L))
+                nPrefs.edit().putLong("push137_ts",attempt137).putString("push137_result",result137)
+                    .putString("push137_role",nPrefs.getString("role","suwan"))
+                    .putString("push137_room",nPrefs.getString("room","")).apply();
+        }
     }
 
     public static String quickTranslateForReply(String text, boolean toChinese) {
