@@ -157,6 +157,7 @@ public class ChanwanPushService extends Service {
                                 }).start();
                             }
                             wakeBackgroundPollNow();
+                            flushOutgoingSignalsNativeAsync(getApplicationContext());
                             MainActivity.notifyNetworkHandoverToWebView();
                         }
                     };
@@ -287,6 +288,156 @@ public class ChanwanPushService extends Service {
         } catch (Throwable ignored) {}
     }
 
+    private static volatile boolean sNativeOutboxFlushing106 = false;
+    private static volatile boolean sNativeOutboxRearm106 = false;
+    private static volatile long sLastNativeOutboxLoopCheckMs106 = 0L;
+
+    public static void enqueueOutgoingSignalNative(final Context ctx, final String room, final String msgId, final String pktJson) {
+        if (ctx == null || msgId == null || msgId.isEmpty() || pktJson == null || pktJson.isEmpty() || pktJson.length() > 64000) return;
+        final Context appCtx = ctx.getApplicationContext();
+        synchronized (bgQueueLock) {
+            try {
+                SharedPreferences prefs = appCtx.getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                String cur = prefs.getString("pending_native_outbox_v106", "");
+                JSONArray arr = (cur != null && !cur.isEmpty()) ? new JSONArray(cur) : new JSONArray();
+                JSONArray next = new JSONArray();
+                int startIdx = Math.max(0, arr.length() - 48);
+                for (int i = startIdx; i < arr.length(); i++) {
+                    JSONObject it = arr.optJSONObject(i);
+                    if (it != null && !msgId.equals(it.optString("msgId", ""))) {
+                        next.put(it);
+                    }
+                }
+                JSONObject entry = new JSONObject();
+                entry.put("room", (room != null && !room.trim().isEmpty()) ? room.trim() : DEFAULT_ROOM);
+                entry.put("msgId", msgId);
+                entry.put("pkt", pktJson);
+                entry.put("ts", System.currentTimeMillis());
+                next.put(entry);
+                prefs.edit().putString("pending_native_outbox_v106", next.toString()).apply();
+            } catch (Throwable ignored) {}
+        }
+        flushOutgoingSignalsNativeAsync(appCtx);
+    }
+
+    public static void ackOutgoingSignalNative(final Context ctx, final String msgId) {
+        if (ctx == null || msgId == null || msgId.isEmpty()) return;
+        synchronized (bgQueueLock) {
+            try {
+                SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                String cur = prefs.getString("pending_native_outbox_v106", "");
+                if (cur == null || cur.isEmpty() || !cur.contains(msgId)) return;
+                JSONArray arr = new JSONArray(cur);
+                JSONArray next = new JSONArray();
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject it = arr.optJSONObject(i);
+                    if (it != null && !msgId.equals(it.optString("msgId", ""))) {
+                        next.put(it);
+                    }
+                }
+                if (next.length() == 0) prefs.edit().remove("pending_native_outbox_v106").apply();
+                else prefs.edit().putString("pending_native_outbox_v106", next.toString()).apply();
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    public static String drainNativeAckedOutboxIds(final Context ctx) {
+        if (ctx == null) return "";
+        synchronized (bgQueueLock) {
+            try {
+                SharedPreferences prefs = ctx.getApplicationContext().getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                String cur = prefs.getString("acked_native_outbox_ids_v106", "");
+                if (cur != null && !cur.isEmpty() && !"[]".equals(cur)) {
+                    prefs.edit().remove("acked_native_outbox_ids_v106").apply();
+                    return cur;
+                }
+            } catch (Throwable ignored) {}
+            return "";
+        }
+    }
+
+    public static void flushOutgoingSignalsNativeAsync(final Context ctx) {
+        if (ctx == null) return;
+        if (sNativeOutboxFlushing106) {
+            sNativeOutboxRearm106 = true;
+            return;
+        }
+        final Context appCtx = ctx.getApplicationContext();
+        final String snapCheck;
+        synchronized (bgQueueLock) {
+            snapCheck = appCtx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("pending_native_outbox_v106", "");
+        }
+        if (snapCheck == null || snapCheck.isEmpty() || "[]".equals(snapCheck)) return;
+        sNativeOutboxFlushing106 = true;
+        new Thread(() -> {
+            try {
+                ChanwanPushService svc = activeServiceInstance;
+                if (svc != null) svc.acquireShortDozeWakeLock(5000L);
+                JSONArray batch;
+                synchronized (bgQueueLock) {
+                    String raw = appCtx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("pending_native_outbox_v106", "");
+                    batch = (raw != null && !raw.isEmpty()) ? new JSONArray(raw) : new JSONArray();
+                }
+                long nowMs = System.currentTimeMillis();
+                for (int i = 0; i < batch.length(); i++) {
+                    JSONObject it = batch.optJSONObject(i);
+                    if (it == null) continue;
+                    String mid = it.optString("msgId", "");
+                    String rm = it.optString("room", DEFAULT_ROOM);
+                    String pktStr = it.optString("pkt", "");
+                    long qTs = it.optLong("ts", nowMs);
+                    if (mid.isEmpty() || pktStr.isEmpty() || (nowMs - qTs) > 604800000L) {
+                        ackOutgoingSignalNative(appCtx, mid);
+                        continue;
+                    }
+                    if (MainActivity.isActivelyVisibleOnScreen() && (nowMs - qTs) < 650L) {
+                        try { Thread.sleep(650L - (nowMs - qTs)); } catch (InterruptedException ignoredIe) {}
+                        synchronized (bgQueueLock) {
+                            String reRaw = appCtx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("pending_native_outbox_v106", "");
+                            if (reRaw == null || !reRaw.contains(mid)) continue;
+                        }
+                    }
+                    JSONObject pktObj = new JSONObject(pktStr);
+                    String cleanRoom = rm.replaceAll("[^a-zA-Z0-9_-]", "");
+                    if (cleanRoom.length() > 48) cleanRoom = cleanRoom.substring(0, 48);
+                    if (cleanRoom.isEmpty()) cleanRoom = DEFAULT_ROOM;
+                    ChanwanPushService liveSvc = activeServiceInstance;
+                    if (liveSvc != null) {
+                        try { liveSvc.publishOverActiveMqtt(cleanRoom, pktStr); } catch (Throwable ignoredMq) {}
+                    }
+                    boolean ok = postSupabaseEventRowStatic(rm, "signal", pktObj, 6500);
+                    if (ok) {
+                        ackOutgoingSignalNative(appCtx, mid);
+                        synchronized (bgQueueLock) {
+                            try {
+                                SharedPreferences prefs = appCtx.getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                                String ackCur = prefs.getString("acked_native_outbox_ids_v106", "");
+                                JSONArray ackArr = (ackCur != null && !ackCur.isEmpty()) ? new JSONArray(ackCur) : new JSONArray();
+                                JSONArray trimmedAck = new JSONArray();
+                                int aStart = Math.max(0, ackArr.length() - 40);
+                                for (int ai = aStart; ai < ackArr.length(); ai++) {
+                                    String prevId = ackArr.optString(ai, "");
+                                    if (!prevId.isEmpty() && !mid.equals(prevId)) trimmedAck.put(prevId);
+                                }
+                                trimmedAck.put(mid);
+                                prefs.edit().putString("acked_native_outbox_ids_v106", trimmedAck.toString()).apply();
+                            } catch (Throwable ignoredAck) {}
+                        }
+                        MainActivity.notifyNativeOutboxAckToWebView(mid);
+                    }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                boolean needRearm = sNativeOutboxRearm106;
+                sNativeOutboxRearm106 = false;
+                sNativeOutboxFlushing106 = false;
+                if (needRearm) {
+                    flushOutgoingSignalsNativeAsync(appCtx);
+                }
+            }
+        }, "ChanwanNatOutbox106").start();
+    }
+
     public static String drainPendingWebViewPackets(Context ctx) {
         if (ctx == null) return "";
         synchronized (bgQueueLock) {
@@ -342,6 +493,7 @@ public class ChanwanPushService extends Service {
         if (intent != null && ACTION_WATCHDOG_PING.equals(intent.getAction())) {
             acquireShortDozeWakeLock(3000L);
             wakeBackgroundPollNow();
+            flushOutgoingSignalsNativeAsync(getApplicationContext());
         }
         SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         String desiredRole = prefs.getString("role", "suwan");
@@ -1768,6 +1920,10 @@ public class ChanwanPushService extends Service {
         while (running) {
             SSLSocket sock = null;
             try {
+                if ((System.currentTimeMillis() - sLastNativeOutboxLoopCheckMs106) >= 5500L) {
+                    sLastNativeOutboxLoopCheckMs106 = System.currentTimeMillis();
+                    flushOutgoingSignalsNativeAsync(getApplicationContext());
+                }
                 SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
                 String role = prefs.getString("role", "suwan");
                 String room = prefs.getString("room", DEFAULT_ROOM);
