@@ -21,19 +21,28 @@ public class ApkFileProvider extends ContentProvider {
     private File resolveTargetFile(Uri uri) {
         if (getContext() == null) return null;
         String path = (uri != null && uri.getPath() != null) ? uri.getPath() : "";
+        String seg = (uri != null && uri.getLastPathSegment() != null) ? uri.getLastPathSegment() : "";
+        String safeSeg = seg.replaceAll("[^a-zA-Z0-9._-]", "");
         if (path.contains("capture_photo")) {
-            return new File(getContext().getCacheDir(), "cw_cam_photo.jpg");
+            String fn = (safeSeg.startsWith("capture_photo_") && safeSeg.endsWith(".jpg"))
+                    ? ("cw_cam_" + safeSeg.substring("capture_".length()))
+                    : "cw_cam_photo.jpg";
+            return new File(getContext().getCacheDir(), fn);
         }
         if (path.contains("capture_video")) {
-            return new File(getContext().getCacheDir(), "cw_cam_video.mp4");
+            String fn = (safeSeg.startsWith("capture_video_") && safeSeg.endsWith(".mp4"))
+                    ? ("cw_cam_" + safeSeg.substring("capture_".length()))
+                    : "cw_cam_video.mp4";
+            return new File(getContext().getCacheDir(), fn);
         }
         return new File(getContext().getCacheDir(), "chanwan-update.apk");
     }
 
     private String resolveDisplayName(Uri uri) {
         String path = (uri != null && uri.getPath() != null) ? uri.getPath() : "";
-        if (path.contains("capture_photo")) return "camera_photo.jpg";
-        if (path.contains("capture_video")) return "camera_video.mp4";
+        String seg = (uri != null && uri.getLastPathSegment() != null) ? uri.getLastPathSegment() : "";
+        if (path.contains("capture_photo")) return seg.endsWith(".jpg") ? seg : "camera_photo.jpg";
+        if (path.contains("capture_video")) return seg.endsWith(".mp4") ? seg : "camera_video.mp4";
         return "chanwan-shiguang.apk";
     }
 
@@ -41,17 +50,26 @@ public class ApkFileProvider extends ContentProvider {
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         File f = resolveTargetFile(uri);
         if (f == null) throw new FileNotFoundException("Target null");
-        boolean wantsWrite = mode != null && (mode.contains("w") || mode.contains("W"));
+        String effMode = (mode != null && !mode.isEmpty()) ? mode : "r";
+        boolean wantsWrite = effMode.contains("w") || effMode.contains("W") || effMode.contains("a");
         if (wantsWrite) {
             try {
+                File parent = f.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
                 if (!f.exists()) f.createNewFile();
             } catch (IOException ioe) {
                 throw new FileNotFoundException("Cannot create capture file");
             }
-            int pfdMode = ParcelFileDescriptor.MODE_READ_WRITE
-                    | ParcelFileDescriptor.MODE_CREATE
-                    | ParcelFileDescriptor.MODE_TRUNCATE;
-            return ParcelFileDescriptor.open(f, pfdMode);
+            int parsedMode;
+            try {
+                parsedMode = ParcelFileDescriptor.parseMode(effMode);
+            } catch (IllegalArgumentException iae) {
+                parsedMode = ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE;
+                if (effMode.contains("t") || "w".equalsIgnoreCase(effMode)) {
+                    parsedMode |= ParcelFileDescriptor.MODE_TRUNCATE;
+                }
+            }
+            return ParcelFileDescriptor.open(f, parsedMode);
         }
         if (!f.exists()) throw new FileNotFoundException("File not found: " + f.getName());
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);

@@ -2877,7 +2877,7 @@ public class ChanwanPushService extends Service {
     }
 
     private static final ExecutorService NATIVE_MEDIA_QUEUE_EXEC = Executors.newFixedThreadPool(4);
-    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(24);
+    private static final ExecutorService NATIVE_CHUNK_HTTP_POOL = Executors.newFixedThreadPool(4);
     private static final Set<String> sInFlightNativeUploads = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
 
     public static void resumePendingNativeMediaOutbox(final Context ctx) {
@@ -3178,7 +3178,7 @@ public class ChanwanPushService extends Service {
             final int passedChunkLen = (meta != null) ? meta.optInt("__useChunkLen", 0) : 0;
             if (meta != null) meta.remove("__useChunkLen");
             final boolean isVidNative = "chat_video".equals(kind) || "album_video".equals(kind);
-            final int chunkLen = (passedChunkLen >= 24000) ? passedChunkLen : ((isVidNative && dataByteLen > 360000L) ? 240000 : (dataByteLen > 360000L ? 48000 : 84000));
+            final int chunkLen = (passedChunkLen >= 24000) ? passedChunkLen : ((isVidNative && dataByteLen > 360000L) ? 96000 : (dataByteLen > 360000L ? 48000 : 84000));
             final int totalChunks = (int) Math.max(1L, (dataByteLen + chunkLen - 1L) / chunkLen);
 
             // Fast parallel single-shot event row for <=360KB voices & photos!
@@ -3232,7 +3232,7 @@ public class ChanwanPushService extends Service {
                 final long[] lastProgSigMs = new long[] { 0L };
                 for (int pass = 0; pass < 3; pass++) {
                     if (doneSet.size() >= totalChunks) break;
-                    final int passToMs = (pass == 0) ? 12000 : 16000;
+                    final int passToMs = (pass == 0) ? 24000 : 28000;
                     final int passAtt = (pass == 0) ? 2 : 3;
                     List<Future<?>> futures = new ArrayList<>(totalChunks - doneSet.size());
                     for (int idx = 0; idx < totalChunks; idx++) {

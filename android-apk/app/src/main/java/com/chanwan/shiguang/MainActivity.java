@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 702;
-    private static final String APK_VER_NAME = "Royal · v107";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 40700;
+    private static final int APK_BUILD_VER = 704;
+    private static final String APK_VER_NAME = "Royal · v109";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 40900;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -218,7 +218,26 @@ public class MainActivity extends Activity {
         final int bootBgColor = Color.parseColor(bootBgHex);
         final int bootSplashTextColor = isBootDark ? Color.parseColor("#F5EEFF") : Color.parseColor("#9D3B68");
         root.setBackgroundColor(bootBgColor);
-        root.setFitsSystemWindows(!nativeFullscreenEnabled);
+        root.setFitsSystemWindows(false);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (insets == null) return null;
+            boolean fsNow = nativeFullscreenEnabled || customVideoFsView != null;
+            if (Build.VERSION.SDK_INT >= 30) {
+                int sysL = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).left;
+                int sysT = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).top;
+                int sysR = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).right;
+                int sysB = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).bottom;
+                int imeB = customVideoFsView != null ? 0 : insets.getInsets(WindowInsets.Type.ime()).bottom;
+                v.setPadding(sysL, sysT, sysR, Math.max(sysB, imeB));
+                return insets;
+            }
+            int legL = fsNow ? 0 : insets.getSystemWindowInsetLeft();
+            int legT = fsNow ? 0 : insets.getSystemWindowInsetTop();
+            int legR = fsNow ? 0 : insets.getSystemWindowInsetRight();
+            int legB = customVideoFsView != null ? 0 : insets.getSystemWindowInsetBottom();
+            v.setPadding(legL, legT, legR, legB);
+            return insets.consumeSystemWindowInsets();
+        });
         if (sCachedBestHtmlBytes == null) {
             BRIDGE_BG_EXEC.execute(this::prewarmBestHtmlBytesInMemory);
         }
@@ -353,14 +372,14 @@ public class MainActivity extends Activity {
             @Override
             public void onPageCommitVisible(WebView view, String url) {
                 super.onPageCommitVisible(view, url);
-                dismissSplashOverlayFast();
+                if (jsBootHealthy) dismissSplashOverlayFast();
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1107';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1109';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -451,22 +470,15 @@ public class MainActivity extends Activity {
                         getIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                     }
 
-                    Intent chooser = Intent.createChooser(getIntent, "사진 · 동영상 선택");
-                    if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                        List<Intent> camExtras = new ArrayList<>();
-                        if (joined.contains("image") || joined.isEmpty()) {
-                            Intent pCam = buildCameraCaptureIntent(false);
-                            if (pCam != null) camExtras.add(pCam);
-                        }
-                        if (joined.contains("video")) {
-                            Intent vCam = buildCameraCaptureIntent(true);
-                            if (vCam != null) camExtras.add(vCam);
-                        }
-                        if (!camExtras.isEmpty()) {
-                            chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, camExtras.toArray(new Intent[0]));
-                        }
+                    getSharedPreferences("cw_prefs", MODE_PRIVATE).edit()
+                            .remove("pending_cam_prov_seg_v108")
+                            .remove("pending_cam_cache_fn_v108")
+                            .apply();
+                    try {
+                        startActivityForResult(getIntent, FILE_CHOOSER_REQ);
+                    } catch (Exception directGalleryErr) {
+                        startActivityForResult(Intent.createChooser(getIntent, "사진 · 동영상 선택"), FILE_CHOOSER_REQ);
                     }
-                    startActivityForResult(chooser, FILE_CHOOSER_REQ);
                 } catch (Exception e) {
                     if (filePathCallback != null) {
                         filePathCallback.onReceiveValue(null);
@@ -602,7 +614,7 @@ public class MainActivity extends Activity {
         noCacheHeaders.put("Cache-Control", "no-cache, no-store, must-revalidate");
         noCacheHeaders.put("Pragma", "no-cache");
         webView.loadUrl(startUrl, noCacheHeaders);
-        uiHandler.postDelayed(this::dismissSplashOverlayFast, 240L);
+        uiHandler.postDelayed(this::dismissSplashOverlayFast, 2200L);
         uiHandler.postDelayed(() -> {
             startPushService();
             requestRuntimePermissions();
@@ -779,6 +791,23 @@ public class MainActivity extends Activity {
     private WebResourceResponse interceptChanwanWebRequest(WebResourceRequest request) {
                 if (request == null || !"GET".equalsIgnoreCase(request.getMethod())) return null;
                 Uri u = request.getUrl();
+                if (u != null && "cw-local-cam.chanwan.local".equalsIgnoreCase(u.getHost())) {
+                    String rawSeg = u.getLastPathSegment();
+                    if (rawSeg != null && rawSeg.startsWith("cw_cam_") && (rawSeg.endsWith(".mp4") || rawSeg.endsWith(".jpg"))) {
+                        String safeSeg = rawSeg.replaceAll("[^a-zA-Z0-9._-]", "");
+                        File camF = new File(getCacheDir(), safeSeg);
+                        if (camF.exists() && camF.length() > 0L) {
+                            try {
+                                Map<String, String> hdrs = new HashMap<String, String>();
+                                hdrs.put("Access-Control-Allow-Origin", "*");
+                                hdrs.put("Cache-Control", "no-store");
+                                String mime = safeSeg.endsWith(".mp4") ? "video/mp4" : "image/jpeg";
+                                return new WebResourceResponse(mime, null, 200, "OK", hdrs, new FileInputStream(camF));
+                            } catch (Throwable ignoredCamStream) {}
+                        }
+                    }
+                    return null;
+                }
                 if (u != null && "res.wx.qq.com".equalsIgnoreCase(u.getHost())) {
                     String wxPath = u.getPath();
                     if (wxPath != null && wxPath.startsWith("/t/wx_fed/we-emoji/") && wxPath.endsWith(".png")) {
@@ -2720,24 +2749,86 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean targetCacheFileExists(String fn) {
+        if (fn == null || fn.isEmpty()) return false;
+        File f = new File(getCacheDir(), fn);
+        return f.exists() && f.length() > 0L;
+    }
+
+    private void pruneOldCameraTempFiles() {
+        try {
+            File[] files = getCacheDir().listFiles();
+            if (files == null) return;
+            long now = System.currentTimeMillis();
+            for (File f : files) {
+                if (f == null) continue;
+                String n = f.getName();
+                if (n.equals("cw_cam_photo.jpg") || n.equals("cw_cam_video.mp4")
+                        || ((n.startsWith("cw_cam_photo_") || n.startsWith("cw_cam_video_")) && (now - f.lastModified()) > 7200000L)) {
+                    try { f.delete(); } catch (Throwable ignored) {}
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private boolean copyContentUriToCacheFile(Uri srcUri, File dstFile) {
+        if (srcUri == null || dstFile == null) return false;
+        InputStream in = null;
+        FileOutputStream out = null;
+        try {
+            in = getContentResolver().openInputStream(srcUri);
+            if (in == null) return false;
+            out = new FileOutputStream(dstFile);
+            byte[] buf = new byte[65536];
+            int n;
+            long total = 0L;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                total += n;
+            }
+            out.flush();
+            return total > 0L;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            if (in != null) { try { in.close(); } catch (Throwable ignoredI) {} }
+            if (out != null) { try { out.close(); } catch (Throwable ignoredO) {} }
+        }
+    }
+
     private Intent buildCameraCaptureIntent(boolean isVideo) {
         try {
+            pruneOldCameraTempFiles();
+            long ts = System.currentTimeMillis();
             if (isVideo) {
-                File vf = new File(getCacheDir(), "cw_cam_video.mp4");
-                if (vf.exists()) vf.delete();
-                vf.createNewFile();
-                pendingCaptureVideoUri = Uri.parse("content://com.chanwan.shiguang.apkprovider/capture_video.mp4?t=" + System.currentTimeMillis());
+                String cacheFn = "cw_cam_video_" + ts + ".mp4";
+                String provSeg = "capture_video_" + ts + ".mp4";
+                pendingCaptureVideoUri = Uri.parse("content://com.chanwan.shiguang.apkprovider/" + provSeg);
+                pendingCapturePhotoUri = null;
+                getSharedPreferences("cw_prefs", MODE_PRIVATE).edit()
+                        .putString("pending_cam_cache_fn_v108", cacheFn)
+                        .putString("pending_cam_prov_seg_v108", provSeg)
+                        .putBoolean("pending_cam_is_vid_v108", true)
+                        .putLong("pending_cam_ts_v108", ts)
+                        .apply();
                 Intent vIntent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
-                vIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCaptureVideoUri);
                 vIntent.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 1);
-                vIntent.setClipData(ClipData.newRawUri("", pendingCaptureVideoUri));
-                vIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                vIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                 return vIntent;
             } else {
-                File pf = new File(getCacheDir(), "cw_cam_photo.jpg");
+                String cacheFn = "cw_cam_photo_" + ts + ".jpg";
+                String provSeg = "capture_photo_" + ts + ".jpg";
+                File pf = new File(getCacheDir(), cacheFn);
                 if (pf.exists()) pf.delete();
                 pf.createNewFile();
-                pendingCapturePhotoUri = Uri.parse("content://com.chanwan.shiguang.apkprovider/capture_photo.jpg?t=" + System.currentTimeMillis());
+                pendingCapturePhotoUri = Uri.parse("content://com.chanwan.shiguang.apkprovider/" + provSeg);
+                pendingCaptureVideoUri = null;
+                getSharedPreferences("cw_prefs", MODE_PRIVATE).edit()
+                        .putString("pending_cam_cache_fn_v108", cacheFn)
+                        .putString("pending_cam_prov_seg_v108", provSeg)
+                        .putBoolean("pending_cam_is_vid_v108", false)
+                        .putLong("pending_cam_ts_v108", ts)
+                        .apply();
                 Intent pIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                 pIntent.putExtra(MediaStore.EXTRA_OUTPUT, pendingCapturePhotoUri);
                 pIntent.setClipData(ClipData.newRawUri("", pendingCapturePhotoUri));
@@ -2771,9 +2862,61 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQ) {
-            if (filePathCallback == null) return;
+            SharedPreferences camPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+            String savedCacheFn = camPrefs.getString("pending_cam_cache_fn_v108", "");
+            String savedProvSeg = camPrefs.getString("pending_cam_prov_seg_v108", "");
+            boolean savedIsVid = camPrefs.getBoolean("pending_cam_is_vid_v108", false);
+            long savedCamTs = camPrefs.getLong("pending_cam_ts_v108", 0L);
+            boolean wasDirectCam = savedCacheFn != null && !savedCacheFn.isEmpty() && (System.currentTimeMillis() - savedCamTs) < 900000L;
+            if (wasDirectCam) {
+                camPrefs.edit()
+                        .remove("pending_cam_cache_fn_v108")
+                        .remove("pending_cam_prov_seg_v108")
+                        .apply();
+            }
+
             Uri[] results = null;
-            if (resultCode == RESULT_OK && data != null) {
+            Uri rescuedProviderUri = null;
+
+            if (resultCode == RESULT_OK && wasDirectCam) {
+                File targetCacheFile = new File(getCacheDir(), savedCacheFn);
+                Uri targetProvUri = Uri.parse("content://com.chanwan.shiguang.apkprovider/" + savedProvSeg);
+                Uri returnedUri = null;
+                if (data != null) {
+                    if (data.getData() != null) returnedUri = data.getData();
+                    else if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                        returnedUri = data.getClipData().getItemAt(0).getUri();
+                    }
+                }
+                if (targetCacheFile.exists() && targetCacheFile.length() > 0L) {
+                    rescuedProviderUri = targetProvUri;
+                } else if (returnedUri != null) {
+                    if (copyContentUriToCacheFile(returnedUri, targetCacheFile) && targetCacheFile.length() > 0L) {
+                        rescuedProviderUri = targetProvUri;
+                    } else {
+                        rescuedProviderUri = returnedUri;
+                    }
+                } else if (!savedIsVid && data != null && data.getExtras() != null) {
+                    Object bmpObj = data.getExtras().get("data");
+                    if (bmpObj instanceof Bitmap) {
+                        FileOutputStream bmpOut = null;
+                        try {
+                            bmpOut = new FileOutputStream(targetCacheFile);
+                            ((Bitmap) bmpObj).compress(Bitmap.CompressFormat.JPEG, 92, bmpOut);
+                            bmpOut.flush();
+                            if (targetCacheFile.length() > 0L) rescuedProviderUri = targetProvUri;
+                        } catch (Throwable ignoredBmp) {
+                        } finally {
+                            if (bmpOut != null) { try { bmpOut.close(); } catch (Throwable ignoredBo) {} }
+                        }
+                    }
+                }
+                if (rescuedProviderUri != null) {
+                    results = new Uri[]{rescuedProviderUri};
+                }
+            }
+
+            if (resultCode == RESULT_OK && results == null && data != null) {
                 if (data.getClipData() != null) {
                     ClipData clip = data.getClipData();
                     int cnt = clip.getItemCount();
@@ -2785,22 +2928,35 @@ public class MainActivity extends Activity {
                     results = new Uri[]{data.getData()};
                 }
             }
-            if (resultCode == RESULT_OK && results == null) {
-                File pf = new File(getCacheDir(), "cw_cam_photo.jpg");
-                File vf = new File(getCacheDir(), "cw_cam_video.mp4");
-                if (pendingCapturePhotoUri != null && pf.exists() && pf.length() > 0) {
-                    results = new Uri[]{pendingCapturePhotoUri};
-                } else if (pendingCaptureVideoUri != null && vf.exists() && vf.length() > 0) {
-                    results = new Uri[]{pendingCaptureVideoUri};
-                }
-            }
             if (results == null) {
                 results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
             }
+
             pendingCapturePhotoUri = null;
             pendingCaptureVideoUri = null;
-            filePathCallback.onReceiveValue(results);
-            filePathCallback = null;
+
+            if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            } else if (resultCode == RESULT_OK && wasDirectCam && targetCacheFileExists(savedCacheFn)) {
+                try {
+                    File rf = new File(getCacheDir(), savedCacheFn);
+                    if (rf.length() > 0L && rf.length() <= 54000000L) {
+                        JSONObject rj = new JSONObject();
+                        rj.put("cacheFn", savedCacheFn);
+                        rj.put("isVideo", savedIsVid);
+                        rj.put("ts", System.currentTimeMillis());
+                        camPrefs.edit().putString("rescued_cam_capture_v108", rj.toString()).apply();
+                        if (webView != null) {
+                            webView.postDelayed(() -> {
+                                try {
+                                    webView.evaluateJavascript("if(typeof window.__drainRescuedNativeCameraCapture108==='function')window.__drainRescuedNativeCameraCapture108();", null);
+                                } catch (Throwable ignoredJs) {}
+                            }, 650L);
+                        }
+                    }
+                } catch (Throwable ignoredRes) {}
+            }
         } else if (requestCode == SPEECH_REC_INTENT_REQ) {
             final String tId = activeSpeechTargetId;
             activeSpeechTargetId = "";
@@ -2825,8 +2981,7 @@ public class MainActivity extends Activity {
     private void applyImmersiveSystemUi(boolean enable) {
         try {
             if (rootLayout != null) {
-                rootLayout.setFitsSystemWindows(!enable);
-                if (enable) rootLayout.setPadding(0, 0, 0, 0);
+                rootLayout.setFitsSystemWindows(false);
                 rootLayout.requestApplyInsets();
             }
             View decor = getWindow().getDecorView();
@@ -3291,6 +3446,30 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String consumeNativeAckedOutboxIdsJson() {
             return ChanwanPushService.drainNativeAckedOutboxIds(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String consumeRescuedCameraCaptureDataUrlJson() {
+            try {
+                SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                String raw = prefs.getString("rescued_cam_capture_v108", "");
+                if (raw == null || raw.isEmpty()) return "";
+                prefs.edit().remove("rescued_cam_capture_v108").apply();
+                JSONObject rj = new JSONObject(raw);
+                String fn = rj.optString("cacheFn", "").replaceAll("[^a-zA-Z0-9._-]", "");
+                boolean isVid = rj.optBoolean("isVideo", false);
+                long ts = rj.optLong("ts", 0L);
+                if (fn.isEmpty() || (System.currentTimeMillis() - ts) > 600000L) return "";
+                File f = new File(getCacheDir(), fn);
+                if (!f.exists() || f.length() <= 0L || f.length() > 54000000L) return "";
+                JSONObject out = new JSONObject();
+                out.put("isVideo", isVid);
+                out.put("name", fn);
+                out.put("streamUrl", "https://cw-local-cam.chanwan.local/" + fn);
+                return out.toString();
+            } catch (Throwable ignored) {
+                return "";
+            }
         }
 
         @JavascriptInterface
