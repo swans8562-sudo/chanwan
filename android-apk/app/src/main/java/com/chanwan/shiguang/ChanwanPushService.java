@@ -2973,6 +2973,23 @@ public class ChanwanPushService extends Service {
                 if (ok) {
                     try { metaFile.delete(); } catch (Throwable ignoredM) {}
                     try { dataFile.delete(); } catch (Throwable ignoredD) {}
+                    if (vaultKey != null && !vaultKey.isEmpty()) {
+                        try {
+                            synchronized (ChanwanPushService.class) {
+                                SharedPreferences spDone = appCtx.getSharedPreferences("cw_prefs", Context.MODE_PRIVATE);
+                                JSONArray prevVkArr;
+                                try { prevVkArr = new JSONArray(spDone.getString("cw_native_done_vks", "[]")); } catch (Throwable t) { prevVkArr = new JSONArray(); }
+                                JSONArray nextVkArr = new JSONArray();
+                                int startIdx = Math.max(0, prevVkArr.length() - 79);
+                                for (int vi = startIdx; vi < prevVkArr.length(); vi++) {
+                                    String evk = prevVkArr.optString(vi, "");
+                                    if (!evk.isEmpty() && !evk.equals(vaultKey)) nextVkArr.put(evk);
+                                }
+                                nextVkArr.put(vaultKey);
+                                spDone.edit().putString("cw_native_done_vks", nextVkArr.toString()).apply();
+                            }
+                        } catch (Throwable ignoredSp) {}
+                    }
                     notifiedJs = true;
                     MainActivity.notifyNativeMediaUploadFinished(uploadId, vaultKey, msgId, kind, true);
                 } else {
@@ -3277,9 +3294,10 @@ public class ChanwanPushService extends Service {
                     }
                 }
                 if (doneSet.size() < totalChunks) return false;
-                boolean headPreDoneOk = false;
-                try { headPreDoneOk = Boolean.TRUE.equals(headPreFuture.get()); } catch (Throwable ignoredHf) {}
-                if (!headPreDoneOk && !upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 10000, 3)) return false;
+                try { headPreFuture.get(); } catch (Throwable ignoredHf) {}
+                headPre.put("ready", true);
+                headPre.put("ts", System.currentTimeMillis());
+                if (!upsertSupabaseStateRowStatic(room + "__vm__" + safeKey, headPre, 11000, 3)) return false;
             }
 
             final String albumIdMeta = (meta != null) ? meta.optString("albumId", "") : "";

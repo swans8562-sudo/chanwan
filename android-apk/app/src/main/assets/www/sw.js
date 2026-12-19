@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1118';
-const SW_VER = 'chanwan-sw-royal-v1118';
-/* legacy-apk-ota-floor: Prime · v1118 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1120';
+const SW_VER = 'chanwan-sw-royal-v1120';
+/* legacy-apk-ota-floor: Prime · v1120 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -49,6 +49,7 @@ async function fetchSbGzipForTargetVer(targetVer, ctrl) {
     cache: 'no-store',
     headers: {
       'apikey': SB_OTA_KEY,
+      'Authorization': 'Bearer ' + SB_OTA_KEY,
       'Cache-Control': 'no-cache, no-store, max-age=0'
     },
     signal: ctrl ? ctrl.signal : undefined
@@ -839,14 +840,11 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
       return false;
     }
     const finalMeta = (st.job && st.job.meta) || meta;
-    const preHeadOk = await headPrePromise;
-    const needFinalHead = !preHeadOk || finalMeta !== meta || !!(meta && meta.isPrestage);
-    if (needFinalHead) {
-      const okHead = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
-        v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta: finalMeta, chunks: totalChunks, ts: nowTs
-      }, 11000, 3);
-      if (!okHead) return false;
-    }
+    await headPrePromise;
+    const okHead = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}`, {
+      v: 'cw_vm_head_v1', itemKey: safeKey, kind, myRole, meta: finalMeta, chunks: totalChunks, ready: true, ts: Date.now()
+    }, 11000, 3);
+    if (!okHead) return false;
   }
 
   const finalMetaOut = (st.job && st.job.meta) || meta;
@@ -944,7 +942,7 @@ function __swEnsureUploadMonitorV64(safeKey, initialJob, immediateTakeover) {
       while (!st.finished && !st.takeoverNow) {
         await new Promise(r => setTimeout(r, 260));
         if (st.finished || st.takeoverNow) break;
-        if ((Date.now() - st.lastBeatTs) >= 12000) {
+        if ((Date.now() - st.lastBeatTs) >= 3200) {
           st.takeoverNow = true;
           break;
         }
