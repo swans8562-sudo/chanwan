@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1116';
-const SW_VER = 'chanwan-sw-royal-v1116';
-/* legacy-apk-ota-floor: Prime · v1116 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1118';
+const SW_VER = 'chanwan-sw-royal-v1118';
+/* legacy-apk-ota-floor: Prime · v1118 */
 const SB_OTA_URL = 'https://zdqkyftqogfgbfcxdmfh.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -798,7 +798,7 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
         const slice = rawStr.slice(idx * chunkLen, (idx + 1) * chunkLen);
         const ok = await __swUpsertStateRowV64(sbUrl, sbKey, `${room}__vm__${safeKey}__c${idx}`, {
           v: 'cw_vm_chunk_v1', itemKey: safeKey, idx, total: totalChunks, data: slice
-        }, 24000, 3);
+        }, chunkLen <= 24000 ? 10500 : 22000, chunkLen <= 24000 ? 2 : 3);
         if (ok) {
           st.doneSet.add(idx);
           const curMeta = (st.job && st.job.meta) || meta;
