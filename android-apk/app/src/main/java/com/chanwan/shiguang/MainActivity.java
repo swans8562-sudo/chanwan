@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 752;
-    private static final String APK_VER_NAME = "Royal · v157";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 45700;
+    private static final int APK_BUILD_VER = 757;
+    private static final String APK_VER_NAME = "Royal · v162";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 46200;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -199,12 +199,12 @@ public class MainActivity extends Activity {
         FrameLayout root = rootLayout;
         SharedPreferences bootPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         nativeFullscreenEnabled = bootPrefs.getBoolean("native_fullscreen", false);
-        String savedBootTheme = bootPrefs.getString("widget_theme", "baby-pink");
+        String savedBootTheme = bootPrefs.getString("widget_theme_id",bootPrefs.getString("widget_theme", "baby-pink"));
         boolean isBootDark = "velvet-dusk".equals(savedBootTheme) || "rose-noir".equals(savedBootTheme)
                 || "pure-obsidian".equals(savedBootTheme) || "imperial-violet".equals(savedBootTheme)
                 || "midnight-black".equals(savedBootTheme) || "midnight-navy".equals(savedBootTheme);
         String bootBgHex = "#FFF5F8";
-        if ("coral-pink".equals(savedBootTheme)) bootBgHex = "#FFF4F1";
+        if ("cw-glass0".equals(savedBootTheme)) {bootBgHex="#fff6f4"; isBootDark=false;} else if ("cw-glass1".equals(savedBootTheme)) {bootBgHex="#21121c"; isBootDark=true;} else if ("cw-glass2".equals(savedBootTheme)) {bootBgHex="#fff7ee"; isBootDark=false;} else if ("cw-glass3".equals(savedBootTheme)) {bootBgHex="#211413"; isBootDark=true;} else if ("cw-glass4".equals(savedBootTheme)) {bootBgHex="#f9f6ff"; isBootDark=false;} else if ("cw-glass5".equals(savedBootTheme)) {bootBgHex="#160f2a"; isBootDark=true;} else if ("cw-glass6".equals(savedBootTheme)) {bootBgHex="#f2f6ff"; isBootDark=false;} else if ("cw-glass7".equals(savedBootTheme)) {bootBgHex="#100f29"; isBootDark=true;} else if ("cw-glass8".equals(savedBootTheme)) {bootBgHex="#fcfaf6"; isBootDark=false;} else if ("cw-glass9".equals(savedBootTheme)) {bootBgHex="#18171c"; isBootDark=true;} else if ("coral-pink".equals(savedBootTheme)) bootBgHex = "#FFF4F1";
         else if ("pastel-royal".equals(savedBootTheme)) bootBgHex = "#F9EAF6";
         else if ("pastel-lavender".equals(savedBootTheme)) bootBgHex = "#F5F0FF";
         else if ("violet-bloom".equals(savedBootTheme)) bootBgHex = "#FDF2F8";
@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1157';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1162';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -2223,7 +2223,6 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
         if (inFg) {
             ChanwanPushService.cancelAllMessageNotifs(this);
-        try { ChanwanCoupleWidgetProvider.clearUnreadCountOnAppOpen(this); } catch (Throwable ignoredWu) {}
         } else {
             ChanwanPushService.wakeBackgroundPollNow();
         }
@@ -2369,7 +2368,6 @@ public class MainActivity extends Activity {
         long nWhen = intent.getLongExtra("notif_when", System.currentTimeMillis());
         intent.removeExtra("from_notif");
         ChanwanPushService.cancelAllMessageNotifs(this);
-        try { ChanwanCoupleWidgetProvider.clearUnreadCountOnAppOpen(this); } catch (Throwable ignoredWu) {}
         String drainedArrJson = ChanwanPushService.drainPendingWebViewPackets(this);
 
         final String safeTitle = JSONObject.quote(nTitle != null ? nTitle : "");
@@ -3338,7 +3336,18 @@ public class MainActivity extends Activity {
         } catch (Throwable ignoredOuter) {}
     }
 
+    private static volatile long chatScreenUntil159;
+    public static boolean reading159() {
+        return android.os.SystemClock.elapsedRealtime() < chatScreenUntil159 && isActivelyTouchedForegroundScreen(25000L);
+    }
     public class NativeBridge {
+        @JavascriptInterface
+        public boolean plain160(){return true;}
+        @JavascriptInterface
+        public void chatVisible159(boolean reading) {
+            chatScreenUntil159 = reading ? android.os.SystemClock.elapsedRealtime()+7500L : 0L;
+        }
+
         @JavascriptInterface
         public void setMediaUploadActive(final boolean active) {
             uiHandler.post(() -> setMediaUploadActiveOnUi(active));

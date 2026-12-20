@@ -151,6 +151,26 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
     private static WidgetSkin resolveWidgetSkin(String themeId) {
         String t = themeId != null ? themeId.trim() : "";
+        if ("cw-glass0".equals(t)) return new WidgetSkin(false,R.drawable.bg_cw_glass_0,
+            "#fffafa", "#ffd8d3", "#ffd8d3", "#ffe4e0", "#ffd8d3", "#ffe4e0", "#fffafa", "#ffd8d3", "#441d29", "#79414b", "#441d29", "#803e51", "#ad304b", "#fffafa", "#922339");
+        if ("cw-glass1".equals(t)) return new WidgetSkin(true,R.drawable.bg_cw_glass_1,
+            "#351d29", "#4a1f2c", "#4a1f2c", "#542533", "#4a1f2c", "#542533", "#351d29", "#4a1f2c", "#fff5f4", "#fbdadb", "#fff5f4", "#f2bcc5", "#ffafbf", "#351d29", "#942951");
+        if ("cw-glass2".equals(t)) return new WidgetSkin(false,R.drawable.bg_cw_glass_2,
+            "#fffaf3", "#fddabf", "#fddabf", "#ffe6d1", "#fddabf", "#ffe6d1", "#fffaf3", "#fddabf", "#452113", "#713725", "#452113", "#834329", "#9f3820", "#fffaf3", "#923819");
+        if ("cw-glass3".equals(t)) return new WidgetSkin(true,R.drawable.bg_cw_glass_3,
+            "#3a2420", "#593528", "#593528", "#58362a", "#593528", "#58362a", "#3a2420", "#593528", "#fff6ef", "#ffebdc", "#fff6ef", "#f8cdb6", "#ffc791", "#3a2420", "#934327");
+        if ("cw-glass4".equals(t)) return new WidgetSkin(false,R.drawable.bg_cw_glass_4,
+            "#fffaff", "#e0d2ff", "#e0d2ff", "#eee4ff", "#e0d2ff", "#eee4ff", "#fffaff", "#e0d2ff", "#28143b", "#51327c", "#28143b", "#573b81", "#6331ad", "#fffaff", "#56219b");
+        if ("cw-glass5".equals(t)) return new WidgetSkin(true,R.drawable.bg_cw_glass_5,
+            "#2e2049", "#342059", "#342059", "#452965", "#342059", "#452965", "#2e2049", "#342059", "#fcf6ff", "#eaddee", "#fcf6ff", "#d4c4ff", "#dbbeff", "#2e2049", "#6930a2");
+        if ("cw-glass6".equals(t)) return new WidgetSkin(false,R.drawable.bg_cw_glass_6,
+            "#fcfcff", "#cdcffc", "#cdcffc", "#e6e8ff", "#cdcffc", "#e6e8ff", "#fcfcff", "#cdcffc", "#1e1a41", "#373269", "#1e1a41", "#47427b", "#4f40aa", "#fcfcff", "#493396");
+        if ("cw-glass7".equals(t)) return new WidgetSkin(true,R.drawable.bg_cw_glass_7,
+            "#28234b", "#393465", "#393465", "#383263", "#393465", "#383263", "#28234b", "#393465", "#faf8ff", "#e8e3ff", "#faf8ff", "#cfc9ff", "#cdbfff", "#28234b", "#5843a7");
+        if ("cw-glass8".equals(t)) return new WidgetSkin(false,R.drawable.bg_cw_glass_8,
+            "#ffffff", "#f7f4ee", "#f7f4ee", "#f3edfe", "#f7f4ee", "#f3edfe", "#ffffff", "#f7f4ee", "#2b242d", "#4c4050", "#2b242d", "#685c69", "#62458f", "#ffffff", "#62458f");
+        if ("cw-glass9".equals(t)) return new WidgetSkin(true,R.drawable.bg_cw_glass_9,
+            "#26252b", "#18171c", "#18171c", "#382f47", "#18171c", "#382f47", "#26252b", "#18171c", "#fffbf7", "#ece5ef", "#fffbf7", "#c9bfcd", "#d5bcff", "#26252b", "#503968");
         if ("pastel-royal".equals(t) || "pearl-silk".equals(t)) {
             return new WidgetSkin(false, R.drawable.bg_cw_wcard_pastel_royal,
                     "#FFF0F7", "#ECE4FF", "#DDAEEB",
@@ -659,13 +679,14 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         });
     }
 
-    public static void upgradeWidgetLastMessageTranslation(Context context, final String translatedBody) {
+    public static void upgradeWidgetLastMessageTranslation(Context context, final String translatedBody, final String mid161) {
         if (context == null || translatedBody == null || translatedBody.trim().isEmpty()) return;
         final Context appCtx = context.getApplicationContext();
         WIDGET_BG_EXEC.execute(() -> {
             try {
                 SharedPreferences prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 String myRole = prefs.getString("role", "suwan");
+                if(mid161==null || mid161.isEmpty() || !mid161.equals(prefs.getString("mid161","")))return;
                 boolean isJc = "jingchan".equals(myRole);
                 String pName = isJc ? "秀完" : "징찬";
                 String clean = translatedBody.trim();
@@ -1086,16 +1107,43 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    public static void clearUnreadCountOnAppOpen(Context context) {
-        if (context == null) return;
-        try {
-            SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-            if (prefs.getInt("widget_unread_count", 0) != 0) {
-                prefs.edit().putInt("widget_unread_count", 0).apply();
-                updateAllWidgets(context);
-            }
-        } catch (Throwable ignored) {}
+    // Called on the widget executor. Keep IDs and message timestamps only.
+    private static int merge161(SharedPreferences p, SharedPreferences.Editor ed,
+            JSONObject web, String id, long ts) {
+        String scope = p.getString("role","suwan")+"|"+p.getString("room","");
+        boolean same = scope.equals(p.getString("scope161",""));
+        java.util.Set<String> empty = java.util.Collections.emptySet();
+        java.util.Set<String> known = new java.util.HashSet<>(same ? p.getStringSet("known161",empty) : empty);
+        long read = Math.max(same ? p.getLong("read161",0) : 0,p.getLong("my_read_upto_ts",0));
+        int base = same ? p.getInt("base161",0) : p.contains("scope161") ? 0 : p.getInt("widget_unread_count",0);
+        if (web != null) {
+            long mark = web.optLong("read161",0);
+            if (same && mark < p.getLong("read161",0)) return p.getInt("widget_unread_count",0);
+            read = Math.max(read,mark);
+            base = Math.max(0,web.optInt("unreadCount",0));
+            JSONArray ids = web.optJSONArray("ids161");
+            known.clear();
+            if(ids!=null) for(int i=0;i<ids.length();i++) known.add(ids.optString(i,""));
+            ed.putStringSet("known161",known);
+        }
+        java.util.Set<String> pending = new java.util.HashSet<>();
+        boolean duplicate = known.contains(id);
+        if(same) for(String row:p.getStringSet("pending161",empty)){
+            int cut=row.indexOf(':');
+            if(cut<1)continue;
+            String k=row.substring(cut+1);
+            if(known.contains(k))continue;
+            try {if(Long.parseLong(row.substring(0,cut))<=read)continue;}catch(NumberFormatException invalid){continue;}
+            pending.add(row);
+            if(k.equals(id))duplicate=true;
+        }
+        if(!id.isEmpty() && ts>read && !duplicate)pending.add(ts+":"+id);
+        int total=base+pending.size();
+        ed.putString("scope161",scope).putInt("base161",base).putLong("read161",read)
+          .putStringSet("pending161",pending).putInt("widget_unread_count",total);
+        return total;
     }
+
 
     private static boolean isTransientJustNowActionLine(String line) {
         if (line == null || line.isEmpty()) return false;
@@ -1199,13 +1247,16 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("partnerCity")) ed.putString("widget_partner_city", obj.optString("partnerCity", ""));
             if (obj.has("partnerTz")) ed.putString("widget_partner_tz", obj.optString("partnerTz", ""));
             long incomingActTs = obj.optLong("partnerActionTs", 0L);
-            long prevActTs = prefs.getLong("widget_partner_action_ts", 0L);
+            long prevActTs = prefs.getLong("chatTs161", 0L);
             String incomingPartnerMid = obj.optString("lastPartnerMsgId", "").trim();
+            if(obj.has("role161")&&!myRole.equals(obj.optString("role161","")))return;
+            if(incomingActTs>=prevActTs || (incomingActTs==0 && prefs.getInt("widget_unread_count",0)==0)){
+            if(incomingActTs>0)ed.putLong("chatTs161",incomingActTs).putString("mid161",incomingPartnerMid);
             if (!incomingPartnerMid.isEmpty()) {
                 ed.putString("widget_web_verified_msg_id", incomingPartnerMid);
             }
             if (incomingActTs > 0L) {
-                long authoritativeLockTs = Math.max(System.currentTimeMillis(), Math.max(prevActTs, incomingActTs));
+                long authoritativeLockTs = incomingActTs;
                 ed.putLong("widget_partner_action_ts", incomingActTs);
                 ed.putLong("widget_web_verified_partner_ts", authoritativeLockTs);
                 ed.putLong("widget_web_verified_msg_ts", incomingActTs);
@@ -1248,6 +1299,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 ed.putString("widget_updated_time", (!isEphemUt && !strictViewerActTime.isEmpty()) ? strictViewerActTime : rawUt);
             }
             if (obj.has("themeId")) ed.putString("widget_theme_id", obj.optString("themeId", "velvet-dusk"));
+            }
             if (obj.has("iconMode")) ed.putString("widget_icon_mode", obj.optString("iconMode", "pastel"));
             if (obj.has("fontId")) {
                 String fid = obj.optString("fontId", "sans");
@@ -1263,7 +1315,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             }
             if (obj.has("partnerPresenceLabel")) ed.putString("widget_partner_presence_lbl", obj.optString("partnerPresenceLabel", ""));
             if (obj.has("heartCount")) ed.putInt("widget_heart_count", Math.max(0, obj.optInt("heartCount", 0)));
-            if (obj.has("unreadCount")) ed.putInt("widget_unread_count", Math.max(0, obj.optInt("unreadCount", 0)));
+            if(obj.has("ids161"))merge161(prefs,ed,obj,"",0);
+            else if(obj.has("unreadCount")) ed.putInt("widget_unread_count",Math.max(0,obj.optInt("unreadCount",0)));
             if (obj.has("suwanAvatarTiny")) {
                 String swAv = obj.optString("suwanAvatarTiny", "");
                 if (!swAv.isEmpty()) ed.putString("widget_suwan_avatar_b64", swAv);
@@ -1386,8 +1439,9 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     boolean trPend = tr.isEmpty() || tr.startsWith("⏳") || tr.startsWith("번역 중") || tr.startsWith("正在翻译");
                     String rawBody = !trPend ? tr : orig;
                     String locBody = translateCoreForWidgetRole(myRole, rawBody, false);
-                    boolean alreadyWebLocked = (!mIdFast.isEmpty() && mIdFast.equals(webVerMidFast)) || (webVerMsgTsFast > 0L && mTs <= webVerMsgTsFast + 1000L);
-                    if (!locBody.isEmpty() && !alreadyWebLocked) {
+                    boolean alreadyWebLocked = (!mIdFast.isEmpty() && mIdFast.equals(webVerMidFast)) || (webVerMsgTsFast > 0L && mTs < webVerMsgTsFast);
+                    if (!locBody.isEmpty() && !alreadyWebLocked && mTs>=prefs.getLong("chatTs161",0)) {
+                        ed.putLong("chatTs161",mTs).putString("mid161",mIdFast);
                         String line = "💬 " + pName + ": " + sanitizeWidgetKoreanImperativeDrift(locBody, isJc);
                         String tFmt = formatViewerTimeShort(mTs, isJc);
                         ed.putLong("widget_partner_action_ts", Math.max(prefs.getLong("widget_partner_action_ts", 0L), mTs));
@@ -1407,7 +1461,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 String aiMid = ep.optString("msgId", "").trim();
                 String curVerMid = prefs.getString("widget_web_verified_msg_id", "");
                 long curVerMsgTs = prefs.getLong("widget_web_verified_msg_ts", 0L);
-                boolean matchesLatestMsg = (!aiMid.isEmpty() && aiMid.equals(curVerMid)) || (mTs + 5000L >= Math.max(curActTs, curVerMsgTs));
+                boolean matchesLatestMsg = !aiMid.isEmpty() ? aiMid.equals(prefs.getString("mid161",curVerMid)) : mTs>0 && mTs==prefs.getLong("chatTs161",curVerMsgTs);
                 if (fromPartner && !upTr.isEmpty() && !upTr.startsWith("⏳") && matchesLatestMsg) {
                     String locUp = lineStillNeedsViewerTranslation(myRole, upTr) ? translateCoreForWidgetRole(myRole, upTr, false) : upTr;
                     if (!locUp.isEmpty() && !lineStillNeedsViewerTranslation(myRole, locUp)) {
@@ -1479,7 +1533,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
             // STRICT PARTNER-ONLY SCAN: Find latest partner chat message OR partner notification (NEVER self!)
             // CRITICAL 1:1 MESSENGER PARITY LOCK: Never let a background snapshot overwrite a same-timestamp translation already verified by WebView Messenger!
-            long bestPartnerTs = prefs.getLong("widget_partner_action_ts", 0L);
+            long bestPartnerTs = prefs.getLong("chatTs161", 0L);
             long webVerifiedTs = prefs.getLong("widget_web_verified_partner_ts", 0L);
             long webVerifiedMsgTs = prefs.getLong("widget_web_verified_msg_ts", 0L);
             String webVerifiedMid = prefs.getString("widget_web_verified_msg_id", "");
@@ -1500,6 +1554,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     if (!fromPartner) continue;
 
                     long mTs = m.optLong("ts", 0L);
+                    if(mTs<bestPartnerTs || m.optBoolean("deleted",false)||m.optBoolean("isDeleted",false))continue;
                     String tr = m.optString("translated", "").trim();
                     String orig = m.optString("original", "").trim();
                     String body;
@@ -1514,19 +1569,19 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     if (lineStillNeedsViewerTranslation(myRole, body)) {
                         body = sanitizeWidgetKoreanImperativeDrift(translateCoreForWidgetRole(myRole, body), isJc);
                     }
-                    boolean isSameLockedMid = hasWebVerifiedForCurTs && ((!snapMid.isEmpty() && snapMid.equals(webVerifiedMid)) || (webVerifiedMsgTs > 0L && mTs <= webVerifiedMsgTs + 1500L));
+                    boolean isSameLockedMid = hasWebVerifiedForCurTs && ((!snapMid.isEmpty() && snapMid.equals(webVerifiedMid)) || (webVerifiedMsgTs > 0L && mTs < webVerifiedMsgTs));
                     boolean allowTakeSnapshotMsg = !isSameLockedMid && (mTs >= bestPartnerTs);
                     if (!body.isEmpty() && allowTakeSnapshotMsg) {
                         bestPartnerTs = mTs;
+                        ed.putLong("chatTs161",mTs).putString("mid161",snapMid);
                         bestPartnerLine = "💬 " + pName + ": " + body;
                         bestPartnerTime = (mTs > 1000000000000L) ? formatViewerTimeShort(mTs, isJc) : m.optString("time", "").trim();
                     }
-                    break;
                 }
             }
 
             JSONArray notifs = payload.optJSONArray("notifications");
-            if (notifs != null) {
+            if (notifs != null && bestPartnerTs==0) {
                 for (int i = 0; i < Math.min(notifs.length(), 15); i++) {
                     JSONObject n = notifs.optJSONObject(i);
                     if (n == null) continue;
@@ -1561,7 +1616,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         });
     }
 
-    public static void onBackgroundMessageArrived(Context context, final String title, final String body, final long whenMs) {
+    public static void onBackgroundMessageArrived(Context context, final String title, final String body, final long whenMs, final String messageId, final boolean chat161) {
         if (context == null || body == null || body.isEmpty()) return;
         final Context appCtx = context.getApplicationContext();
         WIDGET_BG_EXEC.execute(() -> {
@@ -1573,40 +1628,28 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String cleanBody = body.trim();
             if (isSelfAuthoredLine(cleanBody, isJc)) return;
 
-            boolean isNonChatActivityNoise = cleanBody.contains("물주기") || cleanBody.contains("浇水")
-                    || cleanBody.contains(" XP") || cleanBody.contains("라벤더") || cleanBody.contains("薰衣草");
-            boolean isEventNotif = isNonChatActivityNoise || (title != null && (title.contains("하트") || title.contains("공부") || title.contains("학습")
-                    || title.contains("앨범") || title.contains("사진") || title.contains("일기") || title.contains("취침")
-                    || title.contains("기상") || title.contains("상태") || title.contains("기분") || title.contains("라벤더")
-                    || title.contains("물주기") || title.contains("心跳") || title.contains("学习") || title.contains("薰衣草") || title.contains("浇水")));
-            if (isNonChatActivityNoise) {
-                String existingRealMsg = prefs.getString("widget_last_real_partner_msg", "");
-                if (existingRealMsg != null && !existingRealMsg.trim().isEmpty()
-                        && !existingRealMsg.contains("물주기") && !existingRealMsg.contains("浇水") && !existingRealMsg.contains(" XP")) {
-                    return;
-                }
-            }
+            if(!chat161)return;
 
             String preview;
             if (cleanBody.startsWith("징찬") || cleanBody.startsWith("秀完") || cleanBody.startsWith("💬") || cleanBody.startsWith("💓")) {
                 preview = cleanBody;
-            } else if (isEventNotif) {
-                preview = "✨ " + pName + " · " + cleanBody;
             } else {
                 preview = "💬 " + pName + ": " + cleanBody;
             }
 
             long ts = whenMs > 0L ? whenMs : System.currentTimeMillis();
-            long curActTs = prefs.getLong("widget_partner_action_ts", 0L);
-            long webVerTs = prefs.getLong("widget_web_verified_partner_ts", 0L);
-            if (curActTs > 0L && ts + 1500L < curActTs) return;
-            if (webVerTs > 0L && ts <= webVerTs) return;
+            long curActTs = prefs.getLong("chatTs161",0);
+            String mid=messageId==null?"":messageId.trim();
+            SharedPreferences.Editor change=prefs.edit();
+            int nextUnread=merge161(prefs,change,null,mid,ts);
+            change.apply();
+            if(ts<=prefs.getLong("read161",0L) || ts<curActTs || (ts==curActTs && !mid.isEmpty() && mid.equals(prefs.getString("widget_web_verified_msg_id","")))){
+                updateAllWidgets(appCtx);return;
+            }
             String timeStr = formatViewerTimeShort(ts, isJc);
-            int curUnread = prefs.getInt("widget_unread_count", 0);
-            int nextUnread = MainActivity.isActivelyVisibleOnScreen() ? 0 : (isEventNotif ? curUnread : Math.min(99, curUnread + 1));
 
             String localizedPreview = sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, preview), isJc);
-            prefs.edit()
+            prefs.edit().putString("mid161",mid).putLong("chatTs161",ts)
                     .putString("widget_last_msg", localizedPreview)
                     .putString("widget_last_real_partner_msg", localizedPreview)
                     .putString("widget_updated_time", timeStr)
@@ -1614,7 +1657,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                     .putLong("widget_partner_action_ts", ts)
                     .putLong("widget_partner_typing_ms", 0L)
                     .putBoolean("widget_partner_online", true)
-                    .putBoolean("widget_partner_in_chat", !isEventNotif)
+                    .putBoolean("widget_partner_in_chat", true)
                     .putLong("widget_partner_last_seen_ms", System.currentTimeMillis())
                     .putInt("widget_unread_count", nextUnread)
                     .apply();
@@ -1988,6 +2031,10 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                         : "";
             }
             int unreadCnt = prefs.getInt("widget_unread_count", 0);
+            if(unreadCnt>0 && !prefs.getString("widget_last_real_partner_msg","").isEmpty()){
+                partnerActionLine=prefs.getString("widget_last_real_partner_msg","");
+                updatedTime=prefs.getString("widget_last_real_partner_time",updatedTime);
+            }
             int heartCnt = prefs.getInt("widget_heart_count", 0);
             String pokeLbl = isJc
                     ? (heartCnt > 0 ? ("心动 " + heartCnt) : "戳爱心")
