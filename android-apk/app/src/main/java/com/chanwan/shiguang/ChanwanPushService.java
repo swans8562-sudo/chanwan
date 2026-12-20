@@ -565,6 +565,7 @@ public class ChanwanPushService extends Service {
 
     public static void scheduleDelayedDirectNotif(final Context ctx, final String title, final String body, final int delayMs) {
         if (ctx == null) return;
+        final String testKey156 = delayMs != 6000 ? "" : ctx.getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("req156","");
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             try {
                 ChanwanPushService inst = activeServiceInstance;
@@ -572,7 +573,7 @@ public class ChanwanPushService extends Service {
                 String safeB = (body != null && !body.isEmpty()) ? body : "상단 OS 푸시 알림이 정상 연결되었어요 💜";
                 int nid = (int) ((System.currentTimeMillis() & 0x3fffffffL) + 2000L);
                 if (inst != null) {
-                    inst.showMessageNotif(safeT, safeB, System.currentTimeMillis(), nid, false, "", "");
+                    inst.showMessageNotif(safeT, safeB, System.currentTimeMillis(), nid, false, "", "", testKey156);
                 }
             } catch (Throwable ignored) {}
         }, Math.max(500L, (long) delayMs));
@@ -2138,6 +2139,7 @@ public class ChanwanPushService extends Service {
                 activeRole = role;
                 activeRoom = room;
 
+                String request156 = prefs.getString("req156","");
                 String lastId = prefs.getString("last_id", "");
                 long lastStreamSec = prefs.getLong("last_stream_sec", 0L);
                 long nowConnSec = System.currentTimeMillis() / 1000L;
@@ -2147,7 +2149,7 @@ public class ChanwanPushService extends Service {
                 if (!lastId.isEmpty() && lastStreamSec > 0L && (nowConnSec - lastStreamSec) <= 1800L) {
                     sinceParam = "?since=" + URLEncoder.encode(lastId, "UTF-8");
                 } else {
-                    sinceParam = "?since=60s";
+                    sinceParam = lastStreamSec > 0L ? "?since=360s" : "?since=60s";
                 }
 
                 String cleanRoom = room.replaceAll("[^a-zA-Z0-9_-]", "");
@@ -2181,6 +2183,10 @@ public class ChanwanPushService extends Service {
                     String ev = obj.optString("event", "");
                     String id = obj.optString("id", "");
 
+                    if ("open".equals(ev) && !request156.isEmpty() && request156.equals(prefs.getString("req156",""))
+                        && role.equals(prefs.getString("role156","")) && room.equals(prefs.getString("room156",""))) {
+                        prefs.edit().putString("open156",request156).apply();
+                    }
                     if ("open".equals(ev) || "keepalive".equals(ev)) {
                         prefs.edit().putLong("last_stream_sec", recvSec).apply();
                         continue;
@@ -2197,9 +2203,9 @@ public class ChanwanPushService extends Service {
                     }
 
                     long msgSec = obj.optLong("time", 0L);
-                    if (msgSec > 0L && (recvSec - msgSec) > 120L) {
-                        continue;
-                    }
+                    boolean replay155 = msgSec > 0L && recvSec - msgSec > 120L;
+                    if (replay155 && (recvSec - msgSec >= 360L || !pushTopic.equals(obj.optString("topic", "")) ||
+                            msgSec * 1000L <= prefs.getLong("my_read_upto_ts", 0L))) continue;
 
                     String msgTopic = obj.optString("topic", "");
                     String rawMessage = obj.optString("message", "").trim();
@@ -2228,6 +2234,7 @@ public class ChanwanPushService extends Service {
                             }
                         }
                     }
+                    if (replay155 && (pushMid.isEmpty() || pushMid.startsWith("pev_"))) continue;
                     if (!pushMid.isEmpty()) {
                         if (isStaleOrAlreadyRead(prefs, pushMid, whenMs, true)) {
                             continue;
@@ -2635,6 +2642,9 @@ public class ChanwanPushService extends Service {
     }
 
     private void showMessageNotif(String title, String body, long whenMs, int notifId, boolean onlyAlertOnce, String targetTab, String targetSub) {
+        showMessageNotif(title,body,whenMs,notifId,onlyAlertOnce,targetTab,targetSub,null);
+    }
+    private void showMessageNotif(String title, String body, long whenMs, int notifId, boolean onlyAlertOnce, String targetTab, String targetSub, String testKey156) {
         Intent open = new Intent(this, MainActivity.class);
         open.putExtra("from_notif", true);
         open.putExtra("notif_title", title);
@@ -2734,7 +2744,10 @@ public class ChanwanPushService extends Service {
         } catch (SecurityException denied137) { result137 = "blocked"; }
           catch (RuntimeException failed137) { result137 = "unknown"; }
         synchronized (dedupLock) {
-            if (attempt137 >= nPrefs.getLong("push137_ts",0L))
+            if (testKey156 != null) {
+                if (!testKey156.isEmpty() && testKey156.equals(nPrefs.getString("req156","")))
+                    nPrefs.edit().putString("test156",testKey156).putString("testResult156",result137).apply();
+            } else if (attempt137 >= nPrefs.getLong("push137_ts",0L))
                 nPrefs.edit().putLong("push137_ts",attempt137).putString("push137_result",result137)
                     .putString("push137_role",nPrefs.getString("role","suwan"))
                     .putString("push137_room",nPrefs.getString("room","")).apply();
