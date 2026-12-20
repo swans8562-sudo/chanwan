@@ -5,7 +5,7 @@
   <!-- legacy-apk-ota-floor: chanwan-sw-prime-v1081 | Prime · v1081 -->
   <script>
 (function(){
-window.__CW_HEAD_SW_VER = 'chanwan-sw-royal-v1141';
+window.__CW_HEAD_SW_VER = 'chanwan-sw-royal-v1147';
 try {
 var root=document.documentElement;
 var BG_MAP={
@@ -719,6 +719,16 @@ body .dock-label,#chatMessagesList .tools123 button,#cwMsgContextMenu .ctx-act-b
 #chatMessagesList .cw-msg-bubble .tools123{margin-top:6px!important}
 #chatForm #chatInput{padding-top:1px!important;padding-bottom:1px!important;letter-spacing:var(--cw-body140)!important;word-spacing:normal!important;line-height:22px!important;max-height:156px!important;line-break:strict}
 #chatForm #chatInputWrapBox.cw-multiline-wrap{padding-top:7px!important;padding-bottom:7px!important}
+/*header146*/
+#trans-sub-messenger .cw-classic-top-bar{flex-wrap:wrap!important;gap:4px 6px!important;padding:1px 0 7px!important}
+#trans-sub-messenger .cw-classic-top-bar>div:first-child{flex:1 1 auto!important;width:max-content;max-width:100%;min-width:0}
+#trans-sub-messenger #chatHeaderStatusRow{flex-wrap:wrap!important;overflow:visible!important;gap:3px!important;padding:0}
+#trans-sub-messenger #chatHeaderStatusRow>span{max-width:100%!important;box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;font-size:.6875rem!important;line-height:1.35!important;letter-spacing:normal!important;padding:4px 4px!important;gap:2px!important}
+#trans-sub-messenger .cw-classic-top-bar>div:last-child{max-width:100%;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;gap:3px!important}
+#trans-sub-messenger .cw-classic-top-bar>div:last-child>button{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;box-sizing:border-box;font-size:12px!important}
+#trans-sub-messenger #chatRoomThemeDot{width:13px!important;height:13px!important}
+#trans-sub-messenger .cw-classic-top-bar .cw-ico-slot{font-size:14px!important}
+@media(min-width:640px){#trans-sub-messenger .cw-classic-top-bar>div:last-child>button#openChatVaultBtn{width:auto!important;padding:0 8px!important}}
 </style></head>
 <body style="padding-bottom: 0 !important;">
 <header class="sticky top-0 z-40 header-lux" style="font-family: 'PingFang SC', 'Microsoft YaHei', 'Apple SD Gothic Neo', sans-serif;"><div class="w-full px-3 sm:px-6 lg:px-8 h-[64px] relative flex items-center justify-between"><div class="flex items-center justify-start gap-2 relative z-10 shrink-0"><button id="notifBellBtn" type="button" class="relative header-icon-btn" title="새 소식 알림" aria-label="새 소식 알림"><span class="cw-ico-slot inline-flex items-center justify-center" data-ico="bell"></span><span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center badge-pulse" style="background: linear-gradient(135deg, #d975a9, #8b5cf6);">0</span></button><button id="headerFullscreenBtn" type="button" class="header-icon-btn" title="전체화면 전환 (위아래 웹창 숨기기)" aria-label="전체화면 전환"><span id="headerFsIconSlot" class="cw-ico-slot inline-flex items-center justify-center" data-ico="fullscreen"></span></button><button id="headerLiveSyncBtn" type="button" class="hidden header-icon-btn" style="display:none !important;" aria-hidden="true" tabindex="-1" title="실시간 3중 서버 연결됨" aria-label="실시간 연결 상태"><span id="headerLiveDot" class="cw-ui-ico inline-flex items-center justify-center" style="transition:transform 0.25s ease;">💚</span></button></div><div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center text-center pointer-events-none"><div class="flex items-center gap-1.5"><span class="text-[10px] opacity-75" style="color: var(--accent-royal);" aria-hidden="true">✦</span>
@@ -886,7 +896,7 @@ body .dock-label,#chatMessagesList .tools123 button,#cwMsgContextMenu .ctx-act-b
 <details id="chinaDiagAccordion" class="rounded-xl px-3 py-2 text-[11px]" style="background: var(--surface-1); border: 1px solid var(--border-subtle);">
 <summary id="chinaDiagSummaryLbl" class="font-semibold cursor-pointer select-none flex items-center justify-between" style="color: var(--accent-royal); list-style: none;"><span>⚡ 서울 443 직통 · 로밍 이중망 상세 상태 보기</span><span class="text-[10px] opacity-75">▾</span>
 </summary><div id="chinaSimResultBox" class="pt-2 mt-1.5 border-t text-[10.5px] leading-relaxed space-y-1" style="border-color: var(--border-subtle); word-break: keep-all; letter-spacing: -0.01em;"><div class="text-mut">칭다오 연결 경로를 자동으로 확인하고 있어요...</div></div>
-</details><div class="grid grid-cols-1 gap-2"><button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Royal · v141)</button><button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚖️ LIBRA 서버 · 징찬 상태 점검</button></div><div id="suwanForceUpgradeStatusBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-relaxed" style="background: var(--accent-royal-soft); color: var(--accent-royal); border: 1px solid var(--border-accent);"></div><button id="testChinaEnvSimBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button></div></div><div data-setting-card="security" data-setting-cat="security" class="royal-card rounded-3xl p-4 sm:p-5 space-y-3.5"><div class="flex items-center justify-between gap-2">
+</details><div class="grid grid-cols-1 gap-2"><button id="suwanForceUpgradePartnerBtn" type="button" class="btn-gold w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">⚡ 징찬 기기 원격 최신 버전 동기화 (Royal · v147)</button><button id="pingPartnerHealthBtn" type="button" class="btn-royal w-full py-2.5 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚖️ LIBRA 서버 · 징찬 상태 점검</button></div><div id="suwanForceUpgradeStatusBox" class="hidden rounded-xl px-3 py-2 text-[11px] leading-relaxed" style="background: var(--accent-royal-soft); color: var(--accent-royal); border: 1px solid var(--border-accent);"></div><button id="testChinaEnvSimBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button></div></div><div data-setting-card="security" data-setting-cat="security" class="royal-card rounded-3xl p-4 sm:p-5 space-y-3.5"><div class="flex items-center justify-between gap-2">
 <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>⚖️</span> <span id="secHubCardTitle">LIBRA 대화 보안 &amp; 앱 잠금</span></h3><span id="lunaSecGuardBadge" class="cw-set-cat-tag">LIBRA 보안</span></div>
 <p id="lunaSecurityGuardLine" class="text-xs text-sec leading-relaxed">⚖️ LIBRA가 종단간 암호화(AES-256) 채널과 내 기기 4자리 PIN 잠금을 안전하게 관리해요.</p><div class="royal-subcard rounded-2xl p-3.5 space-y-2.5 border" style="border-color: var(--border-accent);"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-bold flex items-center gap-1.5 flex-wrap"><span id="e2eeTitleLabel">🔐 둘만의 종단간 암호화 (AES-256 E2EE)</span><span id="e2eeStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--surface-2); color: var(--text-muted);">미설정</span></div><div id="e2eeDescLabel" class="text-[11px] text-mut mt-0.5 leading-snug">두 사람 폰에 똑같은 비밀 암호키를 입력하면 모든 사진·대화·음성·일기가 AES-256으로 암호화되어 전용 비밀 채널로만 전송돼요.</div></div></div><div class="flex items-center gap-2"><input id="e2eePassInput" type="password" autocomplete="new-password" placeholder="둘만의 비밀 암호키 입력 (6자 이상)" class="royal-input flex-1 min-w-0 w-full rounded-xl px-3.5 py-2 text-xs" /><button id="e2eeSaveBtn" type="button" class="btn-royal px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0">암호화 켜기</button><button id="e2eeClearBtn" type="button" class="hidden btn-ghost px-2.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 text-rose-500">해제</button></div><div id="e2eeRoomHint" class="hidden text-[10px] font-medium px-2.5 py-1.5 rounded-xl" style="background: rgba(16,185,129,0.10); color: #059669;"></div></div><div class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5"><div class="flex items-center justify-between gap-2 w-full"><span class="text-xs font-bold" data-i18n="pinLockTitle">🔒 4자리 PIN 앱 잠금 (내 기기 전용)</span><span id="pinLockStatusBadge" class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0" style="background: var(--surface-2); color: var(--text-muted);">OFF</span></div><div class="w-full text-[11px] text-mut leading-relaxed" data-i18n="pinLockDesc">둘만의 대화와 기록을 안전하게 보호해요. 설정한 기기에서만 잠금 화면이 열려요.</div><div class="flex items-center gap-2 w-full"><button id="setupPinBtn" type="button" class="btn-royal flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap" data-i18n="pinSetBtn">PIN 설정</button><button id="disablePinBtn" type="button" class="hidden btn-ghost flex-1 py-2 px-3 rounded-xl text-xs font-semibold whitespace-nowrap text-rose-500" data-i18n="pinOffBtn">잠금 해제</button></div></div></div><div data-setting-card="ai" data-setting-cat="ai" class="royal-card rounded-3xl p-4 sm:p-5 space-y-3"><div class="flex items-center justify-between gap-2">
 <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>🧠</span> <span data-i18n="transSettingsTitle">실제 프론티어 AI 모델 설정</span></h3><span id="geminiKeyStatusBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--accent-royal-soft); color: var(--accent-royal);">✨ 무료 Frontier AI 활성</span></div>
@@ -907,7 +917,7 @@ body .dock-label,#chatMessagesList .tools123 button,#cwMsgContextMenu .ctx-act-b
 <h3 class="text-base font-bold flex items-center gap-2 min-w-0"><span>⚖️</span> <span data-i18n="backupTitle">LIBRA 안전 백업 &amp; 업데이트</span></h3><span id="lunaBackupGuardBadge" class="text-[10.5px] font-bold px-2.5 py-1 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">⚖️ LIBRA 보호중</span></div>
 <p id="lunaBackupGuardLine" class="text-xs text-sec leading-relaxed">⚖️ LIBRA가 대화·사진·음성편지 서버 영구금고를 이중 백업하고 최신 업데이트를 관리해요.</p><div id="vaultSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div><div id="libraAutoBackupCard" class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);"><div class="flex items-center justify-between gap-2 w-full"><span class="text-[13px] font-extrabold flex items-center gap-1.5 min-w-0"><span>⚖️</span> <span id="libraAutoBackupTitle">LIBRA 무손실 자동 백업 엔진</span></span><span id="libraAutoBackupBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 상시 가동 중</span></div><div id="libraAutoBackupDesc" class="w-full text-[11.5px] text-sec leading-relaxed">새 대화·사진·영상·음성이 생길 때와 앱을 닫을 때 기기 전용 금고와 서버 영구금고에 자동으로 2중 백업해요.</div><div class="grid grid-cols-3 gap-1.5 w-full pt-0.5"><button id="libraAutoBackupToggleBtn" type="button" class="btn-royal w-full py-2 px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">자동 ON</button><button id="libraRunBackupNowBtn" type="button" class="btn-ghost w-full py-2 px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">⚡ 지금 백업</button><button id="libraRestoreAllNowBtn" type="button" class="btn-gold w-full py-2 px-2 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap">♻️ 전체 복원</button></div><div id="libraAutoBackupStatusLine" class="rounded-xl px-2.5 py-2 text-[11px] text-sec leading-relaxed" style="background: var(--surface-2); border: 1px solid var(--border-subtle);">⚖️ LIBRA가 대화·사진·영상·음성 자동 백업 상태를 준비 중이에요...</div></div><div id="lunaAutoCloudSyncCard" class="cw-horiz-card royal-subcard rounded-2xl p-3.5 space-y-2.5" style="border: 1px solid var(--border-accent);"><div class="flex items-center justify-between gap-2 w-full"><span class="text-[13px] font-extrabold flex items-center gap-1.5 min-w-0"><span>🌙</span> <span data-i18n="cloudFullRestoreTitle">LUNA 클라우드 전체 데이터 자동 동기화</span></span><span id="lunaAutoCloudBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.14); color: #059669;">🟢 자동 관리 중</span></div><div class="w-full text-[11.5px] text-sec leading-relaxed" data-i18n="cloudFullRestoreDesc">우리가 주고받은 대화·사진·동영상·앨범·음성편지를 기존 기록 그대로 안전하게 다시 불러와요.</div><div class="rounded-xl px-3 py-2 flex items-center justify-between gap-2 w-full" style="background: var(--surface-2); border: 1px solid var(--border-subtle);"><span id="lunaAutoSyncToggleLabel" class="text-[11.5px] font-bold text-main truncate">🔄 클라우드 데이터 실시간 자동 동기화</span><button id="lunaAutoSyncToggleBtn" type="button" class="btn-royal px-3.5 py-1 rounded-full text-[11px] font-bold shrink-0 whitespace-nowrap">자동 ON</button></div><div class="grid grid-cols-2 gap-2 w-full"><button id="pullCouplePhotosSetBtn" type="button" class="btn-gold w-full py-2.5 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap" data-i18n="pullCouplePhotosBtn">📸 사진·영상 전체 복구</button><button id="cloudFullRestoreBtn" type="button" class="btn-royal w-full py-2.5 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center whitespace-nowrap" data-i18n="cloudFullRestoreBtn">☁️ 전체 가져오기</button></div><div id="cloudFullRestoreProgressWrap" class="hidden space-y-1.5"><div class="flex items-center justify-between text-[11px] font-semibold"><span id="cloudFullRestoreStatus" class="text-sec">서버 목록 조회 중...</span><span id="cloudFullRestorePct" class="text-gold tabular-nums">0%</span></div><div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--surface-3);"><div id="cloudFullRestoreBar" class="h-full rounded-full transition-all duration-200" style="width: 0%; background: var(--accent-royal);"></div></div></div><div id="cloudFullRestoreReport" class="hidden rounded-xl p-2.5 text-[11px] leading-relaxed" style="background: var(--surface-2); border: 1px solid var(--border-subtle);"></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"><button id="exportBackupBtn" type="button" class="btn-gold py-2.5 px-4 rounded-xl text-xs font-semibold" data-i18n="exportBtn">📤 JSON 백업 내보내기</button>
 <label class="btn-ghost py-2.5 px-4 rounded-xl text-xs font-semibold text-center cursor-pointer"><span data-i18n="importBtn">📥 JSON 백업 복원</span><input id="importBackupInput" type="file" accept="application/json" class="hidden" />
-</label><button id="openPatchNotesBtn2" type="button" class="btn-ghost py-2.5 px-4 rounded-xl text-xs font-semibold" data-i18n="patchNotes">📜 업데이트 소식 보기</button></div><div id="suwanOnlyLearnResetWrap" class="cw-horiz-card rounded-2xl p-3.5 space-y-2.5" style="background: rgba(244,63,94,0.06); border: 1px solid rgba(244,63,94,0.2);"><div class="w-full space-y-1"><div id="suwanLearnResetTitle" class="text-xs font-bold text-rose-600">👑 수완 전용 · 한국어 학습 진행도 관리</div><div id="suwanLearnResetDesc" class="w-full text-[11px] text-sec leading-relaxed">징찬이의 누적 XP, 레벨, 연속 정답, 오답 노트를 초기화할 수 있어요. (수완 모드에서만 표시됨)</div></div><button id="resetLearnProgressBtn" type="button" class="btn-ghost w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 inline-flex items-center justify-center whitespace-nowrap" style="border-color: rgba(244,63,94,0.35);">🔄 한국어 학습 리셋</button></div><div class="space-y-2 pt-2.5 border-t text-[11px]" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2 text-[10.5px] text-mut px-0.5"><span id="lastSavedInfo" class="truncate">마지막 저장: 방금 전</span><span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span></div><div class="grid grid-cols-3 gap-1.5 items-center"><span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Royal · v141</span><button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button><button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button></div><div class="mt-2 pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border-subtle);"><div class="min-w-0"><div id="autoUpdateStatusTitle" class="text-[11px] font-bold truncate" style="color: var(--text-primary);">⚡ 실시간 자동 업데이트 켜짐</div><div id="autoUpdateStatusSub" class="text-[10px] text-mut truncate">새 버전 배포 시 입력·통화 방해 없이 무인 자동 반영</div></div><button id="toggleAutoUpdateBtn" type="button" class="h-7 px-2.5 rounded-full text-[10.5px] font-bold shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.16); color: #059669;">켜짐 ✓</button></div></div></div>
+</label><button id="openPatchNotesBtn2" type="button" class="btn-ghost py-2.5 px-4 rounded-xl text-xs font-semibold" data-i18n="patchNotes">📜 업데이트 소식 보기</button></div><div id="suwanOnlyLearnResetWrap" class="cw-horiz-card rounded-2xl p-3.5 space-y-2.5" style="background: rgba(244,63,94,0.06); border: 1px solid rgba(244,63,94,0.2);"><div class="w-full space-y-1"><div id="suwanLearnResetTitle" class="text-xs font-bold text-rose-600">👑 수완 전용 · 한국어 학습 진행도 관리</div><div id="suwanLearnResetDesc" class="w-full text-[11px] text-sec leading-relaxed">징찬이의 누적 XP, 레벨, 연속 정답, 오답 노트를 초기화할 수 있어요. (수완 모드에서만 표시됨)</div></div><button id="resetLearnProgressBtn" type="button" class="btn-ghost w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 inline-flex items-center justify-center whitespace-nowrap" style="border-color: rgba(244,63,94,0.35);">🔄 한국어 학습 리셋</button></div><div class="space-y-2 pt-2.5 border-t text-[11px]" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2 text-[10.5px] text-mut px-0.5"><span id="lastSavedInfo" class="truncate">마지막 저장: 방금 전</span><span data-i18n="appVersionLabel" class="shrink-0">앱 버전 · 업데이트</span></div><div class="grid grid-cols-3 gap-1.5 items-center"><span id="appVersionBadgePill" class="h-8 px-2 rounded-xl font-bold text-[11px] inline-flex items-center justify-center whitespace-nowrap truncate" style="background: var(--accent-royal-soft); color: var(--accent-royal);">Royal · v147</span><button id="forceAppUpdateBtn" type="button" class="btn-ghost h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate" title="캐시를 비우고 서버의 최신 버전을 바로 불러와요">🔄 최신 업데이트</button><button id="directApkDownloadBtn" type="button" class="btn-gold h-8 px-2 rounded-xl text-[10.5px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap truncate">📲 앱 업데이트</button></div><div class="mt-2 pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--border-subtle);"><div class="min-w-0"><div id="autoUpdateStatusTitle" class="text-[11px] font-bold truncate" style="color: var(--text-primary);">⚡ 실시간 자동 업데이트 켜짐</div><div id="autoUpdateStatusSub" class="text-[10px] text-mut truncate">새 버전 배포 시 입력·통화 방해 없이 무인 자동 반영</div></div><button id="toggleAutoUpdateBtn" type="button" class="h-7 px-2.5 rounded-full text-[10.5px] font-bold shrink-0 whitespace-nowrap" style="background: rgba(16,185,129,0.16); color: #059669;">켜짐 ✓</button></div></div></div>
 </section>
 </main><div id="cwAppModeModal" class="hidden fixed inset-0 z-[10050] flex items-center justify-center p-4" style="background: rgba(12, 8, 24, 0.62); backdrop-filter: none !important; -webkit-backdrop-filter: none !important;"><div class="royal-card rounded-3xl w-full max-w-md p-4 sm:p-5 space-y-3.5 shadow-2xl border max-h-[88vh] overflow-y-auto" style="background: var(--surface-1); border-color: var(--border-accent);"><div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-subtle);"><div class="font-bold text-sm flex items-center gap-1.5"><span>📱</span><span id="cwAppModalTitle">隐藏上下网页框 · 变身专属 App</span></div><button id="cwAppModalCloseBtn" type="button" class="btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-xs">✕</button></div><div id="cwAppModalBody" class="space-y-3 text-xs leading-relaxed"></div></div></div><div id="cwMsgContextBackdrop" class="hidden fixed inset-0 z-[9990]" style="background: rgba(10,8,20,0.22); backdrop-filter: none !important; -webkit-backdrop-filter: none !important;"></div><div id="cwMsgContextMenu" class="hidden fixed z-[9991] w-[286px] max-w-[92vw] rounded-2xl p-2.5 shadow-2xl border" style="background: rgba(34, 32, 42, 0.96); border-color: rgba(255,255,255,0.12); color: #f8fafc; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;"></div><div id="makerModeDrawer" class="cw-maker-drawer hidden p-3.5 space-y-2.5 text-xs"><div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-subtle);"><div class="font-bold flex items-center gap-1.5"><span>📐</span> <span id="makerDrawerTitle">메이커 모드 전체 편집</span></div><div class="flex items-center gap-1.5"><button id="makerDrawerResetBtn" type="button" class="btn-ghost px-2 py-1 rounded-lg text-[10.5px] font-semibold">🔄 기본값</button><button id="makerDrawerCloseBtn" type="button" class="btn-royal px-2.5 py-1 rounded-lg text-[10.5px] font-bold">완료 ✕</button></div></div><div class="grid grid-cols-4 gap-1"><button type="button" class="mk-tab-btn active btn-ghost py-1.5 px-1 rounded-xl text-[10.5px] font-bold text-center" data-mk-tab="layout" id="mkTabLayout">📐 배치</button><button type="button" class="mk-tab-btn btn-ghost py-1.5 px-1 rounded-xl text-[10.5px] font-bold text-center" data-mk-tab="chat" id="mkTabChat">💬 메신저</button><button type="button" class="mk-tab-btn btn-ghost py-1.5 px-1 rounded-xl text-[10.5px] font-bold text-center" data-mk-tab="style" id="mkTabStyle">🎨 스타일</button><button type="button" class="mk-tab-btn btn-ghost py-1.5 px-1 rounded-xl text-[10.5px] font-bold text-center" data-mk-tab="home" id="mkTabHome">🏠 홈카드</button></div><div id="mkPanelLayout" class="mk-panel space-y-2.5"><div class="grid grid-cols-4 gap-1"><button type="button" class="mk-preset-btn btn-ghost py-1.5 px-1 rounded-xl text-[10px] font-semibold" data-preset="default" id="mkPreDef">✨ 기본</button><button type="button" class="mk-preset-btn btn-ghost py-1.5 px-1 rounded-xl text-[10px] font-semibold" data-preset="compact" id="mkPreCmp">📱 컴팩트</button><button type="button" class="mk-preset-btn btn-ghost py-1.5 px-1 rounded-xl text-[10px] font-semibold" data-preset="airy" id="mkPreAir">🛋️ 넉넉</button><button type="button" class="mk-preset-btn btn-ghost py-1.5 px-1 rounded-xl text-[10px] font-semibold" data-preset="soft" id="mkPreSoft">🌸 감성</button></div>
 <label class="block space-y-1"><div class="flex justify-between text-[11px] font-semibold"><span id="mkLblGap">카드 사이 간격</span><span id="mkValGap" class="text-gold tabular-nums">14px</span></div><input id="mkRangeGap" type="range" min="8" max="24" step="1" value="14" class="w-full accent-purple-500" />
@@ -930,7 +940,7 @@ body .dock-label,#chatMessagesList .tools123 button,#cwMsgContextMenu .ctx-act-b
 </nav><input id="avatarFileInput" type="file" accept="image/*" class="hidden" /><div id="cwWechatHoldHud" class="cw-wechat-hold-hud hidden" aria-hidden="true"><div style="position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;"><div id="cwWechatHoldHudCard"><div style="display:flex;align-items:center;justify-content:center;gap:3.2px;height:28px;"><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span><span class="cw-wc-fine-tick"></span></div><div id="cwWechatHoldHudTimer" style="margin-top:5px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0.04em;color:rgba(255,255,255,0.90);">0:00</div><span id="cwWechatHoldBubbleTail"></span></div><div id="cwWechatHoldHudHint" style="margin-top:18px;font-size:13.5px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;color:rgba(255,255,255,0.95);text-shadow:0 2px 10px rgba(0,0,0,0.65);">손을 떼어 음성 전송</div></div><div id="cwWechatCancelPill">취소</div><div id="cwWechatPreviewPill">미리듣기</div><div id="cwWechatThumbDome"><span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;background:var(--accent-royal-soft);color:var(--accent-royal);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="9" x2="5" y2="15"></line><line x1="9.5" y1="6" x2="9.5" y2="18"></line><line x1="14" y1="4" x2="14" y2="20"></line><line x1="18.5" y1="8" x2="18.5" y2="16"></line></svg></span><span id="cwWechatDomeLabel" style="margin-top:6px;font-size:12px;font-weight:800;color:var(--text-secondary);">말씀 중 · 손을 떼면 바로 전송</span></div></div><div id="cityModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"><div class="royal-card-gold rounded-3xl w-full max-w-lg max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><span class="text-[10px] font-semibold uppercase tracking-widest text-champagne">Live City & Weather</span>
 <h3 class="text-lg font-bold truncate" id="cityModalTitle">📍 도시 실시간 설정</h3></div><button id="closeCityModal" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0">✕</button></div><button id="cityGpsBtn" type="button" class="btn-gold w-full py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center justify-center gap-2"><span>📡</span><span id="cityZeroPermBtnLbl">허용 팝업 없이 실시간 내 위치 자동 감지 (상시 자동 ON)</span></button><div class="royal-subcard rounded-2xl p-3.5 space-y-2.5"><div class="text-xs font-bold text-gold">✏️ 직접 도시 검색 및 설정</div><div class="flex gap-2"><input id="customCitySearchInput" type="text" class="royal-input flex-1 min-w-0 w-full rounded-xl px-3 py-2 text-xs" placeholder="도시 이름 입력 (예: 용인, 제주, 成都, 도쿄, Paris)" /><button id="customCitySearchBtn" type="button" class="btn-royal px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 whitespace-nowrap" data-i18n="citySearchApply">검색·적용</button></div><div class="flex flex-col sm:flex-row gap-2"><select id="customCityTzSelect" class="royal-input flex-1 min-w-0 w-full rounded-xl px-2.5 py-1.5 text-[11px]"><option value="Asia/Seoul">한국 시간 (KST · UTC+9)</option><option value="Asia/Shanghai">중국 시간 (CST · UTC+8)</option><option value="Asia/Tokyo">일본 시간 (JST · UTC+9)</option><option value="Europe/Paris">파리 시간 (CET)</option><option value="America/New_York">뉴욕 시간 (EST)</option><option value="America/Los_Angeles">LA 시간 (PST)</option></select><button id="customCityManualBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-[11px] shrink-0 whitespace-nowrap" data-i18n="cityManualApply">이름만 직접 적용</button></div></div><div class="space-y-2"><div class="text-xs font-bold text-sec">🌏 인기 도시 빠른 선택</div><div id="cityPresetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div></div></div></div><div id="customMoodModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"><div class="royal-card-gold rounded-3xl w-full max-w-sm p-5 space-y-3.5"><div class="flex items-center justify-between gap-2">
 <h3 class="text-sm font-bold truncate" id="customMoodModalTitle">✏️ 기분 상태 직접 입력</h3><button id="closeCustomMoodModal" type="button" class="btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-xs shrink-0">✕</button></div><input id="customMoodInput" type="text" class="royal-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="예: 🍓 딸기 라떼 마시며 네 생각 중" /><div class="flex justify-end gap-2"><button id="cancelCustomMoodBtn" type="button" class="btn-ghost px-4 py-2 rounded-full text-xs" data-i18n="cancelBtn">취소</button><button id="saveCustomMoodBtn" type="button" class="btn-royal px-4 py-2 rounded-full text-xs font-semibold" data-i18n="saveBtn">저장</button></div></div></div><div id="patchNotesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"><div class="royal-card-gold rounded-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><span class="text-[10px] font-semibold uppercase tracking-widest text-champagne">Release Notes</span>
-<h3 id="patchNotesTitle" class="text-lg font-bold truncate">📜 灿完时光 Royal · v141 업데이트 소식</h3></div><button id="closePatchNotesModal" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0">✕</button></div><div id="patchNotesBody" class="space-y-3 text-xs leading-relaxed text-sec"></div></div></div><div id="chatVaultModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"><div class="royal-card-gold rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden p-4 sm:p-5 space-y-3"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><span class="text-[10px] font-semibold uppercase tracking-widest text-champagne">CW Talk Archive</span>
+<h3 id="patchNotesTitle" class="text-lg font-bold truncate">📜 灿完时光 Royal · v147 업데이트 소식</h3></div><button id="closePatchNotesModal" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0">✕</button></div><div id="patchNotesBody" class="space-y-3 text-xs leading-relaxed text-sec"></div></div></div><div id="chatVaultModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"><div class="royal-card-gold rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden p-4 sm:p-5 space-y-3"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><span class="text-[10px] font-semibold uppercase tracking-widest text-champagne">CW Talk Archive</span>
 <h3 id="chatVaultTitle" class="text-base sm:text-lg font-bold truncate" data-i18n="chatVaultTitle">사진·영상·링크 모아보기</h3></div><button id="closeChatVaultModal" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0">✕</button></div><div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl" style="background: var(--surface-2); border: 1px solid var(--border-subtle);"><button type="button" class="vault-tab-btn btn-royal py-2 px-2 rounded-xl text-xs font-bold whitespace-nowrap" data-vault-tab="media" data-i18n="vaultTabMedia">🖼️ 사진·영상</button><button type="button" class="vault-tab-btn btn-ghost py-2 px-2 rounded-xl text-xs font-bold whitespace-nowrap" data-vault-tab="links" data-i18n="vaultTabLinks">🔗 링크</button></div><div id="chatVaultBody" class="overflow-y-auto flex-1 pr-0.5 space-y-2.5"></div></div></div><div id="albumSlideshowModal" class="cw-slideshow-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(14, 10, 26, 0.92); backdrop-filter: none !important;"><div class="w-full max-w-md rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-2xl" style="background: #fffdf9; color: #2b1d3d; border: 1px solid rgba(255,255,255,0.45);"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><span id="slideshowFolderBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full truncate" style="background: #f3e8ff; color: #6d28d9;">💜 추억 슬라이드쇼</span><span id="slideshowCounterTxt" class="text-[11px] font-bold tabular-nums shrink-0" style="color: #7c6f93;">1 / 1</span></div><button id="closeSlideshowModalBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style="background: #f3f0f9; color: #4c3b63;">✕</button></div><div class="rounded-2xl overflow-hidden flex items-center justify-center relative" style="background: #181126; height: 340px;">
 <img id="slideshowMainImg" src="" alt="slideshow" style="max-height: 340px; width: 100%; height: 100%; object-fit: contain;" /></div><div class="px-1 space-y-0.5 text-center min-h-[40px]"><div id="slideshowCaptionMain" class="text-xs font-bold truncate" style="color: #2b1d3d;"></div><div id="slideshowCaptionSub" class="text-[11px] truncate" style="color: #6b5b82;"></div></div><div class="flex items-center justify-between gap-2 pt-1"><button id="slideshowPrevBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold" style="background: #f3e8ff; color: #5b21b6;">◀ 이전</button><button id="slideshowPlayPauseBtn" type="button" class="flex-1 py-2 px-4 rounded-xl text-xs font-extrabold text-white" style="background: linear-gradient(135deg, #7c3aed, #db2777);">⏸️ 자동넘김 중 (3.5초)</button><button id="slideshowNextBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold" style="background: #f3e8ff; color: #5b21b6;">다음 ▶</button></div></div></div><div id="pinLockOverlay" class="hidden fixed inset-0 flex items-center justify-center p-5" style="z-index: 10100; background: var(--bg-base); backdrop-filter: none !important;"><div class="royal-card-gold rounded-3xl w-full max-w-xs p-6 text-center space-y-5 shadow-2xl"><div class="space-y-1"><div class="text-2xl">🔒</div>
 <h3 id="pinOverlayTitle" class="text-base font-bold">灿完时光 잠금</h3>
@@ -947,7 +957,7 @@ body .dock-label,#chatMessagesList .tools123 button,#cwMsgContextMenu .ctx-act-b
 <input id="vrFileInput" type="file" accept="audio/*" capture="microphone" class="hidden" />
 </label></div><div id="vrPartnerLockBox" class="hidden space-y-2 pt-0.5"><div id="vrPartnerLockHint" class="text-[11px] text-mut leading-relaxed">상대방 목소리는 상대방 휴대폰에서 직접 녹음할 때만 등록돼요 🔒</div><button id="vrReqPartnerBtn" type="button" class="btn-royal px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap">💌 상대방에게 녹음 요청 보내기</button></div><div id="vrPreviewWrap" class="hidden pt-2 border-t space-y-2" style="border-color: var(--border-subtle);">
 <audio id="vrPreviewAudio" controls class="w-full h-9"></audio></div></div><div class="flex items-center justify-between gap-2"><button id="vrDeleteBtn" type="button" class="hidden btn-ghost px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 whitespace-nowrap">🗑️ 기존 녹음 삭제</button><div class="flex items-center gap-2 ml-auto"><button id="vrCancelBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">취소</button><button id="vrSaveBtn" type="button" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold opacity-50 pointer-events-none">💾 저장하기</button></div></div></div></div><div id="speechPracticeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(15,10,28,0.58); backdrop-filter: none !important;"><div class="royal-card rounded-3xl p-5 w-full max-w-md space-y-3.5 shadow-2xl"><div class="flex items-center justify-between gap-2"><div class="text-sm font-bold text-gold" id="speechModalTitle">🎤 따라 말하기 발음 체크 (+15 XP)</div><button id="closeSpeechModalBtn" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-xs">✕</button></div><div class="royal-subcard rounded-2xl p-3.5 space-y-1.5 text-center"><div id="speechTargetKo" class="text-lg font-bold leading-snug break-words"></div><div id="speechTargetZh" class="text-xs text-sec break-words"></div><div id="speechTargetPron" class="text-[11px] text-mut break-words"></div><div class="flex items-center justify-center gap-2 pt-1.5"><button id="speechListenRefBtn" type="button" class="btn-ghost px-3 py-1 rounded-full text-xs font-semibold">🔊 원어민 듣기</button><button id="speechListenSlowBtn" type="button" class="btn-ghost px-3 py-1 rounded-full text-xs font-semibold">🐢 천천히</button></div></div><div id="speechMicSection" class="space-y-2.5 text-center"><button id="speechStartMicBtn" type="button" class="btn-royal w-full py-3 rounded-2xl text-sm font-bold flex items-center justify-center gap-2">🎤 눌러서 따라 말하기</button><div id="speechHeardBox" class="hidden rounded-2xl p-2.5 text-xs text-sec" style="background: var(--surface-2);"></div></div><div id="speechTypeFallback" class="hidden space-y-2 pt-1 border-t" style="border-color: var(--border-subtle);"><div id="speechFallbackHint" class="text-[11px] text-sec text-center">음성인식 미지원 브라우저에서도 아래에 한국어를 따라 입력하면 +15 XP를 받을 수 있어요!</div><div class="flex gap-2"><input id="speechFallbackInput" type="text" class="royal-input flex-1 rounded-xl px-3 py-2 text-xs" placeholder="위 한국어 문장을 따라 입력해 보세요..." /><button id="speechFallbackSubmitBtn" type="button" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">확인</button></div></div><div id="speechResultBanner" class="hidden rounded-2xl p-3 text-xs font-semibold text-center"></div></div></div><div id="cwMicPermModal" class="cw-mic-modal hidden fixed inset-0 z-[10050] flex items-center justify-center p-4" style="background: rgba(16, 11, 28, 0.58);"><div class="royal-card w-full max-w-sm rounded-3xl p-5 space-y-3.5 border" style="background: var(--surface-1); border-color: var(--border-accent);"><div class="flex items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base flex items-center gap-1.5"><span>🎙️</span> <span id="cwMicModalTitle">마이크 권한 허용 · 음성 보내기</span></div><button id="cwMicModalCloseBtn" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-xs">✕</button></div><div id="cwMicModalDesc" class="text-xs text-sec leading-relaxed">마이크 권한을 한 번만 허용하면 앱 안에서 바로 목소리를 녹음해 보낼 수 있어요. 아래 버튼을 눌러 허용 창을 띄우거나 휴대폰 녹음기로 바로 보낼 수 있어요 💜</div><input id="cwNativeVoiceCaptureInput" type="file" accept="audio/*" capture="microphone" class="hidden" /><div class="space-y-2 pt-0.5"><button id="cwMicRequestNowBtn" type="button" class="btn-royal w-full py-3 rounded-2xl text-xs font-bold">🎙️ 앱 안에서 마이크 허용 · 바로 녹음하기</button>
-<label for="cwNativeVoiceCaptureInput" id="cwMicNativeRecBtn" class="hidden btn-gold w-full py-2.5 rounded-2xl text-xs font-bold block text-center cursor-pointer select-none">📱 用手机自带录音机直接发送</label><button id="cwMicOpenSettingsBtn" type="button" class="hidden btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">⚙️ 앱 권한 설정 바로 열기 (마이크 켜기)</button></div></div></div><div id="cwInAppUpdateModal" class="hidden fixed inset-0 z-[10060] flex items-center justify-center p-4" style="background: rgba(16, 11, 28, 0.62);"><div class="royal-card w-full max-w-sm rounded-3xl p-5 space-y-3.5 border" style="background: var(--surface-1); border-color: var(--border-accent);"><div class="flex items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base flex items-center gap-1.5"><span>✨</span> <span id="cwInAppUpdTitle">새 버전 앱 업데이트 도착 (Royal · v141)</span></div><button id="cwInAppUpdCloseBtn" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-xs">✕</button></div><div id="cwInAppUpdDesc" class="text-xs text-sec leading-relaxed">대화·사진·학습 기록은 그대로 보존되며, 앱 내부 순정 음성 녹음과 중국 고속 연결이 향상되었어요 💜</div><div class="space-y-2 pt-0.5"><button id="cwInAppUpdInstallBtn" type="button" class="btn-royal w-full py-3 rounded-2xl text-xs font-bold">📲 지금 앱 안에서 바로 업데이트</button><button id="cwInAppUpdLaterBtn" type="button" class="btn-ghost w-full py-2 rounded-2xl text-xs font-semibold">나중에 하기</button></div></div></div><div id="cwChatBgModal" class="hidden fixed inset-0 z-[9990] flex items-end sm:items-center justify-center p-3 sm:p-4" style="background: rgba(18, 13, 31, 0.52);"><div class="royal-card w-full max-w-md rounded-3xl p-4 sm:p-5 space-y-4" style="background: var(--surface-1);"><div class="flex items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base flex items-center gap-1.5"><span>🖼️</span> <span id="cwChatBgModalTitle">채팅방 배경 꾸미기</span></div><button id="closeChatBgModalBtn" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-sm">✕</button></div><div class="space-y-2"><div id="cwChatBgPresetLabel" class="text-xs font-semibold text-sec">감성 배경 프리셋</div><div class="grid grid-cols-4 gap-2"><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="default" style="background: linear-gradient(135deg,#f6efff,#fff2f8); color:#583894; border-color:var(--border-accent);">기본</button><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="rose" style="background: linear-gradient(135deg,#ffe4ee,#fff5ec); color:#9d174d; border-color:rgba(244,114,182,0.4);">로즈</button><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="lavender" style="background: linear-gradient(135deg,#ede9fe,#e0e7ff); color:#4c1d95; border-color:rgba(139,92,246,0.4);">라벤더</button><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="starlight" style="background: linear-gradient(135deg,#1e1436,#321d54); color:#f5d8a8; border-color:rgba(216,180,254,0.35);">별빛</button></div></div><div class="space-y-2"><input id="cwChatBgFileInput" type="file" accept="image/*" class="hidden" /><button id="cwChatBgPickPhotoBtn" type="button" class="btn-royal w-full py-2.5 rounded-2xl text-xs font-bold">📷 갤러리에서 커플 사진 선택</button></div><div class="space-y-1.5"><div class="flex items-center justify-between text-xs"><span id="cwChatBgAlphaLabel" class="font-semibold text-sec">배경 은은함 (글자 가독성)</span><span id="cwChatBgAlphaVal" class="font-bold text-gold">55%</span></div><input id="cwChatBgAlpha" type="range" min="15" max="85" value="55" class="w-full accent-purple-600" /></div><div class="space-y-2"><div class="flex items-center justify-between"><div id="cwBubbleSizeLabel" class="text-xs font-semibold text-sec">💬 말풍선 크기</div><span id="cwBubbleScaleBadgeModalV88" class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--accent-royal-soft);color:var(--accent-royal);">보통 · 100%</span></div><div class="grid grid-cols-5 gap-1"><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="xxs">초소형</button><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="xs">아주작게</button><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="sm">작게</button><button type="button" class="cw-bubble-size-btn btn-royal rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="md">보통</button><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="lg">크게</button></div><input id="cwBubbleScaleRangeModalV88" type="range" min="54" max="115" step="2" value="100" class="w-full accent-purple-600" /></div><div class="flex items-center justify-end gap-2 pt-1"><button id="cwChatBgResetBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">초기화</button><button id="cwChatBgDoneBtn" type="button" class="btn-royal px-4 py-2 rounded-xl text-xs font-bold">적용 완료</button></div></div></div><script>
+<label for="cwNativeVoiceCaptureInput" id="cwMicNativeRecBtn" class="hidden btn-gold w-full py-2.5 rounded-2xl text-xs font-bold block text-center cursor-pointer select-none">📱 用手机自带录音机直接发送</label><button id="cwMicOpenSettingsBtn" type="button" class="hidden btn-gold w-full py-2.5 rounded-2xl text-xs font-bold">⚙️ 앱 권한 설정 바로 열기 (마이크 켜기)</button></div></div></div><div id="cwInAppUpdateModal" class="hidden fixed inset-0 z-[10060] flex items-center justify-center p-4" style="background: rgba(16, 11, 28, 0.62);"><div class="royal-card w-full max-w-sm rounded-3xl p-5 space-y-3.5 border" style="background: var(--surface-1); border-color: var(--border-accent);"><div class="flex items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base flex items-center gap-1.5"><span>✨</span> <span id="cwInAppUpdTitle">새 버전 앱 업데이트 도착 (Royal · v147)</span></div><button id="cwInAppUpdCloseBtn" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-xs">✕</button></div><div id="cwInAppUpdDesc" class="text-xs text-sec leading-relaxed">대화·사진·학습 기록은 그대로 보존되며, 앱 내부 순정 음성 녹음과 중국 고속 연결이 향상되었어요 💜</div><div class="space-y-2 pt-0.5"><button id="cwInAppUpdInstallBtn" type="button" class="btn-royal w-full py-3 rounded-2xl text-xs font-bold">📲 지금 앱 안에서 바로 업데이트</button><button id="cwInAppUpdLaterBtn" type="button" class="btn-ghost w-full py-2 rounded-2xl text-xs font-semibold">나중에 하기</button></div></div></div><div id="cwChatBgModal" class="hidden fixed inset-0 z-[9990] flex items-end sm:items-center justify-center p-3 sm:p-4" style="background: rgba(18, 13, 31, 0.52);"><div class="royal-card w-full max-w-md rounded-3xl p-4 sm:p-5 space-y-4" style="background: var(--surface-1);"><div class="flex items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base flex items-center gap-1.5"><span>🖼️</span> <span id="cwChatBgModalTitle">채팅방 배경 꾸미기</span></div><button id="closeChatBgModalBtn" type="button" class="btn-ghost w-8 h-8 rounded-full flex items-center justify-center text-sm">✕</button></div><div class="space-y-2"><div id="cwChatBgPresetLabel" class="text-xs font-semibold text-sec">감성 배경 프리셋</div><div class="grid grid-cols-4 gap-2"><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="default" style="background: linear-gradient(135deg,#f6efff,#fff2f8); color:#583894; border-color:var(--border-accent);">기본</button><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="rose" style="background: linear-gradient(135deg,#ffe4ee,#fff5ec); color:#9d174d; border-color:rgba(244,114,182,0.4);">로즈</button><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="lavender" style="background: linear-gradient(135deg,#ede9fe,#e0e7ff); color:#4c1d95; border-color:rgba(139,92,246,0.4);">라벤더</button><button type="button" class="cw-bg-preset-btn rounded-2xl p-2 text-[11px] font-bold border text-center" data-preset="starlight" style="background: linear-gradient(135deg,#1e1436,#321d54); color:#f5d8a8; border-color:rgba(216,180,254,0.35);">별빛</button></div></div><div class="space-y-2"><input id="cwChatBgFileInput" type="file" accept="image/*" class="hidden" /><button id="cwChatBgPickPhotoBtn" type="button" class="btn-royal w-full py-2.5 rounded-2xl text-xs font-bold">📷 갤러리에서 커플 사진 선택</button></div><div class="space-y-1.5"><div class="flex items-center justify-between text-xs"><span id="cwChatBgAlphaLabel" class="font-semibold text-sec">배경 은은함 (글자 가독성)</span><span id="cwChatBgAlphaVal" class="font-bold text-gold">55%</span></div><input id="cwChatBgAlpha" type="range" min="15" max="85" value="55" class="w-full accent-purple-600" /></div><div class="space-y-2"><div class="flex items-center justify-between"><div id="cwBubbleSizeLabel" class="text-xs font-semibold text-sec">💬 말풍선 크기</div><span id="cwBubbleScaleBadgeModalV88" class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--accent-royal-soft);color:var(--accent-royal);">보통 · 100%</span></div><div class="grid grid-cols-5 gap-1"><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="xxs">초소형</button><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="xs">아주작게</button><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="sm">작게</button><button type="button" class="cw-bubble-size-btn btn-royal rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="md">보통</button><button type="button" class="cw-bubble-size-btn btn-ghost rounded-xl py-1.5 text-[11px] font-bold whitespace-nowrap" data-bsize="lg">크게</button></div><input id="cwBubbleScaleRangeModalV88" type="range" min="54" max="115" step="2" value="100" class="w-full accent-purple-600" /></div><div class="flex items-center justify-end gap-2 pt-1"><button id="cwChatBgResetBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-semibold">초기화</button><button id="cwChatBgDoneBtn" type="button" class="btn-royal px-4 py-2 rounded-xl text-xs font-bold">적용 완료</button></div></div></div><script>
 (function(){
 var MINI_ICONS={
 home: '<svg style="width:22px;height:22px;" viewBox="0 0 24 24" fill="none"><path d="M4.5 10.5L12 4l7.5 6.5V19.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="#e9d8fd" stroke="#5b3d8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 11.2L12 3l9.5 8.2" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9.5" y="13.5" width="5" height="7.5" rx="1.5" fill="#f9c6d9" stroke="#5b3d8a" stroke-width="1.4"/></svg>',
@@ -9094,7 +9104,7 @@ const QA_QUESTIONS=[
 {ko:'최근에 상대방 덕분에 가장 감동받았던 순간은?',zh:'最近因为对方而最感动的瞬间是什么？'},
 {ko:'1년 뒤 오늘, 우리는 어떤 모습으로 어디에 있을까?',zh:'一年后的今天，我们会以怎样的模样在哪里呢？'}
 ];const DEFAULT_STATE={
-version:'Royal · v141',
+version:'Royal · v147',
 updatedAt:0,
 theme:'pastel-royal',
 font:'sans',
@@ -9588,7 +9598,7 @@ window.__libraScheduleIdleTask=scheduleIdleTask;function triggerSilentZeroJankSw
 } else if (window.ChanwanNative && typeof window.ChanwanNative.boostWebViewPerformance === 'function') {window.ChanwanNative.boostWebViewPerformance(false);}} catch(_){}},120);}setInterval(function(){if(document.hidden||window.__isUserInteractingNow()) return;lastFramePerf=nowPerf();requestAnimationFrame(function(){const dt1=nowPerf()-lastFramePerf;if(dt1 > 30){consecSlowFrames++;if(consecSlowFrames>=2){consecSlowFrames=0;
 triggerSilentZeroJankSweep('slow_frame_' + Math.round(dt1) + 'ms');}}else{consecSlowFrames=0;}
 });},8500);window.__cwLibraAppGovernor={
-version:'Royal · v141',
+version:'Royal · v147',
 isInteracting:window.__isUserInteractingNow,
 scheduleIdleTask:scheduleIdleTask,
 sweepNow:triggerSilentZeroJankSweep
@@ -11663,7 +11673,7 @@ __setI18nId('osNotifTestTitle','🔔 휴대폰 상단 OS 알림 테스트','🔔
 __setI18nId('osNotifTestDesc', '버튼을 누른 뒤 바로 홈 버튼을 눌러 바탕화면으로 나가면 4초 뒤 상단 알림이 울려요(앱 화면을 켜둔 동안엔 중복 방지를 위해 앱 안 배너만 떠요).', '点击按钮后请立即按手机主屏幕键退到桌面，4秒后将弹出系统顶部横幅通知（打开画面时仅显示应用内提示防重复）。');
 const __osBtn=document.getElementById('testOsNotif4sBtn');
 if (__osBtn && __osBtn.dataset.busy !== '1') __osBtn.textContent=__zh ? '4秒后测试' : '4초 뒤 테스트';
-__setI18nId('customSoundToneBtn','🎙️ 내 알림음','🎙️ 自定义铃声');__setI18nId('suwanLearnResetTitle','👑 수완 전용 · 한국어 학습 진행도 관리','👑 秀完专属 · 韩语学习进度管理');__setI18nId('suwanLearnResetDesc','징찬이의 누적 XP, 레벨, 연속 정답, 오답 노트를 초기화할 수 있어요. (수완 모드에서만 표시됨)','可重置靖灿的累计经验值、等级、连对记录与错题本（仅在秀完模式下显示）。');__setI18nId('resetLearnProgressBtn','🔄 한국어 학습 리셋','🔄 重置韩语进度');__setI18nId('forceAppUpdateBtn','🔄 최신 업데이트','🔄 强制更新');const __fUpBtn=document.getElementById('forceAppUpdateBtn');if(__fUpBtn)__fUpBtn.title=__zh?'清空旧缓存并立即拉取服务器最新版本':'캐시를 비우고 서버의 최신 버전을 바로 불러와요';__setI18nId('directApkDownloadBtn','📲 앱 업데이트','📲 下载安装包');const __verPillEl=document.getElementById('appVersionBadgePill');if(__verPillEl){__verPillEl.textContent='Royal · v141';}
+__setI18nId('customSoundToneBtn','🎙️ 내 알림음','🎙️ 自定义铃声');__setI18nId('suwanLearnResetTitle','👑 수완 전용 · 한국어 학습 진행도 관리','👑 秀完专属 · 韩语学习进度管理');__setI18nId('suwanLearnResetDesc','징찬이의 누적 XP, 레벨, 연속 정답, 오답 노트를 초기화할 수 있어요. (수완 모드에서만 표시됨)','可重置靖灿的累计经验值、等级、连对记录与错题本（仅在秀完模式下显示）。');__setI18nId('resetLearnProgressBtn','🔄 한국어 학습 리셋','🔄 重置韩语进度');__setI18nId('forceAppUpdateBtn','🔄 최신 업데이트','🔄 强制更新');const __fUpBtn=document.getElementById('forceAppUpdateBtn');if(__fUpBtn)__fUpBtn.title=__zh?'清空旧缓存并立即拉取服务器最新版本':'캐시를 비우고 서버의 최신 버전을 바로 불러와요';__setI18nId('directApkDownloadBtn','📲 앱 업데이트','📲 下载安装包');const __verPillEl=document.getElementById('appVersionBadgePill');if(__verPillEl){__verPillEl.textContent='Royal · v147';}
 const __cfrSt=document.getElementById('cloudFullRestoreStatus');if (__cfrSt && /서버 목록 조회|正在查询云端/.test(__cfrSt.textContent || '')) {__cfrSt.textContent=__zh?'正在查询云端记录...':'서버 목록 조회 중...';}
 const __ahEl=document.getElementById('autoHealLastRunText');if(__ahEl){if(window.__lastAutoHealStatusObj){__ahEl.textContent=__zh?window.__lastAutoHealStatusObj.zh:window.__lastAutoHealStatusObj.ko;} else if (/부팅·재연결|启动与重连|1분마다|每1分钟/.test(__ahEl.textContent || '')) {__ahEl.textContent=__zh?'每3分钟空闲时自动执行在线·通知·已读修复与极速加速':'3분마다 유휴 시간에 접속·알림·읽음 수리와 속도업을 실행해요';}
 }
@@ -13047,8 +13057,8 @@ if(cwReceipts.key!==key){cwReceipts.key=key;cwReceipts.ids=new Set();try{cwRecei
 const a=cwReceipts.ids;if(id&&!a.has(id)){a.add(id);if(a.size>500)a.delete(a.values().next().value);clearTimeout(cwReceipts.t);cwReceipts.t=setTimeout(()=>{try{localStorage.setItem(key,JSON.stringify([...a]))}catch(_){}},150)}return a}
 function cwBadge(m,k){
 const z=state.lang==='zh',id=escapeHtml(m.id),retry=k==='failed'||k==='delay';
-const label={read:z?'已读':'읽음',received:z?'已送达':'상대 앱 수신',sent:z?'已发出 · 待确认':'보냄 · 수신 미확인',sending:z?'发送中…':'전송 중…',delay:z?'发送延迟':'전송 지연',failed:z?'发送失败':'전송 실패'}[k];
-return `<span class="cw-delivery-badge inline-flex items-center gap-1" data-cw-badge-state="${k}" data-msg-id="${id}">· <span class="cw-status-${k==='received'?'sent':k==='read'?'read':'unread'}-txt">${label}</span>${retry?`<button type="button" class="cw-retry-send-btn font-bold underline" data-msg-id="${id}">${z?'重发':'재전송'}</button><button type="button" class="cw-cancel-failed-btn" data-msg-id="${id}">✕ ${z?'取消':'취소'}</button>`:''}</span>`}
+const label={read:z?'已读':'읽음',/*badge142*/received:z?'未读':'안 읽음',sent:z?'未读':'안 읽음',sending:z?'发送中…':'전송 중…',delay:z?'发送延迟':'전송 지연',failed:z?'发送失败':'전송 실패'}[k];
+return `<span class="cw-delivery-badge inline-flex items-center gap-1" title="${k==='sent'?(z?'已发送，尚未确认送达':'보냄 · 도착 확인 전'):k==='received'?(z?'已送达，尚未确认已读':'상대 앱 도착 · 읽음 확인 전'):label}" data-cw-badge-state="${k}" data-msg-id="${id}">· <span class="cw-status-${k==='received'?'sent':k==='read'?'read':'unread'}-txt">${label}</span>${retry?`<button type="button" class="cw-retry-send-btn font-bold underline" data-msg-id="${id}">${z?'重发':'재전송'}</button><button type="button" class="cw-cancel-failed-btn" data-msg-id="${id}">✕ ${z?'取消':'취소'}</button>`:''}</span>`}
 function updateChatDeliveryBadgesInPlace(){if(typeof syncReadWatermarkToMessagesInPlace==='function')syncReadWatermarkToMessagesInPlace();try{if(window.ChanwanNative&&typeof window.__syncNativeHomeWidgetNow==='function'&&state&&state.chat&&Array.isArray(state.chat.messages)){const __wMsgs=state.chat.messages;const __wMyR=state.myRole||'suwan';for(let __wi=__wMsgs.length-1;__wi>=0;__wi--){
 const __wm=__wMsgs[__wi];if(!__wm) continue;
 const __ws=(__wm.sender === 'jingchan' || String(__wm.sender || '').indexOf('靖灿') !== -1) ? 'jingchan' : 'suwan';if(__ws!==__wMyR){
@@ -15243,7 +15253,7 @@ pendingChatPhotoUrl=cleanUrls[0];
 pendingChatMediaType='image';if(chatPhotoImgEl){chatPhotoImgEl.src=cleanUrls[0];chatPhotoImgEl.classList.remove('hidden');}if(chatMediaReadyEl)chatMediaReadyEl.textContent=o.fromClipboard
 ?(isZh?'📋 已粘贴剪贴板图片 · 点发送即可传输':'📋 캡처·복사한 사진 첨부 완료 · 전송을 눌러주세요')
 :(isZh?'📷 外部共享照片已就绪 · 点发送即可传输':'📷 공유받은 사진 첨부 완료 · 전송을 눌러주세요');}if(chatVideoPrevEl)chatVideoPrevEl.classList.add('hidden');const curTxt=(document.getElementById('chatInput')?.value||'').trim();refreshPendingChatCategoryUi('');if(chatPhotoBarEl)chatPhotoBarEl.classList.remove('hidden');}if(window.__syncWechatSendButton)window.__syncWechatSendButton();};let __cwDraftSaveTimer=null;document.getElementById('chatInput').addEventListener('input',(e)=>{if(pendingChatPhotoUrl){refreshPendingChatCategoryUi();}if(__cwDraftSaveTimer)clearTimeout(__cwDraftSaveTimer);__cwDraftSaveTimer=setTimeout(()=>{try{
-const curV=(document.getElementById('chatInput')?.value || '').trim();if (curV) localStorage.setItem('cw_chat_draft_v1', curV);
+const curV=document.getElementById('chatInput')?.value||'';if(curV) localStorage.setItem('cw_chat_draft_v1', curV);
 else localStorage.removeItem('cw_chat_draft_v1');
 } catch (_) {}
 },1250);},{passive:true});document.getElementById('addAlbumFolderBtn')?.addEventListener('click',()=>{const inp=document.getElementById('newAlbumFolderInput');const raw=inp?inp.value.trim():'';if (!raw) return;const exactDefault=DEFAULT_ALBUM_FOLDERS.find(df=>df === raw || String(df).replace(/^[^a-zA-Z0-9가-힣一-鿿]+/, '').trim() === raw);const folderName=exactDefault || (/^[^a-zA-Z0-9가-힣一-鿿]/.test(raw) ? raw : `📁 ${raw}`);
@@ -17401,7 +17411,7 @@ window.__setWechatVoiceMode(false, false);
 }
 return;}if(t.closest('#cwMicOpenSettingsBtn')){document.getElementById('cwMicPermModal')?.classList.add('hidden');if(window.ChanwanNative&&typeof window.ChanwanNative.openAppSettings==='function'){try{window.ChanwanNative.openAppSettings();}catch(_){}
 }else{showToast(state.lang==='zh'?'请点浏览器地址栏旁 🔒 图标允许麦克风':'주소창 옆 🔒 아이콘 → 사이트 설정에서 마이크를 허용해 주세요');}
-return;}if(t.closest('#cwMicRequestNowBtn')){document.getElementById('cwMicPermModal')?.classList.add('hidden');startCmVoiceRecording(true);return;}const EXPECTED_APK_BUILD_VER=736;window.EXPECTED_APK_BUILD_VER=EXPECTED_APK_BUILD_VER;if(t.id==='cwInAppUpdateModal'||t.closest('#cwInAppUpdCloseBtn')||t.closest('#cwInAppUpdLaterBtn')){document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');try{localStorage.setItem('cw_dismiss_apk_upd_v'+EXPECTED_APK_BUILD_VER,'1');}catch(_){}
+return;}if(t.closest('#cwMicRequestNowBtn')){document.getElementById('cwMicPermModal')?.classList.add('hidden');startCmVoiceRecording(true);return;}const EXPECTED_APK_BUILD_VER=742;window.EXPECTED_APK_BUILD_VER=EXPECTED_APK_BUILD_VER;if(t.id==='cwInAppUpdateModal'||t.closest('#cwInAppUpdCloseBtn')||t.closest('#cwInAppUpdLaterBtn')){document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');try{localStorage.setItem('cw_dismiss_apk_upd_v'+EXPECTED_APK_BUILD_VER,'1');}catch(_){}
 return;}if(t.closest('#cwInAppUpdInstallBtn')||t.closest('#directApkDownloadBtn')){e.preventDefault();const isZh=state.lang==='zh';const tsNow=Date.now();const renderApkUrl='https://chanwan.onrender.com/chanwan-shiguang.apk?t=' + tsNow;const pagesApkUrl='https://swans8562-sudo.github.io/chanwan/chanwan-shiguang.apk?t=' + tsNow;const rawApkUrl='https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?t=' + tsNow;const preferCnSafeMirror=isMainlandChinaClient() || isZh || (state && state.myRole === 'jingchan');const orderedMirrors=preferCnSafeMirror ? [renderApkUrl, pagesApkUrl, rawApkUrl] : [pagesApkUrl, rawApkUrl, renderApkUrl];if (window.ChanwanNative && typeof window.ChanwanNative.downloadAndInstallApk === 'function') {
 document.getElementById('cwInAppUpdateModal')?.classList.add('hidden');try {
 window.ChanwanNative.downloadAndInstallApk(preferCnSafeMirror ? renderApkUrl : pagesApkUrl);
@@ -17430,7 +17440,7 @@ r.onloadend=()=>{
 const dUrl=normalizeAudioDataUrl(String(r.result || ''));
 openVoiceConfirmBar(dUrl, 1);
 };
-r.readAsDataURL(f);inp.value='';});const PATCH_NOTES_HISTORY=[{ver:'Royal · v141',date:'2026-12-20',koTitle:'음성 및 미디어 전송',zhTitle:'语音和媒体发送',koItems:['손을 떼면 음성 전송 시작, 음성 입력과 미디어 복구 개선'],zhItems:['松手即发送语音，优化语音输入和媒体恢复']}, {ver:'Royal · v140',date:'2026-12-20',koTitle:'장문 입력과 글자 간격',zhTitle:'长文输入与文字间距',koItems:['화면에 맞춰 입력창 높이 조절, 한중 문장과 번역 줄 간격 정돈'],zhItems:['按屏幕调整输入框高度，优化中韩文字与译文行距']}, {ver:'Royal · v139',date:'2026-12-20',koTitle:'메신저 동기화와 성능 측정',zhTitle:'聊天同步与性能监测',koItems:['문자·사진·영상 복구 연결, 입력창 최적화 및 측정값 표시'],zhItems:['修复聊天与媒体恢复流程，优化输入并显示实测数据']}, {ver:'Royal · v138',date:'2026-12-20',koTitle:'단어별 뜻 보기',zhTitle:'逐词释义',koItems:['채팅과 공부방에서 문장을 길게 눌러 단어별 뜻과 발음 보기'],zhItems:['长按聊天和学习中的句子，查看每个词的释义和发音']}, {ver:'Royal · v137',date:'2026-12-20',koTitle:'알림 점검',zhTitle:'通知检查',koItems:['APK 732에서 알림 등록 기록 확인 및 번역 지연 시 원문 알림'],zhItems:['APK 732 可查看通知记录，翻译延迟时用原文提醒']}, {ver:'Royal · v136',date:'2026-12-19',koTitle:'메시지 수신 확인',zhTitle:'消息确认',koItems:['최근 누락 문자 확인 및 수신 확인 개선'],zhItems:['检查近期漏收的文字消息并改进回执']}, {ver:'Royal · v135',date:'2026-12-19',koTitle:'사진·영상 복구',zhTitle:'照片和视频恢复',koItems:['재접속할 때 서버에 저장된 사진과 영상 자동 불러오기'],zhItems:['重新连接后自动读取云端照片和视频']}, {ver:'Royal · v134',date:'2026-12-19',koTitle:'✨ 메신저·서랍 예전 깔끔한 배열 복원 & 상단 여백 · 징찬 무오류 안정화',zhTitle:'✨ 恢复经典清爽聊天与抽屉布局 & 顶部留白 · 靖灿零报错优化',koItems:['상단 헤더·툴바·말풍선·우측 +서랍/전송 배열 복원, 메신저 상단 깔끔한 여백 적용, 화웨이 미리보기·영상·자동업데이트 무오류 보장'],zhItems:['恢复经典顶栏、气泡与右侧+号/发送布局，优化聊天上方清爽留白，华为附件预览与云端视频零报错']},{ver:'Royal · v131',date:'2026-12-19',koTitle:'키보드와 입력창',zhTitle:'键盘与输入框',koItems:['입력 중 줄바꿈과 삭제에 맞춰 높이 자동 조절'],zhItems:['输入、换行和删除时自动调整高度']},{ver:'Royal · v122',date:'2026-12-19',koTitle:'🪄 징찬 무조작 자동 복구 & 24시간 클라우드 영상 직통',zhTitle:'🪄 靖灿零操作自动修复 & 24小时云端视频直传',koItems:['한국 로밍 GFW 자동 우회 및 상대 미접속 클라우드 영상 즉시 재생'],zhItems:['韩国漫游GFW自动直连加速，云端视频随时秒播']}];window.renderPatchNotes=renderPatchNotes;function renderPatchNotes(){const isZh=state.lang==='zh';const titleEl=document.getElementById('patchNotesTitle');const bodyEl=document.getElementById('patchNotesBody');if(titleEl)titleEl.textContent=isZh?'📜 灿完时光 Royal · v141 更新日志':'📜 灿完时光 Royal · v141 업데이트 소식';if(!bodyEl)return;const latestOnly=PATCH_NOTES_HISTORY.slice(0,1);
+r.readAsDataURL(f);inp.value='';});const PATCH_NOTES_HISTORY=[{ver:'Royal · v147',date:'2026-12-20',koTitle:'업데이트 안정성',zhTitle:'更新稳定性',koItems:['전송 중 업데이트 대기 및 초안 복구 개선'],zhItems:['传输期间暂缓更新，改进草稿恢复']}, {ver:'Royal · v146',date:'2026-12-20',koTitle:'대화방 상단',zhTitle:'聊天顶栏',koItems:['접속 시간과 상태 문구가 잘리지 않도록 버튼 간격 조절'],zhItems:['调整按钮间距，完整显示在线时间和心情']}, {ver:'Royal · v145',date:'2026-12-20',koTitle:'영상 수신',zhTitle:'视频接收',koItems:['잘못된 파일 조각 제외 및 재수신'],zhItems:['忽略异常文件分片并重新获取']}, {ver:'Royal · v144',date:'2026-12-20',koTitle:'미디어 복구',zhTitle:'媒体恢复',koItems:['동시 수신 시 대화창 갱신, 삭제 및 발신자 확인 개선'],zhItems:['改进同时接收时的聊天刷新、删除和发送人检查']}, {ver:'Royal · v143',date:'2026-12-20',koTitle:'연결 복구',zhTitle:'连接恢复',koItems:['재접속 시 대화와 파일 재확인, 기기 상태 표시 개선'],zhItems:['重连后重新检查消息和文件，改进设备状态显示']}, {ver:'Royal · v142',date:'2026-12-20',koTitle:'읽음 표시',zhTitle:'已读状态',koItems:['메시지 상태를 안 읽음과 읽음으로 간단하게 표시'],zhItems:['简化未读和已读提示']}, {ver:'Royal · v141',date:'2026-12-20',koTitle:'음성 및 미디어 전송',zhTitle:'语音和媒体发送',koItems:['손을 떼면 음성 전송 시작, 음성 입력과 미디어 복구 개선'],zhItems:['松手即发送语音，优化语音输入和媒体恢复']}, {ver:'Royal · v140',date:'2026-12-20',koTitle:'장문 입력과 글자 간격',zhTitle:'长文输入与文字间距',koItems:['화면에 맞춰 입력창 높이 조절, 한중 문장과 번역 줄 간격 정돈'],zhItems:['按屏幕调整输入框高度，优化中韩文字与译文行距']}, {ver:'Royal · v139',date:'2026-12-20',koTitle:'메신저 동기화와 성능 측정',zhTitle:'聊天同步与性能监测',koItems:['문자·사진·영상 복구 연결, 입력창 최적화 및 측정값 표시'],zhItems:['修复聊天与媒体恢复流程，优化输入并显示实测数据']}, {ver:'Royal · v138',date:'2026-12-20',koTitle:'단어별 뜻 보기',zhTitle:'逐词释义',koItems:['채팅과 공부방에서 문장을 길게 눌러 단어별 뜻과 발음 보기'],zhItems:['长按聊天和学习中的句子，查看每个词的释义和发音']}, {ver:'Royal · v137',date:'2026-12-20',koTitle:'알림 점검',zhTitle:'通知检查',koItems:['APK 732에서 알림 등록 기록 확인 및 번역 지연 시 원문 알림'],zhItems:['APK 732 可查看通知记录，翻译延迟时用原文提醒']}, {ver:'Royal · v136',date:'2026-12-19',koTitle:'메시지 수신 확인',zhTitle:'消息确认',koItems:['최근 누락 문자 확인 및 수신 확인 개선'],zhItems:['检查近期漏收的文字消息并改进回执']}, {ver:'Royal · v135',date:'2026-12-19',koTitle:'사진·영상 복구',zhTitle:'照片和视频恢复',koItems:['재접속할 때 서버에 저장된 사진과 영상 자동 불러오기'],zhItems:['重新连接后自动读取云端照片和视频']}, {ver:'Royal · v134',date:'2026-12-19',koTitle:'✨ 메신저·서랍 예전 깔끔한 배열 복원 & 상단 여백 · 징찬 무오류 안정화',zhTitle:'✨ 恢复经典清爽聊天与抽屉布局 & 顶部留白 · 靖灿零报错优化',koItems:['상단 헤더·툴바·말풍선·우측 +서랍/전송 배열 복원, 메신저 상단 깔끔한 여백 적용, 화웨이 미리보기·영상·자동업데이트 무오류 보장'],zhItems:['恢复经典顶栏、气泡与右侧+号/发送布局，优化聊天上方清爽留白，华为附件预览与云端视频零报错']},{ver:'Royal · v131',date:'2026-12-19',koTitle:'키보드와 입력창',zhTitle:'键盘与输入框',koItems:['입력 중 줄바꿈과 삭제에 맞춰 높이 자동 조절'],zhItems:['输入、换行和删除时自动调整高度']},{ver:'Royal · v122',date:'2026-12-19',koTitle:'🪄 징찬 무조작 자동 복구 & 24시간 클라우드 영상 직통',zhTitle:'🪄 靖灿零操作自动修复 & 24小时云端视频直传',koItems:['한국 로밍 GFW 자동 우회 및 상대 미접속 클라우드 영상 즉시 재생'],zhItems:['韩国漫游GFW自动直连加速，云端视频随时秒播']}];window.renderPatchNotes=renderPatchNotes;function renderPatchNotes(){const isZh=state.lang==='zh';const titleEl=document.getElementById('patchNotesTitle');const bodyEl=document.getElementById('patchNotesBody');if(titleEl)titleEl.textContent=isZh?'📜 灿完时光 Royal · v147 更新日志':'📜 灿完时光 Royal · v147 업데이트 소식';if(!bodyEl)return;const latestOnly=PATCH_NOTES_HISTORY.slice(0,1);
 bodyEl.innerHTML = latestOnly.map((entry)=>`
 <div class="royal-subcard rounded-2xl p-3.5 space-y-2"style="border: 1px solid var(--border-accent);">
 <div class="flex items-center justify-between gap-2">
@@ -17644,7 +17654,7 @@ return {os137:true,osNotifOk:b(n.areNotifsEnabled),osChMuted:b(n.channelMuted),o
 };
 window.report137=function(h,z){
 const t=(k,c)=>z?c:k;
-if(!h.os137)return t('알림 상태 미확인 · 업데이트 후 재접속','通知状态未知，请更新后重新打开');
+if(!h.os137)return t('알림 정보 없음 · 상대 앱 재접속 후 확인','暂无通知信息，请在对方重新打开应用后查看');
 const a=[h.osNotifOk===false?t('알림 권한 꺼짐','通知权限关闭'):h.osNotifOk===true?t('알림 권한 허용','已允许通知'):t('알림 권한 미확인','通知权限未知')];
 if(h.level137===0)a.push(t('채널 차단','通知渠道被禁用'));
 else if(h.osChMuted===true)a.push(t('채널 무음','渠道静音'));
@@ -19787,7 +19797,7 @@ if (!room||!syncCombinedMqttFlag()) return false;try{const subTopic=mqttStr(getE
 async function publishEmqxRetainedVideoVault(room, senderRole, msgId, meta, rawDataUrl) {
 if (!room || !msgId || !rawDataUrl || !String(rawDataUrl).startsWith('data:video/')) return false;if (!syncCombinedMqttFlag()) {
 connectEmqxChinaDirect();await new Promise(r=>setTimeout(r,450));if(!syncCombinedMqttFlag())return false;
-}const str=String(rawDataUrl);if (str.length > 4400000) return false; // Royal · v141: keep MQTT retained slots strictly for compact <=1.65MB clips!
+}const str=String(rawDataUrl);if (str.length > 4400000) return false; // Royal · v147: keep MQTT retained slots strictly for compact <=1.65MB clips!
 const CHUNK=22000;const total=Math.max(1, Math.ceil(str.length / CHUNK));if(total > 240) return false;const roleSlot=senderRole === 'jingchan' ? 'jc' : 'sw';let vSlotIdx=0;try {
 const rawVs=Number(localStorage.getItem('cw_rvid_slot_'+roleSlot)||0);
 vSlotIdx=((isFinite(rawVs)?rawVs:0) % 2+2) % 2;
@@ -19958,7 +19968,7 @@ handleIncomingRetainedVidPkt(data);
 if (data.clientId!==myDeviceClientId) window.__applyIncomingRecentMsgsRing(data,false);
 }else if(data&&data.v==='cw_recent_media_v1'&&isRetainedMqtt&&typeof window.__applyIncomingRecentMediaPack==='function'){window.__applyIncomingRecentMediaPack(data,false);}else if(data&&data.clientId!==myDeviceClientId){const pktTs=Number(data.ts||0);const isFresh=!isRetainedMqtt&&(!pktTs||(Date.now()-pktTs)<=60000)&&(Date.now()-__cwBootEpoch)>1200;if(data.v==='pro2')mergeIncomingCoupleData(data,isFresh);else if(data.v==='cw_recent_media_v1'&&typeof window.__applyIncomingRecentMediaPack==='function')window.__applyIncomingRecentMediaPack(data,false);else if(data.v==='pro2_signal'){
 if (isRetainedMqtt && data.kind === 'remote_force_update' && data.targetRole === (state.myRole || 'suwan')) {
-publishEmqxRetained(room, 'sync', '');if (data.minVer === 'Royal · v141') return;
+publishEmqxRetained(room, 'sync', '');if (data.minVer === 'Royal · v147') return;
 }
 handleIncomingChatSignal(data,!isRetainedMqtt);}
 else if (data.v === 'pro2_media') handleIncomingMediaPacket(data, isFresh);
@@ -20771,15 +20781,28 @@ window.__pullRecentMediaNow=(fb)=>pullRecentMediaPack(getSyncRoomCode(),!!fb);as
 }if (!window.__cwVaultRestoreInFlightMap) window.__cwVaultRestoreInFlightMap = new Map();const inflightKey=`${useRoom}::${entry.key}::${entry.prefetchOnly ? 'pf' : 'full'}`;if (window.__cwVaultRestoreInFlightMap.has(inflightKey)) {
 return window.__cwVaultRestoreInFlightMap.get(inflightKey);
 }const _runRestoreTask=(async()=>{
+/*parts145*/
+const valid145=(p,n,row)=>!!(p&&Number.isSafeInteger(n)&&n>0&&Number.isInteger(p.idx)&&p.idx>=0&&p.idx<n&&
+ typeof p.data==='string'&&p.data.length&&(p.total==null||Number(p.total)===n)&&(p.itemKey==null||p.itemKey===entry.key)&&
+ (!row.room_id||row.room_id===useRoom+'__vm__'+entry.key+'__c'+p.idx));
 const fetchChunkBatchWithRetry=async (keys)=>{
 const cUrl=`${SUPABASE_URL}/rest/v1/couple_sync_state?room_id=in.(${keys.map(x=>encodeURIComponent(x)).join(',')})&select=room_id,payload`;for (let att=0;att < 2;att++) {
 try{const cRes=await fetchWithTimeout(cUrl,{headers:sbHeaders()},11000);if(cRes&&cRes.ok){const rows=await cRes.json();if(Array.isArray(rows))return rows;}
 }catch(_){}
 await new Promise(r=>setTimeout(r,320*(att+1)));}return null;};const assembleFromOrphanChunks=async()=>{
-const c0Rows=await fetchChunkBatchWithRetry([`${useRoom}__vm__${entry.key}__c0`]);if (!c0Rows || !c0Rows[0] || !c0Rows[0].payload) return '';const dec0=await e2eeUnwrapPayload(c0Rows[0].payload);if (!dec0 || typeof dec0.data !== 'string') return '';const total=Math.max(1,Number(dec0.total||1));const parts=new Array(total).fill(null);parts[0]=dec0.data;for(let c=1;c < total;c += 5){const keys=[];for (let j=c; j < Math.min(total, c + 5); j++) keys.push(`${useRoom}__vm__${entry.key}__c${j}`);const cRows=await fetchChunkBatchWithRetry(keys);if(!cRows)return'';for(const cr of cRows){const decC=await e2eeUnwrapPayload(cr&&cr.payload);if(decC&&typeof decC.idx==='number'&&typeof decC.data==='string'){parts[decC.idx]=decC.data;}
+const c0Rows=await fetchChunkBatchWithRetry([`${useRoom}__vm__${entry.key}__c0`]);if (!c0Rows || !c0Rows[0] || !c0Rows[0].payload) return '';const dec0=await e2eeUnwrapPayload(c0Rows[0].payload);if(!valid145(dec0,Number(dec0?.total||1),c0Rows[0])||dec0.idx!==0)return '';const total=Math.max(1,Number(dec0.total||1));const parts=new Array(total).fill(null);parts[0]=dec0.data;for(let c=1;c < total;c += 5){const keys=[];for (let j=c; j < Math.min(total, c + 5); j++) keys.push(`${useRoom}__vm__${entry.key}__c${j}`);const cRows=await fetchChunkBatchWithRetry(keys);if(!cRows)return'';for(const cr of cRows){const decC=await e2eeUnwrapPayload(cr&&cr.payload);if(valid145(decC,total,cr)&&decC.idx>=c&&decC.idx<c+5)parts[decC.idx]=decC.data;
 }
-}if(parts.some(p=>typeof p!=='string'))return'';return parts.join('');};const tryFallbackEventsVault=async()=>{const evHit=await restoreMediaFromEventsVault(useRoom,entry.key);if(evHit&&evHit.dataUrl){markVaultKeyUploaded(entry.key);markMvEvKeyUploaded(entry.key);const evKind=evHit.kind || entry.kind || (evHit.dataUrl.indexOf('data:video/') === 0 ? 'chat_video' : (evHit.dataUrl.indexOf('data:audio/') === 0 ? 'chat_voice' : 'chat_photo'));const evMeta=(evHit.meta&&Object.keys(evHit.meta).length)?evHit.meta:(()=>{
-const k=entry.key;if (k.indexOf('alb_') === 0) return { albumId: k.replace(/^alb_/, '') };if (k.indexOf('vl_') === 0) return { id: k.replace(/^vl_/, '') };if(k.indexOf('cm_')===0){const isVoiceKey44=(entry && entry.kind === 'chat_voice') || /^cm_msg_v_/.test(k) || (typeof evKind !== 'undefined' && evKind === 'chat_voice') || (typeof resolvedKind !== 'undefined' && resolvedKind === 'chat_voice');const bMatch=isVoiceKey44 ? null : k.match(/^cm_(.{10,})_(\d{1,2})$/);return bMatch ? { msgId: bMatch[1], batchIdx: Number(bMatch[2]), batchTotal: Math.max(2, Number(bMatch[2]) + 1) } : { msgId: k.replace(/^cm_/, '') };}return {};})();const evRole=evHit.myRole||(evKind==='custom_voice'?(entry.key.indexOf('cv_jc_')===0?'jingchan':'suwan'):'jingchan');const evApplied=await handleIncomingMediaPacket({
+}if(parts.some(p=>typeof p!=='string'))return'';return parts.join('');};const tryFallbackEventsVault=async()=>{const evHit=await restoreMediaFromEventsVault(useRoom,entry.key);
+if(evHit&&evHit.dataUrl){
+if(entry.mid&&(getSyncRoomCode()!==useRoom||window.__getExplicitUserDeletedMsgSet().has(entry.mid)))return false;
+const evKind=evHit.kind || entry.kind || (evHit.dataUrl.indexOf('data:video/') === 0 ? 'chat_video' : (evHit.dataUrl.indexOf('data:audio/') === 0 ? 'chat_voice' : 'chat_photo'));const evMeta=(evHit.meta&&Object.keys(evHit.meta).length)?evHit.meta:(()=>{
+const k=entry.key;if (k.indexOf('alb_') === 0) return { albumId: k.replace(/^alb_/, '') };if (k.indexOf('vl_') === 0) return { id: k.replace(/^vl_/, '') };if(k.indexOf('cm_')===0){const isVoiceKey44=evKind==='chat_voice'||entry.kind==='chat_voice'||/^cm_msg_v_/.test(k);const bMatch=isVoiceKey44 ? null : k.match(/^cm_(.{10,})_(\d{1,2})$/);return bMatch ? { msgId: bMatch[1], batchIdx: Number(bMatch[2]), batchTotal: Math.max(2, Number(bMatch[2]) + 1) } : { msgId: k.replace(/^cm_/, '') };}return {};})();if(entry.mid){
+ if(evMeta.msgId&&entry.mid!==evMeta.msgId||evKind!==entry.kind)return false;
+ if(!evMeta.msgId)evMeta.msgId=entry.mid
+}
+const sender144=evMeta.sender||entry.partnerRoleHint;
+const evRole=evHit.myRole||(/^chat_/.test(evKind)&&['suwan','jingchan'].includes(sender144)?sender144:'')||(evKind==='custom_voice'?(entry.key.indexOf('cv_jc_')===0?'jingchan':'suwan'):'jingchan');markVaultKeyUploaded(entry.key);markMvEvKeyUploaded(entry.key);
+const evApplied=await handleIncomingMediaPacket({
 v:'pro2_media',
 kind:evKind,
 mediaId:'mv_'+entry.key,
@@ -20794,15 +20817,16 @@ const headRoom=`${useRoom}__vm__${entry.key}`;const hRes=await fetchWithTimeout(
 }
 }
 }if(entry.prefetchOnly&&!head&&Number(entry.knownTotalChunks||0)>1){head={v:'cw_vm_head_v1',itemKey:entry.key,kind:entry.kind||'chat_video',chunks:Number(entry.knownTotalChunks),ts:entry.ts||Date.now(),__provisional76:true};}if(!head&&(entry.hasChunk0||entry.orphanChunks)){
-const c0Probe=await fetchChunkBatchWithRetry([`${useRoom}__vm__${entry.key}__c0`]);if(c0Probe&&c0Probe[0]&&c0Probe[0].payload){const dec0Probe=await e2eeUnwrapPayload(c0Probe[0].payload);if (dec0Probe && typeof dec0Probe.data === 'string' && Number(dec0Probe.total) > 0) {const totP=Math.max(1,Number(dec0Probe.total));
+const c0Probe=await fetchChunkBatchWithRetry([`${useRoom}__vm__${entry.key}__c0`]);if(c0Probe&&c0Probe[0]&&c0Probe[0].payload){const dec0Probe=await e2eeUnwrapPayload(c0Probe[0].payload);if(valid145(dec0Probe,Number(dec0Probe?.total),c0Probe[0])&&dec0Probe.idx===0) {const totP=Math.max(1,Number(dec0Probe.total));
 head = { v: 'cw_vm_head_v1', itemKey: entry.key, kind: entry.kind || '', chunks: totP, ts: entry.ts || Date.now(), __fromOrphanC0: true };if (!window.__cwPartialVmChunks) window.__cwPartialVmChunks = {};const preSlot=`${useRoom}__vm__${entry.key}__t${totP}`;if (!Array.isArray(window.__cwPartialVmChunks[preSlot]) || window.__cwPartialVmChunks[preSlot].length !== totP) {
 window.__cwPartialVmChunks[preSlot] = new Array(totP).fill(null);
 }
 window.__cwPartialVmChunks[preSlot][0] = dec0Probe.data;
 }
 }
-}let fullDataUrl='';if(head&&head.v==='cw_vm_v1'&&head.dataUrl){fullDataUrl=head.dataUrl;}else if(head&&head.v==='cw_vm_head_v1'&&Number(head.chunks)>0){
-let total=Number(head.chunks);let observedC0Total66=0;const chunkTotalByIdx66={};if (!window.__cwPartialVmChunks) window.__cwPartialVmChunks = {};let cacheSlotKey=`${useRoom}__vm__${entry.key}__t${total}`;let parts=(Array.isArray(window.__cwPartialVmChunks[cacheSlotKey]) && window.__cwPartialVmChunks[cacheSlotKey].length === total)
+}if(head?.itemKey!=null&&head.itemKey!==entry.key){delete window.__cwKnownVmHeadByKeyV76[_headCacheKey76];return false}
+let fullDataUrl='';if(head&&head.v==='cw_vm_v1'&&head.dataUrl){fullDataUrl=head.dataUrl;}else if(head&&head.v==='cw_vm_head_v1'&&Number(head.chunks)>0){
+let total=Number(head.chunks);if(!Number.isSafeInteger(total))return false;if (!window.__cwPartialVmChunks) window.__cwPartialVmChunks = {};let cacheSlotKey=`${useRoom}__vm__${entry.key}__t${total}`;let parts=(Array.isArray(window.__cwPartialVmChunks[cacheSlotKey]) && window.__cwPartialVmChunks[cacheSlotKey].length === total)
 ? window.__cwPartialVmChunks[cacheSlotKey]
 : (window.__cwPartialVmChunks[cacheSlotKey] = new Array(total).fill(null));const rxMsgId=(head.meta && head.meta.msgId) || (entry.key.indexOf('cm_') === 0 ? entry.key.slice(3) : '');if (rxMsgId && head.meta && head.meta.videoPosterUrl && String(head.meta.videoPosterUrl).indexOf('data:image/') === 0) {
 try {
@@ -20822,22 +20846,13 @@ window.__cwVideoRxPctById[rxMsgId] = showNum + '%';const pctEl=document.querySel
 ? Math.min(total,Number(entry.knownDoneChunks) + 4)
 : total;const missingIndices=[];for(let mi=0;mi < maxPrefetchBound76;mi++){
 if(typeof parts[mi]!=='string')missingIndices.push(mi);}const GET_BATCH=20;const PARALLEL_GETS=8;const STEP_SPAN=GET_BATCH * PARALLEL_GETS;for(let c=0;c<missingIndices.length;c+=STEP_SPAN){const wavePromises=[];for(let w=0;w<PARALLEL_GETS;w++){const subStart=c+w*GET_BATCH;if(subStart>=missingIndices.length)break;const sliceIdx=missingIndices.slice(subStart,subStart+GET_BATCH);const keys=sliceIdx.map(j=>`${useRoom}__vm__${entry.key}__c${j}`);
-wavePromises.push(fetchChunkBatchWithRetry(keys).then(async(cRows)=>{if(!cRows)return-1;for(const cr of cRows){const decC=await e2eeUnwrapPayload(cr&&cr.payload);if(decC&&typeof decC.idx==='number'&&typeof decC.data==='string'&&decC.idx>=0){
-if (Number(decC.total) > 0) chunkTotalByIdx66[decC.idx]=Number(decC.total);if (decC.idx === 0 && Number(decC.total) > 0) observedC0Total66 = Number(decC.total);if (decC.idx < parts.length&&(!decC.total||Number(decC.total)===total||!chunkTotalByIdx66[0]||Number(decC.total)===chunkTotalByIdx66[0])) {
-parts[decC.idx]=decC.data;}
+wavePromises.push(fetchChunkBatchWithRetry(keys).then(async(cRows)=>{if(!cRows)return-1;for(const cr of cRows){const decC=await e2eeUnwrapPayload(cr&&cr.payload);if(valid145(decC,total,cr)&&sliceIdx.includes(decC.idx))parts[decC.idx]=decC.data;
+else delete window.__cwKnownVmHeadByKeyV76[_headCacheKey76];
 }
-}
-updateRxPctDomV60();return cRows.length;}));}const waveCounts=await Promise.all(wavePromises);if(waveCounts.every(cnt=>cnt<0))break;if(entry.prefetchOnly&&waveCounts.every(cnt=>cnt<=0))break;}if(entry.expectAllReady&&!entry.prefetchOnly&&parts.some(p=>typeof p!=='string')){const retryDelays=[220,480];for(let rWave=0;rWave<retryDelays.length;rWave++){const stillMiss=[];for(let mi2=0;mi2<total;mi2++){
-if (typeof parts[mi2] !== 'string') stillMiss.push(mi2);}if(!stillMiss.length||stillMiss.length > Math.max(12,Math.ceil(total * 0.65))) break;await new Promise(r=>setTimeout(r,retryDelays[rWave]));for(let c2=0;c2 < stillMiss.length;c2 += 10){const sl2=stillMiss.slice(c2,c2+10);const cRows2=await fetchChunkBatchWithRetry(sl2.map(j=>`${useRoom}__vm__${entry.key}__c${j}`));if(!cRows2)break;for(const cr2 of cRows2){const dec2=await e2eeUnwrapPayload(cr2&&cr2.payload);if(dec2&&typeof dec2.idx==='number'&&typeof dec2.data==='string'&&dec2.idx>=0&&dec2.idx<total){parts[dec2.idx]=dec2.data;}
+updateRxPctDomV60();return cRows.length;}));}const waveCounts=await Promise.all(wavePromises);if(waveCounts.every(cnt=>cnt<0))break;if(entry.prefetchOnly&&waveCounts.every(cnt=>cnt<=0))break;}if((entry.expectAllReady||entry.mid)&&!entry.prefetchOnly&&parts.some(p=>typeof p!=='string')){const retryDelays=[220,480];for(let rWave=0;rWave<retryDelays.length;rWave++){const stillMiss=[];for(let mi2=0;mi2<total;mi2++){
+if (typeof parts[mi2] !== 'string') stillMiss.push(mi2);}if(!stillMiss.length||stillMiss.length>20||navigator.onLine===false||entry.mid&&(getSyncRoomCode()!==useRoom||window.__getExplicitUserDeletedMsgSet().has(entry.mid)))break;await new Promise(r=>setTimeout(r,retryDelays[rWave]));for(let c2=0;c2 < stillMiss.length;c2 += 10){const sl2=stillMiss.slice(c2,c2+10);const cRows2=await fetchChunkBatchWithRetry(sl2.map(j=>`${useRoom}__vm__${entry.key}__c${j}`));if(!cRows2)break;for(const cr2 of cRows2){const dec2=await e2eeUnwrapPayload(cr2&&cr2.payload);if(valid145(dec2,total,cr2)&&sl2.includes(dec2.idx))parts[dec2.idx]=dec2.data;
 }
 }if(!parts.some(p=>typeof p!=='string'))break;}
-}if (parts.some(p=>typeof p !== 'string') && observedC0Total66 > 0 && observedC0Total66 !== total) {
-if (observedC0Total66 < parts.length && parts.slice(0, observedC0Total66).every((p, pi)=>typeof p === 'string' && (!chunkTotalByIdx66[pi] || chunkTotalByIdx66[pi] === observedC0Total66)) && String(parts[0] || '').indexOf('data:') === 0) {
-parts = parts.slice(0, observedC0Total66);
-total = observedC0Total66;
-} else if (observedC0Total66 > total) {
-const rescued=await assembleFromOrphanChunks();if(rescued&&rescued.indexOf('data:')===0){parts=[rescued];total=1;}
-}
 }if(parts.some(p=>typeof p!=='string')){if(entry.prefetchOnly)return false;const headAgeMs=Date.now()-Number((head&&head.ts)||entry.ts||0);if(headAgeMs>=0&&headAgeMs<75000)return false;return await tryFallbackEventsVault();}
 fullDataUrl = parts.join('');
 delete window.__cwPartialVmChunks[cacheSlotKey];if (window.__cwKnownVmHeadByKeyV76) delete window.__cwKnownVmHeadByKeyV76[_headCacheKey76];if(rxMsgId&&window.__cwVideoRxPctById)delete window.__cwVideoRxPctById[rxMsgId];}else if(entry.hasChunk0||entry.orphanChunks){fullDataUrl=await assembleFromOrphanChunks();}else if(!entry.prefetchOnly){const evFallbackOk=await tryFallbackEventsVault();if(evFallbackOk)return true;const isRecentUploadCandidate=!entry.ts||(Date.now()-Number(entry.ts))<900000;if(!isRecentUploadCandidate)markVaultKeySkippedSession(entry.key);return false;}if(!fullDataUrl)return entry.prefetchOnly?false:(await tryFallbackEventsVault());markVaultKeyUploaded(entry.key);let resolvedKind=(head&&head.kind)||entry.kind;if(!head||!head.kind){if (fullDataUrl.indexOf('data:video/') === 0) {resolvedKind=entry.key.indexOf('alb_')===0?'album_video':'chat_video';} else if (fullDataUrl.indexOf('data:audio/') === 0) {resolvedKind=entry.key.indexOf('vl_')===0?'voice_letter':(entry.key.indexOf('cv_')===0?'custom_voice':'chat_voice');} else if (fullDataUrl.indexOf('data:image/') === 0) {resolvedKind=entry.key.indexOf('alb_')===0?'album_photo':(entry.key.indexOf('av_')===0?'avatar':'chat_photo');}
@@ -20865,7 +20880,7 @@ meta:entry.mid?{...synthMeta,isBackfill:false}:synthMeta
 })();
 window.__cwVaultRestoreInFlightMap.set(inflightKey, _runRestoreTask);try {
 const _res70=await _runRestoreTask;if(_res70){delete window.__cwVaultKey404UntilV70[_negKey70];
-} else if (!entry.isLiveReadySignal&&!window.__cwForceDeepVaultRestore) {
+} else if (!entry.isLiveReadySignal&&!window.__cwForceDeepVaultRestore&&(!entry.mid||(getSyncRoomCode()===useRoom&&!window.__getExplicitUserDeletedMsgSet().has(entry.mid)))) {
 const _kStr74=String(entry.key || '');const _epM74=_kStr74.match(/(1[6-9]\d{11})/);let _itemOriginTs74=Number(entry.msgTs||0)||(_epM74?Number(_epM74[1]):0);if(!_itemOriginTs74&&_kStr74.indexOf('cm_')===0){
 const _rawMid74=_kStr74.slice(3).replace(/_\d+$/, '');const _mRef74=(state.chat?.messages||[]).find(x=>x&&cwSafeVaultKey(x.id)===_rawMid74);if(_mRef74&&_mRef74.ts) _itemOriginTs74=Number(_mRef74.ts);}const _isWithin24h119=!!(_itemOriginTs74>0&&Math.abs(Date.now()-_itemOriginTs74)<86400000)||entry.kind==='chat_video';const _hasPartialRx70=!!((window.__cwPartialChunkStore&&window.__cwPartialChunkStore[entry.key])||(window.__cwVideoRxPctById&&_kStr74.indexOf('cm_')===0&&window.__cwVideoRxPctById[_kStr74.slice(3)]));if(!_hasPartialRx70){window.__cwVaultKey404UntilV70[_negKey70]=Date.now()+(_isWithin24h119?2200:120000);}
 }return _res70;
@@ -20892,9 +20907,11 @@ async function publish135(room,key,kind,m){
  }
  return ok
 }
-let busy135=false,last135=0,again135=0;
+let busy135=false,last135=0,again135=0,pendingMedia143=false;
 async function restore135(){
- if(document.hidden||navigator.onLine===false||busy135||Date.now()-last135<3000)return;
+ if(document.hidden||navigator.onLine===false)return;
+ if(busy135){pendingMedia143=true;return}
+ if(Date.now()-last135<3000)return;
  const room=getSyncRoomCode(),self=state?.myRole;
  if(!room||!['jingchan','suwan'].includes(self))return;
  const partner=self==='jingchan'?'suwan':'jingchan';
@@ -20943,7 +20960,14 @@ async function restore135(){
  const work=[...q.values()].filter(e=>e.key!==first?.key).sort((a,b)=>b.ts-a.ts);
  async function worker(){while(work.length&&valid()){await pull(work.shift())}}
  await Promise.allSettled([early.then(worker),worker()])
- }finally{busy135=false}
+  }finally{busy135=false;
+ if(pendingMedia143){
+ pendingMedia143=false;
+ if(!document.hidden&&navigator.onLine!==false){
+ clearTimeout(again135);again135=setTimeout(()=>restore135().catch(()=>{}),Math.max(350,3050-(Date.now()-last135)))
+ }
+ }
+ }
 }
 let frame135=0;
 function paint135(){
@@ -21363,13 +21387,24 @@ function proof136(mid,human){
  if(human){m.read136=true;m.readByPartner=true}
  if(first||changed)badgeFrame114()
 }
-let checking136=false,latest136=0;
+/*resume143*/
+let checking136=false,latest136=0,retry143=0,miss143=0,pending143=false,scope143='';
+function next143(ms){
+ clearTimeout(retry143);
+ retry143=setTimeout(()=>{retry143=0;check136().catch(()=>{})},ms)
+}
 async function check136(){
- if(document.hidden||navigator.onLine===false||checking136||Date.now()-latest136<8000)return;
+ if(document.hidden||navigator.onLine===false)return;
+ if(checking136){pending143=true;return}
  const room=getSyncRoomCode(),me=state?.myRole;
  if(!room||!['suwan','jingchan'].includes(me))return;
  const peer=me==='suwan'?'jingchan':'suwan';
- latest136=Date.now();checking136=true;
+ const key=room+'|'+me;
+ if(scope143!==key){scope143=key;latest136=miss143=0}
+ const age=Date.now()-latest136;
+ if(latest136&&age>=0&&age<8000){next143(8020-age);return}
+ clearTimeout(retry143);retry143=0;pending143=false;
+ latest136=Date.now();checking136=true;let complete143=false;
  try{
  const res=await fetchSbEventsCompat(SUPABASE_URL+'/rest/v1/couple_sync_events?room_id=eq.'+encodeURIComponent(room)+'&kind=eq.signal&select=id,payload&order=id.desc&limit=160',7000);
  if(!res?.ok)return;
@@ -21382,7 +21417,7 @@ async function check136(){
  if(x?.v!=='pro2_signal'||x.clientId===myDeviceClientId)continue;
  if(x.kind==='delete'){gone.add(x.msgId);continue}
  if(x.myRole!==peer||Date.now()-Number(x.ts||0)>86400000)continue;
- if(x.kind==='msg_ack'&&x.msgId&&!seen.has(x.msgId)){
+ if(x.kind==='msg_ack'&&x.msgId&&(!seen.has(x.msgId)||(x.humanVerified===true&&x.inChatNow===true&&!lastMsg114(x.msgId)?.read136))){
  seen.add(x.msgId);proof136(x.msgId,x.humanVerified===true&&x.inChatNow===true)
  }
  if(x.kind==='chat_msg_fast'&&text136(x.msg)&&x.msg.sender===peer&&!found.has(x.msg.id))found.set(x.msg.id,x);
@@ -21399,9 +21434,20 @@ async function check136(){
  if(++count%4===0)await new Promise(r=>setTimeout(r,24))
  }
  }
- }catch(_){}finally{checking136=false}
+ complete143=true;
+ }catch(_){}finally{
+ checking136=false;
+ if(complete143)miss143=0;else latest136=0;
+ if(!document.hidden&&navigator.onLine!==false){
+ if(pending143){pending143=false;next143(complete143?Math.max(50,8020-(Date.now()-latest136)):400)}
+ else if(!complete143&&miss143<2)next143([1600,5000][miss143++])
+ }
+ }
 }
-function wake136(){check136().catch(()=>{})}
+function wake136(){
+ if(document.hidden||navigator.onLine===false)return;
+ miss143=0;check136().catch(()=>{})
+ }
 window.addEventListener('online',wake136);
 document.addEventListener('visibilitychange',wake136);
 setTimeout(wake136,1400);
@@ -21594,7 +21640,12 @@ pushNotification(lastEm, `${pK}이 메시지에 공감했어요`, `${pZ}给消�
 }else if(sig.kind==='ping_partner_health'){const myR=state.myRole||'suwan';if(sig.myRole&&sig.myRole!==myR&&typeof window.__collectMyDeviceHealth==='function'){const rep=window.__collectMyDeviceHealth();if(!state.profile)state.profile={};state.profile[myR+'Health']=rep;sendChatSignal('pong_partner_health',{pingId:sig.pingId||'',reqTs:sig.ts||Date.now(),bgHidden:!__isHumanActivelyViewingApp(),health:rep});saveState(false);}
 }else if(sig.kind==='pong_partner_health'&&sig.health){
 const pR=sig.myRole || (state.myRole === 'suwan' ? 'jingchan' : 'suwan');if (pR !== (state.myRole || 'suwan')) {if(!state.profile) state.profile={};const rawDelta=sig.reqTs?(Date.now()-Number(sig.reqTs)):0;const rttMs=(rawDelta > 0&&rawDelta < 60000)?Math.max(12,rawDelta):0;
-state.profile[pR + 'Health'] = { ...sig.health, lastRttMs: rttMs, livePongAt: Date.now() };if(rttMs>0&&!(sig.bgHidden&&rttMs>900)&&typeof window.__auraRecordAndEvaluateRtt==='function'){try{window.__auraRecordAndEvaluateRtt({source:'partner_pong',rttMs});}catch(_){}
+const prior143=state.profile[pR+'Health'];
+ const stamp143=Number(sig.health.ts);
+ if(!Number.isFinite(stamp143)||stamp143<=0||stamp143<Number(prior143?.ts||0))return;
+ const fresh143=rawDelta>=0&&rawDelta<25000&&Number(sig.reqTs)>0&&Math.abs(Date.now()-stamp143)<60000;
+ state.profile[pR+'Health']={...sig.health,lastRttMs:fresh143?rttMs:0,livePongAt:fresh143?Date.now():0};
+ if(!fresh143){saveState(false);window.__renderPartnerHealthUi?.();return}if(rttMs>0&&!(sig.bgHidden&&rttMs>900)&&typeof window.__auraRecordAndEvaluateRtt==='function'){try{window.__auraRecordAndEvaluateRtt({source:'partner_pong',rttMs});}catch(_){}
 }
 saveState(false);if(typeof window.__onPartnerHealthPong==='function')window.__onPartnerHealthPong(state.profile[pR+'Health'],rttMs);else if(typeof window.__renderPartnerHealthUi==='function')window.__renderPartnerHealthUi();
 }
@@ -21904,7 +21955,7 @@ pushNotification(icon, `${pName}의 새 답글`, `${pName}发来新评论`, sig.
 const savedM=JSON.parse(localStorage.getItem(MEDIA_SEEN_KEY)||'[]');if(Array.isArray(savedM))savedM.forEach(x=>processedMediaIds.add(x));}catch(_){}
 function markMediaSeen(mid){processedMediaIds.add(mid);try{localStorage.setItem(MEDIA_SEEN_KEY,JSON.stringify(Array.from(processedMediaIds).slice(-120)));}catch(_){}
 }
-window.__cwBatchMediaIngestDepth=0;window.__cwBatchMediaDirty=false;let __cwPostMediaCommitTimer=null;function __cwRenderActiveMediaTabsOnly(needChat,needAlbum,needHome,needLearn){
+window.__cwBatchMediaIngestDepth=0;window.__cwBatchMediaDirty=false;let __cwPostMediaCommitTimer=null,mask144=0;/*media144*/function __cwRenderActiveMediaTabsOnly(needChat,needAlbum,needHome,needLearn){
 const actTab=(state && state.activeTab) || 'home';const isChatDomActive=actTab === 'translator' || !!(document.getElementById('tab-translator') && document.getElementById('tab-translator').classList.contains('active'));if (!(window.__cwDirtyTabs instanceof Set)) window.__cwDirtyTabs=new Set();try{
 if (needChat) {
 window.__cwLastChatRenderSig = '';if (isChatDomActive) renderChat();
@@ -21912,10 +21963,20 @@ else window.__cwDirtyTabs.add('translator');
 }if(needAlbum){window.__cwLastRbaSig='';if(actTab==='diary'){if(typeof renderDiaryQaMemos==='function')renderDiaryQaMemos();renderBucketAndAlbum();}else window.__cwDirtyTabs.add('diary');}if(needHome){if(actTab==='home')renderHome();else window.__cwDirtyTabs.add('home');}if(needLearn){if(actTab==='learn')renderLearn();else window.__cwDirtyTabs.add('learn');}if(actTab==='settings'&&typeof updateVaultIndicators==='function'){updateVaultIndicators();}
 }catch(_){}
 }
-window.__cwFlushBatchedMediaIngest=function(forcePersist){if(!window.__cwBatchMediaDirty&&!forcePersist)return;window.__cwBatchMediaDirty=false;try{if(typeof window.__dedupeAndHealAlbums==='function'&&Array.isArray(state.albums)){state.albums=window.__dedupeAndHealAlbums(state.albums,false);}if(typeof window.__invalidateChatHydrateCache==='function')window.__invalidateChatHydrateCache();if(typeof window.__hydrateAndHealChatMediaMessages==='function')window.__hydrateAndHealChatMediaMessages(null,true);if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false);saveState(false);__cwRenderActiveMediaTabsOnly(true,true,true,false);} catch(_){}
+window.__cwFlushBatchedMediaIngest=function(forcePersist){if(!window.__cwBatchMediaDirty&&!forcePersist)return;
+clearTimeout(__cwPostMediaCommitTimer);__cwPostMediaCommitTimer=null;mask144=0;
+window.__cwBatchMediaDirty=false;try{if(typeof window.__dedupeAndHealAlbums==='function'&&Array.isArray(state.albums)){state.albums=window.__dedupeAndHealAlbums(state.albums,false);}if(typeof window.__invalidateChatHydrateCache==='function')window.__invalidateChatHydrateCache();if(typeof window.__hydrateAndHealChatMediaMessages==='function')window.__hydrateAndHealChatMediaMessages(null,true);if (typeof persistMediaVaultsNow === 'function') persistMediaVaultsNow(false);saveState(false);__cwRenderActiveMediaTabsOnly(true,true,true,false);} catch(_){}
 };window.__cwEnterMediaBatchIngest=function(){window.__cwBatchMediaIngestDepth=Math.max(0,Number(window.__cwBatchMediaIngestDepth||0))+1;};window.__cwExitMediaBatchIngest=function(){window.__cwBatchMediaIngestDepth=Math.max(0,Number(window.__cwBatchMediaIngestDepth||0)-1);if(window.__cwBatchMediaIngestDepth===0&&window.__cwBatchMediaDirty){window.__cwFlushBatchedMediaIngest(false);}
 };function __cwScheduleSingleMediaCommit(needChat,needAlbum,needHome,needLearn){if(Number(window.__cwBatchMediaIngestDepth||0) > 0){window.__cwBatchMediaDirty=true;return;}
-window.__cwBatchMediaDirty=true;clearTimeout(__cwPostMediaCommitTimer);__cwPostMediaCommitTimer=setTimeout(()=>{window.__cwBatchMediaDirty=false;try{if(typeof window.__dedupeAndHealAlbums==='function'&&Array.isArray(state.albums)){state.albums=window.__dedupeAndHealAlbums(state.albums,false);}if(typeof window.__invalidateChatHydrateCache==='function')window.__invalidateChatHydrateCache();if(typeof window.__hydrateAndHealChatMediaMessages==='function')window.__hydrateAndHealChatMediaMessages(null,true);if(typeof persistMediaVaultsNow==='function')persistMediaVaultsNow(false);saveState(false);__cwRenderActiveMediaTabsOnly(needChat,needAlbum,needHome,needLearn);}catch(_){}
+window.__cwBatchMediaDirty=true;
+mask144|=(needChat?1:0)|(needAlbum?2:0)|(needHome?4:0)|(needLearn?8:0);
+if(__cwPostMediaCommitTimer!==null)return;
+__cwPostMediaCommitTimer=setTimeout(()=>{
+ __cwPostMediaCommitTimer=null;
+ if(window.__cwBatchMediaIngestDepth>0)return;
+ const flags=mask144;mask144=0;
+ needChat=!!(flags&1);needAlbum=!!(flags&2);needHome=!!(flags&4);needLearn=!!(flags&8);
+ window.__cwBatchMediaDirty=false;try{if(typeof window.__dedupeAndHealAlbums==='function'&&Array.isArray(state.albums)){state.albums=window.__dedupeAndHealAlbums(state.albums,false);}if(typeof window.__invalidateChatHydrateCache==='function')window.__invalidateChatHydrateCache();if(typeof window.__hydrateAndHealChatMediaMessages==='function')window.__hydrateAndHealChatMediaMessages(null,true);if(typeof persistMediaVaultsNow==='function')persistMediaVaultsNow(false);saveState(false);__cwRenderActiveMediaTabsOnly(needChat,needAlbum,needHome,needLearn);}catch(_){}
 },12);}
 async function handleIncomingMediaPacket(pkt,isLiveEvent,allowSelfRecovery){if(!pkt||pkt.v!=='pro2_media')return false;const isSelfPkt=!!(pkt.clientId&&pkt.clientId===myDeviceClientId);if(!isSelfPkt&&typeof window.__normalizeCrossDevicePacketV58==='function')pkt=window.__normalizeCrossDevicePacketV58(pkt,'');if(isSelfPkt&&!allowSelfRecovery)return false;const m=pkt.meta||{};const rawMidStr=String(pkt.mediaId || pkt.transferId || '');const isBackfillTransfer=!!(
 m.isBackfill ||
@@ -22392,11 +22453,11 @@ return{nativeRestarted,pulledMissed,sseReconnected,sseActive:!!__ntfyLiveSse};
 },
 markSbStateAvailable:()=>{__sbStateUnavailable=false;try{sessionStorage.removeItem('cw_sb_state_unavail_v1');}catch(_){}
 },
-sendRetainedUpgradeSignal:(targetRole,cmdTs)=>{try{const rm=getSyncRoomCode();if(!rm)return;const pkt=JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Royal · v141', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
+sendRetainedUpgradeSignal:(targetRole,cmdTs)=>{try{const rm=getSyncRoomCode();if(!rm)return;const pkt=JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Royal · v147', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });
 publishEmqxRetained(rm, 'sync', pkt);
 } catch (_) {}
 },
-sendEmergencyNtfyHeal:async(targetRole,cmdTs)=>{try{const rm=getSyncRoomCode();if(!rm)return;const pkt=JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Royal · v141', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });const wire=await e2eeWrapString(pkt);
+sendEmergencyNtfyHeal:async(targetRole,cmdTs)=>{try{const rm=getSyncRoomCode();if(!rm)return;const pkt=JSON.stringify({ v: 'pro2_signal', kind: 'remote_force_update', targetRole, cmdTs, minVer: 'Royal · v147', ts: Date.now(), clientId: myDeviceClientId, myRole: state.myRole || 'suwan' });const wire=await e2eeWrapString(pkt);
 await fetchWithTimeout(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic(rm))}`, {
 method: 'POST',
 headers: { 'Content-Type': 'text/plain; charset=utf-8' },
@@ -26552,7 +26613,7 @@ document.addEventListener('visibilitychange', function() {
 if (!document.hidden) { syncReadWatermarkToNative(); try { if (typeof updateSysNotifStatus === 'function') updateSysNotifStatus(); } catch (_) {} }
 });
 })();
-const RUNNING_SW_VER='chanwan-sw-royal-v1141';
+const RUNNING_SW_VER='chanwan-sw-royal-v1147';
 window.RUNNING_SW_VER=RUNNING_SW_VER;
 try {
 if (!localStorage.getItem('cw_emoji_preserve_v13')) {
@@ -26580,7 +26641,7 @@ function __otaB64ToBytes(b64){const bin=atob(b64);const out=new Uint8Array(bin.l
 let __seedingOtaPromise=null;async function seedSeoulCloudOtaMirror(forceSeed){
 if (typeof CompressionStream === 'undefined') return false;
 if (!forceSeed && (isMainlandChinaClient() || (typeof state === 'object' && state && state.myRole === 'jingchan'))) return false;
-const curSw=window.RUNNING_SW_VER || 'chanwan-sw-royal-v1141';
+const curSw=window.RUNNING_SW_VER || 'chanwan-sw-royal-v1147';
 if (!forceSeed) {
 try { if (localStorage.getItem('cw_ota_gz_seeded_ver') === curSw) return true; } catch (_) {}
 }
@@ -26929,7 +26990,7 @@ if (nextOn && typeof window.__triggerAutoUpdateCheckNow === 'function') window._
 const justUpVer=sessionStorage.getItem('cw_auto_upgraded_ver_toast');if(justUpVer){
 sessionStorage.removeItem('cw_auto_upgraded_ver_toast');
 const isZh=!!(state && state.lang === 'zh');
-showToast(isZh ? ('✨ 已自动无感更新至最新版 ' + justUpVer) : ('✨ 최신 버전(' + justUpVer + ')으로 자동 업데이트되었어요'));}
+if(justUpVer===APP_VER_NOW)showToast(isZh ? ('✨ 已自动无感更新至最新版 ' + justUpVer) : ('✨ 최신 버전(' + justUpVer + ')으로 자동 업데이트되었어요'));}
 } catch(_){}
 },900);function __preserveTabAndDraftBeforeReload(rawUrl) {
 let curTab='home';
@@ -26937,19 +26998,25 @@ try {
 curTab = (document.querySelector('.tab-panel.active')?.id?.replace('tab-', '')) || (state && state.activeTab) || 'home';
 sessionStorage.setItem('cw_preserve_tab_on_reload', curTab);
 const ci=document.getElementById('chatInput');
-if (ci && String(ci.value || '').length > 0) {
-localStorage.setItem('cw_saved_chat_draft_v1', String(ci.value));
+if(ci){if(ci.value)localStorage.setItem('cw_chat_draft_v1',ci.value);else localStorage.removeItem('cw_chat_draft_v1');
 }
 } catch(_){}
 if(!rawUrl) return rawUrl;
 if (/[?&]tab=/.test(rawUrl)) return rawUrl;
 return rawUrl + (rawUrl.indexOf('?') === -1 ? '?' : '&') + 'tab=' + encodeURIComponent(curTab);
 }
-let __pendingIdleReloadTimer=null;
+let tries147=0,__pendingIdleReloadTimer=null;
 let __pendingIdleReloadUrl='';
 let __pendingIdleReloadLabel='';function __executePendingIdleReloadNow(){
 if(!__pendingIdleReloadUrl)return;if(!__isAutoUpdateEnabled()){__pendingIdleReloadUrl='';return;}
 if(!document.hidden){if(__pendingIdleReloadTimer)clearTimeout(__pendingIdleReloadTimer);__pendingIdleReloadTimer=null;return;}
+/*stable147*/
+clearTimeout(__pendingIdleReloadTimer);
+const bar147=document.getElementById('chatPhotoPreviewBar');
+if(navigator.onLine===false||window.__cwIsImeComposing||window.__cwWcHoldPointerDown||window.__cwActiveVideoUploads>0||window.__cwLiveUserMediaPriorityActive>0||Object.keys(window.__cwPendingAsyncVoiceStops||{}).length||Date.now()-(window.__cwLastChatSendTs||0)<4000||bar147&&!bar147.classList.contains('hidden')){
+ if(++tries147<=6)__pendingIdleReloadTimer=setTimeout(__executePendingIdleReloadNow,2500);
+ return
+}
 const goUrl=__preserveTabAndDraftBeforeReload(__pendingIdleReloadUrl);
 const goLbl=__pendingIdleReloadLabel;
 __pendingIdleReloadUrl = '';
@@ -26970,14 +27037,14 @@ window.__applyNativeStagedOtaWhenIdle = function(reloadUrl, verLabel) {
 if (!__isAutoUpdateEnabled() || !reloadUrl) return;
 __pendingIdleReloadUrl=reloadUrl;
 __pendingIdleReloadLabel = verLabel || '';if(__pendingIdleReloadTimer) clearTimeout(__pendingIdleReloadTimer);__pendingIdleReloadTimer=setTimeout(__executePendingIdleReloadNow,document.hidden?80:450);};
-document.addEventListener('visibilitychange', ()=>{if(document.hidden&&__pendingIdleReloadUrl) __executePendingIdleReloadNow();});
+document.addEventListener('visibilitychange', ()=>{tries147=0;if(document.hidden&&__pendingIdleReloadUrl)__executePendingIdleReloadNow();});
 if (location.protocol.startsWith('http')) {
 let __lastSwVerProbeTs=0;
 const checkNativeApkBinaryUpgradeSilently=(manualOnly)=>{
 if (manualOnly !== true) return;
 try {
 if (typeof window.ChanwanNative === 'undefined' || document.hidden) return;
-const curNatVer=(typeof window.ChanwanNative.getApkVersion === 'function') ? Number(window.ChanwanNative.getApkVersion() || 0) : 0;const wantApkVer=Number(window.EXPECTED_APK_BUILD_VER||736);if(curNatVer > 0&&wantApkVer > curNatVer){
+const curNatVer=(typeof window.ChanwanNative.getApkVersion === 'function') ? Number(window.ChanwanNative.getApkVersion() || 0) : 0;const wantApkVer=Number(window.EXPECTED_APK_BUILD_VER||742);if(curNatVer > 0&&wantApkVer > curNatVer){
 const dismissed=localStorage.getItem('cw_dismiss_apk_upd_v' + wantApkVer) === '1';
 if (!dismissed && typeof window.ChanwanNative.silentAutoDownloadApkIfNewer === 'function') {
 window.ChanwanNative.silentAutoDownloadApkIfNewer(wantApkVer);
@@ -27029,7 +27096,7 @@ navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((re
 document.addEventListener('visibilitychange', ()=>{
 if (!document.hidden && reg && typeof reg.update === 'function') reg.update().catch(()=>{});});} catch(_){}
 }).catch(()=>{});let __swReloadHandled=false;
-navigator.serviceWorker.addEventListener('controllerchange', ()=>{if(__swReloadHandled||!hadInitialController) return;__swReloadHandled=true;if(document.hidden){setTimeout(()=>{ try { window.location.reload();} catch(_){} },120);}
+navigator.serviceWorker.addEventListener('controllerchange', ()=>{if(__swReloadHandled||!hadInitialController) return;__swReloadHandled=true;if(document.hidden&&!__pendingIdleReloadUrl&&__isAutoUpdateEnabled())window.__applyNativeStagedOtaWhenIdle(location.href,'');
 });
 navigator.serviceWorker.addEventListener('message', (ev)=>{const d=ev&&ev.data;
 if (d && d.type === 'NOTIF_CLICK') {try { window.focus();} catch(_){}
@@ -27713,7 +27780,7 @@ const label=pSt.online
 ? (freshInChat
 ? (isZh ? `🟢 聊天中` : `🟢 대화방 접속 중`)
 : (isZh ? `🟢 在线` : `🟢 접속 중`))
-: pSt.text;applyPillStyleFast(chatEl,{ online: pSt.online,text: label });}
+: pSt.text.replace(/ 전 접속$/,' 전');chatEl.title=pSt.text;applyPillStyleFast(chatEl,{ online: pSt.online,text: label });}
 if (typeof window.__scheduleNativeWidgetSync === 'function') window.__scheduleNativeWidgetSync();} catch(_){}
 }
 window.__renderPresenceBadges=renderPresenceBadges;let __lastServerSeenSyncTs=0;let __lastHumanOnlineBroadcastTs=0;function broadcastPresence(isOnline,needReply){try {const nowTs=Date.now();const humanViewingNow=__isHumanActivelyViewingApp();const effectiveOnline=!!isOnline&&humanViewingNow;
@@ -28177,10 +28244,10 @@ setTimeout(()=>{ if (typeof __cwStateLoaded !== 'undefined' && __cwStateLoaded) 
 setInterval(()=>{ if (!document.hidden && (typeof __cwStateLoaded === 'undefined' || __cwStateLoaded)) checkAndApplyNightDark(true); }, 60000);
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && (typeof __cwStateLoaded === 'undefined' || __cwStateLoaded)) checkAndApplyNightDark(true); });
 })();
-window.APP_VER_NOW = 'Royal · v141';
-window.RUNNING_SW_VER = 'chanwan-sw-royal-v1141';
+window.APP_VER_NOW = 'Royal · v147';
+window.RUNNING_SW_VER = 'chanwan-sw-royal-v1147';
 (function initPartnerHealthMonitor() {
-const APP_VER_NOW='Royal · v141';
+const APP_VER_NOW='Royal · v147';
 try { Object.defineProperty(window, '__cwDiagBridge', { configurable: true, get: ()=>(typeof getBridge === 'function' ? getBridge() : null) }); } catch (_) {}
 const getBridge=()=>window.__cwSyncDiagBridge || null;
 function detectBrowserShort() {
@@ -28290,12 +28357,8 @@ box.innerHTML = `<div class="text-mut">${isZh
 }
 if (typeof updateSuwanForceUpgradeUi === 'function') updateSuwanForceUpgradeUi();return;}
 const rawHealthTs=Number(h.ts||0);const livePongFresh=!!(h.livePongAt&&(Date.now()-Number(h.livePongAt)) < 25000);
-const ageSecRaw=Math.max(0, Math.floor((Date.now() - rawHealthTs) / 1000));const isLiveNow=(!!h.visible&&ageSecRaw < 55)||livePongFresh;const fbAct=getPartnerFallbackActivity(pR);
-let effectiveTs=isLiveNow?Number(h.livePongAt||rawHealthTs||Date.now()):rawHealthTs;
-if (!isLiveNow && !livePongFresh && fbAct && fbAct.lastSeenTs > 0 && effectiveTs > (fbAct.lastSeenTs + 120000)) {
-effectiveTs=fbAct.lastSeenTs;
-h.ts=fbAct.lastSeenTs;
-}
+const ageSecRaw=Math.max(0, Math.floor((Date.now() - rawHealthTs) / 1000));const isLiveNow=(!!h.visible&&ageSecRaw < 55)||(livePongFresh&&h.visible===true);
+const effectiveTs=livePongFresh?Number(h.livePongAt):rawHealthTs;
 const __parseVerNum8313=(v)=>(typeof window.__scoreChanwanVersion === 'function') ? window.__scoreChanwanVersion(v) : 0;
 const __myVerNum8313=__parseVerNum8313(APP_VER_NOW);
 const __pVerNum8313=__parseVerNum8313(h.ver);const isPartnerNewer=(__myVerNum8313 > 0&&__pVerNum8313 > __myVerNum8313);const isSameVer=(h.ver===APP_VER_NOW)||(__myVerNum8313 > 0&&__pVerNum8313>=__myVerNum8313);const allNetOk=!!(h.emqxOk||h.sbOk);const healthy=allNetOk&&Number(h.errCnt||0)===0;if(isLiveNow&&healthy){
@@ -28306,7 +28369,7 @@ badge.style.color = _pFz84 >= 1 ? '#d97706' : '#059669';
 } else if (!isLiveNow&&healthy) {
 const _isPartnerNativeApk=!!(h.isApk || /APK|전용 앱/i.test(String(h.browser || '')));
 if (_isPartnerNativeApk) {
-badge.textContent = isZh ? `🟢 App后台待命 (${formatAgo(effectiveTs, true)})` : `🟢 앱 백그라운드 대기 (${formatAgo(effectiveTs, false)})`;
+badge.textContent = isZh ? `上次记录 (${formatAgo(effectiveTs, true)})` : `마지막 기록 (${formatAgo(effectiveTs, false)})`;
 badge.style.background = 'rgba(16,185,129,0.13)';
 badge.style.color = '#059669';
 } else {
@@ -28333,7 +28396,7 @@ const verTag=isPartnerNewer
 : (isLiveNow
 ? `<span class="font-semibold whitespace-nowrap">⚠️ ${escapeHtml(h.ver || '이전 버전')}</span> <span class="text-mut text-[11px]">(${isZh ? `当前在线 · 正在升至 ${APP_VER_NOW}` : `화면 열림 · ${APP_VER_NOW} 자동 전환 중`})</span>`
 : (_isPartnerApkCard
-? `<span class="font-semibold whitespace-nowrap">⚠️ ${escapeHtml(h.ver || '이전 버전')}</span> <span class="text-mut text-[11px]">(${isZh ? `${lastClockStr ? lastClockStr + ' 待命前记录 · ' : ''}打开画面即升至 ${APP_VER_NOW}` : `${lastClockStr ? lastClockStr + ' 대기 전 기록 · ' : ''}${pShortName} 화면 켜는 즉시 ${APP_VER_NOW} 자동 전환`})</span>`
+? `<span class="font-semibold whitespace-nowrap">⚠️ ${escapeHtml(h.ver || '이전 버전')}</span> <span class="text-mut text-[11px]">(${isZh ? `${lastClockStr ? lastClockStr + ' 待命前记录 · ' : ''}尚未确认更新到 ${APP_VER_NOW}` : `${lastClockStr ? lastClockStr + ' 대기 전 기록 · ' : ''}${APP_VER_NOW} 적용 미확인`})</span>`
 : `<span class="font-semibold whitespace-nowrap">⚠️ ${escapeHtml(h.ver || '이전 버전')}</span> <span class="text-mut text-[11px]">(${isZh ? `${lastClockStr ? lastClockStr + ' 关闭前记录 · ' : ''}当前浏览器已关闭 · 打开后自动升至 ${APP_VER_NOW}` : `${lastClockStr ? lastClockStr + ' 닫힘 전 기록 · ' : ''}현재 브라우저 닫힘 · ${pShortName} 화면 여는 즉시 ${APP_VER_NOW} 자동 전환`})</span>`)));
 const cloudVaultOk=!!(h.sbOk||h.emqxOk);const showPartnerOutbox=isLiveNow&&Number(h.outboxCnt||0) > 0;
 const pRoleKey=((state && state.myRole) === 'jingchan') ? 'suwan' : 'jingchan';
@@ -28347,7 +28410,7 @@ const routeModePill=partnerInKorea
 const primaryPipeLbl=partnerInKorea ? (isZh ? '首尔443直连' : '서울443 직통') : (isZh ? '双网443直连' : '443 이중직통');
 const netTag=`<span class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5"><span class="whitespace-nowrap">${(h.sbOk || h.emqxOk) ? '🟢' : '🟡'} ${primaryPipeLbl}</span><span class="text-mut">·</span><span class="whitespace-nowrap">${cloudVaultOk ? '🟢' : '🟡'} ${isZh ? '云端同步库' : '클라우드보관'}</span><span class="text-mut">·</span><span class="whitespace-nowrap">${h.audioOk ? '🟢' : '🟡'} ${isZh ? '语音引擎' : '음성엔진'}</span>${showPartnerOutbox ? `<span class="text-mut">·</span><span class="whitespace-nowrap">${isZh ? `待发 ${h.outboxCnt}` : `전송대기 ${h.outboxCnt}건`}</span>` : ''}</span>`;
 const errTag=Number(h.errCnt||0)===0
-? (isZh ? '<span class="whitespace-nowrap">✅ 0条报错（运行顺畅）</span>' : '<span class="whitespace-nowrap">✅ 오류 0건 (깨끗하게 작동 중)</span>')
+? (isZh ? '<span class="whitespace-nowrap">记录错误 0 条</span>' : '<span class="whitespace-nowrap">기록된 오류 0건</span>')
 : `⚠️ ${isZh ? `捕获 ${h.errCnt} 条记录` : `오류기록 ${h.errCnt}건`}: ${escapeHtml(h.lastErr || '')}`;
 const devTitleClean=`${escapeHtml(h.browser || 'WebApp')}${(!_isPartnerApkCard && h.appMode) ? (isZh ? ' · 全屏App' : ' · 앱모드') : ''}`;
 box.innerHTML = `
@@ -28363,7 +28426,7 @@ box.innerHTML = `
 <div class="grid items-baseline" style="grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px;"><b class="text-sec whitespace-nowrap">${isZh ? '通道' : '연결'}</b><div class="min-w-0">${netTag}</div></div>
 <div class="grid items-baseline" style="grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px;"><b class="text-sec whitespace-nowrap">${isZh ? '通知' : '알림'}</b><div class="min-w-0">${(()=>{
 if (!_isPartnerApkCard) return isZh ? '<span class="text-mut">网页模式（打开专用App即享锁屏/后台推送）</span>' : '<span class="text-mut">웹 브라우저 접속 (전용 APK에서 백그라운드 OS 알림 지원)</span>';
-return window.report137(h,isZh);
+return (isLiveNow?'':(isZh?'上次记录 · ':'이전 기록 · '))+window.report137(h,isZh);
 })()}</div></div>
 <div class="grid items-baseline" style="grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px;"><b class="text-sec whitespace-nowrap">${isZh ? '诊断' : '오류'}</b><div class="min-w-0">${errTag}</div></div>
 <div class="grid items-baseline" style="grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px;"><b class="text-sec whitespace-nowrap">${isZh ? '体感' : '체감'}</b><div class="min-w-0">${(()=>{
@@ -28764,14 +28827,25 @@ const myR=(state && state.myRole) || 'suwan';
 const pR=myR === 'suwan' ? 'jingchan' : 'suwan';
 const h=state && state.profile ? state.profile[pR + 'Health'] : null;if(h&&h.ts){
 showToast(isZh
-? `📡 中国网络正常 · 对方当前未打开画面（最近在线：${formatAgo(h.ts, true)}）💜`
-: `📡 중국망 정상 · 현재 징찬이 화면이 닫혀 있어요 (마지막 기록: ${formatAgo(h.ts, false)}) 💜`);
+? `等待对方设备响应 · 上次记录 ${formatAgo(h.ts,true)}`
+: `상대 기기 응답 대기 중 · 마지막 기록 ${formatAgo(h.ts,false)}`);
 }else{
-showToast(isZh ? '📡 中国直连网络检测完成！等待对方打开画面 💜' : '📡 중국망 점검 완료! 징찬이가 앱을 열면 실시간 핑이 바로 연결돼요 💜');}
+showToast(isZh ? '等待对方设备响应' : '상대 기기 응답 대기 중');}
 }
 },2600);
 }
 window.__runUnifiedRemoteMonitor = runUnifiedRemoteMonitor;
+let net147;
+window.addEventListener('online',()=>{
+ clearTimeout(net147);
+ net147=setTimeout(()=>{
+ if(navigator.onLine===false)return;
+ if(document.hidden)return;
+ if(window.__cwIsImeComposing||window.__cwWcHoldPointerDown||window.__cwLiveUserMediaPriorityActive)return;
+ if(!lastManualPingTriggered)runUnifiedRemoteMonitor(false);
+ if(window.__isAutoUpdateEnabled?.())window.__triggerAutoUpdateCheckNow?.('online')
+ },2200)
+});
 document.getElementById('pingPartnerHealthBtn')?.addEventListener('click', ()=>runUnifiedRemoteMonitor(true));
 document.getElementById('testChinaEnvSimBtn')?.addEventListener('click', ()=>runUnifiedRemoteMonitor(true));
 setTimeout(()=>{ stampMyHealthQuietly(true); runUnifiedRemoteMonitor(false); }, 1900);
@@ -29008,7 +29082,7 @@ document.getElementById('cwAppModeModal')?.classList.add('hidden');}
 document.addEventListener('fullscreenchange', refreshBorderlessAppUi);
 document.addEventListener('webkitfullscreenchange', refreshBorderlessAppUi);
 document.getElementById('langToggleBtn')?.addEventListener('click', ()=>setTimeout(refreshBorderlessAppUi, 60));setTimeout(refreshBorderlessAppUi,150);setTimeout(refreshBorderlessAppUi,1200);})();(function initSelfHealAndErrorMemo(){
-const APP_VER_NOW=window.APP_VER_NOW || 'Royal · v141';
+const APP_VER_NOW=window.APP_VER_NOW || 'Royal · v147';
 const ERR_KEY='cw_auto_error_memo_v1';
 const pillEl=document.getElementById('selfHealStatusPill');
 const listEl=document.getElementById('autoErrorMemoList');
@@ -33503,7 +33577,7 @@ showToast(isZh ? '⚡ 已清理多余缓存，应用更轻快啦 ✨' : '⚡ 안
 if(copyBtn){
 copyBtn.addEventListener('click', async ()=>{
 const isZh=state && state.lang === 'zh';const logs=loadErrLogs();
-const header=`[灿完时光 Royal · v141 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
+const header=`[灿完时光 Royal · v147 · LIBRA 점검 메모] role=${state.myRole || 'suwan'} | lang=${state.lang} | theme=${state.theme} | msgs=${(state.chat?.messages || []).length} | errors=${logs.length}`;
 const body=logs.length
 ? logs.map((l, i)=>`${i + 1}. (${l.time}) [${l.tab}/${l.source}] ${l.msg} ${l.detail || ''} (x${l.count || 1})`
 + (l.aiCause ? `\n   ↳ [AI 원인분석: ${l.aiEngine || 'AI'}] ${l.aiCause}` : '')
@@ -33737,8 +33811,8 @@ const LIBRA_ALB_META_KEY='cw_libra_album_meta_v1';let __libraDebounceTimer=null;
 try { return JSON.parse(localStorage.getItem('cw_libra_saved_nat_v48') || '[]') || []; } catch (_) { return []; }
 })());let __libraNatDiskSeeded=false;if(false&&!isMainlandChinaClient()){setTimeout(()=>{try {
 const lastPurgeVer=localStorage.getItem('cw_jsdelivr_purged_ver') || '';
-if (lastPurgeVer !== 'Royal · v141') {
-localStorage.setItem('cw_jsdelivr_purged_ver', 'Royal · v141');
+if (lastPurgeVer !== 'Royal · v147') {
+localStorage.setItem('cw_jsdelivr_purged_ver', 'Royal · v147');
 [
 'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js',
 'https://purge.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html',
