@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 751;
-    private static final String APK_VER_NAME = "Royal · v156";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 45100;
+    private static final int APK_BUILD_VER = 752;
+    private static final String APK_VER_NAME = "Royal · v157";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 45700;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1156';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1157';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1144,8 +1144,7 @@ public class MainActivity extends Activity {
                         fos.write(freshHtml);
                         fos.getFD().sync();
                     }
-                    if (otaFile.exists()) otaFile.delete();
-                    tmp.renameTo(otaFile);
+                    if (!tmp.renameTo(otaFile)) return;
                     sCachedBestHtmlBytes = freshHtml;
                     sCachedBestHtmlVer = freshVer;
                 }
@@ -1222,7 +1221,7 @@ public class MainActivity extends Activity {
                 int cfJsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(cfJsdSwUrl, 2400, 3200));
                 int gcoreSwVer = (cfJsdSwVer > minFloorVer) ? cfJsdSwVer : extractPrimeVerStatic(fetchSmallBytesStatic(gcoreSwUrl, 2400, 3200));
                 int rawSwVer = 0;
-                if (!isJcOta && Math.max(cfJsdSwVer, gcoreSwVer) <= minFloorVer) {
+                if (Math.max(cfJsdSwVer, gcoreSwVer) <= minFloorVer) {
                     String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
                     rawSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(rawSwUrl, 2800, 3600));
                 }
@@ -1240,7 +1239,8 @@ public class MainActivity extends Activity {
                     ? new String[]{
                             "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
-                            "https://chanwan.onrender.com/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
+                            "https://chanwan.onrender.com/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                            "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
                     }
                     : new String[]{
                             "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
@@ -1267,8 +1267,7 @@ public class MainActivity extends Activity {
                 fos.write(netBytes);
                 fos.flush();
                 fos.close();
-                if (dst.exists()) dst.delete();
-                tmp.renameTo(dst);
+                if (!tmp.renameTo(dst)) return false;
                 sCachedBestHtmlBytes = netBytes;
                 sCachedBestHtmlVer = netVer;
                 final boolean shouldReloadNow = forceReloadEvenIfSame;
@@ -1278,7 +1277,7 @@ public class MainActivity extends Activity {
                         final String verLbl = (isRoyalGen ? "Royal · v" : "Prime · v") + dispPrimeNum;
                         if (shouldReloadNow && webView != null && isAppInForeground) {
                             webView.clearCache(false);
-                            Toast.makeText(MainActivity.this, "✨ " + verLbl + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, "✨ " + verLbl + " 적용 중 · 다시 열린 화면에서 확인하세요", Toast.LENGTH_SHORT).show();
                             webView.evaluateJavascript(
                                     "(function(){var t=((document.querySelector('.tab-panel.active')||{}).id||'tab-home').replace('tab-','')||'home';try{sessionStorage.setItem('cw_preserve_tab_on_reload',t);}catch(_){}location.replace('" + reloadUrl + "&tab='+encodeURIComponent(t));})();",
                                     null);
@@ -4465,8 +4464,7 @@ public class MainActivity extends Activity {
                     fos.write(netBytes);
                     fos.flush();
                     fos.close();
-                    if (dst.exists()) dst.delete();
-                    tmp.renameTo(dst);
+                    if (!tmp.renameTo(dst)) return;
                     sCachedBestHtmlBytes = netBytes;
                     sCachedBestHtmlVer = netVer;
                     final boolean isRoyalGen = (netVer >= 30000);
@@ -4478,7 +4476,7 @@ public class MainActivity extends Activity {
                             if (webView == null) return;
                             if (manualReloadNow && isAppInForeground) {
                                 webView.clearCache(false);
-                                Toast.makeText(MainActivity.this, "✨ " + verLbl + " 최신 업데이트 완료!", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(MainActivity.this, "✨ " + verLbl + " 적용 중 · 다시 열린 화면에서 확인하세요", Toast.LENGTH_SHORT).show();
                                 webView.evaluateJavascript(
                                         "(function(){var t=((document.querySelector('.tab-panel.active')||{}).id||'tab-home').replace('tab-','')||'home';try{sessionStorage.setItem('cw_preserve_tab_on_reload',t);}catch(_){}location.replace('" + reloadUrl + "&tab='+encodeURIComponent(t));})();",
                                         null);
@@ -4518,7 +4516,7 @@ public class MainActivity extends Activity {
                 if (!updated) {
                     uiHandler.post(() -> {
                         try {
-                            Toast.makeText(MainActivity.this, "✅ 현재 최신 버전(" + APK_VER_NAME + ")을 사용 중이에요 ✨", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(MainActivity.this, "화면 업데이트 적용 미확인 · 잠시 뒤 다시 확인해 주세요", Toast.LENGTH_SHORT).show();
                         } catch (Throwable ignored) {}
                     });
                 }
