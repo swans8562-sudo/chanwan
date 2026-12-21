@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1175';
-const SW_VER = 'chanwan-sw-royal-v1175';
-/* legacy-apk-ota-floor: Prime · v1175 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1179';
+const SW_VER = 'chanwan-sw-royal-v1179';
+/* legacy-apk-ota-floor: Prime · v1179 */
 const SB_OTA_URL = 'https://jvbnicpyfzunhwbkdpua.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -13,7 +13,7 @@ const CHINA_HTML_MIRRORS = [
 ];
 const STATIC_ASSETS = [
   './manifest_clean.json?v=46',
-  './icon-192.png?v=170',
+  './icon-192.png?v=179',
   './badge-96.png?v=23'
 ];
 

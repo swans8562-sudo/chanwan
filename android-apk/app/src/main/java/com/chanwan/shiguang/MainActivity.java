@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 770;
-    private static final String APK_VER_NAME = "Royal · v175";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 47500;
+    private static final int APK_BUILD_VER = 774;
+    private static final String APK_VER_NAME = "Royal · v179";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 47900;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -113,8 +113,7 @@ public class MainActivity extends Activity {
             if (sp == null) return;
             String u = sp.getString("dyn_sb_url", "");
             String k = sp.getString("dyn_sb_key", "");
-            if (!"https://jvbnicpyfzunhwbkdpua.supabase.co".equals(u) || k == null || k.length()<24) return;
-            {
+            if (u != null && u.startsWith("https://") && u.contains(".supabase.co")) {
                 OTA_SB_URL = u;
                 ChanwanPushService.SUPABASE_URL = u;
                 ChanwanCoupleWidgetProvider.SUPABASE_URL = u;
@@ -414,7 +413,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1170';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1179';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_774')){sessionStorage.setItem('cw_apk_sw_purged_774','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=774_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -1249,10 +1248,10 @@ public class MainActivity extends Activity {
 
             int bestRemoteVer = (seoulGzHtml != null && seoulGzVer > minFloorVer) ? seoulGzVer : 0;
             if (bestRemoteVer <= minFloorVer) {
-                String cfJsdSwUrl = "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
-                String gcoreSwUrl = "https://chanwan.onrender.com/sw.js" + tsQ;
+                String cfJsdSwUrl = "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
+                String gcoreSwUrl = "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
                 int cfJsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(cfJsdSwUrl, 2400, 3200));
-                int gcoreSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(gcoreSwUrl, 2400, 3200));
+                int gcoreSwVer = (cfJsdSwVer > minFloorVer) ? cfJsdSwVer : extractPrimeVerStatic(fetchSmallBytesStatic(gcoreSwUrl, 2400, 3200));
                 int rawSwVer = 0;
                 if (Math.max(cfJsdSwVer, gcoreSwVer) <= minFloorVer) {
                     String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
@@ -1270,21 +1269,21 @@ public class MainActivity extends Activity {
             int netVer = (netBytes != null) ? seoulGzVer : 0;
             String[] htmlCandidates = isJcOta
                     ? new String[]{
-                            "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                            "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://chanwan.onrender.com/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
                     }
                     : new String[]{
                             "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
-                            "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                            "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
                     };
             for (String candHtmlUrl : htmlCandidates) {
                 if (netBytes != null && netVer > minFloorVer) break;
                 byte[] candBytes = fetchHtmlBytesStatic(candHtmlUrl, isJcOta ? 4200 : 6500, isJcOta ? 16000 : 22000);
                 int candVer = extractPrimeVerStatic(candBytes);
-                if (candBytes != null && candVer >= bestRemoteVer && candVer > minFloorVer && candVer > netVer) {
+                if (candBytes != null && candVer > minFloorVer && candVer > netVer) {
                     netBytes = candBytes;
                     netVer = candVer;
                     break;
@@ -3385,7 +3384,6 @@ public class MainActivity extends Activity {
                 String k = key.trim();
                 if (!u.startsWith("https://") || !u.contains(".supabase.co") || k.length() < 24) return;
                 if (u.endsWith("/")) u = u.substring(0, u.length() - 1);
-                if (!"https://jvbnicpyfzunhwbkdpua.supabase.co".equals(u)) return;
                 SharedPreferences sp = getSharedPreferences("cw_prefs", MODE_PRIVATE);
                 sp.edit().putString("dyn_sb_url", u).putString("dyn_sb_key", k).apply();
                 applySavedSbPrefs173(sp);
