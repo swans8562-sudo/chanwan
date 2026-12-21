@@ -779,7 +779,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         // Layer 0: Direct 135-deg Theme Card Gradient + Crisp 26dp Couture Border on Bitmap
         // (Guarantees 0ms atomic repaint across all 12 themes on Samsung One UI Launcher with zero XML drawable cache lag!)
         float outerInset = 0.75f * scale;
-        float outerRad = 25.5f * scale;
+        float outerRad = (isExpanded2Row ? 25f : 22.5f) * scale;
         RectF outerRect = new RectF(outerInset, outerInset, bmpW - outerInset, bmpH - outerInset);
         Paint cardFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         cardFill.setShader(new LinearGradient(0f, 0f, (float) bmpW, (float) bmpH, new int[]{(skin.cardStartColor & 0x00ffffff)|0xee000000,(skin.cardEndColor & 0x00ffffff)|0xd6000000,(skin.cardStartColor & 0x00ffffff)|0xea000000}, new float[]{0f,0.60f,1f}, Shader.TileMode.CLAMP));
@@ -799,14 +799,14 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         Typeface tfReg = resolveWidgetTypeface(context, fontId, false);
         boolean needFakeBold = "cute".equals(fontId) || "hand".equals(fontId);
 
-        float padX = (isExpanded2Row ? 16f : 13f) * scale;
-        float padTop = (isExpanded2Row ? 14f : 7.5f) * scale;
-        float padBot = (isExpanded2Row ? 14f : 7.5f) * scale;
-        float headerH = (isExpanded2Row ? 42f : 29f) * scale;
+        float padX = (isExpanded2Row ? 14.5f : 11.5f) * scale;
+        float padTop = (isExpanded2Row ? 13.5f : 10.5f) * scale;
+        float padBot = (isExpanded2Row ? 13.5f : 10.5f) * scale;
+        float headerH = (isExpanded2Row ? 40f : 28.5f) * scale;
         float headerCy = padTop + headerH * 0.5f;
 
         // 1. Overlapping Couple Medallions (`完` · `灿` or Custom Couple Photos)
-        float medR = (isExpanded2Row ? 18.5f : 13.8f) * scale;
+        float medR = (isExpanded2Row ? 18f : 13.0f) * scale;
         float swCx = padX + medR;
         float jcCx = swCx + medR * 1.38f;
 
@@ -910,11 +910,11 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
 
         // 4. Lower Silk Partner-Action Lounge (100% Partner Behavior & Status!)
-        float loungeGap = (isExpanded2Row ? 10f : 5f) * scale;
+        float loungeGap = (isExpanded2Row ? 9.5f : 6.5f) * scale;
         float lTop = padTop + headerH + loungeGap;
         float lBot = bmpH - padBot;
         RectF lRect = new RectF(padX, lTop, bmpW - padX, lBot);
-        float lRad = (isExpanded2Row ? 17f : 14f) * scale;
+        float lRad = (isExpanded2Row ? 15.5f : 12.5f) * scale;
 
         Paint lFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         lFill.setShader(new LinearGradient(0,lTop,0,lBot,skin.msgBgColor,(skin.msgBgColor & 0x00ffffff)|0xe5000000,Shader.TileMode.CLAMP));
@@ -928,7 +928,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
 
         float inPadX = (isExpanded2Row ? 14f : 11.5f) * scale;
         float lHeight = lBot - lTop;
-        float statusCy = isExpanded2Row ? (lTop + 17f * scale) : (lTop + lHeight * 0.31f);
+        float statusCy = isExpanded2Row ? (lTop + 17f * scale) : (lTop + lHeight * 0.34f);
 
         float curX = padX + inPadX;
         float dotR = (isExpanded2Row ? 3.5f : 3.0f) * scale;
@@ -1033,7 +1033,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     public void onReceive(final Context context, final Intent intent) {
         super.onReceive(context, intent);
         if (context == null || intent == null) return;
-        MainActivity.applySavedSbPrefs172(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE));
+        MainActivity.applySavedSbPrefs173(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE));
         final String action = intent.getAction();
         if (ACTION_HEART_POKE.equals(action)) {
             handleWidgetHeartPoke(context.getApplicationContext(), goAsync());

@@ -110,7 +110,7 @@ public class ChanwanPushService extends Service {
     public void onCreate() {
         super.onCreate();
         activeServiceInstance = this;
-        MainActivity.applySavedSbPrefs172(getSharedPreferences("cw_prefs", MODE_PRIVATE));
+        MainActivity.applySavedSbPrefs173(getSharedPreferences("cw_prefs", MODE_PRIVATE));
         createChannels();
         promoteToForegroundSafely();
         acquireLowLatencyWifiLock();
@@ -2266,13 +2266,26 @@ public class ChanwanPushService extends Service {
                     String body = rawMessage.isEmpty() ? "새 메시지가 도착했어요" : rawMessage;
                     boolean isPevEvent = !pushMid.isEmpty() && pushMid.startsWith("pev_");
                     boolean isNonChatNtfy = isPevEvent || title.contains("하트비트") || title.contains("心跳") || title.contains("공부") || title.contains("学习") || title.contains("커플기록") || title.contains("情侣记录") || title.contains("일정") || title.contains("纪念日") || title.contains("홈 케어") || title.contains("暖心互动") || title.contains("커플게임") || title.contains("情侣游戏") || title.contains("커플공간") || title.contains("情侣空间") || title.contains("음성우체통") || title.contains("语音信箱") || title.contains("커플앨범") || title.contains("情侣相册") || title.contains("기분") || title.contains("心情") || title.contains("상태") || title.contains("状态");
+                    String ntfyBannerJson173 = null;
                     if (!isNonChatNtfy && !rawMessage.isEmpty()) {
-                        enqueueBannerGuaranteedPacket(prefs, "suwan".equals(role) ? "jingchan" : "suwan", !pushMid.isEmpty() ? pushMid : ("msg_ntfy_" + whenMs), whenMs, "", body);
+                        String effMid173 = !pushMid.isEmpty() ? pushMid : ("msg_ntfy_" + whenMs);
+                        String partnerRole173 = "suwan".equals(role) ? "jingchan" : "suwan";
+                        enqueueBannerGuaranteedPacket(prefs, partnerRole173, effMid173, whenMs, "", body);
+                        try {
+                            JSONObject g173 = new JSONObject();
+                            g173.put("v", "pro2_signal");
+                            g173.put("kind", "banner_guaranteed_msg");
+                            g173.put("myRole", partnerRole173);
+                            g173.put("mid", effMid173);
+                            g173.put("ts", whenMs > 0L ? whenMs : System.currentTimeMillis());
+                            g173.put("body", body.trim());
+                            ntfyBannerJson173 = g173.toString();
+                        } catch (Exception ignoredG) {}
                     }
                     String ntfyTab = (title.contains("커플기록") || title.contains("情侣记录") || title.contains("커플공간") || title.contains("情侣空间") || title.contains("커플앨범") || title.contains("情侣相册") || title.contains("음성우체통") || title.contains("语音信箱") || title.contains("커플게임") || title.contains("情侣游戏") || title.contains("일정") || title.contains("纪念日")) ? "diary"
                             : ((title.contains("공부") || title.contains("学习")) ? "learn"
                             : ((title.contains("하트비트") || title.contains("心跳") || title.contains("홈 케어") || title.contains("暖心互动") || title.contains("기분") || title.contains("心情") || title.contains("상태") || title.contains("状态")) ? "home" : ""));
-                    dispatchIncomingPush(prefs, role, title, body, whenMs, null, isNonChatNtfy ? ntfyTab : "translator", isNonChatNtfy ? "" : "messenger", !pushMid.isEmpty() ? pushMid : id);
+                    dispatchIncomingPush(prefs, role, title, body, whenMs, ntfyBannerJson173, isNonChatNtfy ? ntfyTab : "translator", isNonChatNtfy ? "" : "messenger", !pushMid.isEmpty() ? pushMid : id);
                 }
             } catch (Exception ignored) {
                 try { Thread.sleep(3000); } catch (InterruptedException ie) { break; }
@@ -2381,10 +2394,10 @@ public class ChanwanPushService extends Service {
                 // Fast Path A: Ultra-light `<1KB` `couple_sync_events` (`&kind=neq.media` prevents multi-MB photo/voice rows from clogging background poll!)
                 HttpURLConnection evConn = null;
                 try {
-                    MainActivity.applySavedSbPrefs172(prefs);
-                    if (!SUPABASE_URL.equals(prefs.getString("sb_proj_url_v172", ""))) {
+                    MainActivity.applySavedSbPrefs173(prefs);
+                    if (!SUPABASE_URL.equals(prefs.getString("sb_proj_url_v173", ""))) {
                         prefs.edit()
-                                .putString("sb_proj_url_v172", SUPABASE_URL)
+                                .putString("sb_proj_url_v173", SUPABASE_URL)
                                 .putLong("sb_bg_last_ev_id", 0L)
                                 .putBoolean("sb_no_kind_col", false)
                                 .apply();

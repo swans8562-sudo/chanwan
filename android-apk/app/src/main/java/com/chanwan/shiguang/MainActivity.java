@@ -100,15 +100,15 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 767;
-    private static final String APK_VER_NAME = "Royal · v172";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 47200;
+    private static final int APK_BUILD_VER = 768;
+    private static final String APK_VER_NAME = "Royal · v173";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 47300;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
-    private int lastInsetL172 = -1, lastInsetT172 = -1, lastInsetR172 = -1, lastInsetB172 = -1;
+    private int lastInsetL173 = -1, lastInsetT173 = -1, lastInsetR173 = -1, lastInsetB173 = -1;
 
-    public static void applySavedSbPrefs172(SharedPreferences sp) {
+    public static void applySavedSbPrefs173(SharedPreferences sp) {
         try {
             if (sp == null) return;
             String u = sp.getString("dyn_sb_url", "");
@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
         SharedPreferences bootPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
-        applySavedSbPrefs172(bootPrefs);
+        applySavedSbPrefs173(bootPrefs);
         bootPrefs.edit().remove("native_fullscreen").apply();
         String savedBootTheme = bootPrefs.getString("widget_theme_id",bootPrefs.getString("widget_theme", "baby-pink"));
         boolean isBootDark = "velvet-dusk".equals(savedBootTheme) || "rose-noir".equals(savedBootTheme)
@@ -249,8 +249,8 @@ public class MainActivity extends Activity {
                 int sysB = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).bottom;
                 int imeB = fsNow ? 0 : insets.getInsets(WindowInsets.Type.ime()).bottom;
                 int padB = Math.max(sysB, imeB);
-                if (sysL != lastInsetL172 || sysT != lastInsetT172 || sysR != lastInsetR172 || padB != lastInsetB172) {
-                    lastInsetL172 = sysL; lastInsetT172 = sysT; lastInsetR172 = sysR; lastInsetB172 = padB;
+                if (sysL != lastInsetL173 || sysT != lastInsetT173 || sysR != lastInsetR173 || padB != lastInsetB173) {
+                    lastInsetL173 = sysL; lastInsetT173 = sysT; lastInsetR173 = sysR; lastInsetB173 = padB;
                     v.setPadding(sysL, sysT, sysR, padB);
                 }
                 return insets;
@@ -259,8 +259,8 @@ public class MainActivity extends Activity {
             int legT = fsNow ? 0 : insets.getSystemWindowInsetTop();
             int legR = fsNow ? 0 : insets.getSystemWindowInsetRight();
             int legB = fsNow ? 0 : insets.getSystemWindowInsetBottom();
-            if (legL != lastInsetL172 || legT != lastInsetT172 || legR != lastInsetR172 || legB != lastInsetB172) {
-                lastInsetL172 = legL; lastInsetT172 = legT; lastInsetR172 = legR; lastInsetB172 = legB;
+            if (legL != lastInsetL173 || legT != lastInsetT173 || legR != lastInsetR173 || legB != lastInsetB173) {
+                lastInsetL173 = legL; lastInsetT173 = legT; lastInsetR173 = legR; lastInsetB173 = legB;
                 v.setPadding(legL, legT, legR, legB);
             }
             return insets.consumeSystemWindowInsets();
@@ -3386,7 +3386,7 @@ public class MainActivity extends Activity {
                 if (u.endsWith("/")) u = u.substring(0, u.length() - 1);
                 SharedPreferences sp = getSharedPreferences("cw_prefs", MODE_PRIVATE);
                 sp.edit().putString("dyn_sb_url", u).putString("dyn_sb_key", k).apply();
-                applySavedSbPrefs172(sp);
+                applySavedSbPrefs173(sp);
             } catch (Exception ignored) {}
         }
         @JavascriptInterface
