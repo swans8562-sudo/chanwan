@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 768;
-    private static final String APK_VER_NAME = "Royal · v173";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 47300;
+    private static final int APK_BUILD_VER = 769;
+    private static final String APK_VER_NAME = "Royal · v174";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 47400;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -4298,11 +4298,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean publishFastSignalJson(final String rawJson) {
             if (rawJson == null || rawJson.isEmpty()) return false;
-            final Context appCtx = getApplicationContext();
-            BRIDGE_BG_EXEC.execute(() -> {
-                try { ChanwanPushService.publishFastSignalFromWebView(appCtx, rawJson); } catch (Throwable ignored) {}
-            });
-            return true;
+            try {
+                return ChanwanPushService.publishFastSignalFromWebView(getApplicationContext(), rawJson);
+            } catch (Throwable ignored) {
+                return false;
+            }
         }
 
         @JavascriptInterface
