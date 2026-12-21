@@ -3577,6 +3577,7 @@ public class ChanwanPushService extends Service {
         new Thread(() -> {
             try {
                 acquireShortDozeWakeLock(6500L);
+                MainActivity.applySavedSbPrefs173(prefs);
                 String room = prefs.getString("room", DEFAULT_ROOM);
                 if (room == null || room.trim().isEmpty()) room = DEFAULT_ROOM;
                 String cleanRoom = room.replaceAll("[^a-zA-Z0-9_-]", "");
@@ -3619,6 +3620,7 @@ public class ChanwanPushService extends Service {
                 // Broadcast pro2_signal fast message + partner push notification!
                 JSONObject sig = new JSONObject();
                 sig.put("v", "pro2_signal");
+                sig.put("sigId", "sg_nr_" + nowTs);
                 sig.put("kind", "chat_msg_fast");
                 sig.put("myRole", myRole);
                 if (!myDevCid.isEmpty()) sig.put("clientId", myDevCid);
@@ -3626,6 +3628,7 @@ public class ChanwanPushService extends Service {
                 sig.put("ts", nowTs);
                 sig.put("msg", msgObj);
                 publishOverActiveMqtt(cleanRoom, sig.toString());
+                try { publishOverActiveMqtt(cleanRoom, sig.toString()); } catch (Throwable ignoredMq) {}
                 postJsonToSupabaseSyncEvents(room, "signal", sig);
                 postRawToNtfyTopic("chanwan_pro2_" + cleanRoom, sig.toString());
 
