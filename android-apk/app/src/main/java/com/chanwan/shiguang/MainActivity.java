@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 757;
-    private static final String APK_VER_NAME = "Royal · v162";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 46200;
+    private static final int APK_BUILD_VER = 759;
+    private static final String APK_VER_NAME = "Royal · v164";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 46300;
     private static final Object HTML_PREWARM_LOCK = new Object();
     private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
     private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
     private FrameLayout splashOverlay;
     private View customVideoFsView = null;
     private WebChromeClient.CustomViewCallback customVideoFsCallback = null;
-    private volatile boolean nativeFullscreenEnabled = false;
+
     private volatile String pendingSharedPayloadJson = null;
     private ValueCallback<Uri[]> filePathCallback;
     private Uri pendingCapturePhotoUri = null;
@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
         SharedPreferences bootPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
-        nativeFullscreenEnabled = bootPrefs.getBoolean("native_fullscreen", false);
+        bootPrefs.edit().remove("native_fullscreen").apply();
         String savedBootTheme = bootPrefs.getString("widget_theme_id",bootPrefs.getString("widget_theme", "baby-pink"));
         boolean isBootDark = "velvet-dusk".equals(savedBootTheme) || "rose-noir".equals(savedBootTheme)
                 || "pure-obsidian".equals(savedBootTheme) || "imperial-violet".equals(savedBootTheme)
@@ -221,7 +221,7 @@ public class MainActivity extends Activity {
         root.setFitsSystemWindows(false);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             if (insets == null) return null;
-            boolean fsNow = nativeFullscreenEnabled || customVideoFsView != null;
+            boolean fsNow = customVideoFsView != null;
             if (Build.VERSION.SDK_INT >= 30) {
                 int sysL = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).left;
                 int sysT = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).top;
@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1162';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1164';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -598,9 +598,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        if (nativeFullscreenEnabled) {
-            uiHandler.postDelayed(() -> applyImmersiveSystemUi(true), 200);
-        }
+
 
         uiHandler.postDelayed(() -> BRIDGE_BG_EXEC.execute(this::initNativeTtsEngine), 2800L);
 
@@ -3161,7 +3159,7 @@ public class MainActivity extends Activity {
         lastTransientFocusLostUptimeMs = 0L;
         final boolean trulyActiveNow = unlockedNow;
         updateForegroundState(trulyActiveNow);
-        if (hasFocus && (nativeFullscreenEnabled || customVideoFsView != null)) {
+        if (hasFocus && (customVideoFsView != null)) {
             applyImmersiveSystemUi(true);
         }
         if (isTransientOverlayReturn) {
@@ -3200,7 +3198,7 @@ public class MainActivity extends Activity {
             customVideoFsCallback = null;
         }
         if (webView != null) webView.setVisibility(View.VISIBLE);
-        applyImmersiveSystemUi(nativeFullscreenEnabled);
+        applyImmersiveSystemUi(false);
     }
 
     private long lastRootBackPressMs = 0L;
@@ -3984,20 +3982,6 @@ public class MainActivity extends Activity {
                 }
             });
             return dataUrl;
-        }
-
-        @JavascriptInterface
-        public boolean toggleNativeFullscreen() {
-            nativeFullscreenEnabled = !nativeFullscreenEnabled;
-            getSharedPreferences("cw_prefs", MODE_PRIVATE).edit().putBoolean("native_fullscreen", nativeFullscreenEnabled).apply();
-            final boolean target = nativeFullscreenEnabled;
-            runOnUiThread(() -> applyImmersiveSystemUi(target));
-            return target;
-        }
-
-        @JavascriptInterface
-        public boolean isNativeFullscreen() {
-            return nativeFullscreenEnabled;
         }
 
         @JavascriptInterface

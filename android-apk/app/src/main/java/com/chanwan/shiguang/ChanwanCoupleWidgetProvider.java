@@ -77,14 +77,38 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         return t;
     });
 
-    private static Bitmap getCachedIconBitmap(Context ctx, int resId) {
+    private static Bitmap getCachedIconBitmap(Context ctx, int symbol) {
         synchronized (sIconBmpCache) {
-            Bitmap cached = sIconBmpCache.get(resId);
+            Bitmap cached = sIconBmpCache.get(symbol);
             if (cached != null && !cached.isRecycled()) return cached;
-            Bitmap decoded = BitmapFactory.decodeResource(ctx.getResources(), resId);
-            if (decoded != null) sIconBmpCache.put(resId, decoded);
-            return decoded;
+            Bitmap bitmap = Bitmap.createBitmap(72,72,Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.scale(3f,3f);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(Color.WHITE);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.7f);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            android.graphics.Path path = new android.graphics.Path();
+            if(symbol == 1) {
+                path.moveTo(12,21);
+                path.cubicTo(-6,9,6,-2,12,6);
+                path.cubicTo(18,-2,30,9,12,21);
+            } else {
+                path.moveTo(12,2);path.quadTo(13,11,22,12);path.quadTo(13,13,12,22);
+                path.quadTo(11,13,2,12);path.quadTo(11,11,12,2);
+            }
+            path.close();
+            canvas.drawPath(path,paint);
+            sIconBmpCache.put(symbol,bitmap);
+            return bitmap;
         }
+    }
+
+    private static Paint glassIconPaint(int color) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        p.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
+        return p;
     }
 
     private static final class WidgetSkin {
@@ -129,24 +153,6 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             this.cutoutRingColor = Color.parseColor(cutoutHex);
             this.accentColor = Color.parseColor(accentHex);
         }
-    }
-
-    private static int resolveWidgetHeartIcon(String iconMode) {
-        String m = iconMode != null ? iconMode.trim() : "";
-        if ("cherry".equals(m)) return R.drawable.ico_w_heart_cherry;
-        if ("blossom".equals(m)) return R.drawable.ico_w_heart_blossom;
-        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_heart_ribbon;
-        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m) || "crystal".equals(m)) return R.drawable.ico_w_heart_amethyst;
-        return R.drawable.ico_w_heart_cotton;
-    }
-
-    private static int resolveWidgetMoodIcon(String iconMode) {
-        String m = iconMode != null ? iconMode.trim() : "";
-        if ("cherry".equals(m)) return R.drawable.ico_w_sparkle_cherry;
-        if ("blossom".equals(m)) return R.drawable.ico_w_sparkle_blossom;
-        if ("ribbon".equals(m) || "sakura".equals(m) || "emoji".equals(m)) return R.drawable.ico_w_sparkle_ribbon;
-        if ("amethyst".equals(m) || "jelly".equals(m) || "moonlit".equals(m) || "crystal".equals(m)) return R.drawable.ico_w_sparkle_amethyst;
-        return R.drawable.ico_w_sparkle_cotton;
     }
 
     private static WidgetSkin resolveWidgetSkin(String themeId) {
@@ -855,7 +861,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         Bitmap heartBmp = getCachedIconBitmap(context, heartIconRes);
         if (heartBmp != null) {
             RectF dst = new RectF(pokeLeft + pokePadH, headerCy - icoPokeSz * 0.5f, pokeLeft + pokePadH + icoPokeSz, headerCy + icoPokeSz * 0.5f);
-            cv.drawBitmap(heartBmp, null, dst, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+            cv.drawBitmap(heartBmp, null, dst, glassIconPaint(pokeTp.getColor()));
         }
         drawCenteredTextY(cv, pokeLbl, pokeLeft + pokePadH + icoPokeSz + pokeGap, headerCy, pokeTp);
 
@@ -973,7 +979,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             Bitmap moodBmp = getCachedIconBitmap(context, moodIconRes);
             if (moodBmp != null) {
                 RectF mDst = new RectF(curX, statusCy - moodIcoSz * 0.5f, curX + moodIcoSz, statusCy + moodIcoSz * 0.5f);
-                cv.drawBitmap(moodBmp, null, mDst, new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+                cv.drawBitmap(moodBmp, null, mDst, glassIconPaint(skin.subColor));
                 curX += moodIcoSz + 3.5f * scale;
             }
             TextPaint stTp = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
@@ -1962,8 +1968,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String fontId = prefs.getString("widget_font_id", "sans");
 
             WidgetSkin skin = resolveWidgetSkin(themeId);
-            int heartIconRes = resolveWidgetHeartIcon(iconMode);
-            int moodIconRes = resolveWidgetMoodIcon(iconMode);
+            int heartIconRes = 1;
+            int moodIconRes = 2;
 
             String coupleTitle = prefs.getString("widget_couple_title", "수완 ♥ 靖灿");
             String loveDDay = computeLoveDDayOnly(prefs);
