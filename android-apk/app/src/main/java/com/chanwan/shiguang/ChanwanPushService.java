@@ -79,9 +79,6 @@ public class ChanwanPushService extends Service {
     private static final String DEFAULT_ROOM = "chanwan-suwan-jingchan-live2026";
     public static volatile String SUPABASE_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String SUPABASE_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
-    private static final String LEGACY_SB_URL_175 = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
-    private static final String LEGACY_SB_KEY_175 = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
-    private static volatile long legRetryDb175 = 0L;
     private static final String RENDER_KEEPWARM_URL = "https://chanwan.onrender.com/sw.js";
     private volatile long lastRenderKeepWarmSec = 0L;
 
@@ -412,7 +409,6 @@ public class ChanwanPushService extends Service {
                     if (liveSvc != null && liveSvc.activeMqttOut!=null && due162(cleanRoom+"|"+mid,android.os.SystemClock.elapsedRealtime())) {
                         try { liveSvc.publishOverActiveMqtt(cleanRoom, pktStr); } catch (Throwable ignoredMq) {}
                     }
-                    if (!scope162.getBoolean("partner_on_seoul175", false)) { mirrorSignalToLegacySb175(rm, pktObj); }
                     boolean ok = postSupabaseEventRowStatic(rm, "signal", pktObj, 6500);
                     if (ok) {
                         ackOutgoingSignalNative(appCtx, mid);
@@ -2324,105 +2320,6 @@ public class ChanwanPushService extends Service {
     private static int eventIndex162(int count,int step,long cursor){
         return cursor>0 ? step : count-1-step;
     }
-    private static void mirrorSignalToLegacySb175(String room, JSONObject pktObj) {
-        if (android.os.SystemClock.elapsedRealtime() < legRetryDb175) return;
-        HttpURLConnection lc = null;
-        try {
-            JSONObject row = new JSONObject();
-            row.put("room_id", room);
-            row.put("payload", pktObj);
-            lc = (HttpURLConnection) new URL(LEGACY_SB_URL_175 + "/rest/v1/couple_sync_events").openConnection();
-            lc.setRequestMethod("POST");
-            lc.setDoOutput(true);
-            lc.setConnectTimeout(4500);
-            lc.setReadTimeout(5500);
-            lc.setRequestProperty("apikey", LEGACY_SB_KEY_175);
-            lc.setRequestProperty("Authorization", "Bearer " + LEGACY_SB_KEY_175);
-            lc.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            lc.setRequestProperty("Prefer", "return=minimal");
-            byte[] b = row.toString().getBytes("UTF-8");
-            OutputStream os = lc.getOutputStream();
-            os.write(b);
-            os.flush();
-            os.close();
-            int code = lc.getResponseCode();
-            if (code == 402) legRetryDb175 = android.os.SystemClock.elapsedRealtime() + 60000L;
-        } catch (Throwable ignored) {
-        } finally {
-            if (lc != null) { try { lc.disconnect(); } catch (Exception ignored) {} }
-        }
-    }
-
-    private void pollLegacyPartnerEventsBg175(SharedPreferences prefs, String room, String role, boolean fgNow, LinkedHashSet<String> seenMsgIds) {
-        if (fgNow || prefs.getBoolean("partner_on_seoul175", false)) return;
-        if (android.os.SystemClock.elapsedRealtime() < legRetryDb175) return;
-        HttpURLConnection lc = null;
-        try {
-            long legLastId = prefs.getLong("sb_leg_last_ev_id_175", 0L);
-            String tail = (legLastId > 0L ? ("&id=gt." + legLastId + "&order=id.asc&limit=40") : "&order=id.desc&limit=15") + "&select=id,payload";
-            String u = LEGACY_SB_URL_175 + "/rest/v1/couple_sync_events?room_id=eq." + URLEncoder.encode(room, "UTF-8") + "&payload->>v=eq.pro2_signal" + tail;
-            lc = (HttpURLConnection) new URL(u).openConnection();
-            lc.setConnectTimeout(4500);
-            lc.setReadTimeout(6500);
-            lc.setRequestProperty("apikey", LEGACY_SB_KEY_175);
-            lc.setRequestProperty("Authorization", "Bearer " + LEGACY_SB_KEY_175);
-            lc.setRequestProperty("Accept", "application/json");
-            int code = lc.getResponseCode();
-            if (code == 402) {
-                legRetryDb175 = android.os.SystemClock.elapsedRealtime() + 60000L;
-                return;
-            }
-            if (code != 200) return;
-            BufferedReader br = new BufferedReader(new InputStreamReader(lc.getInputStream(), "UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            String ln;
-            while ((ln = br.readLine()) != null) sb.append(ln);
-            br.close();
-            JSONArray earr = new JSONArray(sb.toString());
-            long maxId = legLastId;
-            for (int step = 0; step < earr.length(); step++) {
-                int ei = eventIndex162(earr.length(), step, legLastId);
-                JSONObject erow = earr.optJSONObject(ei);
-                if (erow == null) continue;
-                long eid = erow.optLong("id", 0L);
-                if (eid > maxId) maxId = eid;
-                JSONObject ep = erow.optJSONObject("payload");
-                if (ep == null || ep.optInt("__e2ee", 0) == 1) continue;
-                String eRole = resolveEffectivePacketRoleV58(prefs, role, ep);
-                if (!eRole.isEmpty() && eRole.equals(role)) continue;
-                String ek = ep.optString("kind", "");
-                String rawEpStr = ep.toString();
-                if ("chat_msg_fast".equals(ek)) {
-                    enqueuePendingWebViewPacket(prefs, rawEpStr);
-                    JSONObject em = ep.optJSONObject("msg");
-                    if (em != null) {
-                        String emid = em.optString("id", "");
-                        long emTs = em.optLong("ts", System.currentTimeMillis());
-                        if (!emid.isEmpty() && !isStaleOrAlreadyRead(prefs, emid, emTs, true)) {
-                            String otr = em.optString("translated", "").trim();
-                            String oorig = em.optString("original", "").trim();
-                            String chosenBody = (!otr.isEmpty() && !otr.startsWith("⏳")) ? otr : oorig;
-                            if (chosenBody.isEmpty()) {
-                                if (em.optBoolean("hasVoice", false)) chosenBody = "suwan".equals(role) ? "🎙️ 음성 메시지를 보냈어요" : "🎙️ 发送了一条语音";
-                                else if (em.optBoolean("hasVideo", false)) chosenBody = "suwan".equals(role) ? "🎬 동영상을 보냈어요" : "🎬 发送了一段视频";
-                                else if (em.optBoolean("hasPhoto", false)) chosenBody = "suwan".equals(role) ? "📷 사진을 보냈어요" : "📷 发送了一张照片";
-                                else chosenBody = "suwan".equals(role) ? "새 메시지가 도착했어요" : "发来了一条新消息";
-                            }
-                            markSeenAcrossAllPipes(prefs, emid, null, seenMsgIds);
-                            dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", chosenBody, System.currentTimeMillis(), rawEpStr, "translator", "messenger", emid, emTs);
-                        }
-                    }
-                } else if ("video_vault_ready".equals(ek) || "ai_trans".equals(ek) || "react".equals(ek) || "edit".equals(ek) || "delete".equals(ek)) {
-                    enqueuePendingWebViewPacket(prefs, rawEpStr);
-                }
-            }
-            if (maxId > legLastId) prefs.edit().putLong("sb_leg_last_ev_id_175", maxId).apply();
-        } catch (Throwable ignored) {
-        } finally {
-            if (lc != null) { try { lc.disconnect(); } catch (Exception ignored) {} }
-        }
-    }
-
     private void supabaseFallbackLoop() {
         SharedPreferences initPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         LinkedHashSet<String> seenMsgIds = loadSeenIds(initPrefs, "seen_sb_msg_ids");
@@ -2563,10 +2460,6 @@ public class ChanwanPushService extends Service {
                             }
                             String eRole = resolveEffectivePacketRoleV58(prefs, role, ep);
                             if (!eRole.isEmpty() && eRole.equals(role)) continue;
-                            String pVer175 = ep.optString("ver", "");
-                            if ((pVer175.contains("Royal · v174") || pVer175.contains("Royal · v175") || pVer175.contains("Royal · v176") || pVer175.contains("Royal · v177")) && !prefs.getBoolean("partner_on_seoul175", false)) {
-                                prefs.edit().putBoolean("partner_on_seoul175", true).apply();
-                            }
                             String rescuedEpStr = ep.toString();
                             if (fgNow) {
                                 String fgKind = ep.optString("kind", "");
@@ -2697,7 +2590,6 @@ public class ChanwanPushService extends Service {
                     if (evConn != null) { try { evConn.disconnect(); } catch (Exception ignored) {} }
                 }
 
-                if (!fgNow && (sbTick % 2) == 0) { pollLegacyPartnerEventsBg175(prefs, room, role, false, seenMsgIds); }
                 if (fgNow) continue;
                 sbTick++;
                 // Check heavy `couple_sync_state` snapshot only every 12th tick (~14s) so fast 1.1s event loop NEVER stalls!
@@ -3544,7 +3436,6 @@ public class ChanwanPushService extends Service {
     }
 
     private void postJsonToSupabaseSyncEvents(String room, String kind, JSONObject payloadObj) {
-        if (!getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("partner_on_seoul175", false)) { mirrorSignalToLegacySb175(room, payloadObj); }
         if(paused162())return;
         HttpURLConnection c = null;
         try {
