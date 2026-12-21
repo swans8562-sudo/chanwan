@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 769;
-    private static final String APK_VER_NAME = "Royal · v174";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 47400;
+    private static final int APK_BUILD_VER = 770;
+    private static final String APK_VER_NAME = "Royal · v175";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 47500;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -113,7 +113,8 @@ public class MainActivity extends Activity {
             if (sp == null) return;
             String u = sp.getString("dyn_sb_url", "");
             String k = sp.getString("dyn_sb_key", "");
-            if (u != null && u.startsWith("https://") && u.contains(".supabase.co")) {
+            if (!"https://jvbnicpyfzunhwbkdpua.supabase.co".equals(u) || k == null || k.length()<24) return;
+            {
                 OTA_SB_URL = u;
                 ChanwanPushService.SUPABASE_URL = u;
                 ChanwanCoupleWidgetProvider.SUPABASE_URL = u;
@@ -1248,10 +1249,10 @@ public class MainActivity extends Activity {
 
             int bestRemoteVer = (seoulGzHtml != null && seoulGzVer > minFloorVer) ? seoulGzVer : 0;
             if (bestRemoteVer <= minFloorVer) {
-                String cfJsdSwUrl = "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
-                String gcoreSwUrl = "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
+                String cfJsdSwUrl = "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/sw.js" + tsQ;
+                String gcoreSwUrl = "https://chanwan.onrender.com/sw.js" + tsQ;
                 int cfJsdSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(cfJsdSwUrl, 2400, 3200));
-                int gcoreSwVer = (cfJsdSwVer > minFloorVer) ? cfJsdSwVer : extractPrimeVerStatic(fetchSmallBytesStatic(gcoreSwUrl, 2400, 3200));
+                int gcoreSwVer = extractPrimeVerStatic(fetchSmallBytesStatic(gcoreSwUrl, 2400, 3200));
                 int rawSwVer = 0;
                 if (Math.max(cfJsdSwVer, gcoreSwVer) <= minFloorVer) {
                     String rawSwUrl = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/sw.js" + tsQ;
@@ -1269,21 +1270,21 @@ public class MainActivity extends Activity {
             int netVer = (netBytes != null) ? seoulGzVer : 0;
             String[] htmlCandidates = isJcOta
                     ? new String[]{
-                            "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                            "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://chanwan.onrender.com/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
                     }
                     : new String[]{
                             "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
-                            "https://testingcf.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
+                            "https://cdn.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer,
                             "https://gcore.jsdelivr.net/gh/swans8562-sudo/chanwan@main/index.html?_ota=" + nowMs + "&_v=" + bestRemoteVer
                     };
             for (String candHtmlUrl : htmlCandidates) {
                 if (netBytes != null && netVer > minFloorVer) break;
                 byte[] candBytes = fetchHtmlBytesStatic(candHtmlUrl, isJcOta ? 4200 : 6500, isJcOta ? 16000 : 22000);
                 int candVer = extractPrimeVerStatic(candBytes);
-                if (candBytes != null && candVer > minFloorVer && candVer > netVer) {
+                if (candBytes != null && candVer >= bestRemoteVer && candVer > minFloorVer && candVer > netVer) {
                     netBytes = candBytes;
                     netVer = candVer;
                     break;
@@ -3384,6 +3385,7 @@ public class MainActivity extends Activity {
                 String k = key.trim();
                 if (!u.startsWith("https://") || !u.contains(".supabase.co") || k.length() < 24) return;
                 if (u.endsWith("/")) u = u.substring(0, u.length() - 1);
+                if (!"https://jvbnicpyfzunhwbkdpua.supabase.co".equals(u)) return;
                 SharedPreferences sp = getSharedPreferences("cw_prefs", MODE_PRIVATE);
                 sp.edit().putString("dyn_sb_url", u).putString("dyn_sb_key", k).apply();
                 applySavedSbPrefs173(sp);
