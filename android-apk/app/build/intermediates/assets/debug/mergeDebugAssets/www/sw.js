@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1175';
-const SW_VER = 'chanwan-sw-royal-v1175';
-/* legacy-apk-ota-floor: Prime · v1175 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1176';
+const SW_VER = 'chanwan-sw-royal-v1176';
+/* legacy-apk-ota-floor: Prime · v1176 */
 const SB_OTA_URL = 'https://jvbnicpyfzunhwbkdpua.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -854,6 +854,8 @@ async function __swExecuteBackgroundVaultUploadV64(st) {
     await __swEmitSignalV64(sbUrl, sbKey, room, {
       v: 'pro2_signal',
       kind: 'video_vault_ready',
+      isBackfill: !!(finalMetaOut && finalMetaOut.isBackfill),
+      origTs: Number((finalMetaOut && finalMetaOut.origTs) || ts || Date.now()),
       ts: Date.now(),
       sigId: `swr_${Date.now()}_${safeKey.slice(-8)}`,
       myRole,

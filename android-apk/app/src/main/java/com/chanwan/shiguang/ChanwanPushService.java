@@ -582,6 +582,51 @@ public class ChanwanPushService extends Service {
         }, Math.max(500L, (long) delayMs));
     }
 
+    private static final LinkedHashSet<String> GLOBAL_SEEN_IDS_176 = new LinkedHashSet<>();
+
+    private static void addGlobalSeenId176(String id) {
+        if (id == null || id.isEmpty()) return;
+        synchronized (GLOBAL_SEEN_IDS_176) {
+            GLOBAL_SEEN_IDS_176.add(id);
+            GLOBAL_SEEN_IDS_176.add(id + ":tr");
+            while (GLOBAL_SEEN_IDS_176.size() > 2400) {
+                Iterator<String> it = GLOBAL_SEEN_IDS_176.iterator();
+                if (it.hasNext()) { it.next(); it.remove(); } else break;
+            }
+        }
+    }
+
+    private static boolean isGlobalSeenId176(String id) {
+        if (id == null || id.isEmpty()) return false;
+        synchronized (GLOBAL_SEEN_IDS_176) {
+            return GLOBAL_SEEN_IDS_176.contains(id) || GLOBAL_SEEN_IDS_176.contains(id + ":tr");
+        }
+    }
+
+    public static long extractTrueIdEpochMs176(String msgId) {
+        if (msgId == null || msgId.length() < 13) return 0L;
+        int run = 0;
+        for (int i = 0; i < msgId.length(); i++) {
+            char c = msgId.charAt(i);
+            if (c >= '0' && c <= '9') {
+                run++;
+                if (run == 13) {
+                    int start = i - 12;
+                    char first = msgId.charAt(start);
+                    if (first == '1' && (i + 1 >= msgId.length() || msgId.charAt(i + 1) < '0' || msgId.charAt(i + 1) > '9')) {
+                        try {
+                            long v = Long.parseLong(msgId.substring(start, i + 1));
+                            if (v >= 1650000000000L && v <= 2100000000000L) return v;
+                        } catch (Exception ignored) {}
+                    }
+                }
+            } else {
+                run = 0;
+            }
+        }
+        return 0L;
+    }
+
     public static void recordWebViewReadWatermark(Context ctx, long readUpToTs, String recentIdsCsv) {
         if (ctx == null) return;
         try {
@@ -606,9 +651,10 @@ public class ChanwanPushService extends Service {
                         if (!id.isEmpty()) {
                             set.add(id);
                             set.add(id + ":tr");
+                            addGlobalSeenId176(id);
                         }
                     }
-                    while (set.size() > 140) {
+                    while (set.size() > 1400) {
                         Iterator<String> it = set.iterator();
                         if (it.hasNext()) { it.next(); it.remove(); } else break;
                     }
@@ -629,17 +675,21 @@ public class ChanwanPushService extends Service {
     }
 
     private boolean isStaleOrAlreadyRead(SharedPreferences prefs, String msgId, long msgTs, boolean isLiveArrival) {
+        long idEpoch = extractTrueIdEpochMs176(msgId);
+        long effTs = (idEpoch > 0L) ? idEpoch : msgTs;
         if (msgId != null && !msgId.isEmpty()) {
+            if (isGlobalSeenId176(msgId)) return true;
             LinkedHashSet<String> s1 = loadSeenIds(prefs, "seen_pro2_msg_ids");
-            if (s1.contains(msgId) || s1.contains(msgId + ":tr")) return true;
+            if (s1.contains(msgId) || s1.contains(msgId + ":tr")) { addGlobalSeenId176(msgId); return true; }
             LinkedHashSet<String> s2 = loadSeenIds(prefs, "seen_sb_msg_ids");
-            if (s2.contains(msgId) || s2.contains(msgId + ":tr")) return true;
-            // Live socket/event arrivals with a brand-new unseen msgId must NEVER be dropped due to Korea-China phone clock skew!
+            if (s2.contains(msgId) || s2.contains(msgId + ":tr")) { addGlobalSeenId176(msgId); return true; }
+            long readWm = prefs.getLong("my_read_upto_ts", 0L);
+            if (idEpoch > 0L && readWm > 0L && idEpoch <= readWm) return true;
             if (isLiveArrival) {
                 long nowLive = System.currentTimeMillis();
-                long age = nowLive-msgTs;
-                if (msgTs > 0L && age >= 1800000L) return true;
-                if (age > 120000L && msgTs > 0L && msgTs <= prefs.getLong("my_read_upto_ts",0L)) return true;
+                long age = (effTs > 0L) ? (nowLive - effTs) : 0L;
+                if (effTs > 0L && age >= 900000L) return true;
+                if (age > 90000L && effTs > 0L && effTs <= readWm) return true;
                 return false;
             }
         }
@@ -655,6 +705,7 @@ public class ChanwanPushService extends Service {
 
     private void markSeenAcrossAllPipes(SharedPreferences prefs, String msgId, LinkedHashSet<String> memSet1, LinkedHashSet<String> memSet2) {
         if (msgId == null || msgId.isEmpty()) return;
+        addGlobalSeenId176(msgId);
         LinkedHashSet<String> s1 = (memSet1 != null) ? memSet1 : loadSeenIds(prefs, "seen_pro2_msg_ids");
         LinkedHashSet<String> s2 = (memSet2 != null) ? memSet2 : loadSeenIds(prefs, "seen_sb_msg_ids");
         s1.add(msgId);
@@ -1459,14 +1510,17 @@ public class ChanwanPushService extends Service {
             String[] parts = raw.split(",");
             for (String p : parts) {
                 String clean = p.trim();
-                if (!clean.isEmpty()) set.add(clean);
+                if (!clean.isEmpty()) {
+                    set.add(clean);
+                    if (!clean.endsWith(":tr")) addGlobalSeenId176(clean);
+                }
             }
         }
         return set;
     }
 
     private void saveSeenIds(SharedPreferences prefs, String key, LinkedHashSet<String> set, String lastId, long streamSec) {
-        while (set.size() > 100) {
+        while (set.size() > 1400) {
             Iterator<String> it = set.iterator();
             if (it.hasNext()) {
                 it.next();
@@ -1488,8 +1542,12 @@ public class ChanwanPushService extends Service {
 
     // IDs are already reserved by the transport. Recheck the read watermark, not seen IDs.
     private boolean dropDelayed159(SharedPreferences prefs,long ts,String id,String tab) {
-        if(ts<=0L)return false;
-        long age=System.currentTimeMillis()-ts;
+        long idTs176 = extractTrueIdEpochMs176(id);
+        long effTs = (idTs176 > 0L) ? idTs176 : ts;
+        if(effTs<=0L)return false;
+        long readWm176 = prefs.getLong("my_read_upto_ts",0L);
+        if(idTs176 > 0L && readWm176 > 0L && idTs176 <= readWm176) return true;
+        long age=System.currentTimeMillis()-effTs;
         if(age<=120000L)return false;
         if(id==null||id.trim().isEmpty()||id.startsWith("pev_")||!"translator".equals(tab))
             return age>360000L;
@@ -1728,9 +1786,15 @@ public class ChanwanPushService extends Service {
                     }
                 } else if ("video_vault_ready".equals(kind)) {
                     enqueuePendingWebViewPacket(prefs, rawMsg);
+                    if (pObj.optBoolean("isBackfill", false)) return;
                     String vMid = pObj.optString("msgId", "");
                     String mKind = pObj.optString("mediaKind", "chat_video");
-                    long vTs = pObj.optLong("ts", fallbackWhenMs);
+                    long idEp = extractTrueIdEpochMs176(vMid);
+                    long vTs = idEp > 0L ? idEp : pObj.optLong("origTs", pObj.optLong("ts", fallbackWhenMs));
+                    if (vTs > 0L && (System.currentTimeMillis() - vTs) > 120000L) {
+                        markSeenAcrossAllPipes(prefs, vMid, seenPro2Ids, null);
+                        return;
+                    }
                     if (!vMid.isEmpty() && !seenPro2Ids.contains(vMid) && !isStaleOrAlreadyRead(prefs, vMid, vTs, true)) {
                         markSeenAcrossAllPipes(prefs, vMid, seenPro2Ids, null);
                         String vBody = "chat_voice".equals(mKind)
@@ -2104,13 +2168,13 @@ public class ChanwanPushService extends Service {
                                             MainActivity.deliverIncomingFromService("", "", rescuedPayload);
                                             if (!MainActivity.reading159()) {
                                                 long rTsIdle = rObj.optLong("ts", 0L);
-                                                if (rTsIdle > 0L && Math.abs(nowLoopMs - rTsIdle) <= 43200000L) {
+                                                if (rTsIdle > 0L && Math.abs(nowLoopMs - rTsIdle) <= 90000L) {
                                                     handlePro2SyncStreamPayload(curPrefs, curRole, rescuedPayload, nowLoopMs, seenPro2Ids);
                                                 }
                                             }
                                         } else {
                                             long rTs = rObj.optLong("ts", 0L);
-                                            if (rTs > 0L && Math.abs(nowLoopMs - rTs) <= 43200000L) {
+                                            if (rTs > 0L && Math.abs(nowLoopMs - rTs) <= 90000L) {
                                                 handlePro2SyncStreamPayload(curPrefs, curRole, rescuedPayload, nowLoopMs, seenPro2Ids);
                                             }
                                         }
@@ -2334,7 +2398,7 @@ public class ChanwanPushService extends Service {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
                 boolean fgTouchedNow = fgNow && MainActivity.reading159();
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgNow ? 3200L : 950L);
+                    sbSleepLock.wait(fgNow ? 14000L : 1800L);
                 }
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
@@ -2561,9 +2625,15 @@ public class ChanwanPushService extends Service {
                                     }
                                 } else if ("video_vault_ready".equals(ek)) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
+                                    if (ep.optBoolean("isBackfill", false)) continue;
                                     String vMid = ep.optString("msgId", "");
                                     String mKind = ep.optString("mediaKind", "chat_video");
-                                    long vTs = ep.optLong("ts", System.currentTimeMillis());
+                                    long idEp = extractTrueIdEpochMs176(vMid);
+                                    long vTs = idEp > 0L ? idEp : ep.optLong("origTs", ep.optLong("ts", System.currentTimeMillis()));
+                                    if (vTs > 0L && (System.currentTimeMillis() - vTs) > 120000L) {
+                                        markSeenAcrossAllPipes(prefs, vMid, null, seenMsgIds);
+                                        continue;
+                                    }
                                     if (!vMid.isEmpty() && !seenMsgIds.contains(vMid) && !isStaleOrAlreadyRead(prefs, vMid, vTs, true)) {
                                         markSeenAcrossAllPipes(prefs, vMid, null, seenMsgIds);
                                         String vBody = "chat_voice".equals(mKind)
