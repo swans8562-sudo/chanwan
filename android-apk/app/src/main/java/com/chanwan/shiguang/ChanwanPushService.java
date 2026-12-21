@@ -2564,7 +2564,7 @@ public class ChanwanPushService extends Service {
                             String eRole = resolveEffectivePacketRoleV58(prefs, role, ep);
                             if (!eRole.isEmpty() && eRole.equals(role)) continue;
                             String pVer175 = ep.optString("ver", "");
-                            if ((pVer175.contains("Royal · v174") || pVer175.contains("Royal · v175") || pVer175.contains("Royal · v176")) && !prefs.getBoolean("partner_on_seoul175", false)) {
+                            if ((pVer175.contains("Royal · v174") || pVer175.contains("Royal · v175") || pVer175.contains("Royal · v176") || pVer175.contains("Royal · v177")) && !prefs.getBoolean("partner_on_seoul175", false)) {
                                 prefs.edit().putBoolean("partner_on_seoul175", true).apply();
                             }
                             String rescuedEpStr = ep.toString();
