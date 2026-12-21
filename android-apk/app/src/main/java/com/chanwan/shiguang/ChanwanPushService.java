@@ -77,8 +77,8 @@ public class ChanwanPushService extends Service {
     private static volatile ChanwanPushService activeServiceInstance = null;
     private final Object sbSleepLock = new Object();
     private static final String DEFAULT_ROOM = "chanwan-suwan-jingchan-live2026";
-    private static final String SUPABASE_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
-    private static final String SUPABASE_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
+    public static volatile String SUPABASE_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
+    public static volatile String SUPABASE_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
     private static final String RENDER_KEEPWARM_URL = "https://chanwan.onrender.com/sw.js";
     private volatile long lastRenderKeepWarmSec = 0L;
 
@@ -110,6 +110,7 @@ public class ChanwanPushService extends Service {
     public void onCreate() {
         super.onCreate();
         activeServiceInstance = this;
+        MainActivity.applySavedSbPrefs172(getSharedPreferences("cw_prefs", MODE_PRIVATE));
         createChannels();
         promoteToForegroundSafely();
         acquireLowLatencyWifiLock();
@@ -2103,13 +2104,13 @@ public class ChanwanPushService extends Service {
                                             MainActivity.deliverIncomingFromService("", "", rescuedPayload);
                                             if (!MainActivity.reading159()) {
                                                 long rTsIdle = rObj.optLong("ts", 0L);
-                                                if (rTsIdle > 0L && Math.abs(nowLoopMs - rTsIdle) <= 90000L) {
+                                                if (rTsIdle > 0L && Math.abs(nowLoopMs - rTsIdle) <= 43200000L) {
                                                     handlePro2SyncStreamPayload(curPrefs, curRole, rescuedPayload, nowLoopMs, seenPro2Ids);
                                                 }
                                             }
                                         } else {
                                             long rTs = rObj.optLong("ts", 0L);
-                                            if (rTs > 0L && Math.abs(nowLoopMs - rTs) <= 90000L) {
+                                            if (rTs > 0L && Math.abs(nowLoopMs - rTs) <= 43200000L) {
                                                 handlePro2SyncStreamPayload(curPrefs, curRole, rescuedPayload, nowLoopMs, seenPro2Ids);
                                             }
                                         }
@@ -2380,6 +2381,14 @@ public class ChanwanPushService extends Service {
                 // Fast Path A: Ultra-light `<1KB` `couple_sync_events` (`&kind=neq.media` prevents multi-MB photo/voice rows from clogging background poll!)
                 HttpURLConnection evConn = null;
                 try {
+                    MainActivity.applySavedSbPrefs172(prefs);
+                    if (!SUPABASE_URL.equals(prefs.getString("sb_proj_url_v172", ""))) {
+                        prefs.edit()
+                                .putString("sb_proj_url_v172", SUPABASE_URL)
+                                .putLong("sb_bg_last_ev_id", 0L)
+                                .putBoolean("sb_no_kind_col", false)
+                                .apply();
+                    }
                     long lastEvId = prefs.getLong("sb_bg_last_ev_id", 0L);
                     if (!prefs.getBoolean("v58_rewound_ev_cursor", false)) {
                         long rewound = (lastEvId > 80L) ? (lastEvId - 80L) : 0L;
@@ -2387,7 +2396,7 @@ public class ChanwanPushService extends Service {
                         lastEvId = rewound;
                     }
                     boolean noKindCol = prefs.getBoolean("sb_no_kind_col", false);
-                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=18") : "&order=id.desc&limit=5") + "&select=id,payload";
+                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=60") : "&order=id.desc&limit=15") + "&select=id,payload";
                     String kindOrJsonFilter = noKindCol ? "&payload->>v=eq.pro2_signal" : "&kind=neq.media";
                     String evUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
                             + URLEncoder.encode(room, "UTF-8")
@@ -2428,9 +2437,14 @@ public class ChanwanPushService extends Service {
                             if (erow == null) continue;
                             long eid = erow.optLong("id", 0L);
                             if (eid > maxEvId) maxEvId = eid;
-                            if (lastEvId <= 0L) continue;
                             JSONObject ep = erow.optJSONObject("payload");
                             if (ep == null) continue;
+                            if (lastEvId <= 0L) {
+                                if (!"chat_msg_fast".equals(ep.optString("kind", ""))) continue;
+                                JSONObject initM = ep.optJSONObject("msg");
+                                long initTs = initM != null ? initM.optLong("ts", 0L) : 0L;
+                                if (initTs <= 0L || Math.abs(System.currentTimeMillis() - initTs) > 600000L) continue;
+                            }
                             String eRole = resolveEffectivePacketRoleV58(prefs, role, ep);
                             if (!eRole.isEmpty() && eRole.equals(role)) continue;
                             String rescuedEpStr = ep.toString();

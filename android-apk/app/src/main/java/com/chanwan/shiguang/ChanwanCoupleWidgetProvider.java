@@ -59,8 +59,8 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_HEART_POKE = "com.chanwan.shiguang.ACTION_WIDGET_HEART_POKE";
     public static final String ACTION_REFRESH = "com.chanwan.shiguang.ACTION_WIDGET_REFRESH";
     private static final String DEFAULT_ROOM = "chanwan-suwan-jingchan-live2026";
-    private static final String SUPABASE_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
-    private static final String SUPABASE_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
+    public static volatile String SUPABASE_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
+    public static volatile String SUPABASE_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
     private static volatile long sLastPokeTapMs = 0L;
 
     private static final Map<String, Typeface> sTypefaceCache = new HashMap<>();
@@ -782,12 +782,17 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         float outerRad = 25.5f * scale;
         RectF outerRect = new RectF(outerInset, outerInset, bmpW - outerInset, bmpH - outerInset);
         Paint cardFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        cardFill.setShader(new LinearGradient(0f, 0f, (float) bmpW, (float) bmpH, skin.cardStartColor, skin.cardEndColor, Shader.TileMode.CLAMP));
+        cardFill.setShader(new LinearGradient(0f, 0f, (float) bmpW, (float) bmpH, new int[]{(skin.cardStartColor & 0x00ffffff)|0xee000000,(skin.cardEndColor & 0x00ffffff)|0xd6000000,(skin.cardStartColor & 0x00ffffff)|0xea000000}, new float[]{0f,0.60f,1f}, Shader.TileMode.CLAMP));
         cv.drawRoundRect(outerRect, outerRad, outerRad, cardFill);
+        Paint sheen166 = new Paint(Paint.ANTI_ALIAS_FLAG);
+        sheen166.setShader(new LinearGradient(0,0,bmpW*.35f,bmpH,
+            new int[]{skin.isDark?0x40ffffff:0x9bffffff,0x04ffffff,0x00ffffff,0x20ffffff},
+            new float[]{0f,.35f,.74f,1f},Shader.TileMode.CLAMP));
+        cv.drawRoundRect(outerRect,outerRad,outerRad,sheen166);
         Paint cardBd = new Paint(Paint.ANTI_ALIAS_FLAG);
         cardBd.setStyle(Paint.Style.STROKE);
         cardBd.setStrokeWidth(1.25f * scale);
-        cardBd.setColor(skin.cardBorderColor);
+        cardBd.setShader(new LinearGradient(0,0,0,bmpH,0xd9ffffff,skin.cardBorderColor,Shader.TileMode.CLAMP));
         cv.drawRoundRect(outerRect, outerRad, outerRad, cardBd);
 
         Typeface tfBold = resolveWidgetTypeface(context, fontId, true);
@@ -912,13 +917,13 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         float lRad = (isExpanded2Row ? 17f : 14f) * scale;
 
         Paint lFill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        lFill.setColor(skin.msgBgColor);
+        lFill.setShader(new LinearGradient(0,lTop,0,lBot,skin.msgBgColor,(skin.msgBgColor & 0x00ffffff)|0xe5000000,Shader.TileMode.CLAMP));
         cv.drawRoundRect(lRect, lRad, lRad, lFill);
 
         Paint lStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         lStroke.setStyle(Paint.Style.STROKE);
         lStroke.setStrokeWidth(1.0f * scale);
-        lStroke.setColor(skin.msgBorderColor);
+        lStroke.setShader(new LinearGradient(0,lTop,0,lBot,0x95ffffff,skin.msgBorderColor,Shader.TileMode.CLAMP));
         cv.drawRoundRect(lRect, lRad, lRad, lStroke);
 
         float inPadX = (isExpanded2Row ? 14f : 11.5f) * scale;
@@ -1028,6 +1033,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     public void onReceive(final Context context, final Intent intent) {
         super.onReceive(context, intent);
         if (context == null || intent == null) return;
+        MainActivity.applySavedSbPrefs172(context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE));
         final String action = intent.getAction();
         if (ACTION_HEART_POKE.equals(action)) {
             handleWidgetHeartPoke(context.getApplicationContext(), goAsync());
@@ -1775,6 +1781,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 conn.setConnectTimeout(4500);
                 conn.setReadTimeout(5500);
                 conn.setRequestProperty("apikey", SUPABASE_KEY);
+                conn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
                 conn.setRequestProperty("Accept", "application/json");
                 if (conn.getResponseCode() == 200) {
                     BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));

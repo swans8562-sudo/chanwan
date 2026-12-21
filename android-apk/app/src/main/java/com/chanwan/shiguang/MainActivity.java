@@ -100,12 +100,31 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 759;
-    private static final String APK_VER_NAME = "Royal · v164";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 46300;
+    private static final int APK_BUILD_VER = 767;
+    private static final String APK_VER_NAME = "Royal · v172";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 47200;
     private static final Object HTML_PREWARM_LOCK = new Object();
-    private static final String OTA_SB_URL = "https://zdqkyftqogfgbfcxdmfh.supabase.co";
-    private static final String OTA_SB_KEY = "sb_publishable_iwXcMp6Fee8bJofcYC19bg_AvOMJewt";
+    public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
+    public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
+    private int lastInsetL172 = -1, lastInsetT172 = -1, lastInsetR172 = -1, lastInsetB172 = -1;
+
+    public static void applySavedSbPrefs172(SharedPreferences sp) {
+        try {
+            if (sp == null) return;
+            String u = sp.getString("dyn_sb_url", "");
+            String k = sp.getString("dyn_sb_key", "");
+            if (u != null && u.startsWith("https://") && u.contains(".supabase.co")) {
+                OTA_SB_URL = u;
+                ChanwanPushService.SUPABASE_URL = u;
+                ChanwanCoupleWidgetProvider.SUPABASE_URL = u;
+            }
+            if (k != null && k.length() >= 24) {
+                OTA_SB_KEY = k;
+                ChanwanPushService.SUPABASE_KEY = k;
+                ChanwanCoupleWidgetProvider.SUPABASE_KEY = k;
+            }
+        } catch (Exception ignored) {}
+    }
     private volatile boolean mediaUploadInProgress = false;
     private volatile boolean wasPausedSinceLastFocus = true;
     private volatile long lastTransientFocusLostUptimeMs = 0L;
@@ -198,6 +217,7 @@ public class MainActivity extends Activity {
         rootLayout = new FrameLayout(this);
         FrameLayout root = rootLayout;
         SharedPreferences bootPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+        applySavedSbPrefs172(bootPrefs);
         bootPrefs.edit().remove("native_fullscreen").apply();
         String savedBootTheme = bootPrefs.getString("widget_theme_id",bootPrefs.getString("widget_theme", "baby-pink"));
         boolean isBootDark = "velvet-dusk".equals(savedBootTheme) || "rose-noir".equals(savedBootTheme)
@@ -227,21 +247,35 @@ public class MainActivity extends Activity {
                 int sysT = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).top;
                 int sysR = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).right;
                 int sysB = fsNow ? 0 : insets.getInsets(WindowInsets.Type.systemBars()).bottom;
-                int imeB = customVideoFsView != null ? 0 : insets.getInsets(WindowInsets.Type.ime()).bottom;
-                v.setPadding(sysL, sysT, sysR, Math.max(sysB, imeB));
+                int imeB = fsNow ? 0 : insets.getInsets(WindowInsets.Type.ime()).bottom;
+                int padB = Math.max(sysB, imeB);
+                if (sysL != lastInsetL172 || sysT != lastInsetT172 || sysR != lastInsetR172 || padB != lastInsetB172) {
+                    lastInsetL172 = sysL; lastInsetT172 = sysT; lastInsetR172 = sysR; lastInsetB172 = padB;
+                    v.setPadding(sysL, sysT, sysR, padB);
+                }
                 return insets;
             }
             int legL = fsNow ? 0 : insets.getSystemWindowInsetLeft();
             int legT = fsNow ? 0 : insets.getSystemWindowInsetTop();
             int legR = fsNow ? 0 : insets.getSystemWindowInsetRight();
-            int legB = customVideoFsView != null ? 0 : insets.getSystemWindowInsetBottom();
-            v.setPadding(legL, legT, legR, legB);
+            int legB = fsNow ? 0 : insets.getSystemWindowInsetBottom();
+            if (legL != lastInsetL172 || legT != lastInsetT172 || legR != lastInsetR172 || legB != lastInsetB172) {
+                lastInsetL172 = legL; lastInsetT172 = legT; lastInsetR172 = legR; lastInsetB172 = legB;
+                v.setPadding(legL, legT, legR, legB);
+            }
             return insets.consumeSystemWindowInsets();
         });
         if (sCachedBestHtmlBytes == null) {
             BRIDGE_BG_EXEC.execute(this::prewarmBestHtmlBytesInMemory);
         }
         webView = new BgUploadSafeWebView(this);
+        webView.postDelayed(() -> {
+            try {
+                android.view.inputmethod.InputMethodManager imm =
+                        (android.view.inputmethod.InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null && webView != null) imm.isActive(webView);
+            } catch (Exception ignored) {}
+        }, 220L);
         try { getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED); } catch (Throwable ignored) {}
         enableHighRefreshRateDisplay();
         webView.setBackgroundColor(bootBgColor);
@@ -379,7 +413,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1164';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1170';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -3341,6 +3375,20 @@ public class MainActivity extends Activity {
     public class NativeBridge {
         @JavascriptInterface
         public boolean plain160(){return true;}
+
+        @JavascriptInterface
+        public void syncSupabaseConfig(String url, String key) {
+            try {
+                if (url == null || key == null) return;
+                String u = url.trim();
+                String k = key.trim();
+                if (!u.startsWith("https://") || !u.contains(".supabase.co") || k.length() < 24) return;
+                if (u.endsWith("/")) u = u.substring(0, u.length() - 1);
+                SharedPreferences sp = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                sp.edit().putString("dyn_sb_url", u).putString("dyn_sb_key", k).apply();
+                applySavedSbPrefs172(sp);
+            } catch (Exception ignored) {}
+        }
         @JavascriptInterface
         public void chatVisible159(boolean reading) {
             chatScreenUntil159 = reading ? android.os.SystemClock.elapsedRealtime()+7500L : 0L;
