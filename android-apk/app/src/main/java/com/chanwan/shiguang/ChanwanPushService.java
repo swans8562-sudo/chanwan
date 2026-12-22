@@ -1738,6 +1738,29 @@ public class ChanwanPushService extends Service {
                             markSeenAcrossAllPipes(prefs, mid, seenPro2Ids, null);
                             String dispTitle = "suwan".equals(role) ? "💜 징찬" : "💜 秀完";
                             dispatchIncomingPush(prefs, role, dispTitle, dispBody, System.currentTimeMillis(), rawMsg, "translator", "messenger", mid, fastTs);
+                            if (!MainActivity.isActivelyVisibleOnScreen()) {
+                                final String ackRoom191 = (activeRoom != null && !activeRoom.isEmpty()) ? activeRoom : prefs.getString("room", DEFAULT_ROOM);
+                                final String ackRole191 = role;
+                                final String ackMid191 = mid;
+                                NATIVE_CHUNK_HTTP_POOL.execute(() -> {
+                                    try {
+                                        JSONObject ack191 = new JSONObject();
+                                        ack191.put("v", "pro2_signal");
+                                        ack191.put("kind", "msg_ack");
+                                        ack191.put("ts", System.currentTimeMillis());
+                                        ack191.put("sigId", "nbgack_" + ackMid191);
+                                        ack191.put("myRole", ackRole191);
+                                        ack191.put("msgId", ackMid191);
+                                        ack191.put("inChatNow", false);
+                                        ack191.put("humanVerified", false);
+                                        ack191.put("bgServiceAlive", true);
+                                        String cRm = (ackRoom191 != null ? ackRoom191 : DEFAULT_ROOM).replaceAll("[^a-zA-Z0-9_-]", "");
+                                        if (cRm.length() > 48) cRm = cRm.substring(0, 48);
+                                        try { publishOverActiveMqtt(cRm, ack191.toString()); } catch (Throwable ignoredMq) {}
+                                        postSupabaseEventRowStatic(ackRoom191, "signal", ack191, 5500);
+                                    } catch (Throwable ignoredAck) {}
+                                });
+                            }
                         }
                     }
                 } else if ("os_push_fast".equals(kind)) {
@@ -1787,6 +1810,43 @@ public class ChanwanPushService extends Service {
                 } else if ("video_vault_ready".equals(kind)) {
                     // Vault-chunk completion signal ONLY hydrates WebView media; real sends already notify via chat_msg_fast / pushTopic.
                     enqueuePendingWebViewPacket(prefs, rawMsg);
+                } else if ("ping_partner_health".equals(kind) && !MainActivity.isActivelyVisibleOnScreen()) {
+                    String pSender191 = pObj.optString("myRole", "");
+                    if (!pSender191.isEmpty() && !pSender191.equals(role)) {
+                        final String pongRoom191 = (activeRoom != null && !activeRoom.isEmpty()) ? activeRoom : prefs.getString("room", DEFAULT_ROOM);
+                        final String pongRole191 = role;
+                        final String pingId191 = pObj.optString("pingId", "");
+                        final long reqTs191 = pObj.optLong("ts", System.currentTimeMillis());
+                        NATIVE_CHUNK_HTTP_POOL.execute(() -> {
+                            try {
+                                long nowP191 = System.currentTimeMillis();
+                                JSONObject h191 = new JSONObject();
+                                h191.put("ts", nowP191);
+                                h191.put("ver", "Royal · v195");
+                                h191.put("isApk", true);
+                                h191.put("visible", false);
+                                h191.put("bgDaemonOnly", true);
+                                h191.put("emqxOk", activeMqttOut != null);
+                                h191.put("sbOk", true);
+                                h191.put("errCnt", 0);
+                                JSONObject pong191 = new JSONObject();
+                                pong191.put("v", "pro2_signal");
+                                pong191.put("kind", "pong_partner_health");
+                                pong191.put("ts", nowP191);
+                                pong191.put("sigId", "nbgpong_" + nowP191);
+                                pong191.put("myRole", pongRole191);
+                                pong191.put("pingId", pingId191);
+                                pong191.put("reqTs", reqTs191);
+                                pong191.put("bgHidden", true);
+                                pong191.put("bgDaemonOnly", true);
+                                pong191.put("health", h191);
+                                String cRm = (pongRoom191 != null ? pongRoom191 : DEFAULT_ROOM).replaceAll("[^a-zA-Z0-9_-]", "");
+                                if (cRm.length() > 48) cRm = cRm.substring(0, 48);
+                                try { publishOverActiveMqtt(cRm, pong191.toString()); } catch (Throwable ignoredMq) {}
+                                postSupabaseEventRowStatic(pongRoom191, "signal", pong191, 5500);
+                            } catch (Throwable ignoredPong) {}
+                        });
+                    }
                 } else if ("react".equals(kind) || "edit".equals(kind) || "delete".equals(kind) || ("read".equals(kind) && pObj.optBoolean("humanVerified", false))) {
                     enqueuePendingWebViewPacket(prefs, rawMsg);
                 } else if ("partner_event_push".equals(kind)) {

@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 785;
-    private static final String APK_VER_NAME = "Royal · v190";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 49000;
+    private static final int APK_BUILD_VER = 790;
+    private static final String APK_VER_NAME = "Royal · v195";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 49500;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -172,6 +172,8 @@ public class MainActivity extends Activity {
 
     private volatile String pendingSharedPayloadJson = null;
     private ValueCallback<Uri[]> filePathCallback;
+    private volatile boolean fileChooserInFlight = false;
+    private volatile long fileChooserOpenedAtMs = 0L;
     private Uri pendingCapturePhotoUri = null;
     private Uri pendingCaptureVideoUri = null;
     private volatile int pendingDirectCaptureMode = 0;
@@ -335,14 +337,21 @@ public class MainActivity extends Activity {
         // One-time HTTP disk cache purge on APK version upgrade (keeps 100% of localStorage & IndexedDB intact!)
         SharedPreferences initPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         if (initPrefs.getInt("last_apk_ver", 0) != APK_BUILD_VER) {
-            try { webView.clearCache(false); } catch (Exception ignored) {}
+            try { webView.clearCache(true); } catch (Exception ignored) {}
             try {
                 File oldOta = new File(getFilesDir(), "ota_latest_index.html");
                 if (oldOta.exists()) oldOta.delete();
                 sCachedBestHtmlBytes = null;
                 sCachedBestHtmlVer = 0;
             } catch (Exception ignored) {}
-            initPrefs.edit().putInt("last_apk_ver", APK_BUILD_VER).apply();
+            initPrefs.edit().putInt("last_apk_ver", APK_BUILD_VER).putLong("last_wv_junk_sweep_ms", System.currentTimeMillis()).apply();
+            BRIDGE_BG_EXEC.execute(() -> autoSweepWebViewDiskJunkInternal(true));
+        } else {
+            long lastSwp = initPrefs.getLong("last_wv_junk_sweep_ms", 0L);
+            if (System.currentTimeMillis() - lastSwp > 21600000L) {
+                initPrefs.edit().putLong("last_wv_junk_sweep_ms", System.currentTimeMillis()).apply();
+                BRIDGE_BG_EXEC.execute(() -> autoSweepWebViewDiskJunkInternal(false));
+            }
         }
 
         WebSettings ws = webView.getSettings();
@@ -413,7 +422,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 dismissSplashOverlayFast();
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1170';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_690')){sessionStorage.setItem('cw_apk_sw_purged_690','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1195';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_788')){sessionStorage.setItem('cw_apk_sw_purged_788','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -464,8 +473,12 @@ public class MainActivity extends Activity {
                     return true;
                 }
 
-                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                if (filePathCallback != null) {
+                    try { filePathCallback.onReceiveValue(null); } catch (Throwable ignoredCb) {}
+                }
                 filePathCallback = callback;
+                fileChooserInFlight = true;
+                fileChooserOpenedAtMs = System.currentTimeMillis();
                 pendingCapturePhotoUri = null;
                 pendingCaptureVideoUri = null;
 
@@ -1904,6 +1917,17 @@ public class MainActivity extends Activity {
         if (webView != null && unlockedNow) {
             try { webView.onResume(); webView.resumeTimers(); } catch (Exception ignored) {}
         }
+        if (filePathCallback != null) {
+            final long checkOpenTs = fileChooserOpenedAtMs;
+            uiHandler.postDelayed(() -> {
+                if (filePathCallback != null && fileChooserOpenedAtMs == checkOpenTs && isAppInForeground) {
+                    fileChooserInFlight = false;
+                    ValueCallback<Uri[]> orphanCb = filePathCallback;
+                    filePathCallback = null;
+                    try { orphanCb.onReceiveValue(null); } catch (Throwable ignoredOrphan) {}
+                }
+            }, 450L);
+        }
         try { ChanwanPushService.resolveSyncedMsgChannelId(this); } catch (Throwable ignoredChSync) {}
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             SharedPreferences nPermPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
@@ -1968,7 +1992,7 @@ public class MainActivity extends Activity {
             try {
                 webView.evaluateJavascript("(function(){try{if(typeof window.__onNativeAppVisibilityChanged==='function')window.__onNativeAppVisibilityChanged(false);if(typeof window.__pushWidgetStyleImmediateNow==='function')window.__pushWidgetStyleImmediateNow();if(typeof window.__syncNativeHomeWidgetNow==='function')window.__syncNativeHomeWidgetNow(true);}catch(e){}})();", null);
             } catch (Throwable ignored) {}
-            if (!mediaUploadInProgress) {
+            if (!mediaUploadInProgress && !fileChooserInFlight) {
                 try { webView.onPause(); } catch (Throwable ignored) {}
             }
         }
@@ -1979,6 +2003,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         updateForegroundState(false);
+        try {
+            if (!mediaUploadInProgress && !fileChooserInFlight) {
+                SharedPreferences sp = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                long nowMs = System.currentTimeMillis();
+                long lastSwp = sp.getLong("last_wv_junk_sweep_ms", 0L);
+                boolean dueDisk = (nowMs - lastSwp) > 14400000L;
+                if (webView != null) {
+                    webView.clearCache(dueDisk);
+                }
+                if (dueDisk) {
+                    sp.edit().putLong("last_wv_junk_sweep_ms", nowMs).apply();
+                    BRIDGE_BG_EXEC.execute(() -> autoSweepWebViewDiskJunkInternal(false));
+                }
+            }
+        } catch (Throwable ignored) {}
         super.onStop();
     }
 
@@ -2356,6 +2395,13 @@ public class MainActivity extends Activity {
                 for (int i = 0; i < Math.min(6, multi.size()); i++) {
                     if (multi.get(i) != null) uris.add(multi.get(i));
                 }
+            }
+        }
+        if (uris.isEmpty() && intent.getClipData() != null) {
+            ClipData cd = intent.getClipData();
+            for (int i = 0; i < Math.min(6, cd.getItemCount()); i++) {
+                ClipData.Item item = cd.getItemAt(i);
+                if (item != null && item.getUri() != null) uris.add(item.getUri());
             }
         }
         if ((sharedText == null || sharedText.trim().isEmpty()) && uris.isEmpty()) return;
@@ -2785,20 +2831,85 @@ public class MainActivity extends Activity {
         return f.exists() && f.length() > 0L;
     }
 
-    private void pruneOldCameraTempFiles() {
-        try {
-            File[] files = getCacheDir().listFiles();
-            if (files == null) return;
-            long now = System.currentTimeMillis();
-            for (File f : files) {
-                if (f == null) continue;
-                String n = f.getName();
-                if (n.equals("cw_cam_photo.jpg") || n.equals("cw_cam_video.mp4")
-                        || ((n.startsWith("cw_cam_photo_") || n.startsWith("cw_cam_video_")) && (now - f.lastModified()) > 7200000L)) {
+    private static void deleteDirContentsSafe(File dir, long minAgeMs, long nowMs) {
+        if (dir == null || !dir.exists()) return;
+        File[] list = dir.listFiles();
+        if (list == null) return;
+        for (File f : list) {
+            if (f == null) continue;
+            if (f.isDirectory()) {
+                deleteDirContentsSafe(f, minAgeMs, nowMs);
+                if (minAgeMs <= 0L || (nowMs - f.lastModified()) >= minAgeMs) {
                     try { f.delete(); } catch (Throwable ignored) {}
+                }
+            } else if (minAgeMs <= 0L || (nowMs - f.lastModified()) >= minAgeMs) {
+                try { f.delete(); } catch (Throwable ignored) {}
+            }
+        }
+    }
+
+    private void autoSweepWebViewDiskJunkInternal(boolean aggressiveUpgrade) {
+        try {
+            long now = System.currentTimeMillis();
+            long ageFloor = aggressiveUpgrade ? 0L : 1800000L;
+            // 1) Clean getCacheDir() temp camera, voice, APK download leftovers & WebView HTTP cache subfolders
+            File cDir = getCacheDir();
+            if (cDir != null && cDir.exists()) {
+                File[] cFiles = cDir.listFiles();
+                if (cFiles != null) {
+                    for (File f : cFiles) {
+                        if (f == null) continue;
+                        String n = f.getName();
+                        if (f.isDirectory()) {
+                            String nl = n.toLowerCase();
+                            if (nl.contains("webview") || nl.contains("org.chromium") || nl.contains("cache") || nl.contains("crash")) {
+                                deleteDirContentsSafe(f, ageFloor, now);
+                            }
+                        } else if (n.endsWith(".tmp") || n.equals("cw_cam_photo.jpg") || n.equals("cw_cam_video.mp4")
+                                || ((n.startsWith("cw_cam_photo_") || n.startsWith("cw_cam_video_") || n.startsWith("cw_voice_rec_") || n.equals("chanwan-update.apk"))
+                                && (now - f.lastModified()) > (aggressiveUpgrade ? 600000L : 3600000L))) {
+                            try { f.delete(); } catch (Throwable ignored) {}
+                        }
+                    }
+                }
+            }
+            // 2) Clean getCodeCacheDir() stale V8/JIT bytecode cache
+            if (Build.VERSION.SDK_INT >= 21) {
+                deleteDirContentsSafe(getCodeCacheDir(), ageFloor, now);
+            }
+            // 3) Clean app_webview SAFE cache-only directories (NEVER touch Local Storage, IndexedDB, Cookies, or Service Worker!)
+            File dataRoot = getFilesDir() != null ? getFilesDir().getParentFile() : null;
+            if (dataRoot != null) {
+                File wvRoot = new File(dataRoot, "app_webview");
+                String[] safeJunkRelPaths = new String[]{
+                        "Cache", "Code Cache", "GPUCache", "GrShaderCache", "ShaderCache", "Crashpad", "blob_storage",
+                        "Default/Cache", "Default/Code Cache", "Default/GPUCache", "Default/DawnCache", "Default/blob_storage"
+                };
+                for (String rel : safeJunkRelPaths) {
+                    File jf = new File(wvRoot, rel);
+                    if (jf.exists()) deleteDirContentsSafe(jf, ageFloor, now);
+                }
+            }
+            // 4) Clean temp OTA files in getFilesDir()
+            File fDir = getFilesDir();
+            if (fDir != null && fDir.exists()) {
+                File[] fList = fDir.listFiles();
+                if (fList != null) {
+                    for (File f : fList) {
+                        if (f != null && f.isFile()) {
+                            String fn = f.getName();
+                            if ((fn.endsWith(".tmp") || fn.endsWith(".bg_tmp")) && (now - f.lastModified()) > 300000L) {
+                                try { f.delete(); } catch (Throwable ignored) {}
+                            }
+                        }
+                    }
                 }
             }
         } catch (Throwable ignored) {}
+    }
+
+    private void pruneOldCameraTempFiles() {
+        autoSweepWebViewDiskJunkInternal(false);
     }
 
     private boolean copyContentUriToCacheFile(Uri srcUri, File dstFile) {
@@ -2964,10 +3075,15 @@ public class MainActivity extends Activity {
 
             pendingCapturePhotoUri = null;
             pendingCaptureVideoUri = null;
+            fileChooserInFlight = false;
+            if (webView != null) {
+                try { webView.onResume(); webView.resumeTimers(); } catch (Throwable ignoredWr) {}
+            }
 
             if (filePathCallback != null) {
-                filePathCallback.onReceiveValue(results);
+                ValueCallback<Uri[]> cbNow = filePathCallback;
                 filePathCallback = null;
+                try { cbNow.onReceiveValue(results); } catch (Throwable ignoredDeliver) {}
             } else if (resultCode == RESULT_OK && wasDirectCam && targetCacheFileExists(savedCacheFn)) {
                 try {
                     File rf = new File(getCacheDir(), savedCacheFn);
@@ -4049,13 +4165,32 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean purgeWebViewJunkNow(final boolean includeDisk) {
+            runOnUiThread(() -> {
+                try {
+                    if (webView != null) {
+                        webView.clearHistory();
+                        webView.clearCache(includeDisk);
+                    }
+                } catch (Throwable ignored) {}
+            });
+            if (includeDisk) {
+                BRIDGE_BG_EXEC.execute(() -> autoSweepWebViewDiskJunkInternal(false));
+            }
+            return true;
+        }
+
+        @JavascriptInterface
         public boolean boostWebViewPerformance(final boolean clearDisk) {
+            if (clearDisk) {
+                BRIDGE_BG_EXEC.execute(() -> autoSweepWebViewDiskJunkInternal(false));
+            }
             runOnUiThread(() -> {
                 try {
                     if (webView != null) {
                         if (clearDisk) {
                             webView.clearHistory();
-                            webView.clearCache(false);
+                            webView.clearCache(true);
                         }
                         if (webView.getLayerType() != View.LAYER_TYPE_NONE) {
                             webView.setLayerType(View.LAYER_TYPE_NONE, null);
