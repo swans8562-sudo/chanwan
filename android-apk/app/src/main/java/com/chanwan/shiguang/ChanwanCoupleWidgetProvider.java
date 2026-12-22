@@ -1140,12 +1140,17 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         }
         java.util.Set<String> pending = new java.util.HashSet<>();
         boolean duplicate = known.contains(id);
+        long nowMerge186 = System.currentTimeMillis();
         if(same) for(String row:p.getStringSet("pending161",empty)){
             int cut=row.indexOf(':');
             if(cut<1)continue;
             String k=row.substring(cut+1);
             if(known.contains(k))continue;
-            try {if(Long.parseLong(row.substring(0,cut))<=read)continue;}catch(NumberFormatException invalid){continue;}
+            long rowTs186;
+            try { rowTs186 = Long.parseLong(row.substring(0,cut)); } catch (NumberFormatException invalid) { continue; }
+            if (rowTs186 <= read) continue;
+            // If WebView just synced its authoritative message list, drop any phantom pending ID older than 90s not present in WebView!
+            if (web != null && (nowMerge186 - rowTs186) > 90000L) continue;
             pending.add(row);
             if(k.equals(id))duplicate=true;
         }
@@ -1370,13 +1375,16 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
                 return;
             }
             SharedPreferences.Editor ed = prefs.edit();
-            JSONObject sigCity = ep.optJSONObject("city");
+            JSONObject sigCity = (!sigSender.isEmpty() && !sigSender.equals(myRole)) ? ep.optJSONObject("city") : null;
             if (sigCity != null) {
                 String rawCN = sigCity.optString("name", "").trim();
                 String rawCTz = sigCity.optString("tz", "").trim();
-                if (!rawCTz.isEmpty()) ed.putString("widget_partner_tz", rawCTz);
-                String shortCN = extractShortWidgetCityLabel(rawCN, isJc, rawCTz);
-                if (!shortCN.isEmpty()) ed.putString("widget_partner_city", shortCN);
+                boolean suspiciousKrOnJc = !isJc && "Asia/Seoul".equalsIgnoreCase(rawCTz) && !sigCity.optBoolean("manualPick", false) && !sigCity.optBoolean("isExactGps", false);
+                if (!suspiciousKrOnJc) {
+                    if (!rawCTz.isEmpty()) ed.putString("widget_partner_tz", rawCTz);
+                    String shortCN = extractShortWidgetCityLabel(rawCN, isJc, rawCTz);
+                    if (!shortCN.isEmpty()) ed.putString("widget_partner_city", shortCN);
+                }
             }
 
             if ("presence".equals(kind)) {
@@ -1661,18 +1669,23 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             String timeStr = formatViewerTimeShort(ts, isJc);
 
             String localizedPreview = sanitizeWidgetKoreanImperativeDrift(ensureWidgetLineInViewerLanguage(myRole, preview), isJc);
-            prefs.edit().putString("mid161",mid).putLong("chatTs161",ts)
+            long nowBgMs = System.currentTimeMillis();
+            boolean isFreshLiveMsg186 = Math.abs(nowBgMs - ts) <= 45000L;
+            long prevLs186 = prefs.getLong("widget_partner_last_seen_ms", 0L);
+            SharedPreferences.Editor bgEd186 = prefs.edit().putString("mid161",mid).putLong("chatTs161",ts)
                     .putString("widget_last_msg", localizedPreview)
                     .putString("widget_last_real_partner_msg", localizedPreview)
                     .putString("widget_updated_time", timeStr)
                     .putString("widget_last_real_partner_time", timeStr)
                     .putLong("widget_partner_action_ts", ts)
                     .putLong("widget_partner_typing_ms", 0L)
-                    .putBoolean("widget_partner_online", true)
-                    .putBoolean("widget_partner_in_chat", true)
-                    .putLong("widget_partner_last_seen_ms", System.currentTimeMillis())
-                    .putInt("widget_unread_count", nextUnread)
-                    .apply();
+                    .putInt("widget_unread_count", nextUnread);
+            if (isFreshLiveMsg186 && ts >= prevLs186) {
+                bgEd186.putBoolean("widget_partner_online", true)
+                       .putBoolean("widget_partner_in_chat", true)
+                       .putLong("widget_partner_last_seen_ms", ts);
+            }
+            bgEd186.apply();
             updateAllWidgets(appCtx);
         } catch (Throwable ignored) {}
         });

@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1183';
-const SW_VER = 'chanwan-sw-royal-v1183';
-/* legacy-apk-ota-floor: Prime · v1183 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1186';
+const SW_VER = 'chanwan-sw-royal-v1186';
+/* legacy-apk-ota-floor: Prime · v1186 */
 const SB_OTA_URL = 'https://jvbnicpyfzunhwbkdpua.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz';
 const IMMUTABLE_VER_HTML = './index.html';

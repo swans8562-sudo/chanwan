@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 778;
-    private static final String APK_VER_NAME = "Royal · v183";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 48300;
+    private static final int APK_BUILD_VER = 781;
+    private static final String APK_VER_NAME = "Royal · v186";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 48600;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
