@@ -1785,25 +1785,8 @@ public class ChanwanPushService extends Service {
                         }
                     }
                 } else if ("video_vault_ready".equals(kind)) {
+                    // Vault-chunk completion signal ONLY hydrates WebView media; real sends already notify via chat_msg_fast / pushTopic.
                     enqueuePendingWebViewPacket(prefs, rawMsg);
-                    if (pObj.optBoolean("isBackfill", false)) return;
-                    String vMid = pObj.optString("msgId", "");
-                    String mKind = pObj.optString("mediaKind", "chat_video");
-                    long idEp = extractTrueIdEpochMs176(vMid);
-                    long vTs = idEp > 0L ? idEp : pObj.optLong("origTs", pObj.optLong("ts", fallbackWhenMs));
-                    if (vTs > 0L && (System.currentTimeMillis() - vTs) > 120000L) {
-                        markSeenAcrossAllPipes(prefs, vMid, seenPro2Ids, null);
-                        return;
-                    }
-                    if (!vMid.isEmpty() && !seenPro2Ids.contains(vMid) && !isStaleOrAlreadyRead(prefs, vMid, vTs, true)) {
-                        markSeenAcrossAllPipes(prefs, vMid, seenPro2Ids, null);
-                        String vBody = "chat_voice".equals(mKind)
-                                ? ("suwan".equals(role) ? "🎙️ 음성 메시지를 보냈어요" : "🎙️ 发送了一条语音")
-                                : ("chat_photo".equals(mKind)
-                                ? ("suwan".equals(role) ? "📷 사진을 보냈어요" : "📷 发送了一张照片")
-                                : ("suwan".equals(role) ? "🎬 동영상을 보냈어요" : "🎬 发送了一段视频"));
-                        dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", vBody, System.currentTimeMillis(), rawMsg, "translator", "messenger", vMid, vTs);
-                    }
                 } else if ("react".equals(kind) || "edit".equals(kind) || "delete".equals(kind) || ("read".equals(kind) && pObj.optBoolean("humanVerified", false))) {
                     enqueuePendingWebViewPacket(prefs, rawMsg);
                 } else if ("partner_event_push".equals(kind)) {
@@ -2625,24 +2608,6 @@ public class ChanwanPushService extends Service {
                                     }
                                 } else if ("video_vault_ready".equals(ek)) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
-                                    if (ep.optBoolean("isBackfill", false)) continue;
-                                    String vMid = ep.optString("msgId", "");
-                                    String mKind = ep.optString("mediaKind", "chat_video");
-                                    long idEp = extractTrueIdEpochMs176(vMid);
-                                    long vTs = idEp > 0L ? idEp : ep.optLong("origTs", ep.optLong("ts", System.currentTimeMillis()));
-                                    if (vTs > 0L && (System.currentTimeMillis() - vTs) > 120000L) {
-                                        markSeenAcrossAllPipes(prefs, vMid, null, seenMsgIds);
-                                        continue;
-                                    }
-                                    if (!vMid.isEmpty() && !seenMsgIds.contains(vMid) && !isStaleOrAlreadyRead(prefs, vMid, vTs, true)) {
-                                        markSeenAcrossAllPipes(prefs, vMid, null, seenMsgIds);
-                                        String vBody = "chat_voice".equals(mKind)
-                                                ? ("suwan".equals(role) ? "🎙️ 음성 메시지를 보냈어요" : "🎙️ 发送了一条语音")
-                                                : ("chat_photo".equals(mKind)
-                                                ? ("suwan".equals(role) ? "📷 사진을 보냈어요" : "📷 发送了一张照片")
-                                                : ("suwan".equals(role) ? "🎬 동영상을 보냈어요" : "🎬 发送了一段视频"));
-                                        dispatchIncomingPush(prefs, role, "suwan".equals(role) ? "💜 징찬" : "💜 秀完", vBody, System.currentTimeMillis(), rawEpStr, "translator", "messenger", vMid, vTs);
-                                    }
                                 } else if ("react".equals(ek) || "edit".equals(ek) || "delete".equals(ek) || ("read".equals(ek) && ep.optBoolean("humanVerified", false))) {
                                     enqueuePendingWebViewPacket(prefs, rawEpStr);
                                     try { ChanwanCoupleWidgetProvider.onBackgroundSignalFromPartner(this, ep); } catch (Throwable ignoredW) {}
@@ -3354,9 +3319,7 @@ public class ChanwanPushService extends Service {
             String sigJson = sig.toString();
             if (svc != null) {
                 try { svc.publishOverActiveMqtt(cleanRoom, sigJson); } catch (Throwable ignoredMq) {}
-                if ("video_vault_ready".equals(sigKind)) {
-                    try { svc.postRawToNtfyTopic("chanwan_pro2_" + cleanRoom, sigJson); } catch (Throwable ignoredNt) {}
-                }
+                // Do not post internal vault-ready signals to ntfy push stream
             }
             postSupabaseEventRowStatic(room, "signal", sig, 6500);
         } catch (Throwable ignored) {}
