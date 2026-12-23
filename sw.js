@@ -1,6 +1,6 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1196';
-const SW_VER = 'chanwan-sw-royal-v1196';
-/* legacy-apk-ota-floor: Prime · v1196 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1201';
+const SW_VER = 'chanwan-sw-royal-v1201';
+/* legacy-apk-ota-floor: Prime · v1201 */
 const SB_OTA_URL = 'https://jvbnicpyfzunhwbkdpua.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -17,8 +17,28 @@ const STATIC_ASSETS = [
   './badge-96.png?v=23'
 ];
 
+function verifySwScriptsCompile197(htmlText) {
+  try {
+    if (typeof Function !== 'function') return true;
+    const rx = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+    let m, cnt = 0;
+    while ((m = rx.exec(htmlText)) !== null) {
+      const code = m[1];
+      if (!code || !code.trim()) continue;
+      cnt++;
+      if (code.length < 80000) new Function(code);
+      else if (!code.includes("window.APP_VER_NOW")) return false;
+    }
+    return cnt >= 3;
+  } catch (err) {
+    if (err && err.name === 'SyntaxError') return false;
+    // If CSP blocks unsafe-eval in browser SW, allow through (native & CI gates still verify)
+    return true;
+  }
+}
+
 function verifySwHtmlText(text, allowRecentModernFallback) {
-  if (!text || !text.includes('</html>') || !text.includes('APP_VER_NOW')) {
+  if (!text || !text.includes('</html>') || !text.includes('APP_VER_NOW') || !verifySwScriptsCompile197(text)) {
     throw new Error('stale_or_unverified_html');
   }
   if (!text.includes(SW_VER)) {
