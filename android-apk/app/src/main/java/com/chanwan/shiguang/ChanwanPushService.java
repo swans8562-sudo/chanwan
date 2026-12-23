@@ -1839,7 +1839,7 @@ public class ChanwanPushService extends Service {
                                 long nowP191 = System.currentTimeMillis();
                                 JSONObject h191 = new JSONObject();
                                 h191.put("ts", nowP191);
-                                h191.put("ver", "Royal · v205");
+                                h191.put("ver", "Royal · v209");
                                 h191.put("isApk", true);
                                 h191.put("visible", false);
                                 h191.put("bgDaemonOnly", true);
