@@ -5803,7 +5803,7 @@ def fix200(s):
  #    a) Defer synchronous `__dict111()` multi-hundred-regex scan until AFTER the outgoing bubble is painted on screen for ALL uncached text messages!
  chg200(
   "const __defer111=needsAsyncTrans&&!mediaData&&!batchPhotos.length&&!__hit111&&!__stdCacheHit&&text.length>48;",
-  "const __fastMicroSend200=(needsAsyncTrans&&!__hit111&&!__stdCacheHit&&text.length<=24)?(__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey]?{original:text,translated:__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey],tgtLang:'zh',engine:'사전 직결',accuracy:100}:(__CW_FAST_MICRO_CLAUSES_ZH_V65[__normSendKey]?{original:text,translated:__CW_FAST_MICRO_CLAUSES_ZH_V65[__normSendKey],tgtLang:'ko',engine:'사전 직결',accuracy:100}:null)):null;const __defer111=needsAsyncTrans&&!mediaData&&!batchPhotos.length&&!__hit111&&!__stdCacheHit&&!__fastMicroSend200;"
+  "const __fastMicroSend200=(needsAsyncTrans&&!__hit111&&!__stdCacheHit&&text.length<=24)?(window.__CW_FAST_MICRO_CLAUSES_KO_V65?.[__normSendKey]?{original:text,translated:window.__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey],tgtLang:'zh',engine:'사전 직결',accuracy:100}:(window.__CW_FAST_MICRO_CLAUSES_ZH_V65?.[__normSendKey]?{original:text,translated:window.__CW_FAST_MICRO_CLAUSES_ZH_V65[__normSendKey],tgtLang:'ko',engine:'사전 직결',accuracy:100}:null)):null;const __defer111=needsAsyncTrans&&!mediaData&&!batchPhotos.length&&!__hit111&&!__stdCacheHit&&!__fastMicroSend200;"
  )
  chg200(
   "const __syncDictQuick=needsAsyncTrans&&!__hit111&&!__defer111?__dict111():null;",
@@ -5812,7 +5812,7 @@ def fix200(s):
  #    b) Start `deliveryStatus` as `'sent'` (`안 읽음`) immediately when live WebSocket (`seoulDirectJoined || emqxConnected`) is open so send never flashes `'전송 중…'`, and dispatch WebSocket packet on immediate microtask (`0ms`) instead of waiting 1~2 animation frames!
  chg200(
   "id:newMsgId,ts:nowEpoch,sender:_myChatRole,authorClientId:(window.__cwMyDeviceClientId||''),deliveryStatus:'sending',",
-  "id:newMsgId,ts:nowEpoch,sender:_myChatRole,authorClientId:(window.__cwMyDeviceClientId||''),deliveryStatus:((!mediaData&&!batchPhotos.length&&(seoulDirectJoined||emqxConnected))?'sent':'sending'),"
+  "id:newMsgId,ts:nowEpoch,sender:_myChatRole,authorClientId:(window.__cwMyDeviceClientId||''),deliveryStatus:((!mediaData&&!batchPhotos.length&&!!(window.__cwDiagBridge?.getNetStats?.()?.seoulDirectOk||window.__cwDiagBridge?.getNetStats?.()?.emqxOk))?'sent':'sending'),"
  )
  chg200(
   "const f=window.__flushPendingFastSendQueue117;if(document.hidden||typeof requestAnimationFrame!=='function')setTimeout(f,0);else{requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,14);}",
@@ -6236,64 +6236,35 @@ def fix203(s):
   assert s.count(a)==1,(a[:95],s.count(a))
   s=s.replace(a,b,1)
 
- # 1) FIX `뜻풀이` (`.cw-msg-polish-box`) SPECIFICITY CONFLICT ON `.mine` PURPLE BUBBLES!
- #    Previously `html:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) .cw-msg-row.mine .cw-msg-bubble .cw-msg-polish-box` (specificity 0,6,1) beat `:root:not([data-dark="1"]) .cw-msg-row .cw-msg-bubble .cw-msg-polish-box` (0,5,0), keeping `background: var(--bubble-mine-subbox-bg)` (`rgba(0,0,0,0.17)` dark purple) while inner text turned dark `#1c162e`!
- #    Replace that rule AND inline styles so BOTH `.mine` and partner `.cw-msg-polish-box` render as a crisp opaque white card (`#ffffff`) with deep dark ink (`#19132b`) in Light mode, and a rich obsidian card (`#120f20`) with crisp bright ink (`#f8f5ff`) in Dark mode!
+ # 1) FIX MESSAGE SEND FAILURE (`unit116` out-of-scope ReferenceErrors on `__CW_FAST_MICRO_CLAUSES_KO_V65` & `seoulDirectJoined` / `emqxConnected`!):
+ #    - `__CW_FAST_MICRO_CLAUSES_KO_V65` / `__CW_FAST_MICRO_CLAUSES_ZH_V65` were declared inside `initLiveConveyPreviewV65` IIFE, and `seoulDirectJoined` / `emqxConnected` were declared inside `initPro2CloudSync` IIFE, whereas `unit116` runs inside `bindEvents()`!
+ #    - Export both micro-clause maps on `window` AND reference `window.__CW_FAST_MICRO_CLAUSES_*` + `window.__cwDiagBridge?.getNetStats?.()` safely in `unit116` so sending NEVER throws a ReferenceError!
  chg203(
-  'html:not([data-room-theme="wechat"]):not([data-room-theme="kakao"]) .cw-msg-row.mine .cw-msg-bubble .cw-msg-polish-box{background:var(--bubble-mine-subbox-bg)!important;border:1px solid var(--bubble-mine-border)!important;color:var(--bubble-mine-text)!important;}',
-  'html:not([data-dark="1"]) body .cw-msg-row.mine .cw-msg-bubble .cw-msg-polish-box,html:not([data-dark="1"]) body .cw-msg-row .cw-msg-bubble .cw-msg-polish-box{background:#ffffff!important;border:1px solid rgba(124,58,237,0.25)!important;color:#19132b!important;box-shadow:0 4px 14px rgba(20,10,44,0.12)!important}'
-  'html[data-dark="1"] body .cw-msg-row.mine .cw-msg-bubble .cw-msg-polish-box,html[data-dark="1"] body .cw-msg-row .cw-msg-bubble .cw-msg-polish-box{background:rgba(16,13,28,0.95)!important;border:1px solid rgba(216,180,254,0.28)!important;color:#f8f5ff!important;box-shadow:0 4px 14px rgba(0,0,0,0.34)!important}'
-  'html:not([data-dark="1"]) .cw-msg-polish-box .cw-polish-pron-card{background:#f6f4fd!important;border:1px solid rgba(124,58,237,0.18)!important;color:#19132b!important}'
-  'html[data-dark="1"] .cw-msg-polish-box .cw-polish-pron-card{background:rgba(34,27,58,0.92)!important;border:1px solid rgba(216,180,254,0.22)!important;color:#f8f5ff!important}'
-  'html:not([data-dark="1"]) .cw-msg-row.mine .cw-msg-polish-box .cw-msg-polish-refresh-btn{background:rgba(124,58,237,0.11)!important;color:#5b21b6!important;border:1px solid rgba(124,58,237,0.25)!important;opacity:1!important}'
+  "const __CW_FAST_MICRO_CLAUSES_KO_V65={",
+  "const __CW_FAST_MICRO_CLAUSES_KO_V65=window.__CW_FAST_MICRO_CLAUSES_KO_V65={"
  )
  chg203(
-  'style="${mine ? \'background: var(--bubble-mine-subbox-bg); border: 1px solid var(--bubble-mine-border); color: var(--bubble-mine-text);\' : \'background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.22); color: var(--text-primary);\'}"',
-  ''
+  "const __CW_FAST_MICRO_CLAUSES_ZH_V65={",
+  "const __CW_FAST_MICRO_CLAUSES_ZH_V65=window.__CW_FAST_MICRO_CLAUSES_ZH_V65={"
  )
- assert s.count('<div class="w-full break-words text-[11px] leading-snug rounded-lg px-2.5 py-1.5 mt-0.5" style="background: rgba(16,185,129,0.10);"><div class="cw-pron-flex-row cw-kr-ruby-wrap cw-keep-native-emoji font-bold text-[12px]">') == 2
- s = s.replace(
-  '<div class="w-full break-words text-[11px] leading-snug rounded-lg px-2.5 py-1.5 mt-0.5" style="background: rgba(16,185,129,0.10);"><div class="cw-pron-flex-row cw-kr-ruby-wrap cw-keep-native-emoji font-bold text-[12px]">',
-  '<div class="cw-polish-pron-card w-full break-words text-[11px] leading-snug rounded-xl px-2.5 py-2 mt-1"><div class="cw-pron-flex-row cw-kr-ruby-wrap cw-keep-native-emoji font-bold text-[12.5px]">'
+ if "(__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey]?" in s:
+  chg203(
+   "(__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey]?{original:text,translated:__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey],tgtLang:'zh',engine:'사전 직결',accuracy:100}:(__CW_FAST_MICRO_CLAUSES_ZH_V65[__normSendKey]?{original:text,translated:__CW_FAST_MICRO_CLAUSES_ZH_V65[__normSendKey],tgtLang:'ko',engine:'사전 직결',accuracy:100}:null))",
+   "(window.__CW_FAST_MICRO_CLAUSES_KO_V65?.[__normSendKey]?{original:text,translated:window.__CW_FAST_MICRO_CLAUSES_KO_V65[__normSendKey],tgtLang:'zh',engine:'사전 직결',accuracy:100}:(window.__CW_FAST_MICRO_CLAUSES_ZH_V65?.[__normSendKey]?{original:text,translated:window.__CW_FAST_MICRO_CLAUSES_ZH_V65[__normSendKey],tgtLang:'ko',engine:'사전 직결',accuracy:100}:null))"
+  )
+ if "deliveryStatus:((!mediaData&&!batchPhotos.length&&(seoulDirectJoined||emqxConnected))?'sent':'sending')," in s:
+  chg203(
+   "deliveryStatus:((!mediaData&&!batchPhotos.length&&(seoulDirectJoined||emqxConnected))?'sent':'sending'),",
+   "deliveryStatus:((!mediaData&&!batchPhotos.length&&!!(window.__cwDiagBridge?.getNetStats?.()?.seoulDirectOk||window.__cwDiagBridge?.getNetStats?.()?.emqxOk))?'sent':'sending'),"
+  )
+
+ # 2) Clear any `__CW_FAST_MICRO_CLAUSES` / `seoulDirectJoined` error log entries automatically on upgrade to `v203`!
+ chg203(
+  "if (localStorage.getItem('cw_fixed_bootepoch_err_v202')!=='1') {\nlocalStorage.setItem('cw_fixed_bootepoch_err_v202', '1');\nconst prevLogs=JSON.parse(localStorage.getItem(ERR_KEY)||'[]');\nif (Array.isArray(prevLogs)) {\nconst filtered=prevLogs.filter(x=>x && x.appVer===APP_VER_NOW && !/reading 'dataUrl'|srcLang is not defined|__cwBootEpoch is not defined/.test(String(x.msg||'')));",
+  "if (localStorage.getItem('cw_fixed_sendscope_err_v203')!=='1') {\nlocalStorage.setItem('cw_fixed_sendscope_err_v203', '1');\nconst prevLogs=JSON.parse(localStorage.getItem(ERR_KEY)||'[]');\nif (Array.isArray(prevLogs)) {\nconst filtered=prevLogs.filter(x=>x && x.appVer===APP_VER_NOW && !/reading 'dataUrl'|srcLang is not defined|__cwBootEpoch is not defined|__CW_FAST_MICRO_CLAUSES|seoulDirectJoined is not defined|emqxConnected is not defined/.test(String(x.msg||'')));"
  )
 
- # 2) FIX `성조` (`.cw-kr-s` / `__CW_TONE_DATA_ATTR`) VISIBILITY, SHARPNESS, UNDERLINE BARS & MULTI-LINE SPACING!
- #    - Replace rotated 9.8px `'→'` arrows (which blurred on Android WebView) with native crisp contour glyphs (`1: '━', 2: '↗', 3: '∨', 4: '↘', 0: '•'`) at `11.5px` bold (`top: -12px`, zero blurry CSS rotation!)
- #    - Add color-coded tone underline bars (`border-bottom: 2px solid ...`) + generous syllable spacing (`margin: 2px 1.3px 1px; padding: 0 1px 1px;`) to `.cw-kr-s` everywhere (including `뜻풀이`) and enforce `line-height: 2.52!important` on `.cw-kr-ruby-wrap .cw-pron-flex-body` so 10+ line paragraphs never overlap vertically!
- chg203(
-  "const __CW_TONE_DATA_ATTR={ 0: '·', 1: '→', 2: '→', 3: '∨', 4: '→' };",
-  "const __CW_TONE_DATA_ATTR={ 0: '•', 1: '━', 2: '↗', 3: '∨', 4: '↘' };"
- )
- chg203(
-  '.cw-kr-ruby-wrap {\nline-height:2.42!important;padding-top:13px!important;padding-bottom:1px;overflow:visible!important;word-break:keep-all;overflow-wrap:break-word;max-width:100%;letter-spacing:0.01em;\n}',
-  ".cw-kr-ruby-wrap,.cw-kr-ruby-wrap .cw-pron-flex-body{line-height:2.55!important;padding-top:11px!important;padding-bottom:2px;overflow:visible!important;word-break:keep-all;overflow-wrap:break-word;max-width:100%;letter-spacing:0.015em}.cw-pron-flex-row.cw-kr-ruby-wrap{padding-top:4px!important}.cw-pron-flex-row.cw-kr-ruby-wrap>.cw-pron-tag-pill{align-self:flex-start;margin-top:12px}"
- )
- chg203(
-  '.cw-kr-s {\nposition:relative;display:inline-block;line-height:1.2;margin:0 0.35px;\n}',
-  ".cw-kr-s{position:relative;display:inline-block;line-height:1.24;margin:2px 1.3px 1px;padding:0 1px 1px}.cw-kr-s.t1{border-bottom:2px solid rgba(2,132,199,0.42)}.cw-kr-s.t2{border-bottom:2px solid rgba(5,150,105,0.44)}.cw-kr-s.t3{border-bottom:2px solid rgba(217,83,15,0.48)}.cw-kr-s.t4{border-bottom:2px solid rgba(225,29,72,0.44)}"
- )
- chg203(
-  ".cw-kr-s.t1::before { color:#0284c7; top:-10.5px; }.cw-kr-s.t2::before { color:#059669; top:-10.5px; transform:translateX(-50%) rotate(-34deg); }.cw-kr-s.t3::before { color:#d97706; font-size:10.4px; top:-10.2px; transform:translateX(-50%) scaleX(1.18) scaleY(0.76); }.cw-kr-s.t4::before { color:#e11d48; top:-10.5px; transform:translateX(-50%) rotate(34deg); }",
-  ".cw-kr-s.t1::before{color:#0284c7!important;font-size:10.6px;top:-11.8px;transform:translateX(-50%)}.cw-kr-s.t2::before{color:#047857!important;font-size:12px;top:-12.4px;transform:translateX(-50%)}.cw-kr-s.t3::before{color:#c2410c!important;font-size:11.4px;top:-11.8px;transform:translateX(-50%) scaleX(1.14)}.cw-kr-s.t4::before{color:#be123c!important;font-size:12px;top:-12.4px;transform:translateX(-50%)}"
- )
- chg203(
-  '[data-dark="1"] .cw-kr-s.t1::before { color:#38bdf8; }[data-dark="1"] .cw-kr-s.t2::before { color:#34d399; }[data-dark="1"] .cw-kr-s.t3::before { color:#fbbf24; }[data-dark="1"] .cw-kr-s.t4::before { color:#fb7185; }',
-  "[data-dark=\"1\"] .cw-kr-s.t1::before{color:#38bdf8!important}[data-dark=\"1\"] .cw-kr-s.t2::before{color:#34d399!important}[data-dark=\"1\"] .cw-kr-s.t3::before{color:#fbbf24!important}[data-dark=\"1\"] .cw-kr-s.t4::before{color:#fb7185!important}[data-dark=\"1\"] .cw-kr-s.t1{border-bottom-color:rgba(56,189,248,0.48)}[data-dark=\"1\"] .cw-kr-s.t2{border-bottom-color:rgba(52,211,153,0.48)}[data-dark=\"1\"] .cw-kr-s.t3{border-bottom-color:rgba(251,191,36,0.52)}[data-dark=\"1\"] .cw-kr-s.t4{border-bottom-color:rgba(251,113,133,0.48)}"
- )
-
- # 3) Refresh LIBRA Inspection Memo & Vault counts automatically once `__hydrateFullHistoryVaults202` merges the full 3,442+ chat history!
- chg203(
-  "  }finally{\n   window.__cwFullHistoryHydrated202=true;\n  }",
-  "  }finally{\n   window.__cwFullHistoryHydrated202=true;\n   try{updateVaultIndicators?.();window.__renderLibraAutoBackupUi?.();}catch(_){}\n  }"
- )
-
- # Trim oldest verbose patch-note array items if needed so index.html stays comfortably below the 4,995,000-byte CI cap!
- p_old_pn = s.find(",{ver:'Royal · v131'")
- p_end_pn = s.find("];window.renderPatchNotes=", p_old_pn)
- if p_old_pn > 0 and p_end_pn > p_old_pn:
-  s = s[:p_old_pn] + s[p_end_pn:]
-
- # 4) Bump pair202 -> pair203 & version strings -> Royal · v203 / v1203 / APK 798
+ # 3) Bump pair202 -> pair203 & version strings -> Royal · v203 / v1203 / APK 798
  chg203('<link id="pair202" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=202">',
         '<link id="pair203" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=203">')
  i=s.index('const PATCH_NOTES_HISTORY=[');j=s.index('];',i)
@@ -6302,7 +6273,7 @@ def fix203(s):
            .replace('royal-v1202','royal-v1203')
            .replace('EXPECTED_APK_BUILD_VER=797','EXPECTED_APK_BUILD_VER=798')
            .replace('EXPECTED_APK_BUILD_VER||797','EXPECTED_APK_BUILD_VER||798'))
- return bump203(s[:i])+s[i:j].replace('HISTORY=[',"HISTORY=[{ver:'Royal · v203',date:'2026-12-23',koTitle:'내 말풍선 뜻풀이 화이트 고대비 완전 적용 & 1~4성 성조 기호·컬러 밑줄 선명화',zhTitle:'己方气泡意思解析纯白高对比卡片彻底生效 & 1~4声调符号与彩色底线高清化',koItems:['높은 우선순위 CSS(.mine)와 인라인 배경이 뜻풀이를 다시 보라색으로 덮어쓰던 충돌을 제거해 선명한 화이트 카드+진한 글씨로 고정','회전으로 흐릿해지던 9.8px 화살표를 선명한 전용 성조 기호(━ · ↗ · ∨ · ↘) + 음절별 성조 컬러 밑줄 + 장문 줄간격 확대(2.55)로 업그레이드'],zhItems:['彻底清除覆盖己方气泡解析框的内联紫色背景冲突，锁定清晰白底深字高对比度','升级四声调高清符号（━ · ↗ · ∨ · ↘）、音节彩色底线与多行行距，长句声调一目了然']},")+bump203(s[j:])
+ return bump203(s[:i])+s[i:j].replace('HISTORY=[',"HISTORY=[{ver:'Royal · v203',date:'2026-12-24',koTitle:'메시지 전송 멈춤(전송 함수 스코프 변수 참조 오류) 긴급 수정',zhTitle:'紧急修复消息无法发送（发送函数跨作用域变量引用错误）',koItems:['unit116 전송 함수 내부에서 IIFE 지역 변수(__CW_FAST_MICRO_CLAUSES · seoulDirectJoined)를 직접 참조해 전송 직전 중단되던 오류를 전역 안전 브리지 참조로 즉시 복구','단문·장문·사진·이모티콘 전 구간 즉시 말풍선 생성 및 실시간 전송 정상화'],zhItems:['修复发送函数跨作用域引用局部词典与连接状态变量导致消息无法发出的问题','全面恢复短句、长文、图片与表情零延迟气泡上屏与实时发送']},")+bump203(s[j:])
 
 out_txt=fix203(out_txt)
 assert "safeHeal124" in out_txt and "chanwan-sw-royal-v1203" in out_txt and "/*seoul171*/" in out_txt and "huaweiTurbo171" in out_txt and 'id="pair203"' in out_txt
