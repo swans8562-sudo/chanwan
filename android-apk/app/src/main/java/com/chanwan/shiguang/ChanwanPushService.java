@@ -99,6 +99,7 @@ public class ChanwanPushService extends Service {
     private BroadcastReceiver screenOffReceiver = null;
 
     private final Object dedupLock = new Object();
+    private LinkedHashSet<String> notifiedEvIds205 = null;
     private String lastFp = "";
     private long lastFpMs = 0L;
     private long lastEventWhenMs = 0L;
@@ -1637,9 +1638,17 @@ public class ChanwanPushService extends Service {
         int notifId;
         boolean silentInPlaceUpdate = false;
         synchronized (dedupLock) {
+            if (notifiedEvIds205 == null) {
+                notifiedEvIds205 = loadSeenIds(prefs, "notified_ev_ids_205");
+            }
             String fp = title + "|" + finalBody;
             boolean provenDistinctIds = !cleanEvId.isEmpty() && !lastEventId.isEmpty() && !cleanEvId.equals(lastEventId);
             boolean provenSameId = !cleanEvId.isEmpty() && cleanEvId.equals(lastEventId);
+            boolean canUpgradeSameRecent = provenSameId && "suwan".equals(role) && lastNotifId > FG_NOTIF_ID
+                    && (nowMs - lastFpMs) < 12000L && hasHangul(finalBody) && !lastBody.equals(finalBody);
+            if (!cleanEvId.isEmpty() && notifiedEvIds205.contains(cleanEvId) && !canUpgradeSameRecent) {
+                return;
+            }
             // Royal · v26: NEVER drop or silently overwrite distinct message/heart/hug IDs — even when the user sends "자기", "자기" 0.5s apart!
             if (!provenDistinctIds) {
                 boolean samePipeBurst = provenSameId || ((nowMs - lastFpMs) < 4500L);
@@ -1660,8 +1669,16 @@ public class ChanwanPushService extends Service {
             lastFpMs = nowMs;
             if (whenMs > 0L) lastEventWhenMs = whenMs;
             lastBody = finalBody;
-            if (!cleanEvId.isEmpty()) lastEventId = cleanEvId;
-            else if (provenDistinctIds || (nowMs - lastFpMs) >= 1500L) lastEventId = "";
+            if (!cleanEvId.isEmpty()) {
+                lastEventId = cleanEvId;
+                if (notifiedEvIds205.add(cleanEvId)) {
+                    while (notifiedEvIds205.size() > 800) {
+                        Iterator<String> it205 = notifiedEvIds205.iterator();
+                        if (it205.hasNext()) { it205.next(); it205.remove(); } else break;
+                    }
+                    saveSeenIds(prefs, "notified_ev_ids_205", notifiedEvIds205, null, 0L);
+                }
+            } else if (provenDistinctIds || (nowMs - lastFpMs) >= 1500L) lastEventId = "";
             lastNotifId = notifId;
         }
 
@@ -1822,7 +1839,7 @@ public class ChanwanPushService extends Service {
                                 long nowP191 = System.currentTimeMillis();
                                 JSONObject h191 = new JSONObject();
                                 h191.put("ts", nowP191);
-                                h191.put("ver", "Royal · v204");
+                                h191.put("ver", "Royal · v205");
                                 h191.put("isApk", true);
                                 h191.put("visible", false);
                                 h191.put("bgDaemonOnly", true);
