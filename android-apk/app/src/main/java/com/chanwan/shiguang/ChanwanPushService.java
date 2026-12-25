@@ -1581,7 +1581,7 @@ public class ChanwanPushService extends Service {
 
         boolean needsBgTranslate = (!"jingchan".equals(role) && hasAnyCjk(body))
                 || ("jingchan".equals(role) && hasHangul(body) && !hasCjkNoHangul(body));
-        boolean fgVisibleNow = MainActivity.isActivelyVisibleOnScreen();
+        boolean fgVisibleNow = MainActivity.isForegroundActivityAlive218() || MainActivity.isActivelyVisibleOnScreen();
         boolean fgActivelyTouched = "translator".equals(targetTab) && MainActivity.reading159();
         if (fgVisibleNow) {
             MainActivity.deliverIncomingFromService(title, body, rawPro2Json);
@@ -1695,7 +1695,7 @@ public class ChanwanPushService extends Service {
             }
             rawMsg = pObj.toString();
             if (pObj.optInt("__e2ee", 0) == 1 || pObj.optBoolean("__cw_e2ee", false)) {
-                if (MainActivity.isActivelyVisibleOnScreen()) {
+                if (MainActivity.isForegroundActivityAlive218() || MainActivity.isActivelyVisibleOnScreen()) {
                     MainActivity.deliverIncomingFromService("", "", rawMsg);
                     return;
                 }
@@ -1726,7 +1726,7 @@ public class ChanwanPushService extends Service {
                         || "video_vault_ready".equals(kind) || "partner_event_push".equals(kind)
                         || "react".equals(kind) || "edit".equals(kind) || "delete".equals(kind)
                         || ("read".equals(kind) && pObj.optBoolean("humanVerified", false));
-                if (MainActivity.isActivelyVisibleOnScreen()) {
+                if (MainActivity.isForegroundActivityAlive218() || MainActivity.isActivelyVisibleOnScreen()) {
                     if (isImportantQueueKind) enqueuePendingWebViewPacket(prefs, rawMsg);
                     MainActivity.deliverIncomingFromService("", "", rawMsg);
                     if (MainActivity.reading159()) {
@@ -1839,7 +1839,7 @@ public class ChanwanPushService extends Service {
                                 long nowP191 = System.currentTimeMillis();
                                 JSONObject h191 = new JSONObject();
                                 h191.put("ts", nowP191);
-                                h191.put("ver", "Royal · v215");
+                                h191.put("ver", "Royal · v219");
                                 h191.put("isApk", true);
                                 h191.put("visible", false);
                                 h191.put("bgDaemonOnly", true);
@@ -2458,7 +2458,7 @@ public class ChanwanPushService extends Service {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
                 boolean fgTouchedNow = fgNow && MainActivity.reading159();
                 synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgNow ? 14000L : 1800L);
+                    sbSleepLock.wait(fgNow ? 4500L : 1800L);
                 }
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
