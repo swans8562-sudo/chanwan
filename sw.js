@@ -1,6 +1,7 @@
-const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1219';
-const SW_VER = 'chanwan-sw-royal-v1219';
-/* legacy-apk-ota-floor: Prime · v1219 */
+/* Royal · v236 */
+const __CW_ACTIVE_CACHE = 'chanwan-sw-royal-v1236';
+const SW_VER = 'chanwan-sw-royal-v1236';
+/* legacy-apk-ota-floor: Prime · v1222 */
 const SB_OTA_URL = 'https://jvbnicpyfzunhwbkdpua.supabase.co';
 const SB_OTA_KEY = 'sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz';
 const IMMUTABLE_VER_HTML = './index.html';
@@ -703,6 +704,10 @@ async function __swBlobToDataUrlFastV65(blobObj, mimeHint) {
 
 async function __swLoadRawMediaOnceFromIdbV76(job) {
   if (!job) return '';
+  const idx236 = job.batchIdx ?? job.meta?.batchIdx;
+  const batch236 = job.kind === 'chat_photo' && (idx236 != null || Number(job.meta?.batchTotal)>1);
+  const n236 = Number(idx236);
+  if (batch236 && (!Number.isInteger(n236) || n236 < 0)) return '';
   if (job.videoBlob && typeof Blob !== 'undefined' && job.videoBlob instanceof Blob) {
     const d0 = await __swBlobToDataUrlFastV65(job.videoBlob, job.videoMime || 'video/mp4');
     if (d0 && d0.startsWith('data:')) return d0;
@@ -731,7 +736,10 @@ async function __swLoadRawMediaOnceFromIdbV76(job) {
         const db1 = await __swBlobToDataUrlFastV65(cm.videoBlob, cm.videoMime || job.videoMime || 'video/mp4');
         if (db1 && db1.startsWith('data:')) return db1;
       }
-      const hit = cm.videoUrl || cm.photoUrl || cm.audioUrl || (Array.isArray(cm.photoUrls) ? cm.photoUrls[Number(job.batchIdx || 0)] : '');
+      const slot236 = Array.isArray(cm.order116) ? cm.order116.indexOf(n236) : n236;
+      const mapped236 = Array.isArray(cm.order116) || !(Number(job.meta?.batchTotal)>cm.photoUrls?.length);
+      const hit = batch236 ? (mapped236 && slot236>=0 ? cm.photoUrls?.[slot236] : '')
+        : cm.videoUrl || cm.photoUrl || cm.audioUrl || cm.photoUrls?.[0];
       if (hit && String(hit).startsWith('data:')) return String(hit);
     }
   }
@@ -752,7 +760,11 @@ async function __swLoadRawMediaOnceFromIdbV76(job) {
   }
   const outbox = await __swIdbGetV64('media_outbox_vault_v7');
   if (Array.isArray(outbox)) {
-    const obHit = outbox.find(x => x && (x.vaultKey === job.safeKey || (job.msgId && x.meta && x.meta.msgId === job.msgId)) && (x.dataUrl || x.videoBlob));
+    const eligible = x => x && (x.dataUrl || x.videoBlob) && (!x.kind || x.kind===job.kind)
+      && (!job.room || !x.room || job.room===x.room);
+    const obHit = (job.safeKey && outbox.find(x=>eligible(x) && x.vaultKey===job.safeKey))
+      || outbox.find(x=>eligible(x) && (!x.vaultKey || !job.safeKey) && job.msgId && x.meta?.msgId===job.msgId
+        && (batch236 ? Number(x.meta.batchIdx ?? x.batchIdx)===n236 : x.meta.batchIdx==null && x.batchIdx==null));
     if (obHit) {
       if (obHit.videoBlob && typeof Blob !== 'undefined' && obHit.videoBlob instanceof Blob) {
         const db4 = await __swBlobToDataUrlFastV65(obHit.videoBlob, obHit.videoMime || 'video/mp4');

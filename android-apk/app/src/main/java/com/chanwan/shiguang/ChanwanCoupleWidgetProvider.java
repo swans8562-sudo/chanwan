@@ -770,9 +770,14 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
         float safeHDp = Math.max(76f, Math.min(340f, hDp));
         boolean isExpanded2Row = safeHDp >= 145f;
 
-        float scale = 2.65f;
-        int bmpW = Math.max(480, Math.round(safeWDp * scale));
-        int bmpH = Math.max(190, Math.round(safeHDp * scale));
+        String mfg220 = (Build.MANUFACTURER != null ? Build.MANUFACTURER : "") + " " + (Build.BRAND != null ? Build.BRAND : "");
+        boolean isHuaweiOrHonor220 = mfg220.toUpperCase(Locale.US).contains("HUAWEI") || mfg220.toUpperCase(Locale.US).contains("HONOR");
+        float scale = isHuaweiOrHonor220 ? 2.0f : 2.5f;
+        while (scale > 1.25f && (Math.round(safeWDp * scale) * Math.round(safeHDp * scale) * 4L) > 580000L) {
+            scale -= 0.15f;
+        }
+        int bmpW = Math.max(400, Math.round(safeWDp * scale));
+        int bmpH = Math.max(160, Math.round(safeHDp * scale));
         Bitmap out = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
 
@@ -1162,6 +1167,13 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
     }
 
 
+    private static boolean isTestDiagLine226(String line) {
+        if (line == null || line.isEmpty()) return false;
+        return line.contains("이 폰의 알림 표시 테스트")
+                || line.contains("本机通知显示测试")
+                || line.contains("상단 OS 푸시 알림이 정상");
+    }
+
     private static boolean isTransientJustNowActionLine(String line) {
         if (line == null || line.isEmpty()) return false;
         return line.contains("방금 내 메시지를 읽었어요")
@@ -1260,14 +1272,31 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             if (obj.has("ddayText")) ed.putString("widget_dday_text", obj.optString("ddayText", ""));
             if (obj.has("meetupDate")) ed.putString("widget_meetup_date", obj.optString("meetupDate", ""));
             if (obj.has("meetupTag")) ed.putString("widget_meetup_tag", obj.optString("meetupTag", ""));
+            if (obj.has("partnerMood")) {
+                String pmRaw = stripLeadingSymbols(obj.optString("partnerMood", ""));
+                if (!pmRaw.isEmpty()) ed.putString("widget_partner_mood_raw", pmRaw);
+            } else if (obj.has("partnerStatus")) {
+                String psRaw = stripLeadingSymbols(obj.optString("partnerStatus", ""));
+                if (!psRaw.isEmpty()) {
+                    String derivedMood = psRaw.split("·")[0].trim();
+                    if (!derivedMood.isEmpty()) ed.putString("widget_partner_mood_raw", derivedMood);
+                }
+            }
             if (obj.has("partnerStatus")) ed.putString("widget_partner_status", obj.optString("partnerStatus", ""));
-            if (obj.has("partnerCity")) ed.putString("widget_partner_city", obj.optString("partnerCity", ""));
-            if (obj.has("partnerTz")) ed.putString("widget_partner_tz", obj.optString("partnerTz", ""));
+            if (obj.has("partnerCity")) {
+                String pcVal = obj.optString("partnerCity", "").trim();
+                if (!pcVal.isEmpty()) ed.putString("widget_partner_city", pcVal);
+            }
+            if (obj.has("partnerTz")) {
+                String ptzVal = obj.optString("partnerTz", "").trim();
+                if (!ptzVal.isEmpty()) ed.putString("widget_partner_tz", ptzVal);
+            }
             long incomingActTs = obj.optLong("partnerActionTs", 0L);
             long prevActTs = prefs.getLong("chatTs161", 0L);
             String incomingPartnerMid = obj.optString("lastPartnerMsgId", "").trim();
             if(obj.has("role161")&&!myRole.equals(obj.optString("role161","")))return;
-            if(incomingActTs>=prevActTs || (incomingActTs==0 && prefs.getInt("widget_unread_count",0)==0)){
+            boolean hadStaleTestMsg226 = isTestDiagLine226(prefs.getString("widget_last_msg", "")) || isTestDiagLine226(prefs.getString("widget_last_real_partner_msg", ""));
+            if(hadStaleTestMsg226 || incomingActTs>=prevActTs || (incomingActTs==0 && prefs.getInt("widget_unread_count",0)==0)){
             if(incomingActTs>0)ed.putLong("chatTs161",incomingActTs).putString("mid161",incomingPartnerMid);
             if (!incomingPartnerMid.isEmpty()) {
                 ed.putString("widget_web_verified_msg_id", incomingPartnerMid);
@@ -1646,7 +1675,7 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             boolean isJc = "jingchan".equals(myRole);
             String pName = isJc ? "秀完" : "징찬";
             String cleanBody = body.trim();
-            if (isSelfAuthoredLine(cleanBody, isJc)) return;
+            if (isSelfAuthoredLine(cleanBody, isJc) || isTestDiagLine226(cleanBody)) return;
 
             if(!chat161)return;
 
@@ -2000,8 +2029,12 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             // STRICT PARTNER-ONLY LINE: Immediately purge any legacy self-authored line (e.g. "수완: ...")!
             long typingMs = prefs.getLong("widget_partner_typing_ms", 0L);
             String savedAction = prefs.getString("widget_last_msg", "");
-            if (isSelfAuthoredLine(savedAction, isJc)) {
+            if (isTestDiagLine226(prefs.getString("widget_last_real_partner_msg", ""))) {
+                prefs.edit().remove("widget_last_real_partner_msg").remove("widget_last_real_partner_time").apply();
+            }
+            if (isSelfAuthoredLine(savedAction, isJc) || isTestDiagLine226(savedAction)) {
                 savedAction = "";
+                prefs.edit().putString("widget_last_msg", "").apply();
             } else if (savedAction != null && !savedAction.isEmpty()) {
                 String healedAction = ensureWidgetLineInViewerLanguage(myRole, savedAction, false);
                 if (!healedAction.equals(savedAction)) {
@@ -2080,14 +2113,20 @@ public class ChanwanCoupleWidgetProvider extends AppWidgetProvider {
             } catch (Throwable ignored) {}
 
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_chanwan_couple);
-            views.setInt(R.id.widgetRootCard, "setBackgroundResource", android.R.color.transparent);
-
-            Bitmap cardBmp = renderFullCoutureWidgetBitmap(
-                    context, prefs, skin, fontId, heartIconRes, moodIconRes,
-                    coupleTitle, loveDDay, meetupBadge, pres, subMetaLine,
-                    partnerActionLine, updatedTime, unreadCnt, pokeLbl, isJc, wDp, hDp
-            );
-            views.setImageViewBitmap(R.id.widgetCanvasSurface, cardBmp);
+            Bitmap cardBmp = null;
+            try {
+                cardBmp = renderFullCoutureWidgetBitmap(
+                        context, prefs, skin, fontId, heartIconRes, moodIconRes,
+                        coupleTitle, loveDDay, meetupBadge, pres, subMetaLine,
+                        partnerActionLine, updatedTime, unreadCnt, pokeLbl, isJc, wDp, hDp
+                );
+            } catch (Throwable ignoredBmp) {}
+            if (cardBmp != null) {
+                views.setInt(R.id.widgetRootCard, "setBackgroundResource", android.R.color.transparent);
+                views.setImageViewBitmap(R.id.widgetCanvasSurface, cardBmp);
+            } else {
+                views.setInt(R.id.widgetRootCard, "setBackgroundResource", skin.cardRes);
+            }
 
             int slot = appWidgetId % 100;
             PendingIntent homePi = buildTabPendingIntent(context, "home", "", 9100 + slot);

@@ -14,3 +14,15 @@ allprojects {
         mavenCentral()
     }
 }
+
+// Keep the existing app module signing configuration during an in-place kit update.
+project(':app') {
+    pluginManager.withPlugin('com.android.application') {
+        androidComponents.finalizeDsl { dsl ->
+            if ((dsl.defaultConfig.versionCode ?: 0) <= 829) {
+                dsl.defaultConfig.versionCode = 829
+                dsl.defaultConfig.versionName = "Royal · v236"
+            }
+        }
+    }
+}

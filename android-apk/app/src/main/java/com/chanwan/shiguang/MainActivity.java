@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 814;
-    private static final String APK_VER_NAME = "Royal · v219";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 51900;
+    private static final int APK_BUILD_VER = 829;
+    private static final String APK_VER_NAME = "Royal · v236";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 52200;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -191,7 +191,8 @@ public class MainActivity extends Activity {
     private volatile boolean nativeHoldToTalkArmed = false;
     private volatile long nativeRecStartedAtMs = 0L;
     private volatile long nativeRecPausedAtMs = 0L;
-    private SpeechRecognizer nativeSpeechRecognizer = null;
+    private volatile SpeechRecognizer nativeSpeechRecognizer = null;
+    private volatile long speechGeneration235 = 0L;
     private volatile String activeSpeechTargetId = "";
     private volatile String pendingSpeechLangAfterPerm = "";
     private volatile String pendingSpeechTargetAfterPerm = "";
@@ -246,6 +247,7 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 21) {
                 wBoot219.setStatusBarColor(bootBgColor);
                 wBoot219.setNavigationBarColor(bootBgColor);
+                applySystemBarAppearance233(bootBgColor, isBootDark);
             }
         } catch (Throwable ignored) {}
         root.setBackgroundColor(bootBgColor);
@@ -432,7 +434,7 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 if (jsBootHealthy) dismissSplashOverlayFast();
                 else uiHandler.postDelayed(MainActivity.this::dismissSplashOverlayFast, 260L);
-                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1219';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_788')){sessionStorage.setItem('cw_apk_sw_purged_788','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var rm=(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
+                String inject = "(function(){try{var wantSw='chanwan-sw-royal-v1222';var hasOldSw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);var isOlderSw=!!(window.RUNNING_SW_VER&&window.RUNNING_SW_VER!==wantSw&&(typeof window.__scoreChanwanVersion==='function'?window.__scoreChanwanVersion(window.RUNNING_SW_VER)<window.__scoreChanwanVersion(wantSw):true));if(isOlderSw){if(!sessionStorage.getItem('cw_apk_sw_purged_788')){sessionStorage.setItem('cw_apk_sw_purged_788','1');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(rg){return rg.unregister();}));}):Promise.resolve(),window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}):Promise.resolve()]).then(function(){location.replace(location.pathname+'?_apk_fresh=690_'+Date.now());});return;}}var expR=(localStorage.getItem('cw_user_explicit_role_v58')||'').trim();var isJcDev=/Huawei|HarmonyOS|ArkWeb|HONOR|HMSCore|HUAWEI|ZhuoYiTong/i.test(navigator.userAgent||'')||(/^zh/i.test(navigator.language||'')&&!/^ko/i.test(navigator.language||''));var r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(localStorage.getItem('cw_my_role')||'').trim());var e2Rm=(localStorage.getItem('cw_e2ee_room_v1')||'').trim();var rm=e2Rm||(localStorage.getItem('cw_fast_sync_room')||'').trim();if(!r||!rm||isJcDev&&!expR){var rawC=localStorage.getItem('chanwan_shiguang_v6_core')||localStorage.getItem('chanwan_shiguang_core_v1')||'';var mR=rawC.match(/\"myRole\"\\s*:\\s*\"(suwan|jingchan)\"/);var mRm=rawC.match(/\"cloudSyncRoom\"\\s*:\\s*\"([^\"]+)\"/);r=(expR==='suwan'||expR==='jingchan')?expR:(isJcDev?'jingchan':(r||(mR&&mR[1])||'suwan'));rm=rm||(mRm&&mRm[1])||'chanwan-suwan-jingchan-live2026';try{localStorage.setItem('cw_my_role',r);localStorage.setItem('cw_fast_sync_room',rm);}catch(_e){}}var dcid=(localStorage.getItem('chanwan_sync_device_id_v1')||'').trim();if(window.ChanwanNative){if(dcid&&window.ChanwanNative.setDeviceClientId)window.ChanwanNative.setDeviceClientId(dcid);if(r)window.ChanwanNative.setRole(r);if(rm&&window.ChanwanNative.setRoom)window.ChanwanNative.setRoom(rm);}}catch(e){}})();";
                 view.evaluateJavascript(inject, null);
                 handleNotificationOpenIntent(getIntent());
                 handleIncomingShareIntent(getIntent());
@@ -971,7 +973,7 @@ public class MainActivity extends Activity {
                 }
 
                 boolean isIndex = "index.html".equals(rel);
-                boolean isBundleAsset = isIndex || rel.startsWith("cw-app-") || rel.equals("manifest_clean.json") || rel.endsWith(".png");
+                boolean isBundleAsset = isIndex || rel.startsWith("cw-app-") || rel.equals("egressPatch.js") || rel.equals("manifest_clean.json") || rel.endsWith(".png");
                 if (!isBundleAsset) return null;
 
                 if (!isIndex && useBundledAssets) {
@@ -1470,9 +1472,10 @@ public class MainActivity extends Activity {
                 String rawMainApk = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_autoapk=" + cbNow;
                 String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_autoapk=" + cbNow;
                 String renderDirectApk = "https://chanwan.onrender.com/chanwan-shiguang.apk?_autoapk=" + cbNow;
+                String ghRawApk227 = "https://github.com/swans8562-sudo/chanwan/raw/main/chanwan-shiguang.apk?_autoapk=" + cbNow;
                 String[] tryUrls = isZh
-                        ? new String[]{renderDirectApk, pagesDirectApk, rawMainApk}
-                        : new String[]{pagesDirectApk, rawMainApk, renderDirectApk};
+                        ? new String[]{renderDirectApk, rawMainApk, ghRawApk227, pagesDirectApk}
+                        : new String[]{rawMainApk, ghRawApk227, renderDirectApk, pagesDirectApk};
                 for (String candidateUrl : tryUrls) {
                     InputStream in = null;
                     FileOutputStream fos = null;
@@ -1570,13 +1573,16 @@ public class MainActivity extends Activity {
 
                     long cbNow = System.currentTimeMillis();
                     String renderDirectApk = "https://chanwan.onrender.com/chanwan-shiguang.apk?_apkcb=" + cbNow;
+                    String apiDirectApk = "https://api.github.com/repos/swans8562-sudo/chanwan/contents/chanwan-shiguang.apk?ref=main&_apkcb=" + cbNow;
                     String rawMainApk = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_apkcb=" + cbNow;
                     String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_apkcb=" + cbNow;
+                    String ghRawApk227 = "https://github.com/swans8562-sudo/chanwan/raw/main/chanwan-shiguang.apk?_apkcb=" + cbNow;
                     String[] tryUrls = isZh
-                            ? new String[]{renderDirectApk, pagesDirectApk, apkUrl, rawMainApk}
-                            : new String[]{pagesDirectApk, rawMainApk, renderDirectApk, apkUrl};
+                            ? new String[]{apiDirectApk, renderDirectApk, rawMainApk, ghRawApk227, apkUrl, pagesDirectApk}
+                            : new String[]{apiDirectApk, rawMainApk, ghRawApk227, renderDirectApk, apkUrl, pagesDirectApk};
                     boolean downloadedValidApk = false;
                     boolean rejectedOlderCache = false;
+                    boolean alreadySameLatestApk228 = false;
 
                     for (String candidateUrl : tryUrls) {
                         if (candidateUrl == null || candidateUrl.isEmpty()) continue;
@@ -1585,27 +1591,29 @@ public class MainActivity extends Activity {
                         try {
                             if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
                             if (tmpApk.exists()) tmpApk.delete();
-                            conn = (HttpURLConnection) new URL(candidateUrl).openConnection();
-                            conn.setInstanceFollowRedirects(true);
-                            conn.setConnectTimeout(15000);
-                            conn.setReadTimeout(45000);
-                            conn.setRequestProperty("Accept-Encoding", "identity");
-                            conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
-                            conn.setRequestProperty("Pragma", "no-cache");
-                            conn.connect();
-                            int code = conn.getResponseCode();
-                            if (code == 301 || code == 302 || code == 307 || code == 308) {
-                                String loc = conn.getHeaderField("Location");
-                                conn.disconnect();
-                                if (loc != null && !loc.isEmpty()) {
-                                    conn = (HttpURLConnection) new URL(loc).openConnection();
-                                    conn.setInstanceFollowRedirects(true);
-                                    conn.setConnectTimeout(15000);
-                                    conn.setReadTimeout(45000);
-                                    conn.setRequestProperty("Accept-Encoding", "identity");
-                                    conn.connect();
-                                    code = conn.getResponseCode();
+                            URL curUrl228 = new URL(candidateUrl);
+                            int code = 0;
+                            for (int hop228 = 0; hop228 < 5; hop228++) {
+                                conn = (HttpURLConnection) curUrl228.openConnection();
+                                conn.setInstanceFollowRedirects(false);
+                                conn.setConnectTimeout(15000);
+                                conn.setReadTimeout(45000);
+                                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) ChanwanUpdater/228");
+                                if (curUrl228.getHost() != null && curUrl228.getHost().contains("api.github.com")) { conn.setRequestProperty("Accept", "application/vnd.github.raw+json"); }
+                                conn.setRequestProperty("Accept", "*/*");
+                                conn.setRequestProperty("Accept-Encoding", "identity");
+                                conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
+                                conn.setRequestProperty("Pragma", "no-cache");
+                                conn.connect();
+                                code = conn.getResponseCode();
+                                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                                    String loc = conn.getHeaderField("Location");
+                                    conn.disconnect();
+                                    if (loc == null || loc.isEmpty()) break;
+                                    curUrl228 = new URL(curUrl228, loc);
+                                    continue;
                                 }
+                                break;
                             }
                             if (code != 200) continue;
 
@@ -1652,6 +1660,10 @@ public class MainActivity extends Activity {
                                         if (archVer < instVer) {
                                             archiveUpgradeOk = false;
                                             rejectedOlderCache = true;
+                                        } else if (archVer == instVer) {
+                                            archiveUpgradeOk = false;
+                                            alreadySameLatestApk228 = true;
+                                            break;
                                         }
                                     }
                                 } catch (Throwable ignoredArch) {}
@@ -1682,10 +1694,17 @@ public class MainActivity extends Activity {
 
                     final boolean okFinal = downloadedValidApk;
                     final boolean wasStale = rejectedOlderCache;
+                    final boolean wasSameLatest = alreadySameLatestApk228;
                     uiHandler.post(() -> {
                         try { progDlg.dismiss(); } catch (Exception ignored) {}
                         if (okFinal) {
                             launchApkPackageInstaller(outApk);
+                        } else if (wasSameLatest) {
+                            Toast.makeText(
+                                    MainActivity.this,
+                                    isZh ? "✅ 当前安装的 APK 已是服务器最新版本 (" + APK_VER_NAME + ")！" : "✅ 현재 설치된 APK(" + APK_VER_NAME + ")가 이미 서버 최신 버전이에요!",
+                                    Toast.LENGTH_LONG
+                            ).show();
                         } else {
                             Toast.makeText(
                                     MainActivity.this,
@@ -1986,7 +2005,7 @@ public class MainActivity extends Activity {
                     filePathCallback = null;
                     try { orphanCb.onReceiveValue(null); } catch (Throwable ignoredOrphan) {}
                 }
-            }, 450L);
+            }, 2200L);
         }
         try { ChanwanPushService.resolveSyncedMsgChannelId(this); } catch (Throwable ignoredChSync) {}
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -2199,7 +2218,11 @@ public class MainActivity extends Activity {
     }
 
     private void startNativeSpeechInternal(final String langTag, final String targetId) {
+        startSpeech235(langTag,targetId,++speechGeneration235,false);
+    }
+    private void startSpeech235(final String langTag, final String targetId, final long generation, final boolean retry) {
         runOnUiThread(() -> {
+            if (generation != speechGeneration235 || isFinishing() || isDestroyed()) return;
             final String cleanTarget = (targetId != null && !targetId.trim().isEmpty()) ? targetId.trim() : "chatInput";
             final String normLang = (langTag != null && langTag.toLowerCase(Locale.US).startsWith("zh")) ? "zh-CN" : "ko-KR";
             if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -2253,10 +2276,11 @@ public class MainActivity extends Activity {
                     @Override public void onEvent(int eventType, Bundle params) {}
 
                     private String bestPartialSeen = "";
-                    private boolean retriedBusyOnce = false;
+                    private boolean retriedBusyOnce = retry;
 
                     @Override
                     public void onPartialResults(Bundle partialResults) {
+                        if (generation != speechGeneration235 || sr != nativeSpeechRecognizer) return;
                         if (partialResults == null) return;
                         ArrayList<String> list = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                         if (list != null && !list.isEmpty() && list.get(0) != null && !list.get(0).trim().isEmpty()) {
@@ -2268,6 +2292,7 @@ public class MainActivity extends Activity {
 
                     @Override
                     public void onResults(Bundle results) {
+                        if (generation != speechGeneration235 || sr != nativeSpeechRecognizer) return;
                         String best = "";
                         ArrayList<String> list = null;
                         if (results != null) {
@@ -2288,6 +2313,7 @@ public class MainActivity extends Activity {
 
                     @Override
                     public void onError(int error) {
+                        if (generation != speechGeneration235 || sr != nativeSpeechRecognizer) return;
                         if ((error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) && !bestPartialSeen.isEmpty()) {
                             String rescued = bestPartialSeen;
                             bestPartialSeen = "";
@@ -2300,13 +2326,13 @@ public class MainActivity extends Activity {
                         if (!retriedBusyOnce && (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_CLIENT)) {
                             retriedBusyOnce = true;
                             uiHandler.postDelayed(() -> {
-                                try { startNativeSpeechInternal(normLang, cleanTarget); } catch (Throwable ignored) {}
+                                if (generation == speechGeneration235) startSpeech235(normLang, cleanTarget, generation, true);
                             }, 220L);
                             return;
                         }
                         String mfg = (Build.MANUFACTURER != null) ? Build.MANUFACTURER.toLowerCase(Locale.US) : "";
                         boolean isHuaweiNoGms = mfg.contains("huawei") || mfg.contains("honor");
-                        if (!isHuaweiNoGms && !speechFallbackLaunched && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_SERVER)) {
+                        if ((!isHuaweiNoGms || "chatInput".equals(cleanTarget)) && !speechFallbackLaunched && (error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || error == SpeechRecognizer.ERROR_SERVER)) {
                             speechFallbackLaunched = true;
                             Intent probe = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                             if (!getPackageManager().queryIntentActivities(probe, 0).isEmpty()) {
@@ -2353,7 +2379,9 @@ public class MainActivity extends Activity {
             ed.apply();
         } catch (Exception ignored) {}
         if (inFg) {
-            ChanwanPushService.cancelAllMessageNotifs(this);
+            if (reading159()) {
+                ChanwanPushService.cancelAllMessageNotifs(this);
+            }
         } else {
             ChanwanPushService.wakeBackgroundPollNow();
         }
@@ -2526,7 +2554,6 @@ public class MainActivity extends Activity {
             });
             webView.postDelayed(() -> {
                 try {
-                    ChanwanPushService.cancelAllMessageNotifs(MainActivity.this);
                     webView.evaluateJavascript("if(typeof window.__openChatFromNotification==='function'&&window.__pendingNotifOpen){var p=window.__pendingNotifOpen;window.__pendingNotifOpen=null;window.__openChatFromNotification(p.title,p.body,p.when,p.tab||'',p.sub||'',p.rawJson||'',p.drained||'');}", null);
                 } catch (Exception ignored) {}
             }, 300);
@@ -2549,7 +2576,7 @@ public class MainActivity extends Activity {
     public static boolean isForegroundActivityAlive218() {
         final MainActivity act = activeInstance;
         if (act == null || act.isFinishing() || act.isDestroyed()) return false;
-        if (!isAppInForeground && (android.os.SystemClock.uptimeMillis() - act.lastTransientFocusLostUptimeMs) > 15000L) return false;
+        if (!isAppInForeground && (android.os.SystemClock.uptimeMillis() - act.lastTransientFocusLostUptimeMs) > 1500L) return false;
         return act.isDeviceUnlockedAndInteractive();
     }
 
@@ -3008,7 +3035,7 @@ public class MainActivity extends Activity {
                         .putLong("pending_cam_ts_v108", ts)
                         .apply();
                 Intent vIntent = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
-                vIntent.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 1);
+                vIntent.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 0);
                 vIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                 return vIntent;
             } else {
@@ -3117,8 +3144,30 @@ public class MainActivity extends Activity {
                     ClipData clip = data.getClipData();
                     int cnt = clip.getItemCount();
                     results = new Uri[cnt];
+                    long batchTs = System.currentTimeMillis();
                     for (int i = 0; i < cnt; i++) {
-                        results[i] = clip.getItemAt(i).getUri();
+                        Uri rawU = clip.getItemAt(i).getUri();
+                        Uri safeU = rawU;
+                        if (rawU != null) {
+                            try {
+                                String mime = getContentResolver().getType(rawU);
+                                String ext = ".jpg";
+                                if (mime != null) {
+                                    String ml = mime.toLowerCase();
+                                    if (ml.contains("png")) ext = ".png";
+                                    else if (ml.contains("gif")) ext = ".gif";
+                                    else if (ml.contains("webp")) ext = ".webp";
+                                    else if (ml.contains("heic") || ml.contains("heif")) ext = ".heic";
+                                    else if (ml.contains("video") || ml.contains("mp4") || ml.contains("quicktime")) ext = ".mp4";
+                                }
+                                String cFn = "cw_pick_" + batchTs + "_" + i + ext;
+                                File dstF = new File(getCacheDir(), cFn);
+                                if (!".mp4".equals(ext) && copyContentUriToCacheFile(rawU, dstF) && dstF.length() > 0L) {
+                                    safeU = Uri.parse("content://com.chanwan.shiguang.apkprovider/multi_pick_" + batchTs + "_" + i + ext);
+                                }
+                            } catch (Throwable ignoredCopy) {}
+                        }
+                        results[i] = safeU;
                     }
                 } else if (data.getData() != null) {
                     results = new Uri[]{data.getData()};
@@ -3160,6 +3209,7 @@ public class MainActivity extends Activity {
             }
         } else if (requestCode == SPEECH_REC_INTENT_REQ) {
             final String tId = activeSpeechTargetId;
+            if (tId == null || tId.isEmpty()) return;
             activeSpeechTargetId = "";
             String bestText = "";
             if (resultCode == RESULT_OK && data != null) {
@@ -3177,6 +3227,37 @@ public class MainActivity extends Activity {
         } else {
             super.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    private void applySystemBarAppearance233(final int bgColor, final boolean isDark) {
+        try {
+            android.view.Window w = getWindow();
+            if (w == null) return;
+            if (Build.VERSION.SDK_INT >= 21) {
+                w.setStatusBarColor(bgColor);
+                w.setNavigationBarColor(bgColor);
+            }
+            View decor = w.getDecorView();
+            if (decor == null) return;
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController ctrl = decor.getWindowInsetsController();
+                if (ctrl != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ctrl.setSystemBarsAppearance(isDark ? 0 : mask, mask);
+                }
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                int vis = decor.getSystemUiVisibility();
+                int lightStatus = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                int lightNav = (Build.VERSION.SDK_INT >= 26) ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0;
+                if (isDark) {
+                    vis &= ~(lightStatus | lightNav);
+                } else {
+                    vis |= (lightStatus | lightNav);
+                }
+                decor.setSystemUiVisibility(vis);
+            }
+        } catch (Throwable ignored) {}
     }
 
     private void applyImmersiveSystemUi(boolean enable) {
@@ -3660,6 +3741,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void clearNotifications() {
+            if (!reading159()) return;
             final Context appCtx = getApplicationContext();
             BRIDGE_BG_EXEC.execute(() -> {
                 try { ChanwanPushService.cancelAllMessageNotifs(appCtx); } catch (Throwable ignored) {}
@@ -3728,6 +3810,104 @@ public class MainActivity extends Activity {
                         .putBoolean("notif_hide_preview", hidePreview)
                         .apply();
             } catch (Throwable ignored) {}
+        }
+
+        private Uri registerCustomToneForSystemUi227(String dataUrl, String rawName) {
+            if (dataUrl == null || !dataUrl.startsWith("data:")) return null;
+            int comma = dataUrl.indexOf(',');
+            if (comma <= 4) return null;
+            String header = dataUrl.substring(5, comma).toLowerCase(Locale.US);
+            String b64 = dataUrl.substring(comma + 1);
+            byte[] audioBytes;
+            try {
+                audioBytes = Base64.decode(b64, Base64.DEFAULT);
+            } catch (Throwable t) {
+                return null;
+            }
+            if (audioBytes == null || audioBytes.length < 64) return null;
+            String mime = "audio/mpeg";
+            String ext = ".mp3";
+            if (header.contains("wav")) { mime = "audio/wav"; ext = ".wav"; }
+            else if (header.contains("ogg")) { mime = "audio/ogg"; ext = ".ogg"; }
+            else if (header.contains("mp4") || header.contains("m4a") || header.contains("aac")) { mime = "audio/mp4"; ext = ".m4a"; }
+
+            String baseTitle = "chanwan_custom_tone";
+            if (rawName != null && !rawName.trim().isEmpty()) {
+                String stripped = rawName.trim().replaceAll("\\.[a-zA-Z0-9]{2,4}$", "").replaceAll("[^a-zA-Z0-9가-힣\\u4e00-\\u9fff_-]", "_");
+                if (!stripped.isEmpty()) baseTitle = "cw_" + stripped;
+            }
+
+            File localFile = new File(getFilesDir(), "cw_custom_notif_sound" + ext);
+            try (FileOutputStream fos = new FileOutputStream(localFile)) {
+                fos.write(audioBytes);
+                fos.flush();
+            } catch (Throwable ignoredLocal) {}
+
+            if (Build.VERSION.SDK_INT >= 29) {
+                try {
+                    ContentResolver cr = getContentResolver();
+                    String dispFn = baseTitle + ext;
+                    try {
+                        cr.delete(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                                MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                                new String[]{dispFn});
+                    } catch (Throwable ignoredDel) {}
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, dispFn);
+                    cv.put(MediaStore.MediaColumns.TITLE, baseTitle);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_NOTIFICATIONS + "/Chanwan");
+                    cv.put(MediaStore.Audio.AudioColumns.IS_NOTIFICATION, 1);
+                    cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    Uri ins = cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, cv);
+                    if (ins != null) {
+                        try (OutputStream os = cr.openOutputStream(ins)) {
+                            if (os != null) {
+                                os.write(audioBytes);
+                                os.flush();
+                            }
+                        }
+                        ContentValues done = new ContentValues();
+                        done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                        cr.update(ins, done, null, null);
+                        return ins;
+                    }
+                } catch (Throwable ignoredMs) {}
+            }
+
+            Uri provUri = Uri.parse("content://com.chanwan.shiguang.apkprovider/custom_notif_tone_" + System.currentTimeMillis() + ext);
+            try {
+                grantUriPermission("com.android.systemui", provUri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Throwable ignoredGrant) {}
+            return provUri;
+        }
+
+        @JavascriptInterface
+        public boolean setAppNotificationTone(final String toneKeyRaw, final String customDataUrl, final String customName) {
+            try {
+                String cleanKey = (toneKeyRaw != null && !toneKeyRaw.trim().isEmpty()) ? toneKeyRaw.trim() : "system";
+                if (!"system".equals(cleanKey) && !"custom".equals(cleanKey) && !ChanwanPushService.isBuiltInRawToneKey227(cleanKey)) {
+                    cleanKey = "system";
+                }
+                SharedPreferences prefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
+                SharedPreferences.Editor ed = prefs.edit();
+                ed.putString("selected_app_tone_key", cleanKey);
+                if ("custom".equals(cleanKey)) {
+                    String safeName = (customName != null && !customName.trim().isEmpty()) ? customName.trim() : "custom_voice";
+                    ed.putString("selected_app_tone_name", safeName);
+                    if (customDataUrl != null && customDataUrl.startsWith("data:")) {
+                        Uri regUri = registerCustomToneForSystemUi227(customDataUrl, safeName);
+                        if (regUri != null) {
+                            ed.putString("selected_app_tone_uri", regUri.toString());
+                        }
+                    }
+                }
+                ed.commit();
+                ChanwanPushService.resolveSyncedMsgChannelId(MainActivity.this);
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
         }
 
         @JavascriptInterface
@@ -3939,6 +4119,14 @@ public class MainActivity extends Activity {
                     obj.put("post137",p137.getString("push137_result","unknown"));
                     obj.put("postTime137",p137.getLong("push137_ts",0L));
                 }
+                String selToneKey227 = p137.getString("selected_app_tone_key", "system");
+                boolean isJcPref227 = "jingchan".equals(p137.getString("role", "suwan"));
+                String builtInLbl227 = ChanwanPushService.getBuiltInToneDisplayTitle227(selToneKey227, isJcPref227, p137);
+                if (!builtInLbl227.isEmpty() && !chMuted) {
+                    titleStr = builtInLbl227;
+                }
+                obj.put("selectedToneKey", selToneKey227);
+                obj.put("osToneSynced227", true);
                 obj.put("activeChannelId", activeChId);
                 obj.put("ringerState", rState);
                 obj.put("ringerMode", modeStr);
@@ -4411,7 +4599,25 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean finishChatDictation235() {
+            final SpeechRecognizer recognizer = nativeSpeechRecognizer;
+            if (recognizer == null || !"chatInput".equals(activeSpeechTargetId)) return false;
+            final long gen = speechGeneration235;
+            runOnUiThread(() -> {
+                if (gen != speechGeneration235 || recognizer != nativeSpeechRecognizer) return;
+                try { recognizer.stopListening(); } catch (Exception ignored) {}
+                uiHandler.postDelayed(() -> {
+                    if (gen != speechGeneration235 || recognizer != nativeSpeechRecognizer) return;
+                    stopAndDestroySpeechRecognizer();
+                    notifyJsSpeechEnd("chatInput", "no-speech");
+                }, 5000L);
+            });
+            return true;
+        }
+
+        @JavascriptInterface
         public void stopNativeSpeechRecognition() {
+            speechGeneration235++;
             try {
                 final String prevTarget = activeSpeechTargetId;
                 activeSpeechTargetId = "";
@@ -4986,6 +5192,19 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) {}
             return "[]";
         }
+
+        @JavascriptInterface
+        public boolean syncSystemBarTheme(final String bgHex, final boolean isDark) {
+            try {
+                final int col = Color.parseColor((bgHex != null && !bgHex.isEmpty()) ? bgHex : (isDark ? "#130F21" : "#F9EAF6"));
+                runOnUiThread(() -> applySystemBarAppearance233(col, isDark));
+                return true;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+
+
 
         @JavascriptInterface
         public boolean resumeNativeMediaOutboxNow() {

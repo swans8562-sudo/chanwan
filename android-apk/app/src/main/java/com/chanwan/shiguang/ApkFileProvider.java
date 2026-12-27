@@ -35,6 +35,18 @@ public class ApkFileProvider extends ContentProvider {
                     : "cw_cam_video.mp4";
             return new File(getContext().getCacheDir(), fn);
         }
+        if (path.contains("multi_pick_") && safeSeg.startsWith("multi_pick_")) {
+            String fn = "cw_pick_" + safeSeg.substring("multi_pick_".length());
+            return new File(getContext().getCacheDir(), fn);
+        }
+        if (path.contains("custom_notif_tone_")) {
+            String ext = ".mp3";
+            String lower = safeSeg.toLowerCase();
+            if (lower.endsWith(".wav")) ext = ".wav";
+            else if (lower.endsWith(".ogg")) ext = ".ogg";
+            else if (lower.endsWith(".m4a") || lower.endsWith(".mp4") || lower.endsWith(".aac")) ext = ".m4a";
+            return new File(getContext().getFilesDir(), "cw_custom_notif_sound" + ext);
+        }
         return new File(getContext().getCacheDir(), "chanwan-update.apk");
     }
 
@@ -43,6 +55,8 @@ public class ApkFileProvider extends ContentProvider {
         String seg = (uri != null && uri.getLastPathSegment() != null) ? uri.getLastPathSegment() : "";
         if (path.contains("capture_photo")) return seg.endsWith(".jpg") ? seg : "camera_photo.jpg";
         if (path.contains("capture_video")) return seg.endsWith(".mp4") ? seg : "camera_video.mp4";
+        if (path.contains("multi_pick_")) return !seg.isEmpty() ? seg : "picked_photo.jpg";
+        if (path.contains("custom_notif_tone_")) return !seg.isEmpty() ? seg : "chanwan_custom_tone.mp3";
         return "chanwan-shiguang.apk";
     }
 
@@ -80,6 +94,21 @@ public class ApkFileProvider extends ContentProvider {
         String path = (uri != null && uri.getPath() != null) ? uri.getPath() : "";
         if (path.contains("capture_photo")) return "image/jpeg";
         if (path.contains("capture_video")) return "video/mp4";
+        if (path.contains("multi_pick_")) {
+            String lower = path.toLowerCase();
+            if (lower.endsWith(".png")) return "image/png";
+            if (lower.endsWith(".gif")) return "image/gif";
+            if (lower.endsWith(".webp")) return "image/webp";
+            if (lower.endsWith(".mp4")) return "video/mp4";
+            return "image/jpeg";
+        }
+        if (path.contains("custom_notif_tone_")) {
+            String lower = path.toLowerCase();
+            if (lower.endsWith(".wav")) return "audio/wav";
+            if (lower.endsWith(".ogg")) return "audio/ogg";
+            if (lower.endsWith(".m4a") || lower.endsWith(".aac")) return "audio/mp4";
+            return "audio/mpeg";
+        }
         return "application/vnd.android.package-archive";
     }
 
