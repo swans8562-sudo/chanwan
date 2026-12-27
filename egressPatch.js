@@ -1,4 +1,4 @@
-/* Chanwan Shiguang Royal · v236 Egress Guard & LIBRA/LUNA Split Core */
+/* Chanwan Shiguang Royal · v237 Egress Guard & LIBRA/LUNA Split Core */
 (function(g){
   'use strict';
   if(!g||g.__CW_V220_EGRESS_GUARD__)return;
@@ -8,7 +8,7 @@
     localStorage.setItem('cw_luna_auto_cloud_sync_on','0');
     localStorage.setItem('cw_libra_auto_on_v213','0');
   }catch(_){}
-  var st={ver:'Royal · v236',quotaBlockedUntil:0,manualMediaUntil:0,blockedMediaGets:0};
+  var st={ver:'Royal · v237',quotaBlockedUntil:0,manualMediaUntil:0,blockedMediaGets:0};
   g.__cwEgressGuard220=st;
   g.__cwGrantManualLunaWindow220=function(ms){st.manualMediaUntil=Date.now()+(ms>0?ms:35000);};
   if(typeof document!=='undefined'){
