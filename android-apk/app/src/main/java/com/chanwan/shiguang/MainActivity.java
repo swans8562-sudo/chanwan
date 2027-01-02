@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 858;
-    private static final String APK_VER_NAME = "Royal · v265";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 56500;
+    private static final int APK_BUILD_VER = 859;
+    private static final String APK_VER_NAME = "Royal · v266";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 56600;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -4348,6 +4348,14 @@ public class MainActivity extends Activity {
                 BRIDGE_BG_EXEC.execute(() -> autoSweepWebViewDiskJunkInternal(false));
             }
             return true;
+        }
+
+        @JavascriptInterface
+        public boolean isAudioBusy266() {
+            try {
+                AudioManager m = (AudioManager) getSystemService(AUDIO_SERVICE);
+                return m != null && m.getMode() != AudioManager.MODE_NORMAL;
+            } catch (Exception ignored) { return true; }
         }
 
         @JavascriptInterface
