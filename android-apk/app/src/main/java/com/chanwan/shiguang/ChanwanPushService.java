@@ -76,6 +76,59 @@ public class ChanwanPushService extends Service {
     public static final String KEY_DIRECT_REPLY = "cw_direct_reply_text";
     private static volatile ChanwanPushService activeServiceInstance = null;
     private final Object sbSleepLock = new Object();
+    // Guarded by sbSleepLock. A wake received during HTTP work must survive until the next pass.
+    private boolean pollPending242 = true;
+    private volatile long streamLive242, mqttLive242;
+
+    private void requestPoll242() {
+        synchronized (sbSleepLock) {
+            if (pollPending242) return;
+            pollPending242 = true;
+            sbSleepLock.notifyAll();
+        }
+    }
+
+    private void waitForPoll242(long delay) throws InterruptedException {
+        synchronized (sbSleepLock) {
+            if (running && !pollPending242 && delay > 0L) sbSleepLock.wait(delay);
+            pollPending242 = false;
+        }
+    }
+
+    private static boolean stale242(long last, long now, long ttl) {
+        return last > 0L && now >= last && now-last >= ttl;
+    }
+
+    private static boolean more242(long cursor, long maxId, int rows, int burst) {
+        return cursor>0L && maxId>cursor && rows>=60 && burst<3;
+    }
+
+    // When the stream cursor may have expired, replay just the interrupted interval plus overlap.
+    private static String replayParam242(String lastId, long lastSec, long nowSec) throws IOException {
+        if (lastSec<=0L || lastSec>nowSec) return "?since=60s";
+        long gap=nowSec-lastSec;
+        if (!lastId.isEmpty() && gap<=1800L) return "?since="+URLEncoder.encode(lastId,"UTF-8");
+        return "?since="+Math.min(43200L,Math.max(60L,gap+30L))+"s";
+    }
+
+    private static boolean scopeStillCurrent242(SharedPreferences p,String role,String room,String url) {
+        String current=p.getString("room",DEFAULT_ROOM);
+        if (current==null || current.trim().isEmpty()) current=DEFAULT_ROOM;
+        return room.equals(current) && role.equals(p.getString("role","suwan")) && url.equals(SUPABASE_URL);
+    }
+
+    private static void recordDelay242(SharedPreferences prefs,String role,String room,long sentAt) {
+        long now=System.currentTimeMillis();
+        if(sentAt<=1000L || sentAt>now+600000L || now-sentAt>=43200000L) return;
+        boolean sameScope=role.equals(prefs.getString("rx_role242","")) && room.equals(prefs.getString("rx_room242",""));
+        SharedPreferences.Editor e=prefs.edit().putString("rx_role242",role).putString("rx_room242",room)
+                .putLong("rx_time242",now).putLong("rx_age242",Math.max(0L,now-sentAt));
+        if(now-sentAt>=60000L) e.putLong("rx_late242",now).putLong("rx_lag242",now-sentAt);
+        else if(!sameScope)
+            e.remove("rx_late242").remove("rx_lag242");
+        e.apply();
+    }
+
     private static final String DEFAULT_ROOM = "chanwan-suwan-jingchan-live2026";
     public static volatile String SUPABASE_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String SUPABASE_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -140,7 +193,16 @@ public class ChanwanPushService extends Service {
                         try { ChanwanCoupleWidgetProvider.updateAllWidgets(ChanwanPushService.this); } catch (Throwable ignoredT) {}
                         return;
                     }
-                    wakeBackgroundPollNow();
+                    if (Build.VERSION.SDK_INT >= 23 && PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED.equals(act)) {
+                        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                        if (pm == null || pm.isDeviceIdleMode()) return;
+                    }
+                    if (Intent.ACTION_SCREEN_OFF.equals(act)) {
+                        wake243.screenOff(System.currentTimeMillis());
+                    } else if (Intent.ACTION_SCREEN_ON.equals(act) || Intent.ACTION_USER_PRESENT.equals(act)) {
+                        wake243.wake(System.currentTimeMillis(),SystemClock.elapsedRealtime());
+                    }
+                    requestPoll242();
                     if (Intent.ACTION_SCREEN_ON.equals(act) || Intent.ACTION_USER_PRESENT.equals(act)) {
                         try { ChanwanCoupleWidgetProvider.triggerSilentAutoRefresh(ChanwanPushService.this, null); } catch (Throwable ignoredR) {}
                     }
@@ -151,7 +213,9 @@ public class ChanwanPushService extends Service {
             f.addAction(Intent.ACTION_SCREEN_ON);
             f.addAction(Intent.ACTION_USER_PRESENT);
             f.addAction(Intent.ACTION_TIME_TICK);
-            registerReceiver(screenOffReceiver, f);
+            if (Build.VERSION.SDK_INT >= 23) f.addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOffReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+            else registerReceiver(screenOffReceiver, f);
         } catch (Throwable ignored) {}
     }
 
@@ -161,8 +225,19 @@ public class ChanwanPushService extends Service {
                 ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
                 if (cm != null) {
                     netCallback = new ConnectivityManager.NetworkCallback() {
+                        private boolean validated242;
+                        @Override public void onCapabilitiesChanged(Network n, android.net.NetworkCapabilities caps) {
+                            boolean ready = caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                            if (running && ready && !validated242) requestPoll242();
+                            validated242 = ready;
+                        }
+                        @Override public void onLost(Network n) {
+                            validated242 = false;
+                        }
                         @Override
                         public void onAvailable(Network network) {
+                            validated242=false;
+                            if(!running)return;
                             // Immediately break any stale half-open socket on Wi-Fi <-> LTE switch!
                             closeActiveMqttSocket();
                             HttpURLConnection c = activeConn;
@@ -508,7 +583,7 @@ public class ChanwanPushService extends Service {
         schedulePeriodicKeepaliveAlarm();
         if (intent != null && ACTION_DIRECT_REPLY.equals(intent.getAction())) {
             handleDirectReplyFromNotif(intent);
-            return START_STICKY;
+            // A reply can be the first start after process reclamation. Start the listeners as well.
         }
         if (intent != null && ACTION_WATCHDOG_PING.equals(intent.getAction())) {
             acquireShortDozeWakeLock(3000L);
@@ -553,8 +628,8 @@ public class ChanwanPushService extends Service {
             running = true;
             sbFallbackWorker = new Thread(this::supabaseFallbackLoop, "ChanwanSupabaseFallback");
             sbFallbackWorker.start();
-        } else if (forceReconnect) {
-            wakeBackgroundPollNow();
+        } else if (endpointChanged) {
+            requestPoll242();
         }
         return START_STICKY;
     }
@@ -562,9 +637,7 @@ public class ChanwanPushService extends Service {
     public static void wakeBackgroundPollNow() {
         ChanwanPushService inst = activeServiceInstance;
         if (inst != null) {
-            synchronized (inst.sbSleepLock) {
-                inst.sbSleepLock.notifyAll();
-            }
+            inst.requestPoll242();
         }
     }
 
@@ -1791,6 +1864,10 @@ public class ChanwanPushService extends Service {
             lastNotifId = notifId;
         }
 
+        if ("translator".equals(targetTab) && !silentInPlaceUpdate && !cleanEvId.isEmpty() && !cleanEvId.startsWith("pev_")) {
+            long sentAt242=extractTrueIdEpochMs176(cleanEvId);
+            if (sentAt242>0L) recordDelay242(prefs,role,prefs.getString("room",DEFAULT_ROOM),sentAt242);
+        }
         showMessageNotif(title, finalBody, whenMs, notifId, silentInPlaceUpdate, targetTab, targetSub);
     }
 
@@ -1969,7 +2046,7 @@ public class ChanwanPushService extends Service {
                                 long nowP191 = System.currentTimeMillis();
                                 JSONObject h191 = new JSONObject();
                                 h191.put("ts", nowP191);
-                                h191.put("ver", "Royal · v239");
+                                h191.put("ver", "Royal · v242");
                                 h191.put("isApk", true);
                                 h191.put("visible", false);
                                 h191.put("bgDaemonOnly", true);
@@ -2223,6 +2300,7 @@ public class ChanwanPushService extends Service {
                 String brokerHost = NATIVE_MQTT_BROKERS[Math.abs(nativeMqttBrokerIdx) % NATIVE_MQTT_BROKERS.length];
                 SSLSocketFactory sf = (SSLSocketFactory) SSLSocketFactory.getDefault();
                 sock = (SSLSocket) sf.createSocket();
+                mqttLive242 = SystemClock.elapsedRealtime();
                 activeMqttSocket = sock;
                 sock.connect(new InetSocketAddress(brokerHost, 8883), 5500);
                 sock.setTcpNoDelay(true);
@@ -2287,6 +2365,7 @@ public class ChanwanPushService extends Service {
                 activeMqttOut=out;
                 flushOutgoingSignalsNativeAsync(getApplicationContext());
                 long lastPingMs = System.currentTimeMillis();
+                mqttLive242 = SystemClock.elapsedRealtime();
                 prefs.edit().putLong("last_mqtt_sec", lastPingMs / 1000L).apply();
 
                 // 4) Sub-50ms Real-Time Packet Read & Keepalive Loop
@@ -2324,6 +2403,7 @@ public class ChanwanPushService extends Service {
                     }
 
                     long nowLoopMs = System.currentTimeMillis();
+                    mqttLive242 = SystemClock.elapsedRealtime();
                     prefs.edit().putLong("last_mqtt_sec", nowLoopMs / 1000L).apply();
 
                     int pktType = (b1 & 0xF0);
@@ -2420,13 +2500,14 @@ public class ChanwanPushService extends Service {
                 long lastStreamSec = prefs.getLong("last_stream_sec", 0L);
                 long nowConnSec = System.currentTimeMillis() / 1000L;
 
-                // Recover up to 25 minutes of missed Doze / elevator / LTE-switch notifications without dropping!
-                String sinceParam;
-                if (!lastId.isEmpty() && lastStreamSec > 0L && (nowConnSec - lastStreamSec) <= 1800L) {
-                    sinceParam = "?since=" + URLEncoder.encode(lastId, "UTF-8");
-                } else {
-                    sinceParam = lastStreamSec > 0L ? "?since=1800s" : "?since=60s";
+                String streamScope242 = role+"|"+room;
+                if (!streamScope242.equals(prefs.getString("ntfy_scope242",streamScope242))) {
+                    lastId = "";
+                    lastStreamSec = 0L;
+                    prefs.edit().remove("last_id").remove("last_stream_sec").apply();
                 }
+                prefs.edit().putString("ntfy_scope242",streamScope242).apply();
+                String sinceParam = replayParam242(lastId,lastStreamSec,nowConnSec);
 
                 String cleanRoom = room.replaceAll("[^a-zA-Z0-9_-]", "");
                 if (cleanRoom.length() > 48) cleanRoom = cleanRoom.substring(0, 48);
@@ -2437,6 +2518,7 @@ public class ChanwanPushService extends Service {
                 String combinedTopics = pushTopic + "," + syncTopic;
                 URL url = new URL("https://ntfy.sh/" + combinedTopics + "/json" + sinceParam);
                 conn = (HttpURLConnection) url.openConnection();
+                streamLive242 = SystemClock.elapsedRealtime();
                 activeConn = conn;
                 conn.setReadTimeout(75000);
                 conn.setConnectTimeout(12000);
@@ -2454,6 +2536,8 @@ public class ChanwanPushService extends Service {
                 while (running && (line = br.readLine()) != null) {
                     line = line.trim();
                     if (line.isEmpty()) continue;
+                    if (!role.equals(prefs.getString("role","suwan")) || !room.equals(prefs.getString("room",DEFAULT_ROOM))) break;
+                    streamLive242 = SystemClock.elapsedRealtime();
                     long recvSec = System.currentTimeMillis() / 1000L;
                     JSONObject obj = new JSONObject(line);
                     String ev = obj.optString("event", "");
@@ -2586,6 +2670,104 @@ public class ChanwanPushService extends Service {
     private static int eventIndex162(int count,int step,long cursor){
         return cursor>0 ? step : count-1-step;
     }
+    // A screen cycle arms one metadata-only cross-check. The event worker owns HTTP.
+    private boolean pollPendingForWake243() {
+        synchronized (sbSleepLock) { return pollPending242; }
+    }
+    private static final class Wake243 {
+        private long offAt, due, expires, since, lastArm;
+        private int tries;
+        synchronized void screenOff(long wall) {
+            if (offAt == 0L) offAt = wall;
+        }
+        synchronized void wake(long wall, long tick) {
+            long off = offAt;
+            offAt = 0L;
+            if (off <= 0 || wall-off < 8000L) return;
+            if (lastArm > 0 && tick-lastArm < 15000L) return;
+            since = Math.max(wall-43200000L, off-30000L);
+            due = lastArm = tick;
+            expires = tick+120000L;
+            tries = 2;
+        }
+        synchronized long take(long tick) {
+            if (tries <= 0 || tick < due || tick > expires) return 0L;
+            tries--;
+            due = tick+5000L;
+            return since;
+        }
+        synchronized void done(long start) {
+            if (start == since) tries = 0;
+        }
+    }
+    private final Wake243 wake243 = new Wake243();
+
+    private static boolean eligible243(long now,long since,long read,long ts,String id,
+                                       String role,String sender,String ownDevice,String device) {
+        if (!("suwan".equals(role) ? "jingchan".equals(sender) :
+                "jingchan".equals(role) && "suwan".equals(sender))) return false;
+        if (!ownDevice.isEmpty() && ownDevice.equals(device)) return false;
+        if (id.isEmpty() || id.length()>160 || id.indexOf(',')>=0) return false;
+        long t = extractTrueIdEpochMs176(id);
+        if (t==0L) t=ts;
+        return t>=since && allowFirstChat233(now,t,read);
+    }
+
+    // No message body, media, ciphertext or changes to the normal delivery cursor.
+    private void checkWake243(SharedPreferences prefs,String role,String room,String base) {
+        if (!running || paused162() || MainActivity.reading159() ||
+                !room.matches("cwe2e_[0-9a-f]{24}") || !scopeStillCurrent242(prefs,role,room,base)) return;
+        long since = wake243.take(SystemClock.elapsedRealtime());
+        if (since<=0L) return;
+        HttpURLConnection c=null;
+        try {
+            String peer="suwan".equals(role) ? "jingchan" : "suwan";
+            String q=base+"/rest/v1/couple_sync_events?room_id=eq."+URLEncoder.encode(room,"UTF-8")
+                +"&payload-%3E%3E__e2ee=eq.1&payload-%3E%3Enotify=eq.true"
+                +"&payload-%3E%3Ekind=in.(chat_msg_fast,os_push_fast)&payload-%3E%3EmyRole=eq."+peer
+                +"&select=mid:payload-%3E%3Emid,ts:payload-%3E%3Ets,myRole:payload-%3E%3EmyRole,clientId:payload-%3E%3EclientId"
+                +"&order=id.desc&limit=24";
+            c=(HttpURLConnection)new URL(q).openConnection();
+            c.setUseCaches(false);
+            c.setInstanceFollowRedirects(false);
+            c.setConnectTimeout(2000);
+            c.setReadTimeout(2500);
+            c.setRequestProperty("apikey",SUPABASE_KEY);
+            c.setRequestProperty("Authorization","Bearer "+SUPABASE_KEY);
+            int status=c.getResponseCode();
+            if (limited162(status) || (status>=400 && status<500)) {wake243.done(since);return;}
+            if (status!=200) return;
+            StringBuilder body=new StringBuilder();
+            try (InputStreamReader reader=new InputStreamReader(c.getInputStream(),"UTF-8")) {
+                char[] buf=new char[2048];
+                int n;
+                while ((n=reader.read(buf))!=-1) {
+                    if (body.length()+n>65536) {wake243.done(since);return;}
+                    body.append(buf,0,n);
+                }
+            }
+            JSONArray rows=new JSONArray(body.toString());
+            for(int i=rows.length()-1;i>=0;i--) {
+                if (!running || MainActivity.reading159() || !scopeStillCurrent242(prefs,role,room,base)) return;
+                JSONObject row=rows.optJSONObject(i);
+                if (row==null || row.isNull("mid")) continue;
+                String id=row.optString("mid","").trim();
+                long ts=row.optLong("ts",0L);
+                if(!eligible243(System.currentTimeMillis(),since,prefs.getLong("my_read_upto_ts",0L),ts,id,
+                    role,row.optString("myRole",""),prefs.getString("device_client_id",""),row.optString("clientId",""))) continue;
+                if (isStaleOrAlreadyRead(prefs,id,ts,true) || isStaleOrAlreadyRead(prefs,"e2ee_"+id,ts,true)) continue;
+                // Only the existing notification deduplicator records this ID. Do not mark the chat seen.
+                boolean ko="suwan".equals(role);
+                finalizeAndPostNotif(prefs,role,ko?"💜 징찬":"💜 秀完",
+                    ko?"🔒 암호화된 새 메시지가 도착했어요 💌":"🔒 收到一条加密新消息 💌",
+                    ts,"translator","messenger",id);
+            }
+            wake243.done(since);
+        } catch (Exception ignored) {
+            // One retry on the regular worker after network recovery.
+        } finally {if (c!=null) try {c.disconnect();} catch (Exception ignored) {}}
+    }
+
     private void supabaseFallbackLoop() {
         SharedPreferences initPrefs = getSharedPreferences("cw_prefs", MODE_PRIVATE);
         LinkedHashSet<String> seenMsgIds = loadSeenIds(initPrefs, "seen_sb_msg_ids");
@@ -2595,15 +2777,15 @@ public class ChanwanPushService extends Service {
         int sbTick = 0;
         boolean useTimestampFilter233 = true;
         String scope233 = initPrefs.getString("sb_scope233", "");
+        int burst242=0;
 
         while (running) {
             HttpURLConnection conn = null;
             try {
                 boolean fgNow = MainActivity.isActivelyVisibleOnScreen();
-                boolean fgTouchedNow = fgNow && MainActivity.reading159();
-                synchronized (sbSleepLock) {
-                    sbSleepLock.wait(fgNow ? 4500L : 1800L);
-                }
+                waitForPoll242(burst242>0 ? 0L : (fgNow ? 4500L : 1800L));
+                int previousBurst242=burst242;
+                burst242=0;
                 if (!running) break;
                 fgNow = MainActivity.isActivelyVisibleOnScreen();
 
@@ -2634,28 +2816,24 @@ public class ChanwanPushService extends Service {
                         }
                     }, "ChanwanRenderKeepWarm").start();
                 }
-                long lastMqttAliveSec = prefs.getLong("last_mqtt_sec", 0L);
+                // Keep connection-attempt times separate from confirmed receipt timestamps.
+                long nowElapsed242=SystemClock.elapsedRealtime();
                 if (mqttWorker == null || !mqttWorker.isAlive()) {
                     mqttWorker = new Thread(this::emqxMqttLoop, "ChanwanEmqxPush");
                     mqttWorker.start();
-                } else if (lastMqttAliveSec > 0L && (nowSecCheck - lastMqttAliveSec) >= 55L) {
-                    prefs.edit().putLong("last_mqtt_sec", nowSecCheck).apply();
+                } else if (stale242(mqttLive242,nowElapsed242,55000L)) {
+                    mqttLive242=0L;
                     closeActiveMqttSocket();
                 }
-
-                long lastStreamAliveSec = prefs.getLong("last_stream_sec", 0L);
-                if (lastStreamAliveSec > 0L && (nowSecCheck - lastStreamAliveSec) >= 65L) {
-                    prefs.edit().putLong("last_stream_sec", nowSecCheck).apply();
-                    HttpURLConnection staleC = activeConn;
-                    if (staleC != null) {
-                        new Thread(() -> {
-                            try { staleC.disconnect(); } catch (Exception ignored) {}
-                        }).start();
-                    }
-                    if (worker == null || !worker.isAlive()) {
-                        worker = new Thread(this::streamLoop, "ChanwanNtfyStream");
-                        worker.start();
-                    }
+                if (worker==null || !worker.isAlive()) {
+                    worker=new Thread(this::streamLoop,"ChanwanNtfyStream");
+                    worker.start();
+                } else if (stale242(streamLive242,nowElapsed242,65000L)) {
+                    streamLive242=0L;
+                    HttpURLConnection staleC=activeConn;
+                    if (staleC!=null) new Thread(()->{
+                        try { staleC.disconnect(); } catch (Exception ignored) {}
+                    },"ChanwanCloseStale").start();
                 }
 
                 if(paused162())continue;
@@ -2663,7 +2841,8 @@ public class ChanwanPushService extends Service {
                 HttpURLConnection evConn = null;
                 try {
                     MainActivity.applySavedSbPrefs173(prefs);
-                    String nextScope233 = SUPABASE_URL + "|" + room + "|" + role;
+                    String url242=SUPABASE_URL;
+                    String nextScope233 = url242 + "|" + room + "|" + role;
                     if (!scope233.isEmpty() && !nextScope233.equals(scope233)) {
                         lastCheckedUpdatedAt = 0L;
                         baselineSeeded = false;
@@ -2691,7 +2870,7 @@ public class ChanwanPushService extends Service {
                         lastEvId = rewound;
                     }
                     boolean noKindCol = prefs.getBoolean("sb_no_kind_col", false);
-                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=60") : "&order=id.desc&limit=15") + "&select=id,payload";
+                    String tailParams = (lastEvId > 0L ? ("&id=gt." + lastEvId + "&order=id.asc&limit=60") : "&order=id.desc&limit=60") + "&select=id,payload";
                     String fallbackFilter233 = "&or=(payload-%3E%3Ev.eq.pro2_signal,payload-%3E%3Enotify.eq.true)";
                     String kindOrJsonFilter = noKindCol ? fallbackFilter233 : "&kind=neq.media";
                     String evUrl = SUPABASE_URL + "/rest/v1/couple_sync_events?room_id=eq."
@@ -2725,9 +2904,11 @@ public class ChanwanPushService extends Service {
                         StringBuilder esb = new StringBuilder();
                         String eln;
                         while ((eln = ebr.readLine()) != null) esb.append(eln);
+                        if(!running || !scopeStillCurrent242(prefs,role,room,url242)) continue;
                         JSONArray earr = new JSONArray(esb.toString());
                         long maxEvId = lastEvId;
                         for (int step162=0;step162<earr.length();step162++) {
+                            if (!running || !scopeStillCurrent242(prefs,role,room,url242)) break;
                             int ei=eventIndex162(earr.length(),step162,lastEvId);
                             JSONObject erow = earr.optJSONObject(ei);
                             if (erow == null) continue;
@@ -2877,8 +3058,10 @@ public class ChanwanPushService extends Service {
                                 }
                             }
                         }
+                        if(!running || !scopeStillCurrent242(prefs,role,room,url242)) continue;
                         if (maxEvId > lastEvId) {
                             prefs.edit().putLong("sb_bg_last_ev_id", maxEvId).apply();
+                            if(more242(lastEvId,maxEvId,earr.length(),previousBurst242)) burst242=previousBurst242+1;
                         }
                     }
                 } catch (Exception ignored) {
@@ -2886,7 +3069,8 @@ public class ChanwanPushService extends Service {
                     if (evConn != null) { try { evConn.disconnect(); } catch (Exception ignored) {} }
                 }
 
-                if (fgNow) continue;
+                if (burst242==0 && !pollPendingForWake243()) checkWake243(prefs,role,room,SUPABASE_URL);
+                if (fgNow || burst242>0) continue;
                 sbTick++;
                 if (!fetchSnapshot233(room, baselineSeeded, sbTick)) continue;
                 boolean filtered233 = useTimestampFilter233 && lastCheckedUpdatedAt > 0L && baselineSeeded;
@@ -3111,10 +3295,13 @@ public class ChanwanPushService extends Service {
         long attempt137 = System.currentTimeMillis();
         String result137 = "unknown";
         try {
-            if (!nm.areNotificationsEnabled()) result137 = "blocked";
+            String targetChannel242 = shouldRing ? activeMsgCh : CH_MSG_SILENT;
+            NotificationChannel channel242 = Build.VERSION.SDK_INT>=26 ? nm.getNotificationChannel(targetChannel242) : null;
+            if ((Build.VERSION.SDK_INT>=24 && !nm.areNotificationsEnabled()) ||
+                    (channel242!=null && channel242.getImportance()==NotificationManager.IMPORTANCE_NONE)) result137 = "blocked";
             else {
                 nm.notify(notifId, b.build());
-                for (android.service.notification.StatusBarNotification entry : nm.getActiveNotifications()) {
+                if (Build.VERSION.SDK_INT >= 23) for (android.service.notification.StatusBarNotification entry : nm.getActiveNotifications()) {
                     if (entry.getId() == notifId && entry.getTag() == null) {
                         result137 = "active";
                         break;

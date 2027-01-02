@@ -100,9 +100,9 @@ import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://swans8562-sudo.github.io/chanwan/";
-    private static final int APK_BUILD_VER = 832;
-    private static final String APK_VER_NAME = "Royal · v239";
-    private static final int MIN_BUNDLED_PRIME_SCORE = 53900;
+    private static final int APK_BUILD_VER = 848;
+    private static final String APK_VER_NAME = "Royal · v255";
+    private static final int MIN_BUNDLED_PRIME_SCORE = 55500;
     private static final Object HTML_PREWARM_LOCK = new Object();
     public static volatile String OTA_SB_URL = "https://jvbnicpyfzunhwbkdpua.supabase.co";
     public static volatile String OTA_SB_KEY = "sb_publishable_iOVHAnacxGwpURDUr4zLOA_YqcepJHz";
@@ -135,8 +135,7 @@ public class MainActivity extends Activity {
     private static volatile byte[] sCachedBestHtmlBytes = null;
     private static volatile int sCachedBestHtmlVer = 0;
     private static volatile long sLastOtaCheckMs = 0L;
-    private static volatile boolean sSilentApkDownloadBusy = false;
-    private static volatile long sLastPromptedAutoApkVer = 0L;
+    private static final java.util.concurrent.atomic.AtomicBoolean apkBusy248 = new java.util.concurrent.atomic.AtomicBoolean();
     private final Runnable periodicFgAutoOtaTask = new Runnable() {
         @Override
         public void run() {
@@ -1428,119 +1427,23 @@ public class MainActivity extends Activity {
     }
 
     private void silentAutoDownloadAndPromptApkIfNewer(final int expectedMinVer) {
-        // Royal · v52: NEVER auto-pop Android Package Installer dialog mid-use! Explicit Setting button uses downloadAndInstallApkInApp.
-        if (expectedMinVer >= 0) return;
-        if (sSilentApkDownloadBusy || expectedMinVer <= APK_BUILD_VER) return;
-        if (sLastPromptedAutoApkVer >= expectedMinVer) return;
-        boolean autoOn = getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("auto_update_enabled", true);
-        if (!autoOn) return;
-        sSilentApkDownloadBusy = true;
-        new Thread(() -> {
-            HttpURLConnection conn = null;
-            try {
-                String role = getSharedPreferences("cw_prefs", MODE_PRIVATE).getString("role", "suwan");
-                final boolean isZh = "jingchan".equals(role);
-                File tmpApk = new File(getCacheDir(), "chanwan-auto-update.tmp");
-                File outApk = new File(getCacheDir(), "chanwan-update.apk");
-                long instVer = (long) APK_BUILD_VER;
-                try {
-                    PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                    if (selfInfo != null) {
-                        instVer = Build.VERSION.SDK_INT >= 28 ? selfInfo.getLongVersionCode() : (long) selfInfo.versionCode;
-                    }
-                } catch (Throwable ignoredSelf) {}
-                if (instVer >= expectedMinVer) return;
-                // Check if outApk on disk was already downloaded & verified for expectedMinVer!
-                if (outApk.exists() && isValidSignedApkArchive(outApk)) {
-                    try {
-                        PackageInfo exInfo = getPackageManager().getPackageArchiveInfo(outApk.getAbsolutePath(), 0);
-                        if (exInfo != null && getPackageName().equals(exInfo.packageName)) {
-                            long exVer = Build.VERSION.SDK_INT >= 28 ? exInfo.getLongVersionCode() : (long) exInfo.versionCode;
-                            if (exVer > instVer && exVer >= expectedMinVer) {
-                                sLastPromptedAutoApkVer = exVer;
-                                uiHandler.post(() -> {
-                                    if (!isAppInForeground) return;
-                                    Toast.makeText(MainActivity.this, isZh ? "✨ 新版安装包已自动准备就绪，请点击安装！" : "✨ 새 버전 앱 자동 다운로드 완료! 업데이트 확인만 눌러주세요 💜", Toast.LENGTH_LONG).show();
-                                    launchApkPackageInstaller(outApk);
-                                });
-                                return;
-                            }
-                        }
-                    } catch (Throwable ignoredEx) {}
-                }
-                long cbNow = System.currentTimeMillis();
-                String rawMainApk = "https://raw.githubusercontent.com/swans8562-sudo/chanwan/main/chanwan-shiguang.apk?_autoapk=" + cbNow;
-                String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_autoapk=" + cbNow;
-                String renderDirectApk = "https://chanwan.onrender.com/chanwan-shiguang.apk?_autoapk=" + cbNow;
-                String ghRawApk227 = "https://github.com/swans8562-sudo/chanwan/raw/main/chanwan-shiguang.apk?_autoapk=" + cbNow;
-                String[] tryUrls = isZh
-                        ? new String[]{renderDirectApk, rawMainApk, ghRawApk227, pagesDirectApk}
-                        : new String[]{rawMainApk, ghRawApk227, renderDirectApk, pagesDirectApk};
-                for (String candidateUrl : tryUrls) {
-                    InputStream in = null;
-                    FileOutputStream fos = null;
-                    try {
-                        if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
-                        if (tmpApk.exists()) tmpApk.delete();
-                        conn = (HttpURLConnection) new URL(candidateUrl).openConnection();
-                        conn.setInstanceFollowRedirects(true);
-                        conn.setConnectTimeout(12000);
-                        conn.setReadTimeout(40000);
-                        conn.setRequestProperty("Accept-Encoding", "identity");
-                        conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
-                        conn.connect();
-                        int code = conn.getResponseCode();
-                        if (code != 200) continue;
-                        int total = conn.getContentLength();
-                        in = conn.getInputStream();
-                        fos = new FileOutputStream(tmpApk);
-                        byte[] buf = new byte[16384];
-                        int read = 0;
-                        int n;
-                        while ((n = in.read(buf)) != -1) { fos.write(buf, 0, n); read += n; }
-                        fos.flush(); fos.close(); fos = null;
-                        in.close(); in = null;
-                        if ((total <= 0 || read == total) && isValidSignedApkArchive(tmpApk)) {
-                            PackageInfo archInfo = getPackageManager().getPackageArchiveInfo(tmpApk.getAbsolutePath(), 0);
-                            if (archInfo != null && getPackageName().equals(archInfo.packageName)) {
-                                long archVer = Build.VERSION.SDK_INT >= 28 ? archInfo.getLongVersionCode() : (long) archInfo.versionCode;
-                                if (archVer > instVer && archVer >= expectedMinVer) {
-                                    if (outApk.exists()) outApk.delete();
-                                    if (!tmpApk.renameTo(outApk)) {
-                                        try (FileInputStream cIn = new FileInputStream(tmpApk);
-                                             FileOutputStream cOut = new FileOutputStream(outApk)) {
-                                            byte[] cBuf = new byte[16384]; int cn;
-                                            while ((cn = cIn.read(cBuf)) != -1) cOut.write(cBuf, 0, cn);
-                                        }
-                                        tmpApk.delete();
-                                    }
-                                    if (isValidSignedApkArchive(outApk)) {
-                                        sLastPromptedAutoApkVer = archVer;
-                                        uiHandler.post(() -> {
-                                            if (!isAppInForeground) return;
-                                            Toast.makeText(MainActivity.this, isZh ? "✨ 新版安装包已自动下载完成，请确认安装！" : "✨ 새 버전 앱 자동 다운로드 완료! 업데이트 확인만 눌러주세요 💜", Toast.LENGTH_LONG).show();
-                                            launchApkPackageInstaller(outApk);
-                                        });
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    } catch (Throwable ignoredTry) {
-                    } finally {
-                        if (fos != null) { try { fos.close(); } catch (Throwable ignored) {} }
-                        if (in != null) { try { in.close(); } catch (Throwable ignored) {} }
-                    }
-                }
-            } catch (Throwable ignoredOuter) {
-            } finally {
-                if (conn != null) { try { conn.disconnect(); } catch (Throwable ignored) {} }
-                sSilentApkDownloadBusy = false;
-            }
-        }, "ChanwanSilentAutoApk").start();
+        // Legacy bridge only schedules a consent prompt. Never download on resume.
+        if (expectedMinVer <= APK_BUILD_VER) return;
+        runOnUiThread(() -> {
+            if (webView != null && isAppInForeground && getSharedPreferences("cw_prefs", MODE_PRIVATE).getBoolean("auto_update_enabled",true))
+                webView.evaluateJavascript("if(typeof window.__cwScheduleApk248==='function')window.__cwScheduleApk248()",null);
+        });
+    }
+
+    private static boolean acceptsBuild248(long candidate, long installed, int wanted) {
+        return installed > 0 && candidate > installed && candidate >= wanted;
     }
 
     private void downloadAndInstallApkInApp(final String apkUrl) {
+        downloadAndInstallApkInApp(apkUrl,APK_BUILD_VER);
+    }
+
+    private void downloadAndInstallApkInApp(final String apkUrl, final int wanted248) {
         if (apkUrl == null || apkUrl.isEmpty()) return;
         // Check for strictly newer @main HTML only (NEVER reset floor to 0 or pull stale v12!)
         try {
@@ -1562,12 +1465,15 @@ public class MainActivity extends Activity {
                     .setView(statusTv)
                     .setCancelable(true)
                     .create();
-            progDlg.show();
+            final java.util.concurrent.atomic.AtomicBoolean cancelled248 = new java.util.concurrent.atomic.AtomicBoolean();
+            progDlg.setOnCancelListener(dlg -> cancelled248.set(true));
+            if (isFinishing() || isDestroyed() || !apkBusy248.compareAndSet(false,true)) return;
+            try { progDlg.show(); } catch (RuntimeException closed) { apkBusy248.set(false); return; }
 
             new Thread(() -> {
                 HttpURLConnection conn = null;
                 try {
-                    File tmpApk = new File(getCacheDir(), "chanwan-update.tmp");
+                    File tmpApk = new File(getCacheDir(), "chanwan-update-pending.apk");
                     File outApk = new File(getCacheDir(), "chanwan-update.apk");
                     if (tmpApk.exists()) tmpApk.delete();
 
@@ -1578,13 +1484,14 @@ public class MainActivity extends Activity {
                     String pagesDirectApk = APP_URL + "chanwan-shiguang.apk?_apkcb=" + cbNow;
                     String ghRawApk227 = "https://github.com/swans8562-sudo/chanwan/raw/main/chanwan-shiguang.apk?_apkcb=" + cbNow;
                     String[] tryUrls = isZh
-                            ? new String[]{apiDirectApk, renderDirectApk, rawMainApk, ghRawApk227, apkUrl, pagesDirectApk}
-                            : new String[]{apiDirectApk, rawMainApk, ghRawApk227, renderDirectApk, apkUrl, pagesDirectApk};
+                            ? new String[]{apiDirectApk, renderDirectApk, rawMainApk, ghRawApk227, pagesDirectApk}
+                            : new String[]{apiDirectApk, rawMainApk, ghRawApk227, renderDirectApk, pagesDirectApk};
                     boolean downloadedValidApk = false;
                     boolean rejectedOlderCache = false;
                     boolean alreadySameLatestApk228 = false;
 
                     for (String candidateUrl : tryUrls) {
+                        if(cancelled248.get())break;
                         if (candidateUrl == null || candidateUrl.isEmpty()) continue;
                         InputStream in = null;
                         FileOutputStream fos = null;
@@ -1596,11 +1503,10 @@ public class MainActivity extends Activity {
                             for (int hop228 = 0; hop228 < 5; hop228++) {
                                 conn = (HttpURLConnection) curUrl228.openConnection();
                                 conn.setInstanceFollowRedirects(false);
-                                conn.setConnectTimeout(15000);
-                                conn.setReadTimeout(45000);
+                                conn.setConnectTimeout(6500);
+                                conn.setReadTimeout(20000);
                                 conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) ChanwanUpdater/228");
-                                if (curUrl228.getHost() != null && curUrl228.getHost().contains("api.github.com")) { conn.setRequestProperty("Accept", "application/vnd.github.raw+json"); }
-                                conn.setRequestProperty("Accept", "*/*");
+                                conn.setRequestProperty("Accept","api.github.com".equalsIgnoreCase(curUrl228.getHost()) ? "application/vnd.github.raw+json" : "*/*");
                                 conn.setRequestProperty("Accept-Encoding", "identity");
                                 conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
                                 conn.setRequestProperty("Pragma", "no-cache");
@@ -1611,6 +1517,7 @@ public class MainActivity extends Activity {
                                     conn.disconnect();
                                     if (loc == null || loc.isEmpty()) break;
                                     curUrl228 = new URL(curUrl228, loc);
+                                    if (!"https".equalsIgnoreCase(curUrl228.getProtocol())) break;
                                     continue;
                                 }
                                 break;
@@ -1625,13 +1532,16 @@ public class MainActivity extends Activity {
                                     : rawIn;
                             fos = new FileOutputStream(tmpApk);
                             byte[] buf = new byte[16384];
-                            int read = 0;
+                            int read = 0, lastPct248 = -1;
                             int n;
                             while ((n = in.read(buf)) != -1) {
+                                if(cancelled248.get())throw new java.io.IOException("cancelled");
                                 fos.write(buf, 0, n);
                                 read += n;
                                 if (total > 150000) {
                                     final int pct = Math.min(99, (int) ((read * 100L) / total));
+                                    if (pct == lastPct248) continue;
+                                    lastPct248 = pct;
                                     uiHandler.post(() -> statusTv.setText((isZh ? "📲 正在下载最新安装包... " : "📲 최신 앱 파일 내려받는 중... ") + pct + "%"));
                                 }
                             }
@@ -1643,31 +1553,22 @@ public class MainActivity extends Activity {
 
                             boolean completeStream = (total <= 0 || read == total || enc != null);
                             if (completeStream && isValidSignedApkArchive(tmpApk)) {
-                                boolean archiveUpgradeOk = true;
+                                boolean archiveUpgradeOk = false;
                                 try {
-                                    PackageInfo archInfo = getPackageManager().getPackageArchiveInfo(tmpApk.getAbsolutePath(), 0);
-                                    if (archInfo == null || !getPackageName().equals(archInfo.packageName)) {
-                                        archiveUpgradeOk = false;
-                                    } else {
-                                        long archVer = Build.VERSION.SDK_INT >= 28 ? archInfo.getLongVersionCode() : (long) archInfo.versionCode;
-                                        long instVer = (long) APK_BUILD_VER;
-                                        try {
-                                            PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-                                            if (selfInfo != null) {
-                                                instVer = Build.VERSION.SDK_INT >= 28 ? selfInfo.getLongVersionCode() : (long) selfInfo.versionCode;
-                                            }
-                                        } catch (Throwable ignoredSelf) {}
-                                        if (archVer < instVer) {
-                                            archiveUpgradeOk = false;
-                                            rejectedOlderCache = true;
-                                        } else if (archVer == instVer) {
-                                            archiveUpgradeOk = false;
-                                            alreadySameLatestApk228 = true;
-                                            break;
-                                        }
+                                    final int flags248 = android.content.pm.PackageManager.GET_SIGNATURES;
+                                    PackageInfo archInfo = getPackageManager().getPackageArchiveInfo(tmpApk.getAbsolutePath(),flags248);
+                                    PackageInfo selfInfo = getPackageManager().getPackageInfo(getPackageName(),flags248);
+                                    if (archInfo != null && selfInfo != null && getPackageName().equals(archInfo.packageName)
+                                            && selfInfo.signatures != null && selfInfo.signatures.length > 0
+                                            && java.util.Arrays.equals(selfInfo.signatures,archInfo.signatures)) {
+                                        long archVer = Build.VERSION.SDK_INT >= 28 ? archInfo.getLongVersionCode() : (long)archInfo.versionCode;
+                                        long instVer = Build.VERSION.SDK_INT >= 28 ? selfInfo.getLongVersionCode() : (long)selfInfo.versionCode;
+                                        archiveUpgradeOk = acceptsBuild248(archVer,instVer,wanted248);
+                                        if (archVer == instVer && wanted248 <= instVer) alreadySameLatestApk228 = true;
+                                        if (!archiveUpgradeOk && (archVer < instVer || archVer < wanted248)) rejectedOlderCache = true;
                                     }
-                                } catch (Throwable ignoredArch) {}
-
+                                } catch (Exception ignoredArch) { archiveUpgradeOk=false; }
+                                if (cancelled248.get()) break;
                                 if (archiveUpgradeOk) {
                                     if (outApk.exists()) outApk.delete();
                                     if (!tmpApk.renameTo(outApk)) {
@@ -1697,6 +1598,7 @@ public class MainActivity extends Activity {
                     final boolean wasSameLatest = alreadySameLatestApk228;
                     uiHandler.post(() -> {
                         try { progDlg.dismiss(); } catch (Exception ignored) {}
+                        if (cancelled248.get() || isFinishing() || isDestroyed()) return;
                         if (okFinal) {
                             launchApkPackageInstaller(outApk);
                         } else if (wasSameLatest) {
@@ -1710,7 +1612,7 @@ public class MainActivity extends Activity {
                                     MainActivity.this,
                                     wasStale
                                             ? (isZh ? "⏳ 服务器仍在缓存旧版 APK，请等 GitHub Actions 编译完成后再点一次！" : "⏳ 아직 이전 버전 APK가 캐시되어 있어 오류 방지를 위해 차단했어요! GitHub Actions 초록 체크 후 다시 눌러주세요 💜")
-                                            : (isZh ? "⏳ GitHub 服务器安装包正在编译中，完成后再点一次即可！" : "⏳ 서버에서 새 APK를 아직 빌드 중이에요! 약 1~2분 뒤 다시 눌러주세요 💜"),
+                                            : (isZh ? "无法确认新安装包，请检查网络或发布文件。" : "새 APK를 확인할 수 없어요. 연결 또는 배포 파일을 확인해 주세요."),
                                     Toast.LENGTH_LONG
                             ).show();
                         }
@@ -1718,10 +1620,13 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     uiHandler.post(() -> {
                         try { progDlg.dismiss(); } catch (Exception ignored) {}
+                        if (cancelled248.get() || isFinishing() || isDestroyed()) return;
                         Toast.makeText(MainActivity.this, "다운로드 연결이 지연되었어요. 잠시 후 다시 눌러주세요.", Toast.LENGTH_LONG).show();
                     });
                 } finally {
                     if (conn != null) { try { conn.disconnect(); } catch (Exception ignored) {} }
+                    new File(getCacheDir(),"chanwan-update-pending.apk").delete();
+                    apkBusy248.set(false);
                 }
             }, "ChanwanInAppUpdater").start();
         });
@@ -1885,11 +1790,7 @@ public class MainActivity extends Activity {
             int act = ev.getActionMasked();
             if (act == android.view.MotionEvent.ACTION_DOWN) {
                 lastNativeHumanTouchEpochMs = System.currentTimeMillis();
-                long nowMs = android.os.SystemClock.uptimeMillis();
-                if ((nowMs - lastTouchHzBoostMs) > 15000L) {
-                    lastTouchHzBoostMs = nowMs;
-                    enableHighRefreshRateDisplay();
-                }
+                queueDisplayCheck249(false);
             } else if ((act == android.view.MotionEvent.ACTION_UP || act == android.view.MotionEvent.ACTION_CANCEL) && nativeHoldToTalkArmed) {
                 nativeHoldToTalkArmed = false;
                 pauseActiveRecorderImmediatelyOnRelease();
@@ -1913,13 +1814,32 @@ public class MainActivity extends Activity {
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         if (event != null && event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
             lastNativeHumanTouchEpochMs = System.currentTimeMillis();
-            long nowMs = android.os.SystemClock.uptimeMillis();
-            if (!peakHzLockedForSession || (nowMs - lastTouchHzBoostMs) > 45000L) {
-                lastTouchHzBoostMs = nowMs;
-                enableHighRefreshRateDisplay();
-            }
+            queueDisplayCheck249(false);
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    // Recapture the available modes after a fold/rotation. Coalesce changes
+    // and let input reach WebView before any display mode query.
+    private final Runnable displayCheck249 = () -> {
+        if (!isFinishing() && !isDestroyed() && hasWindowFocus() && !peakHzLockedForSession)
+            enableHighRefreshRateDisplay();
+    };
+
+    private void queueDisplayCheck249(boolean configurationChanged) {
+        if (!configurationChanged && peakHzLockedForSession) return;
+        long nowMs = android.os.SystemClock.uptimeMillis();
+        if (!configurationChanged && nowMs - lastTouchHzBoostMs <= 15000L) return;
+        if (configurationChanged) peakHzLockedForSession = false;
+        lastTouchHzBoostMs = nowMs;
+        uiHandler.removeCallbacks(displayCheck249);
+        uiHandler.postDelayed(displayCheck249, 180L);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        queueDisplayCheck249(true);
     }
 
     private void enableHighRefreshRateDisplay() {
@@ -4102,6 +4022,13 @@ public class MainActivity extends Activity {
                         obj.put(key,p137.getString(key,""));
                 }
                 obj.put("appSound137",sound137);
+                if(p137.getString("role","suwan").equals(p137.getString("rx_role242",""))
+                    && p137.getString("room","").equals(p137.getString("rx_room242","-"))) {
+                    obj.put("rxTime242",p137.getLong("rx_time242",0L));
+                    obj.put("rxAge242",p137.getLong("rx_age242",0L));
+                    obj.put("rxLate242",p137.getLong("rx_late242",0L));
+                    obj.put("rxLag242",p137.getLong("rx_lag242",0L));
+                }
                 if (nm != null) {
                     obj.put("areNotifsEnabled", areEnabled);
                     if (Build.VERSION.SDK_INT >= 26) {
@@ -4657,6 +4584,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void downloadAndInstallApk(String url) {
             downloadAndInstallApkInApp(url);
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApkForBuild(String url, int wanted) {
+            downloadAndInstallApkInApp(url, Math.max(APK_BUILD_VER, wanted));
         }
 
         @JavascriptInterface
